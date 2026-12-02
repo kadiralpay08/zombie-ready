@@ -94,7 +94,7 @@ The screen order is Household, Threat, Supplies & Plan, The Night, Result + Auto
     - Add a Vitest test that parses the tables in `docs/scenario-brief.md` and compares every hour, applies-when condition, requirement, damage value and threat modifier against the JSON catalogs. It fails on any difference.
     - _Requirements: 8.3, 3.5_
 
-- [ ] 5. Phase 1: Simulation engine, autopsy and property tests
+- [x] 5. Phase 1: Simulation engine, autopsy and property tests
   - [x] 5.1 Implement the seeded PRNG and scoring rules
     - In `src/sim/seed.ts`, add a deterministic xorshift32 PRNG used only to pick a story variant.
     - In `src/sim/scoring.ts`, add `roundHalfUp`, the flat and tiered rules (highest-damage tier whose condition holds), the proportional water rule (35 × (1 − min(have, need)/need), exactly 0 when have ≥ need), and the evacuation rule (5 per missing item, cap 25). The evacuation items are go-bag, local maps, cash, documents and car half full, plus the pet-friendly destination and pet item when there is at least one Pet.
@@ -119,19 +119,19 @@ The screen order is Household, Threat, Supplies & Plan, The Night, Result + Auto
     - Add `formatDelta(previous, next)` that returns "+N hours", "-N hours" or "+0 hours".
     - Write unit tests, including that applying every autopsy fix yields Dawn on the fixed inputs.
     - _Requirements: 6.1, 6.3, 6.4, 6.5, 6.6, 8.15_
-  - [ ] 5.5 Write the monotonicity, bounds and seed-invariance properties
+  - [x] 5.5 Write the monotonicity, bounds and seed-invariance properties
     - fast-check, at least 100 cases each, with generators for valid Household, Inventory, Plan and Threat inputs.
     - Property 1: adding any one supply or Plan item never reduces Hours_Survived. Total damage over all evaluated events, including Post_Death_Events, never rises.
     - Property 2: Hours_Survived is a whole number from 0 to 72.
     - Property 3: two runs with different seeds give identical Hours_Survived, `allEvents`, `cardEvents`, failed-event order and outcome.
     - _Requirements: 13.4, 13.5, 13.6, 8.5, 8.13, 8.14_
-  - [ ] 5.6 Write the full-fix, fix-traceability and damage-bounds properties
+  - [x] 5.6 Write the full-fix, fix-traceability and damage-bounds properties
     - fast-check, at least 100 cases each.
     - Property 4: applying every autopsy fix, including those of Post_Death_Events, gives Hours_Survived 72 and Dawn with zero failed events.
     - Property 5: every failed event has a fix whose source URL appears verbatim in `docs/official-guidance.md`.
     - Property 7: every post-modifier damage is a whole number, rounded half up. The meter is a whole number from 0 to 100. Post_Death_Events leave Hours_Survived unchanged.
     - _Requirements: 13.7, 13.8, 13.10, 8.15, 8.18_
-  - [ ] 5.7 Encode the balance targets as tests
+  - [x] 5.7 Encode the balance targets as tests
     - Fixture household: 2 adults, 2 children (4 Survivors) and 1 dog (1 Pet), so Water_Need = 12 gallons.
     - Nothing prepared, hurricane: Zombified at exactly hour 14 (meter 100, 90, 75, 65, 55, 35, then 0 at "The taps run dry"). Also assert the required range 13 to 15 inclusive.
     - Every fix applied, same family: Dawn at 72 with zero failed events.

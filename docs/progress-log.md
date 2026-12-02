@@ -177,3 +177,24 @@
 **Kiro feature that helped:** The design's "why every fix reaches Dawn" argument shaped `applyFix`: fixes only ever raise values, so every failed event passes afterwards and passing events stay passed.
 
 **Bugs caught by tests:** None in these modules. A weak test that fell back to a hard-coded label was tightened to require the `en.json` key.
+
+## Tasks 5.5 to 5.7: Simulation properties and balance targets
+
+**What changed:** Added `tests/property/arbitraries.ts`, with generators for valid households (1 to 6 survivors with random types and flags, 0 to 3 pets), inventories (including fractional water), plans, threats, seeds and "add one item" changes. Added `tests/property/simulation.test.ts`, running 300 cases each:
+- Property 1: adding one supply or plan item never lowers hours survived or raises total damage.
+- Property 2: hours survived is a whole number from 0 to 72.
+- Property 3: two seeds give identical outcomes apart from the story variant.
+- Property 4: applying every autopsy fix gives Dawn with zero failed events.
+- Property 5: every failed event has a fix whose URL appears verbatim in the guidance doc.
+- Property 7: damage and meter are whole numbers in range, the meter only falls by each card's damage, and events after death leave it at 0.
+
+Added `tests/unit/sim/balance.test.ts` for the three brief targets with the 2-adult, 2-child, 1-dog family:
+- Nothing prepared, hurricane: zombified at exactly hour 14 (meter 90, 75, 65, 55, 35, 0).
+- Every fix applied: Dawn.
+- Only water, food and flashlights, hurricane: zombified at hour 36, where the evacuation order deals 25 × 1.3 = 32.5, rounded to 33.
+
+**Checks run:** The properties passed first time, so I broke the engine twice to see them fail. Inverting the water damage broke Property 1. Making the whistle requirement impossible to meet broke Property 4. The engine was restored each time. `npm test` (120 tests) and `npm run build` exit 0.
+
+**Kiro feature that helped:** The spec's numbered properties mapped one-to-one onto test cases, and the balance targets came straight from the brief.
+
+**Bugs caught by tests:** None in the engine. One of my probes was too weak: requiring cash for the whistle still passed, because the evacuation fix also adds cash. That confirmed the full-fix property works as designed, and I replaced it with a requirement no fix can meet.
