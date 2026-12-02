@@ -95,26 +95,26 @@ The screen order is Household, Threat, Supplies & Plan, The Night, Result + Auto
     - _Requirements: 8.3, 3.5_
 
 - [ ] 5. Phase 1: Simulation engine, autopsy and property tests
-  - [ ] 5.1 Implement the seeded PRNG and scoring rules
+  - [x] 5.1 Implement the seeded PRNG and scoring rules
     - In `src/sim/seed.ts`, add a deterministic xorshift32 PRNG used only to pick a story variant.
     - In `src/sim/scoring.ts`, add `roundHalfUp`, the flat and tiered rules (highest-damage tier whose condition holds), the proportional water rule (35 × (1 − min(have, need)/need), exactly 0 when have ≥ need), and the evacuation rule (5 per missing item, cap 25). The evacuation items are go-bag, local maps, cash, documents and car half full, plus the pet-friendly destination and pet item when there is at least one Pet.
     - Apply the threat multiplier or fixed override, then round.
     - Write unit tests for each rule in isolation.
     - _Requirements: 8.7, 8.8, 8.9, 8.10, 8.19, 4.12_
-  - [ ] 5.2 Implement `runSimulation`
+  - [x] 5.2 Implement `runSimulation`
     - In `src/sim/engine.ts`, start the meter at 100 and evaluate events in ascending hour order, with catalog order for ties. Skip events whose applies-when does not hold.
     - On meter ≤ 0, record the Hours_Survived, clamp the meter to 0, and mark every later applicable event as a Post_Death_Event. Post_Death_Events keep their pass/fail and damage but never change the meter, the Hours_Survived or `cardEvents`.
     - Return Dawn with 72 hours when the meter is above 0 after hour 72. Return `cardEvents`, `allEvents`, `finalMeter`, `hoursSurvived` and `outcome`.
     - The engine has no DOM access and no network calls. The seed only picks the story variant index.
     - Write unit tests for death at an exact hour, the meter floor, Post_Death_Events, Dawn, ties and threat applicability.
     - _Requirements: 8.1, 8.4, 8.5, 8.6, 8.11, 8.12, 8.13, 8.17, 8.19, 4.1, 4.6, 4.12_
-  - [ ] 5.3 Implement the autopsy builder
+  - [x] 5.3 Implement the autopsy builder
     - In `src/sim/autopsy.ts`, list every failed event (including Post_Death_Events) once. Sort by damage descending, then hour ascending, then catalog order.
     - Each entry carries the rounded damage, fix text, source URL, tailored quantity and a `wouldHaveGotYouLater` flag. The water quantity is Water_Need rounded up to the nearest 0.1 of the chosen unit. Other quantities come from the item catalog only, with no extra multiplier.
     - Medication and device entries state "talk to a doctor, pharmacist or medical provider" and carry a `doneViaConfirmation` flag. An empty run returns an empty list.
     - Write unit tests for sorting, ties, labels, the empty case and the water quantity.
     - _Requirements: 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.10, 10.4, 10.5_
-  - [ ] 5.4 Implement fix application and replay delta
+  - [x] 5.4 Implement fix application and replay delta
     - Add a pure `applyFix(state, entry)` that increases a count, sets a boolean, or records the medication/device confirmation. It never changes any medical quantity, dosage or schedule. Marking done again is idempotent.
     - Add `formatDelta(previous, next)` that returns "+N hours", "-N hours" or "+0 hours".
     - Write unit tests, including that applying every autopsy fix yields Dawn on the fixed inputs.

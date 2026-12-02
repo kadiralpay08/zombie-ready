@@ -5,6 +5,7 @@ import { loadEvents } from "../../../src/data/loaders/events.loader.ts";
 import { CatalogValidationError } from "../../../src/data/loaders/validate.ts";
 
 const strings: Record<string, string> = en;
+// `any` is deliberate: these tests mutate raw JSON into invalid shapes the types forbid.
 type Raw = Array<Record<string, any>>;
 const clone = (): Raw => structuredClone(eventsJson) as Raw;
 const reasonFor = (raw: unknown, s: Record<string, string> = strings): string => {

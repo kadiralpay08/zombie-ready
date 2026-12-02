@@ -8,6 +8,7 @@ import { bundledCatalogs } from "../../../src/data/catalogs.ts";
 
 const strings: Record<string, string> = en;
 const events = loadEvents(eventsJson, strings);
+// `any` is deliberate: these tests mutate raw JSON into invalid shapes the types forbid.
 type Raw = Array<Record<string, any>>;
 const clone = (): Raw => structuredClone(threatsJson) as Raw;
 

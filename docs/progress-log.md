@@ -161,3 +161,19 @@
 **Kiro feature that helped:** The scenario brief is a steering source, so the test reads it directly instead of copying its numbers.
 
 **Bugs caught by tests:** The build's `tsc` check rejected an unsafe cast in the test helper; the helper now returns a plain comparison shape. My first run of the three probes ran in parallel on the same files, which made one result unreliable; re-running it alone confirmed the test works.
+
+## Tasks 5.1 to 5.4: Simulation engine, autopsy and fixes
+
+**What changed:**
+- `src/sim/seed.ts`: an FNV-1a hash plus xorshift32 that picks one story variant per event. Without a seed the first variant is used. Scoring never reads the seed.
+- `src/sim/scoring.ts`: every applies-when, requirement and tier condition the catalog can name, as typed lookup tables. The compiler and a unit test both check that none are missing. Also round-half-up, the tiered rules (highest damage first), the proportional water rule (exactly 0 at the need, no pet water), the evacuation count (pet items only with pets, 5 each, cap 25), and the threat multiplier or fixed override applied before rounding.
+- `src/sim/engine.ts`: `runSimulation` starts at 100 and walks the catalog in hour order. At 0 it records the hour, clamps the meter and keeps evaluating every later applicable event as a Post_Death_Event, which never changes the meter, the hours or the card list. It also returns flood's extra evacuation line.
+- `src/sim/autopsy.ts`: every failed event once, including events after death, sorted by damage, then hour, then catalog order. Quantities come from household size and the 3 days only: water = survivors × 3 gallons, flashlights and blankets one per survivor, food 3 days.
+- `src/sim/fixes.ts`: `applyFix` only raises values or checks boxes, skips pet items without pets, and is idempotent. A medical fix only records the confirmation. `formatDelta` gives "+36 hours", "-4 hours" or "+0 hours" from an `en.json` template.
+- Added the `replay.delta` and `autopsy.later` strings, and justifying comments on the two deliberate `any` types in the catalog tests (required by `tech.md`).
+
+**Checks run:** 29 engine unit tests. `npm test` (120 tests) and `npm run build` exit 0.
+
+**Kiro feature that helped:** The design's "why every fix reaches Dawn" argument shaped `applyFix`: fixes only ever raise values, so every failed event passes afterwards and passing events stay passed.
+
+**Bugs caught by tests:** None in these modules. A weak test that fell back to a hard-coded label was tightened to require the `en.json` key.

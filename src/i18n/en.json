@@ -137,5 +137,7 @@
   "threat.heatWave.label": "Heat wave",
   "threat.powerOutage.label": "Power outage",
   "threat.flood.evacuation-order.realLife": "On the road, follow recommended evacuation routes, don't take shortcuts, and don't drive into flooded areas.",
-  "event.medical.talkToProvider": "Talk to a doctor, pharmacist or medical provider."
+  "event.medical.talkToProvider": "Talk to a doctor, pharmacist or medical provider.",
+  "replay.delta": "{sign}{n} hours",
+  "autopsy.later": "would have got you later"
 }
