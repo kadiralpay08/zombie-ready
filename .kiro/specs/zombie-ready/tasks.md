@@ -154,13 +154,13 @@ The screen order is Household, Threat, Supplies & Plan, The Night, Result + Auto
     - fast-check, at least 100 cases: `importState(exportState(state))` deeply equals `state` for any valid AppState.
     - _Requirements: 9.9, 13.11_
 
-- [ ] 7. Phase 1: i18n and the state store
-  - [ ] 7.1 Complete `en.json` and the string accessor
+- [x] 7. Phase 1: i18n and the state store
+  - [x] 7.1 Complete `en.json` and the string accessor
     - Add a `t(key)` accessor in `src/i18n` and complete `src/i18n/en.json`: all catalog label, story, real-life and fix keys, plus UI labels, screen-reader labels, error messages, the Unofficial_Notice, the result texts ("Your family survived N of 72 hours", "You saw dawn on day 3") and the "would have got you later" label. Keep keys stable for a later `es.json`.
     - Write a Vitest test that fails if any `src/ui` file contains a hard-coded user-facing string literal in markup or text assignments. If it fails twice on code that is actually fine (for example CSS class names, event names or element ids), loosen the test with a narrower pattern or an allow-list instead of bending the app around it, and note it in `docs/progress-log.md`.
     - Write a copy test that checks the app title and descriptions use no agency name, that no gore word list matches, and that the Unofficial_Notice says the app is not affiliated with or endorsed by FEMA, CDC, the Red Cross or any agency and tells people to follow local officials.
     - _Requirements: 11.9, 10.8, 10.9, 10.11, 10.12, 4.11_
-  - [ ] 7.2 Implement the app state store
+  - [x] 7.2 Implement the app state store
     - In `src/ui/store.ts`, add a single `AppState` object with `subscribe`/`notify`. Wire it to persistence (debounced save, restore on load, error flags) and to `runSimulation`, so that every Household, Inventory, Plan or Threat change recomputes the result.
     - Keep `lastResult.hoursSurvived` so that the replay delta works across reloads.
     - Write unit tests for notification, restore and save-failure flags using a mocked Storage.

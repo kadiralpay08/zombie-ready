@@ -212,3 +212,17 @@ Added `tests/unit/sim/balance.test.ts` for the three brief targets with the 2-ad
 **Kiro feature that helped:** Design resolved decision 2 kept these modules in `src/services`. The layer test confirms they use no DOM types.
 
 **Bugs caught by tests:** The round-trip property needed valid generated data. The household generator produced names with leading spaces, which the validator correctly rejects, and could produce `-0` for water, which JSON stores as `0`. I fixed the generators, not the validator.
+
+## Tasks 7.1 and 7.2: Strings and the app state store
+
+**What changed:**
+- `src/i18n/index.ts`: `t(key, params)` fills `{name}` placeholders. An unknown key shows the key itself, so a missing string is visible instead of crashing.
+- `src/i18n/en.json`: now 283 strings, covering every screen, label, error message, screen-reader text, the result lines, the unofficial notice and the storage messages. The placeholder `app.ts` now uses `t("app.title")`.
+- `src/ui/store.ts`: one `AppState` with subscribe/notify, restore on start, a debounced save, and status flags for "saved data could not be read" and "changes were not saved". Every change re-runs the simulation and autopsy. The result is null until there is a survivor and a threat.
+- Tests: `tests/unit/i18n/strings.test.ts` checks placeholders and non-empty strings, and scans `src/ui` for hard-coded copy (text properties, text attributes and words between tags in templates), with self-checks. Copy-rule tests check that the title, tagline, headings and intros name no agency, that agency names appear only in the notice and in guidance-derived lines, that no string contains gore words, and that the notice disclaims FEMA, CDC, the Red Cross and any agency and points to local officials. Five store tests use a fake storage and manual timers.
+
+**Checks run:** `npm test` (149 tests) and `npm run build` exit 0.
+
+**Kiro feature that helped:** `structure.md`'s "no hard-coded copy in `src/ui`" became an automatic scan, so later UI tasks cannot slip copy in.
+
+**Bugs caught by tests:** None.
