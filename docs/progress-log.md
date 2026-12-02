@@ -198,3 +198,17 @@ Added `tests/unit/sim/balance.test.ts` for the three brief targets with the 2-ad
 **Kiro feature that helped:** The spec's numbered properties mapped one-to-one onto test cases, and the balance targets came straight from the brief.
 
 **Bugs caught by tests:** None in the engine. One of my probes was too weak: requiring cash for the whistle still passed, because the evacuation fix also adds cash. That confirmed the full-fix property works as designed, and I replaced it with a requirement no fix can meet.
+
+## Tasks 6.1 to 6.3: Persistence and export/import
+
+**What changed:**
+- `src/services/app-state.ts`: the versioned `AppState` (household, inventory, plan, threat, unit system, last hours survived) and one validator that both storage and import use. It reports the first problem as a code (parse, version, shape, range, tooLarge) plus the path of the bad value, for example `household.survivors[0].type`. It enforces trimmed names of 1 to 50 characters, counts 0 to 9999, finite non-negative water, unique ids, and refrigerated medication implying daily medication.
+- `src/services/persistence.ts`: `restoreState` returns empty (silent), restored, or unreadable (stored bytes untouched). `saveState` reports a refused write instead of throwing. `clearAll` removes the data. A debounced saver writes once, 300 ms after the last change (the limit is 1 second). Storage is passed in, so tests use a fake.
+- `src/services/export-import.ts`: export to JSON text, and import that rejects files over 5 MB before parsing.
+- Tests: 10 unit tests, plus `tests/property/export-import.test.ts`, which round-trips 300 generated states.
+
+**Checks run:** `npm test` (136 tests) and `npm run build` exit 0.
+
+**Kiro feature that helped:** Design resolved decision 2 kept these modules in `src/services`. The layer test confirms they use no DOM types.
+
+**Bugs caught by tests:** The round-trip property needed valid generated data. The household generator produced names with leading spaces, which the validator correctly rejects, and could produce `-0` for water, which JSON stores as `0`. I fixed the generators, not the validator.

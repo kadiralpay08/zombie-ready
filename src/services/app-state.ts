@@ -1,0 +1,177 @@
+// The persisted App state and its validator, shared by Storage and export/import so that
+// both accept exactly the same data (Requirement 9). No DOM access.
+import { EMPTY_HOUSEHOLD, SURVIVOR_FLAGS, isPetType, isSurvivorType } from "../model/household.ts";
+import type { Household, Pet, Survivor, SurvivorFlags } from "../model/household.ts";
+import { BOOLEAN_ITEM_IDS, MAX_COUNT, emptyInventory } from "../model/inventory.ts";
+import type { Inventory } from "../model/inventory.ts";
+import { PLAN_ITEM_IDS, PLAN_NOTE_MAX_LENGTH, emptyPlan } from "../model/plan.ts";
+import type { Plan } from "../model/plan.ts";
+import { isThreatId } from "../model/threat.ts";
+import type { ThreatId } from "../model/threat.ts";
+import type { UnitSystem } from "../model/units.ts";
+import { NAME_MAX_LENGTH } from "../model/validation.ts";
+
+export const STATE_VERSION = 1;
+
+export interface AppState {
+  readonly v: typeof STATE_VERSION;
+  readonly household: Household;
+  readonly inventory: Inventory;
+  readonly plan: Plan;
+  readonly threat: ThreatId | null;
+  readonly unitSystem: UnitSystem;
+  /** Hours survived on the last run, so the replay delta still works after a reload. */
+  readonly lastResult: { readonly hoursSurvived: number } | null;
+}
+
+export function emptyState(): AppState {
+  return {
+    v: STATE_VERSION,
+    household: EMPTY_HOUSEHOLD,
+    inventory: emptyInventory(),
+    plan: emptyPlan(),
+    threat: null,
+    unitSystem: "us",
+    lastResult: null,
+  };
+}
+
+export type StateProblemCode = "parse" | "version" | "shape" | "range" | "tooLarge";
+
+/** The first problem found, with the path of the offending value (for example "household.survivors[1].name"). */
+export interface StateProblem {
+  readonly code: StateProblemCode;
+  readonly path: string;
+}
+
+export type StateCheck = { readonly ok: true; readonly state: AppState } | { readonly ok: false; readonly problem: StateProblem };
+
+class Problem extends Error {
+  readonly problem: StateProblem;
+  constructor(code: StateProblemCode, path: string) {
+    super(`${code} at ${path}`);
+    this.problem = { code, path };
+  }
+}
+
+const fail = (code: StateProblemCode, path: string): never => {
+  throw new Problem(code, path);
+};
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const obj = (v: unknown, path: string): Record<string, unknown> => (isObj(v) ? v : fail("shape", path));
+const bool = (v: unknown, path: string): boolean => (typeof v === "boolean" ? v : fail("shape", path));
+const str = (v: unknown, path: string): string => (typeof v === "string" ? v : fail("shape", path));
+
+function wholeNumber(v: unknown, path: string, max: number): number {
+  if (typeof v !== "number") return fail("shape", path);
+  if (!Number.isInteger(v) || v < 0 || v > max) return fail("range", path);
+  return v;
+}
+
+function survivor(raw: unknown, path: string): Survivor {
+  const s = obj(raw, path);
+  const id = str(s.id, `${path}.id`);
+  if (id === "") fail("range", `${path}.id`);
+  if (!isSurvivorType(s.type)) return fail("range", `${path}.type`);
+  let name: string | null = null;
+  if (s.name !== null) {
+    name = str(s.name, `${path}.name`);
+    if (name.trim() !== name || name === "" || [...name].length > NAME_MAX_LENGTH) fail("range", `${path}.name`);
+  }
+  const f = obj(s.flags, `${path}.flags`);
+  const flags = Object.fromEntries(SURVIVOR_FLAGS.map((k) => [k, bool(f[k], `${path}.flags.${k}`)])) as SurvivorFlags;
+  if (flags.medicationNeedsRefrigeration && !flags.takesMedication) fail("range", `${path}.flags.takesMedication`);
+  return { id, type: s.type, name, flags };
+}
+
+function pet(raw: unknown, path: string): Pet {
+  const p = obj(raw, path);
+  const id = str(p.id, `${path}.id`);
+  if (id === "") fail("range", `${path}.id`);
+  if (!isPetType(p.type)) return fail("range", `${path}.type`);
+  return { id, type: p.type };
+}
+
+function list<T>(raw: unknown, path: string, item: (v: unknown, p: string) => T & { id: string }): T[] {
+  if (!Array.isArray(raw)) return fail("shape", path);
+  const out = raw.map((v, i) => item(v, `${path}[${i}]`));
+  const ids = new Set<string>();
+  out.forEach((v, i) => {
+    if (ids.has(v.id)) fail("range", `${path}[${i}].id`);
+    ids.add(v.id);
+  });
+  return out;
+}
+
+function household(raw: unknown): Household {
+  const h = obj(raw, "household");
+  return { survivors: list(h.survivors, "household.survivors", survivor), pets: list(h.pets, "household.pets", pet) };
+}
+
+function inventory(raw: unknown): Inventory {
+  const i = obj(raw, "inventory");
+  const water = i.waterGallons;
+  if (typeof water !== "number") fail("shape", "inventory.waterGallons");
+  if (!Number.isFinite(water) || (water as number) < 0 || (water as number) > MAX_COUNT) fail("range", "inventory.waterGallons");
+  const has = obj(i.has, "inventory.has");
+  return {
+    waterGallons: water as number,
+    flashlights: wholeNumber(i.flashlights, "inventory.flashlights", MAX_COUNT),
+    daysOfFood: wholeNumber(i.daysOfFood, "inventory.daysOfFood", MAX_COUNT),
+    blankets: wholeNumber(i.blankets, "inventory.blankets", MAX_COUNT),
+    has: Object.fromEntries(BOOLEAN_ITEM_IDS.map((k) => [k, bool(has[k], `inventory.has.${k}`)])) as Inventory["has"],
+  };
+}
+
+function plan(raw: unknown): Plan {
+  const p = obj(raw, "plan");
+  const items = obj(p.items, "plan.items");
+  const notes = obj(p.notes, "plan.notes");
+  const note = (k: "meetingPlace" | "outOfAreaContact"): string => {
+    const v = str(notes[k], `plan.notes.${k}`);
+    return [...v].length > PLAN_NOTE_MAX_LENGTH ? fail("range", `plan.notes.${k}`) : v;
+  };
+  return {
+    items: Object.fromEntries(PLAN_ITEM_IDS.map((k) => [k, bool(items[k], `plan.items.${k}`)])) as Plan["items"],
+    notes: { meetingPlace: note("meetingPlace"), outOfAreaContact: note("outOfAreaContact") },
+  };
+}
+
+/** Validate any parsed value as an AppState. Unknown extra fields are ignored. */
+export function checkState(raw: unknown): StateCheck {
+  try {
+    const s = obj(raw, "(root)");
+    if (s.v !== STATE_VERSION) fail("version", "v");
+    if (s.threat !== null && !isThreatId(s.threat)) fail("range", "threat");
+    if (s.unitSystem !== "us" && s.unitSystem !== "metric") fail("range", "unitSystem");
+    let lastResult: AppState["lastResult"] = null;
+    if (s.lastResult !== null && s.lastResult !== undefined) {
+      const r = obj(s.lastResult, "lastResult");
+      lastResult = { hoursSurvived: wholeNumber(r.hoursSurvived, "lastResult.hoursSurvived", 72) };
+    }
+    const state: AppState = {
+      v: STATE_VERSION,
+      household: household(s.household),
+      inventory: inventory(s.inventory),
+      plan: plan(s.plan),
+      threat: s.threat as ThreatId | null,
+      unitSystem: s.unitSystem as UnitSystem,
+      lastResult,
+    };
+    return { ok: true, state };
+  } catch (e) {
+    if (e instanceof Problem) return { ok: false, problem: e.problem };
+    throw e;
+  }
+}
+
+/** Parse JSON text and validate it as an AppState. */
+export function parseState(text: string): StateCheck {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return { ok: false, problem: { code: "parse", path: "(root)" } };
+  }
+  return checkState(raw);
+}

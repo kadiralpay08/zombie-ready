@@ -1,0 +1,35 @@
+import { describe, it } from "vitest";
+import fc from "fast-check";
+import { THREAT_IDS } from "../../src/model/threat.ts";
+import { STATE_VERSION } from "../../src/services/app-state.ts";
+import type { AppState } from "../../src/services/app-state.ts";
+import { exportState, importState } from "../../src/services/export-import.ts";
+import { householdArb, inventoryArb, planArb } from "./arbitraries.ts";
+
+const noteArb = fc.string({ maxLength: 200, unit: "grapheme" }).filter((s) => [...s].length <= 200);
+
+const stateArb: fc.Arbitrary<AppState> = fc.record({
+  v: fc.constant(STATE_VERSION),
+  household: householdArb,
+  inventory: inventoryArb,
+  plan: fc.record({ plan: planArb, meetingPlace: noteArb, outOfAreaContact: noteArb }).map(({ plan, meetingPlace, outOfAreaContact }) => ({
+    ...plan,
+    notes: { meetingPlace, outOfAreaContact },
+  })),
+  threat: fc.option(fc.constantFrom(...THREAT_IDS), { nil: null }),
+  unitSystem: fc.constantFrom("us" as const, "metric" as const),
+  lastResult: fc.option(fc.record({ hoursSurvived: fc.integer({ min: 0, max: 72 }) }), { nil: null }),
+});
+
+// Requirement 9.9 and 13.11.
+describe("export and import", () => {
+  it("importing the export of any valid state gives back the same state", () => {
+    fc.assert(
+      fc.property(stateArb, (state) => {
+        const back = importState(exportState(state));
+        return back.ok && JSON.stringify(back.state) === JSON.stringify(state);
+      }),
+      { numRuns: 300 },
+    );
+  });
+});

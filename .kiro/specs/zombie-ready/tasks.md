@@ -139,18 +139,18 @@ The screen order is Household, Threat, Supplies & Plan, The Night, Result + Auto
     - If a target fails, report it in `docs/blockers.md`. Do not change damage values.
     - _Requirements: 13.12_
 
-- [ ] 6. Phase 1: Persistence and export/import
-  - [ ] 6.1 Implement AppState and Storage persistence
+- [x] 6. Phase 1: Persistence and export/import
+  - [x] 6.1 Implement AppState and Storage persistence
     - In `src/services/persistence.ts`, define the versioned `AppState` (household, inventory, plan, threat, unit system, last result) and a schema validator.
     - Add a debounced save that writes within 1 second. A missing key restores an empty state silently. A parse or validation failure returns a `RestoreError` and leaves the stored bytes unchanged. A write failure returns an error and keeps the in-memory state.
     - Write unit tests with a fake `localStorage` for each path.
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.11_
-  - [ ] 6.2 Implement export and import
+  - [x] 6.2 Implement export and import
     - In `src/services/export-import.ts`, add `exportState` and `importState`, which share the validator from 6.1. Import rejects files that are unparseable, wrongly shaped, out of range or over 5 MB, and names the first problem.
     - Add a `clearAll()` that removes all App data from Storage.
     - Write unit tests for each rejection.
     - _Requirements: 9.6, 9.7, 9.8, 9.10_
-  - [ ] 6.3 Write the export/import round-trip property
+  - [x] 6.3 Write the export/import round-trip property
     - fast-check, at least 100 cases: `importState(exportState(state))` deeply equals `state` for any valid AppState.
     - _Requirements: 9.9, 13.11_
 

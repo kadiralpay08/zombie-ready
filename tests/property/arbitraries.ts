@@ -16,12 +16,18 @@ const flagsArb = fc.record({
   usesPoweredMedicalDevice: fc.boolean(),
 });
 
+/** A stored name: trimmed, 1 to 50 characters (what checkName produces). */
+export const nameArb = fc
+  .string({ minLength: 1, maxLength: 50, unit: "grapheme" })
+  .map((s) => s.trim())
+  .filter((s) => s !== "" && [...s].length <= 50);
+
 export const householdArb: fc.Arbitrary<Household> = fc
   .record({
     survivors: fc.array(
       fc.record({
         type: fc.constantFrom(...SURVIVOR_TYPES),
-        name: fc.option(fc.string({ minLength: 1, maxLength: 12 }), { nil: null }),
+        name: fc.option(nameArb, { nil: null }),
         flags: flagsArb,
       }),
       { minLength: 1, maxLength: 6 },
@@ -40,10 +46,11 @@ const hasArb = fc.record(
 );
 
 export const inventoryArb: fc.Arbitrary<Inventory> = fc.record({
+  // "+ 0" turns a generated -0 into 0, which is what JSON stores.
   waterGallons: fc.oneof(
     fc.constant(0),
     fc.integer({ min: 0, max: 30 }),
-    fc.double({ min: 0, max: 30, noNaN: true, noDefaultInfinity: true }),
+    fc.double({ min: 0, max: 30, noNaN: true, noDefaultInfinity: true }).map((x) => x + 0),
   ),
   flashlights: fc.integer({ min: 0, max: 8 }),
   daysOfFood: fc.integer({ min: 0, max: 5 }),
