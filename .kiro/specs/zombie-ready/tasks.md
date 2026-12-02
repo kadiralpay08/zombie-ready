@@ -10,7 +10,7 @@ The screen order is Household, Threat, Supplies & Plan, The Night, Result + Auto
 
 ### Phase 1: Core simulation, supplies, autopsy, replay and field manual
 
-- [ ] 1. Phase 1: Project scaffold
+- [x] 1. Phase 1: Project scaffold
   - [x] 1.1 Create the Vite + vanilla TypeScript project with strict mode and the npm scripts
     - Create `package.json`, `tsconfig.json` (`"strict": true`), `vite.config.ts`, `index.html` and `src/ui/app.ts` that renders a placeholder start screen.
     - Add scripts `dev`, `test`, `test:e2e` and `build`. `build` runs `tsc --noEmit` before `vite build`, so a type error exits non-zero and writes no output.
@@ -24,7 +24,7 @@ The screen order is Household, Threat, Supplies & Plan, The Night, Result + Auto
     - Add one passing smoke test in each folder so that all three commands exit 0.
     - Add `tests/unit/gitignore.test.ts`: read `.gitignore` and fail if any rule would ignore `.kiro` or `docs` (for example `.kiro`, `.kiro/`, `/.kiro`, `docs`, `docs/`, `*` or `.*`), and fail if the `.kiro` or `docs` folder is missing.
     - _Requirements: 13.1, 13.4_
-  - [ ] 1.3 Create the source layout and a layer-boundary test
+  - [x] 1.3 Create the source layout and a layer-boundary test
     - Create `src/model`, `src/sim`, `src/data`, `src/services`, `src/ui` and `src/i18n` as in `structure.md`.
     - Add a Vitest test that scans `src` and fails if any file outside `src/ui` references `document`, `window` or DOM types, or if a pure module imports from `ui` or breaks the one-way dependency graph.
     - Source-scanning tests are guards, not goals. If a source-scanning test fails twice on code that is actually fine, loosen the test (a narrower pattern or an allow-list entry) instead of bending the app around it, and note the change in `docs/progress-log.md`.

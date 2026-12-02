@@ -44,3 +44,12 @@
 **Kiro feature that helped:** The task list asked for a `.gitignore` guard test, which turns the hackathon's "keep `.kiro` in the repo" rule into an automatic check.
 
 **Bugs caught by tests:** The build's type check caught that the tests had no Node types (`import.meta.dirname` and untyped callbacks). Fixed by adding `@types/node`.
+## Task 1.3: Source layout and layer-boundary test
+
+**What changed:** Created `src/model`, `src/sim`, `src/data`, `src/services` and `src/i18n` (with `.gitkeep` files until code arrives; `src/ui` already existed). Added `tests/unit/layers.test.ts`. It fails if any file outside `src/ui` references the DOM (`document`, `window`, `HTML*Element`, `SVG*Element`, `NodeList`, `MutationObserver`, `requestAnimationFrame`, `matchMedia`) or if an import breaks the one-way graph in `structure.md`. Comments and string contents are stripped first so prose does not count. `fetch`, `localStorage`, `Blob`, `File` and `navigator` are allowed outside `src/ui`, following design Resolved decision 2.
+
+**Checks run:** A probe file in `src/model` that used `document` and imported `src/ui` made both checks fail with the file named. After removing it, `npm test` (10 tests) and `npm run build` exit 0.
+
+**Kiro feature that helped:** The `structure.md` steering file gave the exact dependency rules, which became the test's allow-list.
+
+**Bugs caught by tests:** None in app code. The probe confirmed the test catches both kinds of violation.
