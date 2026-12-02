@@ -71,7 +71,7 @@ The screen order is Household, Threat, Supplies & Plan, The Night, Result + Auto
     - Create the hand-maintained `src/data/guidance-index.json` with one entry per `## Section (url)` heading of `docs/official-guidance.md` (design Resolved decision 3).
     - Add a Vitest test that re-derives the index from the markdown and diffs it against the file. Provide a helper `isGuidanceUrl(url)`.
     - _Requirements: 2.7, 8.18, 10.1, 10.3_
-  - [ ] 4.2 Add the shared catalog validation helper
+  - [x] 4.2 Add the shared catalog validation helper
     - In `src/data/loaders/validate.ts`, add `CatalogValidationError(catalogName, entryId, reason)` and `assertCatalog`. A failure rejects the whole catalog and loads no partial data.
     - _Requirements: 8.16_
   - [ ] 4.3 Build `items.json` and its loader

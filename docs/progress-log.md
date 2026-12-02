@@ -107,3 +107,13 @@
 **Kiro feature that helped:** Design resolved decision 3 picked the hand-kept index plus diff test, so no markdown parser ships in the app.
 
 **Bugs caught by tests:** None.
+
+## Task 4.2: Shared catalog validation helper
+
+**What changed:** Added `src/data/loaders/validate.ts` with `CatalogValidationError(catalogName, entryId, reason)`, a `check` assertion and `assertCatalog`. `assertCatalog` validates every entry and checks unique ids before returning anything, so a bad entry rejects the whole catalog and no partial data loads (Requirement 8.16). Entries without an id are named by position, such as `#0`. Unit tests cover valid lists, a bad entry, a missing id, duplicates and a non-list root.
+
+**Checks run:** `npm test` (53 tests) and `npm run build` exit 0.
+
+**Kiro feature that helped:** The spec task named the error fields, which made the error messages testable.
+
+**Bugs caught by tests:** None.
