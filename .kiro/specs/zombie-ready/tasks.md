@@ -67,7 +67,7 @@ The screen order is Household, Threat, Supplies & Plan, The Night, Result + Auto
     - _Requirements: 13.9, 2.4_
 
 - [ ] 4. Phase 1: Data catalogs, loaders and the guidance source check
-  - [ ] 4.1 Create the guidance index and the test that checks it
+  - [x] 4.1 Create the guidance index and the test that checks it
     - Create the hand-maintained `src/data/guidance-index.json` with one entry per `## Section (url)` heading of `docs/official-guidance.md` (design Resolved decision 3).
     - Add a Vitest test that re-derives the index from the markdown and diffs it against the file. Provide a helper `isGuidanceUrl(url)`.
     - _Requirements: 2.7, 8.18, 10.1, 10.3_

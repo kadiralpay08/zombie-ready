@@ -97,3 +97,13 @@
 **Kiro feature that helped:** The design's data models gave the type shapes, and the task list's property for unit switching pointed at the drift check.
 
 **Bugs caught by tests:** None in app code. While writing tests I found my first unit-switch property was circular (it compared a value with itself) and replaced it with a real no-drift check.
+
+## Task 4.1: Guidance index
+
+**What changed:** Added the hand-maintained `src/data/guidance-index.json` with the five sections of `docs/official-guidance.md` that have a source URL (Kit, Plan, Power outages, Safety skills, Evacuation), and `src/data/guidance.ts` with `isGuidanceUrl(url)`. `tests/unit/data/guidance-index.test.ts` re-derives the sections from the `## Title (url)` headings of the guidance doc and fails on any difference. It also checks unique ids and URLs and that each URL appears verbatim in the doc.
+
+**Checks run:** `npm test` and `npm run build` exit 0.
+
+**Kiro feature that helped:** Design resolved decision 3 picked the hand-kept index plus diff test, so no markdown parser ships in the app.
+
+**Bugs caught by tests:** None.
