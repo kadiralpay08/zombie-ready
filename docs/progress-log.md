@@ -117,3 +117,15 @@
 **Kiro feature that helped:** The spec task named the error fields, which made the error messages testable.
 
 **Bugs caught by tests:** None.
+
+## Task 4.3: Item_Catalog and loader
+
+**What changed:** Added `src/data/items.json` with 32 entries: the 4 counted supplies (flashlights, water, days of food, blankets), 21 yes/no supplies and the 7 plan items. Each has an id, a group (`supply` or `plan`), a kind, an `en.json` label key, a guidance source URL and its section. Started `src/i18n/en.json` with the item labels, which are worded from the guidance doc. Added `src/data/loaders/items.loader.ts`. It checks every id against the model, label keys against `en.json`, the source URL against the guidance index and that the URL belongs to the named section. It also checks that no model item is missing. Unit tests cover the bundled catalog and six kinds of bad entry.
+
+**Design decision:** The plan items are in the same catalog with `group: "plan"` so that their labels and source links come from one validated place.
+
+**Checks run:** `npm test` (62 tests) and `npm run build` exit 0.
+
+**Kiro feature that helped:** The guidance index from task 4.1 made the source-URL check a one-line lookup.
+
+**Bugs caught by tests:** None.

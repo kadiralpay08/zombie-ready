@@ -1,0 +1,258 @@
+[
+  {
+    "id": "flashlights",
+    "group": "supply",
+    "kind": "count",
+    "labelKey": "item.flashlights.label",
+    "sourceUrl": "https://www.ready.gov/power-outages",
+    "guidanceSection": "Power outages"
+  },
+  {
+    "id": "water",
+    "group": "supply",
+    "kind": "count",
+    "labelKey": "item.water.label",
+    "sourceUrl": "https://www.ready.gov/kit",
+    "guidanceSection": "Kit"
+  },
+  {
+    "id": "daysOfFood",
+    "group": "supply",
+    "kind": "count",
+    "labelKey": "item.daysOfFood.label",
+    "sourceUrl": "https://www.ready.gov/kit",
+    "guidanceSection": "Kit"
+  },
+  {
+    "id": "blankets",
+    "group": "supply",
+    "kind": "count",
+    "labelKey": "item.blankets.label",
+    "sourceUrl": "https://www.ready.gov/kit",
+    "guidanceSection": "Kit"
+  },
+  {
+    "id": "radio",
+    "group": "supply",
+    "kind": "boolean",
+    "labelKey": "item.radio.label",
+    "sourceUrl": "https://www.ready.gov/kit",
+    "guidanceSection": "Kit"
+  },
+  {
+    "id": "extraBatteries",
+    "group": "supply",
+    "kind": "boolean",
+    "labelKey": "item.extraBatteries.label",
+    "sourceUrl": "https://www.ready.gov/kit",
+    "guidanceSection": "Kit"
+  },
+  {
+    "id": "powerBank",
+    "group": "supply",
+    "kind": "boolean",
+    "labelKey": "item.powerBank.label",
+    "sourceUrl": "https://www.ready.gov/power-outages",
+    "guidanceSection": "Power outages"
+  },
+  {
+    "id": "infantSupplies",
+    "group": "supply",
+    "kind": "boolean",
+    "labelKey": "item.infantSupplies.label",
+    "sourceUrl": "https://www.ready.gov/kit",
+    "guidanceSection": "Kit"
+  },
+  {
+    "id": "canOpener",
+    "group": "supply",
+    "kind": "boolean",
+    "labelKey": "item.canOpener.label",
+    "sourceUrl": "https://www.ready.gov/kit",
+    "guidanceSection": "Kit"
+  },
+  {
+    "id": "firstAidKit",
+    "group": "supply",
+    "kind": "boolean",
+    "labelKey": "item.firstAidKit.label",
+    "sourceUrl": "https://www.ready.gov/kit",
+    "guidanceSection": "Kit"
+  },
+  {
+    "id": "spareGlasses",
+    "group": "supply",
+    "kind": "boolean",
+    "labelKey": "item.spareGlasses.label",
+    "sourceUrl": "https://www.ready.gov/kit",
+    "guidanceSection": "Kit"
+  },
+  {
+    "id": "medicationPlanConfirmed",
+    "group": "supply",
+    "kind": "boolean",
+    "labelKey": "item.medicationPlanConfirmed.label",
+    "sourceUrl": "https://www.ready.gov/power-outages",
+    "guidanceSection": "Power outages"
+  },
+  {
+    "id": "devicePowerPlanConfirmed",
+    "group": "supply",
+    "kind": "boolean",
+    "labelKey": "item.devicePowerPlanConfirmed.label",
+    "sourceUrl": "https://www.ready.gov/power-outages",
+    "guidanceSection": "Power outages"
+  },
+  {
+    "id": "wrenchOrPliers",
+    "group": "supply",
+    "kind": "boolean",
+    "labelKey": "item.wrenchOrPliers.label",
+    "sourceUrl": "https://www.ready.gov/kit",
+    "guidanceSection": "Kit"
+  },
+  {
+    "id": "goBag",
+    "group": "supply",
+    "kind": "boolean",
+    "labelKey": "item.goBag.label",
+    "sourceUrl": "https://www.ready.gov/kit",
+    "guidanceSection": "Kit"
+  },
+  {
+    "id": "localMaps",
+    "group": "supply",
+    "kind": "boolean",
+    "labelKey": "item.localMaps.label",
+    "sourceUrl": "https://www.ready.gov/kit",
+    "guidanceSection": "Kit"
+  },
+  {
+    "id": "cash",
+    "group": "supply",
+    "kind": "boolean",
+    "labelKey": "item.cash.label",
+    "sourceUrl": "https://www.ready.gov/kit",
+    "guidanceSection": "Kit"
+  },
+  {
+    "id": "importantDocuments",
+    "group": "supply",
+    "kind": "boolean",
+    "labelKey": "item.importantDocuments.label",
+    "sourceUrl": "https://www.ready.gov/kit",
+    "guidanceSection": "Kit"
+  },
+  {
+    "id": "petFoodAndWater",
+    "group": "supply",
+    "kind": "boolean",
+    "labelKey": "item.petFoodAndWater.label",
+    "sourceUrl": "https://www.ready.gov/kit",
+    "guidanceSection": "Kit"
+  },
+  {
+    "id": "dustMasks",
+    "group": "supply",
+    "kind": "boolean",
+    "labelKey": "item.dustMasks.label",
+    "sourceUrl": "https://www.ready.gov/kit",
+    "guidanceSection": "Kit"
+  },
+  {
+    "id": "shelterInPlaceKit",
+    "group": "supply",
+    "kind": "boolean",
+    "labelKey": "item.shelterInPlaceKit.label",
+    "sourceUrl": "https://www.ready.gov/kit",
+    "guidanceSection": "Kit"
+  },
+  {
+    "id": "changeOfClothes",
+    "group": "supply",
+    "kind": "boolean",
+    "labelKey": "item.changeOfClothes.label",
+    "sourceUrl": "https://www.ready.gov/kit",
+    "guidanceSection": "Kit"
+  },
+  {
+    "id": "sanitationSupplies",
+    "group": "supply",
+    "kind": "boolean",
+    "labelKey": "item.sanitationSupplies.label",
+    "sourceUrl": "https://www.ready.gov/kit",
+    "guidanceSection": "Kit"
+  },
+  {
+    "id": "soapOrSanitizer",
+    "group": "supply",
+    "kind": "boolean",
+    "labelKey": "item.soapOrSanitizer.label",
+    "sourceUrl": "https://www.ready.gov/kit",
+    "guidanceSection": "Kit"
+  },
+  {
+    "id": "whistle",
+    "group": "supply",
+    "kind": "boolean",
+    "labelKey": "item.whistle.label",
+    "sourceUrl": "https://www.ready.gov/kit",
+    "guidanceSection": "Kit"
+  },
+  {
+    "id": "familyMeetingPlace",
+    "group": "plan",
+    "kind": "boolean",
+    "labelKey": "item.familyMeetingPlace.label",
+    "sourceUrl": "https://www.ready.gov/plan",
+    "guidanceSection": "Plan"
+  },
+  {
+    "id": "outOfAreaContact",
+    "group": "plan",
+    "kind": "boolean",
+    "labelKey": "item.outOfAreaContact.label",
+    "sourceUrl": "https://www.ready.gov/evacuation",
+    "guidanceSection": "Evacuation"
+  },
+  {
+    "id": "emergencyAlertsOn",
+    "group": "plan",
+    "kind": "boolean",
+    "labelKey": "item.emergencyAlertsOn.label",
+    "sourceUrl": "https://www.ready.gov/plan",
+    "guidanceSection": "Plan"
+  },
+  {
+    "id": "knowsShutoffs",
+    "group": "plan",
+    "kind": "boolean",
+    "labelKey": "item.knowsShutoffs.label",
+    "sourceUrl": "https://www.ready.gov/safety-skills",
+    "guidanceSection": "Safety skills"
+  },
+  {
+    "id": "carHalfFull",
+    "group": "plan",
+    "kind": "boolean",
+    "labelKey": "item.carHalfFull.label",
+    "sourceUrl": "https://www.ready.gov/evacuation",
+    "guidanceSection": "Evacuation"
+  },
+  {
+    "id": "petFriendlyDestination",
+    "group": "plan",
+    "kind": "boolean",
+    "labelKey": "item.petFriendlyDestination.label",
+    "sourceUrl": "https://www.ready.gov/evacuation",
+    "guidanceSection": "Evacuation"
+  },
+  {
+    "id": "coDetectorsEveryLevel",
+    "group": "plan",
+    "kind": "boolean",
+    "labelKey": "item.coDetectorsEveryLevel.label",
+    "sourceUrl": "https://www.ready.gov/power-outages",
+    "guidanceSection": "Power outages"
+  }
+]

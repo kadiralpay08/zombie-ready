@@ -74,7 +74,7 @@ The screen order is Household, Threat, Supplies & Plan, The Night, Result + Auto
   - [x] 4.2 Add the shared catalog validation helper
     - In `src/data/loaders/validate.ts`, add `CatalogValidationError(catalogName, entryId, reason)` and `assertCatalog`. A failure rejects the whole catalog and loads no partial data.
     - _Requirements: 8.16_
-  - [ ] 4.3 Build `items.json` and its loader
+  - [x] 4.3 Build `items.json` and its loader
     - Create one entry per supply item from `docs/official-guidance.md` and `docs/scenario-brief.md`, with id, label key, kind (count or boolean), source URL and guidance section. Create `src/i18n/en.json` with the item label keys (task 7.1 adds the rest).
     - Count items are flashlights, water, days of food and blankets. Every other item is yes/no, including the single item "pet food and extra water for your pet".
     - The loader checks for unique ids, that the label key exists in `en.json`, and that the source URL passes `isGuidanceUrl`.
