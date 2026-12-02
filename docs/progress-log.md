@@ -151,3 +151,13 @@
 **Kiro feature that helped:** The scenario brief's modifier table mapped directly to the JSON. Task 4.6 now checks the two stay in sync.
 
 **Bugs caught by tests:** None.
+
+## Task 4.6: Catalogs checked against the Scenario_Brief
+
+**What changed:** Added `tests/unit/data/scenario-brief.test.ts`. It parses both tables of `docs/scenario-brief.md` and compares them with the catalogs: one event per row in the same order, the hour and title, the applies-when condition (including which threats enable "Hiss in the kitchen" and "Bad air"), the requirement, the damage value or rule, every threat multiplier and fixed damage, and the flood evacuation line. Prose cells are mapped through fixed lookup tables, so an unrecognized wording in the brief also fails the test.
+
+**Checks run:** The test passed on the bundled catalogs, so I checked that it can fail. Changing the water damage from 35 to 30, the hurricane evacuation multiplier from 1.3 to 1.4, or removing "Bad air" from power outage each made it fail. All three files were restored from git afterwards. `npm test` (85 tests) and `npm run build` exit 0.
+
+**Kiro feature that helped:** The scenario brief is a steering source, so the test reads it directly instead of copying its numbers.
+
+**Bugs caught by tests:** The build's `tsc` check rejected an unsafe cast in the test helper; the helper now returns a plain comparison shape. My first run of the three probes ran in parallel on the same files, which made one result unreliable; re-running it alone confirmed the test works.

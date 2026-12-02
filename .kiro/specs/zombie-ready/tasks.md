@@ -66,7 +66,7 @@ The screen order is Household, Threat, Supplies & Plan, The Night, Result + Auto
     - fast-check, at least 100 cases: with 1 to 20 Survivors and any Pet count, Water_Need = Survivors × 1 gallon × 3 days and does not change when Pets are added. Any number of US/metric switches leaves the stored gallons value exactly equal.
     - _Requirements: 13.9, 2.4_
 
-- [ ] 4. Phase 1: Data catalogs, loaders and the guidance source check
+- [x] 4. Phase 1: Data catalogs, loaders and the guidance source check
   - [x] 4.1 Create the guidance index and the test that checks it
     - Create the hand-maintained `src/data/guidance-index.json` with one entry per `## Section (url)` heading of `docs/official-guidance.md` (design Resolved decision 3).
     - Add a Vitest test that re-derives the index from the markdown and diffs it against the file. Provide a helper `isGuidanceUrl(url)`.
@@ -90,7 +90,7 @@ The screen order is Household, Threat, Supplies & Plan, The Night, Result + Auto
     - Encode the 8 threats from the Threat modifiers table: multipliers, fixed damage overrides (wildfire Bad air = 25, winter storm The cold night = 25), event applicability (Hiss in the kitchen, Bad air), and the flood evacuation real-life addendum about not driving into flooded areas.
     - Write unit tests for valid and invalid entries.
     - _Requirements: 3.5, 4.10, 8.16_
-  - [ ] 4.6 Test the catalogs against the Scenario_Brief
+  - [x] 4.6 Test the catalogs against the Scenario_Brief
     - Add a Vitest test that parses the tables in `docs/scenario-brief.md` and compares every hour, applies-when condition, requirement, damage value and threat modifier against the JSON catalogs. It fails on any difference.
     - _Requirements: 8.3, 3.5_
 
