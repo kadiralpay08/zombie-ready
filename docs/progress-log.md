@@ -33,3 +33,14 @@
 **Kiro feature that helped:** The spec's task 1.1 listed every file and setting, including the Node 26 and `.gitignore` rules from the review.
 
 **Bugs caught by tests:** None. The test runners arrive in task 1.2. Not yet verified: whether Netlify's build image supports Node 26.
+## Task 1.2: Test tooling
+
+**What changed:** Installed `vitest` 5.1.2, `fast-check` 4.11.0 and `@playwright/test` 1.65.2, plus the Playwright Chromium browser. Added `vitest.config.ts` (unit and property folders, Node environment) and `playwright.config.ts` (Chromium only, starts the Vite dev server on port 5173). Added one smoke test in each of `tests/unit`, `tests/property` and `tests/e2e`. Added `tests/unit/gitignore.test.ts`, which fails if any `.gitignore` rule would hide `.kiro` or `docs` (including catch-alls such as `*` and `.*`) or if either folder is missing. It also checks its own matcher against known good and bad rules.
+
+**Extra dependency:** `@types/node` 26.6.11 (dev only). It is not in the allowed list in `tech.md`. It is needed because `npm run build` type-checks the tests with `tsc`, and the tests use `node:fs` and `node:path`. It adds types only and ships nothing to the app.
+
+**Checks run:** `npm test` (7 tests), `npm run test:e2e` (1 test) and `npm run build` all exit 0.
+
+**Kiro feature that helped:** The task list asked for a `.gitignore` guard test, which turns the hackathon's "keep `.kiro` in the repo" rule into an automatic check.
+
+**Bugs caught by tests:** The build's type check caught that the tests had no Node types (`import.meta.dirname` and untyped callbacks). Fixed by adding `@types/node`.

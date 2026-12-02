@@ -18,7 +18,7 @@ The screen order is Household, Threat, Supplies & Plan, The Night, Result + Auto
     - Add a `.gitignore` (for example `node_modules`, `dist`, `.cache`, `test-results`, `playwright-report`). The `.gitignore` must never contain a rule that ignores `.kiro/` or `docs/`, because the hackathon requires the `.kiro` folder in the repository.
     - Set `"erasableSyntaxOnly": true` in `tsconfig.json` so scripts that run directly on Node 26 stay type-strippable.
     - _Requirements: 13.1, 13.2, 13.17_
-  - [ ] 1.2 Configure Vitest, fast-check and Playwright
+  - [x] 1.2 Configure Vitest, fast-check and Playwright
     - Add `vitest`, `fast-check` and `@playwright/test` as dev dependencies. These are the allowed dependencies in `tech.md`.
     - Create `tests/unit`, `tests/property` and `tests/e2e`, a Vitest config that includes the first two, and a Playwright config that starts the dev server.
     - Add one passing smoke test in each folder so that all three commands exit 0.
