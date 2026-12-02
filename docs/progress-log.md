@@ -129,3 +129,15 @@
 **Kiro feature that helped:** The guidance index from task 4.1 made the source-URL check a one-line lookup.
 
 **Bugs caught by tests:** None.
+
+## Task 4.4: Event_Catalog and loader
+
+**What changed:** Added `src/data/events.json` with all 19 rows of `docs/scenario-brief.md`, including Dawn at hour 72. Each event holds its hour, an applies-when id, a requirement id, a declarative damage rule (flat, tiered, proportional water, evacuation items, or none for Dawn), a medical flag, two story variants, a real-life line and its guidance URL, and a fix. A fix has its text, guidance URL, tailored quantity and the actions that apply it. All text lives in `src/i18n/en.json` (139 strings). Added `src/data/loaders/events.loader.ts`. It validates ids, hours 0 to 72 in ascending order, tier order, every string key, story length 1 to 280, guidance URLs on both the real-life line and the fix, and every fix action. A medical fix must name a doctor, pharmacist or medical provider. Added `src/data/catalogs.ts` to load all three catalogs together.
+
+**Design decisions:** Dawn is in the catalog as an event that cannot fail, so it has no fix. "Medicine check" and "Device down" pass when the user confirms a plan with a provider (Requirement 6.6). Every real-life line and fix is worded from a statement in the guidance doc with that section's URL.
+
+**Checks run:** `npm test` (82 tests) and `npm run build` exit 0. The event tests also scan story lines for gore words.
+
+**Kiro feature that helped:** The layer-boundary test from task 1.3 caught `src/data/catalogs.ts` importing `src/i18n/en.json`, which `structure.md` forbids. The fix passes the strings in as a parameter instead, so the app stays inside the rule and the test was not loosened.
+
+**Bugs caught by tests:** The layer violation above.

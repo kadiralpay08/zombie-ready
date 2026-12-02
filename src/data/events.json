@@ -1,0 +1,655 @@
+[
+  {
+    "id": "the-warning",
+    "hour": 0,
+    "titleKey": "event.the-warning.title",
+    "appliesWhen": "always",
+    "requirement": "radioOrAlerts",
+    "damageRule": {
+      "kind": "flat",
+      "amount": 10
+    },
+    "medical": false,
+    "storyKeys": [
+      "event.the-warning.story.1",
+      "event.the-warning.story.2"
+    ],
+    "realLifeLineKey": "event.the-warning.realLife",
+    "realLifeSourceUrl": "https://www.ready.gov/kit",
+    "fix": {
+      "textKey": "event.the-warning.fix",
+      "sourceUrl": "https://www.ready.gov/kit",
+      "quantity": {
+        "kind": "none"
+      },
+      "actions": [
+        {
+          "set": "item",
+          "id": "radio"
+        }
+      ]
+    }
+  },
+  {
+    "id": "scattered",
+    "hour": 1,
+    "titleKey": "event.scattered.title",
+    "appliesWhen": "twoOrMorePeople",
+    "requirement": "meetingPlaceAndContact",
+    "damageRule": {
+      "kind": "flat",
+      "amount": 15
+    },
+    "medical": false,
+    "storyKeys": [
+      "event.scattered.story.1",
+      "event.scattered.story.2"
+    ],
+    "realLifeLineKey": "event.scattered.realLife",
+    "realLifeSourceUrl": "https://www.ready.gov/plan",
+    "fix": {
+      "textKey": "event.scattered.fix",
+      "sourceUrl": "https://www.ready.gov/plan",
+      "quantity": {
+        "kind": "none"
+      },
+      "actions": [
+        {
+          "set": "plan",
+          "id": "familyMeetingPlace"
+        },
+        {
+          "set": "plan",
+          "id": "outOfAreaContact"
+        }
+      ]
+    }
+  },
+  {
+    "id": "lights-out",
+    "hour": 3,
+    "titleKey": "event.lights-out.title",
+    "appliesWhen": "always",
+    "requirement": "flashlightsAndBatteries",
+    "damageRule": {
+      "kind": "tiered",
+      "tiers": [
+        {
+          "condition": "noFlashlights",
+          "amount": 10
+        },
+        {
+          "condition": "notEnoughFlashlightsOrNoBatteries",
+          "amount": 5
+        }
+      ]
+    },
+    "medical": false,
+    "storyKeys": [
+      "event.lights-out.story.1",
+      "event.lights-out.story.2"
+    ],
+    "realLifeLineKey": "event.lights-out.realLife",
+    "realLifeSourceUrl": "https://www.ready.gov/power-outages",
+    "fix": {
+      "textKey": "event.lights-out.fix",
+      "sourceUrl": "https://www.ready.gov/power-outages",
+      "quantity": {
+        "kind": "perSurvivor",
+        "id": "flashlights"
+      },
+      "actions": [
+        {
+          "set": "perSurvivor",
+          "id": "flashlights"
+        },
+        {
+          "set": "item",
+          "id": "extraBatteries"
+        }
+      ]
+    }
+  },
+  {
+    "id": "phone-at-4",
+    "hour": 6,
+    "titleKey": "event.phone-at-4.title",
+    "appliesWhen": "always",
+    "requirement": "powerBank",
+    "damageRule": {
+      "kind": "flat",
+      "amount": 10
+    },
+    "medical": false,
+    "storyKeys": [
+      "event.phone-at-4.story.1",
+      "event.phone-at-4.story.2"
+    ],
+    "realLifeLineKey": "event.phone-at-4.realLife",
+    "realLifeSourceUrl": "https://www.ready.gov/power-outages",
+    "fix": {
+      "textKey": "event.phone-at-4.fix",
+      "sourceUrl": "https://www.ready.gov/power-outages",
+      "quantity": {
+        "kind": "none"
+      },
+      "actions": [
+        {
+          "set": "item",
+          "id": "powerBank"
+        }
+      ]
+    }
+  },
+  {
+    "id": "the-hungry-baby",
+    "hour": 8,
+    "titleKey": "event.the-hungry-baby.title",
+    "appliesWhen": "infant",
+    "requirement": "infantSupplies",
+    "damageRule": {
+      "kind": "flat",
+      "amount": 20
+    },
+    "medical": false,
+    "storyKeys": [
+      "event.the-hungry-baby.story.1",
+      "event.the-hungry-baby.story.2"
+    ],
+    "realLifeLineKey": "event.the-hungry-baby.realLife",
+    "realLifeSourceUrl": "https://www.ready.gov/kit",
+    "fix": {
+      "textKey": "event.the-hungry-baby.fix",
+      "sourceUrl": "https://www.ready.gov/kit",
+      "quantity": {
+        "kind": "none"
+      },
+      "actions": [
+        {
+          "set": "item",
+          "id": "infantSupplies"
+        }
+      ]
+    }
+  },
+  {
+    "id": "dinner-in-the-dark",
+    "hour": 10,
+    "titleKey": "event.dinner-in-the-dark.title",
+    "appliesWhen": "always",
+    "requirement": "foodAndCanOpener",
+    "damageRule": {
+      "kind": "tiered",
+      "tiers": [
+        {
+          "condition": "lessThanThreeDaysOfFood",
+          "amount": 20
+        },
+        {
+          "condition": "noCanOpener",
+          "amount": 10
+        }
+      ]
+    },
+    "medical": false,
+    "storyKeys": [
+      "event.dinner-in-the-dark.story.1",
+      "event.dinner-in-the-dark.story.2"
+    ],
+    "realLifeLineKey": "event.dinner-in-the-dark.realLife",
+    "realLifeSourceUrl": "https://www.ready.gov/kit",
+    "fix": {
+      "textKey": "event.dinner-in-the-dark.fix",
+      "sourceUrl": "https://www.ready.gov/kit",
+      "quantity": {
+        "kind": "fixed",
+        "amount": 3,
+        "unitKey": "item.daysOfFood.unit"
+      },
+      "actions": [
+        {
+          "set": "atLeast",
+          "id": "daysOfFood",
+          "value": 3
+        },
+        {
+          "set": "item",
+          "id": "canOpener"
+        }
+      ]
+    }
+  },
+  {
+    "id": "the-taps-run-dry",
+    "hour": 14,
+    "titleKey": "event.the-taps-run-dry.title",
+    "appliesWhen": "always",
+    "requirement": "water",
+    "damageRule": {
+      "kind": "proportionalWater",
+      "maxAmount": 35
+    },
+    "medical": false,
+    "storyKeys": [
+      "event.the-taps-run-dry.story.1",
+      "event.the-taps-run-dry.story.2"
+    ],
+    "realLifeLineKey": "event.the-taps-run-dry.realLife",
+    "realLifeSourceUrl": "https://www.ready.gov/kit",
+    "fix": {
+      "textKey": "event.the-taps-run-dry.fix",
+      "sourceUrl": "https://www.ready.gov/kit",
+      "quantity": {
+        "kind": "water"
+      },
+      "actions": [
+        {
+          "set": "waterNeed"
+        }
+      ]
+    }
+  },
+  {
+    "id": "a-cut-while-barricading",
+    "hour": 18,
+    "titleKey": "event.a-cut-while-barricading.title",
+    "appliesWhen": "always",
+    "requirement": "firstAidKit",
+    "damageRule": {
+      "kind": "flat",
+      "amount": 10
+    },
+    "medical": false,
+    "storyKeys": [
+      "event.a-cut-while-barricading.story.1",
+      "event.a-cut-while-barricading.story.2"
+    ],
+    "realLifeLineKey": "event.a-cut-while-barricading.realLife",
+    "realLifeSourceUrl": "https://www.ready.gov/kit",
+    "fix": {
+      "textKey": "event.a-cut-while-barricading.fix",
+      "sourceUrl": "https://www.ready.gov/kit",
+      "quantity": {
+        "kind": "none"
+      },
+      "actions": [
+        {
+          "set": "item",
+          "id": "firstAidKit"
+        }
+      ]
+    }
+  },
+  {
+    "id": "lost-glasses",
+    "hour": 20,
+    "titleKey": "event.lost-glasses.title",
+    "appliesWhen": "glasses",
+    "requirement": "spareGlasses",
+    "damageRule": {
+      "kind": "flat",
+      "amount": 8
+    },
+    "medical": false,
+    "storyKeys": [
+      "event.lost-glasses.story.1",
+      "event.lost-glasses.story.2"
+    ],
+    "realLifeLineKey": "event.lost-glasses.realLife",
+    "realLifeSourceUrl": "https://www.ready.gov/kit",
+    "fix": {
+      "textKey": "event.lost-glasses.fix",
+      "sourceUrl": "https://www.ready.gov/kit",
+      "quantity": {
+        "kind": "none"
+      },
+      "actions": [
+        {
+          "set": "item",
+          "id": "spareGlasses"
+        }
+      ]
+    }
+  },
+  {
+    "id": "medicine-check",
+    "hour": 24,
+    "titleKey": "event.medicine-check.title",
+    "appliesWhen": "medication",
+    "requirement": "medicationPlan",
+    "damageRule": {
+      "kind": "flat",
+      "amount": 25
+    },
+    "medical": true,
+    "storyKeys": [
+      "event.medicine-check.story.1",
+      "event.medicine-check.story.2"
+    ],
+    "realLifeLineKey": "event.medicine-check.realLife",
+    "realLifeSourceUrl": "https://www.ready.gov/power-outages",
+    "fix": {
+      "textKey": "event.medicine-check.fix",
+      "sourceUrl": "https://www.ready.gov/power-outages",
+      "quantity": {
+        "kind": "none"
+      },
+      "actions": [
+        {
+          "set": "item",
+          "id": "medicationPlanConfirmed"
+        }
+      ]
+    }
+  },
+  {
+    "id": "device-down",
+    "hour": 24,
+    "titleKey": "event.device-down.title",
+    "appliesWhen": "device",
+    "requirement": "devicePlan",
+    "damageRule": {
+      "kind": "flat",
+      "amount": 30
+    },
+    "medical": true,
+    "storyKeys": [
+      "event.device-down.story.1",
+      "event.device-down.story.2"
+    ],
+    "realLifeLineKey": "event.device-down.realLife",
+    "realLifeSourceUrl": "https://www.ready.gov/power-outages",
+    "fix": {
+      "textKey": "event.device-down.fix",
+      "sourceUrl": "https://www.ready.gov/power-outages",
+      "quantity": {
+        "kind": "none"
+      },
+      "actions": [
+        {
+          "set": "item",
+          "id": "devicePowerPlanConfirmed"
+        }
+      ]
+    }
+  },
+  {
+    "id": "hiss-in-the-kitchen",
+    "hour": 30,
+    "titleKey": "event.hiss-in-the-kitchen.title",
+    "appliesWhen": "threatEnabled",
+    "requirement": "shutoffsAndWrench",
+    "damageRule": {
+      "kind": "flat",
+      "amount": 15
+    },
+    "medical": false,
+    "storyKeys": [
+      "event.hiss-in-the-kitchen.story.1",
+      "event.hiss-in-the-kitchen.story.2"
+    ],
+    "realLifeLineKey": "event.hiss-in-the-kitchen.realLife",
+    "realLifeSourceUrl": "https://www.ready.gov/safety-skills",
+    "fix": {
+      "textKey": "event.hiss-in-the-kitchen.fix",
+      "sourceUrl": "https://www.ready.gov/safety-skills",
+      "quantity": {
+        "kind": "none"
+      },
+      "actions": [
+        {
+          "set": "plan",
+          "id": "knowsShutoffs"
+        },
+        {
+          "set": "item",
+          "id": "wrenchOrPliers"
+        }
+      ]
+    }
+  },
+  {
+    "id": "evacuation-order",
+    "hour": 36,
+    "titleKey": "event.evacuation-order.title",
+    "appliesWhen": "always",
+    "requirement": "evacuationItems",
+    "damageRule": {
+      "kind": "evacuationItems",
+      "perItem": 5,
+      "cap": 25
+    },
+    "medical": false,
+    "storyKeys": [
+      "event.evacuation-order.story.1",
+      "event.evacuation-order.story.2"
+    ],
+    "realLifeLineKey": "event.evacuation-order.realLife",
+    "realLifeSourceUrl": "https://www.ready.gov/evacuation",
+    "fix": {
+      "textKey": "event.evacuation-order.fix",
+      "sourceUrl": "https://www.ready.gov/evacuation",
+      "quantity": {
+        "kind": "none"
+      },
+      "actions": [
+        {
+          "set": "item",
+          "id": "goBag"
+        },
+        {
+          "set": "item",
+          "id": "localMaps"
+        },
+        {
+          "set": "item",
+          "id": "cash"
+        },
+        {
+          "set": "item",
+          "id": "importantDocuments"
+        },
+        {
+          "set": "plan",
+          "id": "carHalfFull"
+        },
+        {
+          "set": "plan",
+          "id": "petFriendlyDestination",
+          "petsOnly": true
+        },
+        {
+          "set": "item",
+          "id": "petFoodAndWater",
+          "petsOnly": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "bad-air",
+    "hour": 44,
+    "titleKey": "event.bad-air.title",
+    "appliesWhen": "threatEnabled",
+    "requirement": "masksAndSheeting",
+    "damageRule": {
+      "kind": "flat",
+      "amount": 10
+    },
+    "medical": false,
+    "storyKeys": [
+      "event.bad-air.story.1",
+      "event.bad-air.story.2"
+    ],
+    "realLifeLineKey": "event.bad-air.realLife",
+    "realLifeSourceUrl": "https://www.ready.gov/kit",
+    "fix": {
+      "textKey": "event.bad-air.fix",
+      "sourceUrl": "https://www.ready.gov/kit",
+      "quantity": {
+        "kind": "none"
+      },
+      "actions": [
+        {
+          "set": "item",
+          "id": "dustMasks"
+        },
+        {
+          "set": "item",
+          "id": "shelterInPlaceKit"
+        }
+      ]
+    }
+  },
+  {
+    "id": "the-cold-night",
+    "hour": 50,
+    "titleKey": "event.the-cold-night.title",
+    "appliesWhen": "always",
+    "requirement": "blanketsAndClothes",
+    "damageRule": {
+      "kind": "flat",
+      "amount": 10
+    },
+    "medical": false,
+    "storyKeys": [
+      "event.the-cold-night.story.1",
+      "event.the-cold-night.story.2"
+    ],
+    "realLifeLineKey": "event.the-cold-night.realLife",
+    "realLifeSourceUrl": "https://www.ready.gov/kit",
+    "fix": {
+      "textKey": "event.the-cold-night.fix",
+      "sourceUrl": "https://www.ready.gov/kit",
+      "quantity": {
+        "kind": "perSurvivor",
+        "id": "blankets"
+      },
+      "actions": [
+        {
+          "set": "perSurvivor",
+          "id": "blankets"
+        },
+        {
+          "set": "item",
+          "id": "changeOfClothes"
+        }
+      ]
+    }
+  },
+  {
+    "id": "staying-clean",
+    "hour": 56,
+    "titleKey": "event.staying-clean.title",
+    "appliesWhen": "always",
+    "requirement": "sanitation",
+    "damageRule": {
+      "kind": "flat",
+      "amount": 8
+    },
+    "medical": false,
+    "storyKeys": [
+      "event.staying-clean.story.1",
+      "event.staying-clean.story.2"
+    ],
+    "realLifeLineKey": "event.staying-clean.realLife",
+    "realLifeSourceUrl": "https://www.ready.gov/kit",
+    "fix": {
+      "textKey": "event.staying-clean.fix",
+      "sourceUrl": "https://www.ready.gov/kit",
+      "quantity": {
+        "kind": "none"
+      },
+      "actions": [
+        {
+          "set": "item",
+          "id": "sanitationSupplies"
+        },
+        {
+          "set": "item",
+          "id": "soapOrSanitizer"
+        }
+      ]
+    }
+  },
+  {
+    "id": "the-generator-in-the-garage",
+    "hour": 62,
+    "titleKey": "event.the-generator-in-the-garage.title",
+    "appliesWhen": "always",
+    "requirement": "coDetectors",
+    "damageRule": {
+      "kind": "flat",
+      "amount": 15
+    },
+    "medical": false,
+    "storyKeys": [
+      "event.the-generator-in-the-garage.story.1",
+      "event.the-generator-in-the-garage.story.2"
+    ],
+    "realLifeLineKey": "event.the-generator-in-the-garage.realLife",
+    "realLifeSourceUrl": "https://www.ready.gov/power-outages",
+    "fix": {
+      "textKey": "event.the-generator-in-the-garage.fix",
+      "sourceUrl": "https://www.ready.gov/power-outages",
+      "quantity": {
+        "kind": "none"
+      },
+      "actions": [
+        {
+          "set": "plan",
+          "id": "coDetectorsEveryLevel"
+        }
+      ]
+    }
+  },
+  {
+    "id": "signal-the-rescuers",
+    "hour": 68,
+    "titleKey": "event.signal-the-rescuers.title",
+    "appliesWhen": "always",
+    "requirement": "whistle",
+    "damageRule": {
+      "kind": "flat",
+      "amount": 5
+    },
+    "medical": false,
+    "storyKeys": [
+      "event.signal-the-rescuers.story.1",
+      "event.signal-the-rescuers.story.2"
+    ],
+    "realLifeLineKey": "event.signal-the-rescuers.realLife",
+    "realLifeSourceUrl": "https://www.ready.gov/kit",
+    "fix": {
+      "textKey": "event.signal-the-rescuers.fix",
+      "sourceUrl": "https://www.ready.gov/kit",
+      "quantity": {
+        "kind": "none"
+      },
+      "actions": [
+        {
+          "set": "item",
+          "id": "whistle"
+        }
+      ]
+    }
+  },
+  {
+    "id": "dawn",
+    "hour": 72,
+    "titleKey": "event.dawn.title",
+    "appliesWhen": "always",
+    "requirement": "none",
+    "damageRule": {
+      "kind": "none"
+    },
+    "medical": false,
+    "storyKeys": [
+      "event.dawn.story.1",
+      "event.dawn.story.2"
+    ],
+    "realLifeLineKey": "event.dawn.realLife",
+    "realLifeSourceUrl": "https://www.ready.gov/plan",
+    "fix": null
+  }
+]

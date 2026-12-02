@@ -80,7 +80,7 @@ The screen order is Household, Threat, Supplies & Plan, The Night, Result + Auto
     - The loader checks for unique ids, that the label key exists in `en.json`, and that the source URL passes `isGuidanceUrl`.
     - Write unit tests: a valid catalog loads, and each kind of invalid entry fails with an error naming the catalog and entry.
     - _Requirements: 2.1, 2.2, 2.6, 2.7, 8.16_
-  - [ ] 4.4 Build `events.json` and its loader
+  - [x] 4.4 Build `events.json` and its loader
     - Encode all 19 events exactly as in `docs/scenario-brief.md`: hour, applies-when id, requirement id, declarative damage rule (flat, tiered, proportionalWater, evacuationItems), story variants (cartoon-spooky, 1 to 280 characters, no gore), real-life line key, real-life source URL, and fix with text key, source URL and quantity kind. Add the keys to `en.json`.
     - The loader checks for hour 0 to 72, a source URL that passes `isGuidanceUrl` on both the real-life line and the fix, and that referenced predicate ids exist.
     - Medication and medical-device events carry the "talk to a doctor, pharmacist or medical provider" statement.
