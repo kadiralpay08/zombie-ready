@@ -46,23 +46,23 @@ The screen order is Household, Threat, Supplies & Plan, The Night, Result + Auto
     - If this scan fails twice on CSS that is actually fine (for example a `0` value or a `1px` hairline), loosen the test instead of bending the app around it, and note it in `docs/progress-log.md`.
     - _Requirements: 12.3_
 
-- [ ] 3. Phase 1: Pure model layer
-  - [ ] 3.1 Implement Household types, labels and flag coupling
+- [x] 3. Phase 1: Pure model layer
+  - [x] 3.1 Implement Household types, labels and flag coupling
     - In `src/model/household.ts`, define `Survivor`, `Pet`, `Household`, the Survivor_Type and Pet type unions and the four Survivor_Flags.
     - Add helpers to add, edit and remove one entry without changing the others, to generate unique per-type labels for unnamed Survivors ("child 1", "child 2"), and to set or clear one flag without touching the others.
     - Add the coupling rule: setting "medication needs refrigeration" also sets "takes medication", and clearing "takes medication" while refrigeration is set is refused with a reason.
     - Write Vitest unit tests for each helper.
     - _Requirements: 1.1, 1.3, 1.4, 1.5, 1.6, 1.8_
-  - [ ] 3.2 Implement Inventory, Plan, Threat and unit conversion
+  - [x] 3.2 Implement Inventory, Plan, Threat and unit conversion
     - In `src/model`, define `Inventory`, `Plan` (the 7 boolean fields), `ThreatId` (8 values) and `units.ts`.
     - `units.ts` holds `GALLONS_PER_LITER = 3.785411784`, `toDisplayWater` (rounds to the nearest 0.1, display only), `fromDisplayWater`, and `waterNeed(survivorCount)` = survivors × 1 × 3 with no Pet term.
     - Write unit tests for conversion and the Water_Need formula.
     - _Requirements: 2.3, 2.4, 3.1, 8.8_
-  - [ ] 3.3 Implement input validation helpers
+  - [x] 3.3 Implement input validation helpers
     - Add pure validators for counts (whole number 0 to 9999), names (trimmed, 1 to 50 characters, empty becomes no name) and the required Survivor_Type or Pet type.
     - Each validator returns the retained last valid value and an error key for the UI. Write unit tests for the boundary cases.
     - _Requirements: 1.2, 1.9, 2.5_
-  - [ ] 3.4 Write the Water_Need and unit-switch property test
+  - [x] 3.4 Write the Water_Need and unit-switch property test
     - fast-check, at least 100 cases: with 1 to 20 Survivors and any Pet count, Water_Need = Survivors × 1 gallon × 3 days and does not change when Pets are added. Any number of US/metric switches leaves the stored gallons value exactly equal.
     - _Requirements: 13.9, 2.4_
 

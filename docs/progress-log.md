@@ -82,3 +82,18 @@
 **Kiro feature that helped:** The task's note on loosening source scans (for `0` and `1px`) was built into the allow-list from the start.
 
 **Bugs caught by tests:** The build's `tsc` check (`noUncheckedIndexedAccess`) caught a possibly undefined array index in the layer test.
+
+## Tasks 3.1 to 3.4: Pure model layer
+
+**What changed:** Added `src/model/household.ts` (survivor and pet types, add/edit/remove helpers that touch one entry, deterministic ids, per-type labels for unnamed survivors such as "child 1", one-flag updates, and the refrigeration rule), `threat.ts` (the 8 threats), `plan.ts` (the 7 plan items), `inventory.ts` (4 counts and 21 yes/no items, water stored in gallons at full precision), `units.ts` (liters per gallon, Water_Need = survivors × 1 gallon × 3 days with no pet term, display rounding to 0.1 and round-up for needed amounts) and `validation.ts` (counts 0 to 9999, names trimmed to 1 to 50 characters, required types). Unit tests cover each helper, and `tests/property/water.test.ts` covers Water_Need, display drift across unit switches and the 0.01-gallon round trip.
+
+**Design decisions not spelled out in the spec:**
+- The plan stores two text notes, the meeting place and the out-of-area contact, next to the yes/no items. The Field_Manual and Wallet_Cards must show the actual place and contact (Requirement 7.1, 7.4), which a yes/no value cannot hold. The notes also travel in the share link.
+- The medication and medical-device fixes may only record that the user confirmed a plan with a doctor, pharmacist or medical provider (Requirement 6.6). They are modelled as two yes/no confirmation items, `medicationPlanConfirmed` and `devicePowerPlanConfirmed`. This keeps "apply every fix, reach Dawn" true.
+- The design's constant `GALLONS_PER_LITER = 3.785411784` was misnamed: that value is liters per gallon. The code calls it `LITERS_PER_GALLON`.
+
+**Checks run:** `npm test` (45 tests) and `npm run build` exit 0.
+
+**Kiro feature that helped:** The design's data models gave the type shapes, and the task list's property for unit switching pointed at the drift check.
+
+**Bugs caught by tests:** None in app code. While writing tests I found my first unit-switch property was circular (it compared a value with itself) and replaced it with a real no-drift check.
