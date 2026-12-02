@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run related Vitest tests on save",
+      "trigger": "PostFileSave",
+      "description": "When a file in src/model, src/sim, src/data or src/services is saved, run the related Vitest unit and property tests and fix failures.",
+      "matcher": "src[\\\\/](model|sim|data|services)[\\\\/]",
+      "action": {
+        "type": "agent",
+        "prompt": "A file in src/model, src/sim, src/data or src/services was just saved. Find the Vitest unit and property tests related to that file (same-name *.test.ts / *.property.test.ts files, tests in a neighboring tests folder, or tests that import the saved module). Run only those with a single non-watch run, e.g. `npx vitest --run <test files>` (or `npx vitest related --run <saved file>`). If any fail, diagnose the cause and fix it, preferring to fix the source code over weakening or changing the tests unless the test itself is wrong. Re-run until they pass, then report briefly. If no related tests exist, say so and stop."
+      }
+    }
+  ]
+}

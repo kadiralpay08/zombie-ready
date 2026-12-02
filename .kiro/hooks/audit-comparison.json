@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Compare IDE and CLI guidance audits",
+      "trigger": "PostFileCreate",
+      "description": "When an audit report is created in docs/audits/, compare same-day IDE and CLI reports in docs/progress-log.md.",
+      "matcher": "docs[\\\\/]audits[\\\\/][^\\\\/]+\\.md$",
+      "action": {
+        "type": "agent",
+        "prompt": "A file was just created in docs/audits/. Check whether the folder now holds both an IDE report and a CLI report from the same day.\n\n1. List docs/audits/. Report files are named YYYY-MM-DD-HHmm-ide.md or YYYY-MM-DD-HHmm-cli.md (a numeric suffix such as -2 may follow). Take the date from the file that was just created. Find the reports with that date whose names end in \"-ide\" and \"-cli\" (with optional suffix).\n2. If the day does not have at least one IDE report and one CLI report, do nothing and stop. Do not write anything.\n3. If it does, use the latest IDE report and the latest CLI report of that day. Open docs/progress-log.md (create it with a \"# Progress log\" heading if it does not exist). If it already has an entry titled \"Guidance audit comparison, YYYY-MM-DD\" for the same two report file names, stop. Do not add a duplicate.\n4. Otherwise append (never edit or remove existing content) an entry titled \"Guidance audit comparison, YYYY-MM-DD\" that names the two report files and covers:\n   - What each report found: the counts of MISMATCH, UNSUPPORTED and MISSING-REFERRAL findings and the number of statements checked.\n   - Mismatches only one of them caught: list each by file and text, and say which report caught it. Say \"None\" if both reports found the same set.\n   - How long each took, from the start and end times in each report.\n   - How thorough each report was: files checked, statements checked, and the \"Could not check\" items, and which report covered more.\n5. Use only facts stated in the two reports. Do not re-run the audit, do not edit the reports and do not touch any other file."
+      }
+    }
+  ]
+}
