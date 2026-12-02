@@ -42,7 +42,7 @@ function listTs(dir: string): string[] {
 }
 
 function layerOf(file: string): Layer | undefined {
-  const first = relative(SRC, file).split(sep)[0];
+  const first = relative(SRC, file).split(sep)[0] ?? "";
   return first in ALLOWED ? (first as Layer) : undefined;
 }
 

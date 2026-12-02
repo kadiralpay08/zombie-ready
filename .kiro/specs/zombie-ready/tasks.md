@@ -31,17 +31,17 @@ The screen order is Household, Threat, Supplies & Plan, The Night, Result + Auto
     - Decision (design Resolved decision 2): `persistence.ts` and `export-import.ts` go in `src/services`. They use `localStorage`, `Blob` and `File`, which are not DOM types.
     - _Requirements: 13.3_
 
-- [ ] 2. Phase 1: Design tokens and bundled fonts
-  - [ ] 2.1 Define the Design_Tokens
+- [x] 2. Phase 1: Design tokens and bundled fonts
+  - [x] 2.1 Define the Design_Tokens
     - Create `src/ui/tokens.css` with one palette, one type scale, spacing and border styles as CSS custom properties.
     - Use the approved palette from design Resolved decision 4: ink `#1F2A21` on paper `#F3ECD8`, link `#0F4C81`, fail `#A4231C`, zombie-green `#2D6A3E`. Change a hex value only if each text/background pair is re-checked to at least 4.5:1 (normal text) with the same contrast calculation.
     - _Requirements: 12.3, 11.4_
-  - [ ] 2.2 Bundle fonts from the App's own origin
+  - [x] 2.2 Bundle fonts from the App's own origin
     - Self-host Special Elite (Apache-2.0) for headings and Atkinson Hyperlegible (OFL-1.1) for body text as files under `public/` or `src/ui/fonts`, with `@font-face` rules that use only local URLs (design Resolved decision 5).
     - Record each font's name and license for the README task.
     - Add a unit test that fails if any CSS or HTML references a Google Fonts or CDN host.
     - _Requirements: 12.9, 19.4_
-  - [ ] 2.3 Add a token-usage check
+  - [x] 2.3 Add a token-usage check
     - Add a Vitest test that scans the CSS under `src/ui` and fails on a hard-coded color, font size or spacing value outside `tokens.css`.
     - If this scan fails twice on CSS that is actually fine (for example a `0` value or a `1px` hairline), loosen the test instead of bending the app around it, and note it in `docs/progress-log.md`.
     - _Requirements: 12.3_

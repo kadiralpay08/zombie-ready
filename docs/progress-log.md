@@ -53,3 +53,32 @@
 **Kiro feature that helped:** The `structure.md` steering file gave the exact dependency rules, which became the test's allow-list.
 
 **Bugs caught by tests:** None in app code. The probe confirmed the test catches both kinds of violation.
+## Task 2.1: Design tokens
+
+**What changed:** Added `src/ui/styles/tokens.css` with the approved palette (ink `#1f2a21` on paper `#f3ecd8`, link `#0f4c81`, fail `#a4231c`, pass/zombie-green `#2d6a3e`), plus a paper shade, muted ink, tape, focus and print black/white. Also added one type scale (0.875rem to 2.441rem, ratio 1.25), spacing, border and focus-ring tokens. Added `base.css` (body, headings, links, focus ring, reduced-motion override) and `index.css`, imported from `src/ui/app.ts`.
+
+**Checks run:** Computed WCAG contrast for every text pair: ink 12.61:1, muted 6.87:1, link 7.51:1, fail 6.28:1, pass 5.49:1 on paper and 4.74:1 on the shaded panel. All clear 4.5:1. The values are recorded in the file header. `npm test` and `npm run build` exit 0.
+
+**Kiro feature that helped:** The design's resolved decision 4 gave the palette and the rule to re-check contrast before changing a hex value.
+
+**Bugs caught by tests:** None.
+
+## Task 2.2: Self-hosted fonts
+
+**What changed:** Downloaded the Latin WOFF2 files of Special Elite (400) and Atkinson Hyperlegible (400, 400 italic, 700) once into `public/fonts/`, with their license texts (`SpecialElite-LICENSE.txt`, Apache 2.0; `AtkinsonHyperlegible-OFL.txt`, SIL OFL 1.1). Added `src/ui/styles/fonts.css` with `@font-face` rules that use only `/fonts/...` paths. Added `tests/unit/fonts.test.ts`: it fails if any HTML, CSS or source file names a font CDN host, if a `@font-face` source is not a same-origin `/fonts/*.woff2` file that exists, or if a license file is missing. Added the shared `tests/unit/helpers/source-files.ts`.
+
+**Checks run:** All four files start with the `wOF2` signature. `npm test`, `npm run build` and the e2e smoke test pass, and Vite copies the fonts into `dist/fonts/`.
+
+**Kiro feature that helped:** Requirement 12.9 and the steering rule "no Google Fonts or CDNs" turned into a scan test. The files were fetched from a CDN once at development time only; the app never requests one.
+
+**Bugs caught by tests:** None.
+
+## Task 2.3: Token-usage check
+
+**What changed:** Added `tests/unit/tokens.test.ts`. It checks that `tokens.css` is the only token file and that no other stylesheet under `src/ui` hard-codes a color (hex, `rgb()`, `hsl()` and similar) or a unit length in `font-size`, `margin`, `padding` or `gap`. Allowed literals: `0`, `auto`, keywords, unitless line heights, custom-property definitions and `1px` hairlines. It includes self-checks that the scanner flags literals and accepts tokens. Also fixed a strict-index error in `tests/unit/layers.test.ts` that the build's type check reported.
+
+**Checks run:** `npm test` (16 tests) and `npm run build` exit 0.
+
+**Kiro feature that helped:** The task's note on loosening source scans (for `0` and `1px`) was built into the allow-list from the start.
+
+**Bugs caught by tests:** The build's `tsc` check (`noUncheckedIndexedAccess`) caught a possibly undefined array index in the layer test.

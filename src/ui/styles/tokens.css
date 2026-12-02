@@ -1,0 +1,60 @@
+/*
+ * Design tokens: the single palette, type scale, spacing and border styles.
+ * Every other stylesheet uses these custom properties only.
+ *
+ * Contrast (WCAG 2.1, checked with the relative-luminance formula):
+ *   ink on paper 12.61:1, muted on paper 6.87:1, link on paper 7.51:1,
+ *   fail on paper 6.28:1, pass on paper 5.49:1, pass on paper-shade 4.74:1,
+ *   paper on ink 12.61:1. Tape on paper 4.33:1 (non-text, needs 3:1).
+ * Change a hex value only after re-running the same check (task 10.1 test).
+ */
+:root {
+  /* Palette */
+  --color-paper: #f3ecd8;
+  --color-paper-shade: #e6dcc0;
+  --color-ink: #1f2a21;
+  --color-ink-muted: #4a5248;
+  --color-link: #0f4c81;
+  --color-fail: #a4231c;
+  --color-pass: #2d6a3e;
+  --color-tape: #6b6f6a;
+  --color-tape-highlight: #8a8e88;
+  --color-focus: #0f4c81;
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  /* Type */
+  --font-display: "Special Elite", "Courier New", monospace;
+  --font-body: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-md: 1.25rem;
+  --font-size-lg: 1.5625rem;
+  --font-size-xl: 1.953rem;
+  --font-size-xxl: 2.441rem;
+  --line-height-body: 1.5;
+  --line-height-tight: 1.2;
+  --font-weight-regular: 400;
+  --font-weight-bold: 700;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --content-max-width: 48rem;
+
+  /* Borders */
+  --border-width-thin: 1px;
+  --border-width-thick: 3px;
+  --border-radius-sm: 2px;
+  --border-radius-md: 6px;
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 2px;
+
+  /* Motion (disabled under prefers-reduced-motion in base.css) */
+  --motion-duration: 300ms;
+}

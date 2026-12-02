@@ -1,0 +1,36 @@
+/*
+ * Self-hosted fonts, served from the App's own origin. No font CDN is used.
+ * Special Elite: Apache License 2.0 (public/fonts/SpecialElite-LICENSE.txt).
+ * Atkinson Hyperlegible: SIL Open Font License 1.1 (public/fonts/AtkinsonHyperlegible-OFL.txt).
+ */
+@font-face {
+  font-family: "Special Elite";
+  src: url("/fonts/special-elite-latin-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("/fonts/atkinson-hyperlegible-latin-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("/fonts/atkinson-hyperlegible-latin-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("/fonts/atkinson-hyperlegible-latin-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
