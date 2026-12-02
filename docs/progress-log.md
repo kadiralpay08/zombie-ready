@@ -23,3 +23,13 @@
 - **MCP:** Not used.
 
 **Bugs caught by tests:** None. There is no code or test suite yet.
+
+## Task 1.1: Project scaffold
+
+**What changed:** Added `package.json` with the `dev`, `test`, `test:e2e` and `build` scripts, `tsconfig.json` (strict, `erasableSyntaxOnly`), `vite.config.ts`, `index.html`, a placeholder `src/ui/app.ts`, `netlify.toml` (publish `dist`, `NODE_VERSION = "26"`) and `.gitignore`. The `.gitignore` does not ignore `.kiro/` or `docs/`. Installed `vite` 8.4.1 and `typescript` 7.0.2 as dev dependencies.
+
+**Checks run:** `npm run build` exits 0 and writes `dist/index.html`. A deliberate type error makes `npm run build` exit 1 with no `dist/` folder, so `tsc --noEmit` gates the build as Requirement 13.2 asks. The probe file was removed.
+
+**Kiro feature that helped:** The spec's task 1.1 listed every file and setting, including the Node 26 and `.gitignore` rules from the review.
+
+**Bugs caught by tests:** None. The test runners arrive in task 1.2. Not yet verified: whether Netlify's build image supports Node 26.

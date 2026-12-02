@@ -1,0 +1,19 @@
+# Dependencies and build output
+node_modules/
+dist/
+
+# Download cache for one-time data prep scripts
+.cache/
+
+# Test output
+test-results/
+playwright-report/
+blob-report/
+coverage/
+
+# Local environment
+.env
+.env.*
+*.log
+
+# Never ignore .kiro/ or docs/: the hackathon requires .kiro in the repository.

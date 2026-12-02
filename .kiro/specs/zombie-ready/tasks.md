@@ -11,7 +11,7 @@ The screen order is Household, Threat, Supplies & Plan, The Night, Result + Auto
 ### Phase 1: Core simulation, supplies, autopsy, replay and field manual
 
 - [ ] 1. Phase 1: Project scaffold
-  - [-] 1.1 Create the Vite + vanilla TypeScript project with strict mode and the npm scripts
+  - [x] 1.1 Create the Vite + vanilla TypeScript project with strict mode and the npm scripts
     - Create `package.json`, `tsconfig.json` (`"strict": true`), `vite.config.ts`, `index.html` and `src/ui/app.ts` that renders a placeholder start screen.
     - Add scripts `dev`, `test`, `test:e2e` and `build`. `build` runs `tsc --noEmit` before `vite build`, so a type error exits non-zero and writes no output.
     - Add `netlify.toml` (build command `npm run build`, publish `dist`, and `NODE_VERSION = "26"` under `[build.environment]`, matching the development machine). The Netlify build image must support Node 26. If it does not, report it in `docs/blockers.md`.
