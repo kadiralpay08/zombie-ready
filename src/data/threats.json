@@ -1,0 +1,125 @@
+[
+  {
+    "id": "hurricane",
+    "labelKey": "threat.hurricane.label",
+    "modifiers": [
+      {
+        "eventId": "evacuation-order",
+        "multiplier": 1.3
+      },
+      {
+        "eventId": "the-generator-in-the-garage",
+        "multiplier": 1.5
+      }
+    ],
+    "enablesEventIds": [
+      "hiss-in-the-kitchen"
+    ],
+    "extraRealLifeLineKeys": {}
+  },
+  {
+    "id": "tornado",
+    "labelKey": "threat.tornado.label",
+    "modifiers": [
+      {
+        "eventId": "the-warning",
+        "multiplier": 2
+      }
+    ],
+    "enablesEventIds": [
+      "hiss-in-the-kitchen"
+    ],
+    "extraRealLifeLineKeys": {}
+  },
+  {
+    "id": "flood",
+    "labelKey": "threat.flood.label",
+    "modifiers": [
+      {
+        "eventId": "evacuation-order",
+        "multiplier": 1.3
+      }
+    ],
+    "enablesEventIds": [
+      "hiss-in-the-kitchen"
+    ],
+    "extraRealLifeLineKeys": {
+      "evacuation-order": "threat.flood.evacuation-order.realLife"
+    }
+  },
+  {
+    "id": "wildfire",
+    "labelKey": "threat.wildfire.label",
+    "modifiers": [
+      {
+        "eventId": "bad-air",
+        "fixedDamage": 25
+      },
+      {
+        "eventId": "evacuation-order",
+        "multiplier": 1.3
+      }
+    ],
+    "enablesEventIds": [
+      "bad-air"
+    ],
+    "extraRealLifeLineKeys": {}
+  },
+  {
+    "id": "earthquake",
+    "labelKey": "threat.earthquake.label",
+    "modifiers": [
+      {
+        "eventId": "a-cut-while-barricading",
+        "multiplier": 1.5
+      },
+      {
+        "eventId": "hiss-in-the-kitchen",
+        "multiplier": 1.5
+      }
+    ],
+    "enablesEventIds": [
+      "hiss-in-the-kitchen",
+      "bad-air"
+    ],
+    "extraRealLifeLineKeys": {}
+  },
+  {
+    "id": "winterStorm",
+    "labelKey": "threat.winterStorm.label",
+    "modifiers": [
+      {
+        "eventId": "the-cold-night",
+        "fixedDamage": 25
+      },
+      {
+        "eventId": "the-generator-in-the-garage",
+        "multiplier": 1.5
+      }
+    ],
+    "enablesEventIds": [],
+    "extraRealLifeLineKeys": {}
+  },
+  {
+    "id": "heatWave",
+    "labelKey": "threat.heatWave.label",
+    "modifiers": [
+      {
+        "eventId": "the-taps-run-dry",
+        "multiplier": 1.5
+      }
+    ],
+    "enablesEventIds": [],
+    "extraRealLifeLineKeys": {}
+  },
+  {
+    "id": "powerOutage",
+    "labelKey": "threat.powerOutage.label",
+    "modifiers": [],
+    "enablesEventIds": [
+      "hiss-in-the-kitchen",
+      "bad-air"
+    ],
+    "extraRealLifeLineKeys": {}
+  }
+]

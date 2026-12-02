@@ -86,7 +86,7 @@ The screen order is Household, Threat, Supplies & Plan, The Night, Result + Auto
     - Medication and medical-device events carry the "talk to a doctor, pharmacist or medical provider" statement.
     - Write unit tests for the valid and invalid cases.
     - _Requirements: 8.1, 8.2, 8.3, 8.16, 8.18, 4.9, 4.11, 10.1, 10.2, 10.5_
-  - [ ] 4.5 Build `threats.json` and its loader
+  - [x] 4.5 Build `threats.json` and its loader
     - Encode the 8 threats from the Threat modifiers table: multipliers, fixed damage overrides (wildfire Bad air = 25, winter storm The cold night = 25), event applicability (Hiss in the kitchen, Bad air), and the flood evacuation real-life addendum about not driving into flooded areas.
     - Write unit tests for valid and invalid entries.
     - _Requirements: 3.5, 4.10, 8.16_

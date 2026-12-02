@@ -141,3 +141,13 @@
 **Kiro feature that helped:** The layer-boundary test from task 1.3 caught `src/data/catalogs.ts` importing `src/i18n/en.json`, which `structure.md` forbids. The fix passes the strings in as a parameter instead, so the app stays inside the rule and the test was not loosened.
 
 **Bugs caught by tests:** The layer violation above.
+
+## Task 4.5: Threat_Catalog and loader
+
+**What changed:** Added `src/data/threats.json` with the 8 threats from the brief's Threat modifiers table. It holds the multipliers, the two fixed damage overrides (wildfire Bad air = 25, winter storm The cold night = 25), which threats turn on "Hiss in the kitchen" and "Bad air", and the flood addendum on the evacuation card ("don't drive into flooded areas"). Added `src/data/loaders/threats.loader.ts`. It checks that every modifier names a known event and has exactly one of a multiplier or a fixed damage, that only threat-enabled events can be enabled, that addendum keys exist, and that all 8 threats are present.
+
+**Checks run:** `npm test` (82 tests) and `npm run build` exit 0.
+
+**Kiro feature that helped:** The scenario brief's modifier table mapped directly to the JSON. Task 4.6 now checks the two stay in sync.
+
+**Bugs caught by tests:** None.
