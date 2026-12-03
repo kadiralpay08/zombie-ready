@@ -27,9 +27,10 @@ describe("string accessor", () => {
 const TEXT_PROP = /\.(?:textContent|innerText|placeholder|title|alt|ariaLabel|label)\s*=\s*(["'`])(?=[^"'`]*[A-Za-z])[^"'`]*\1/g;
 const TEXT_ATTR = /setAttribute\(\s*["'](?:aria-label|aria-description|title|alt|placeholder)["']\s*,\s*(["'`])(?=[^"'`]*[A-Za-z])[^"'`]*\1/g;
 const MARKUP_TEXT = />\s*[A-Za-z][A-Za-z ,.!?'-]{1,}\s*</g;
+const TEXT_KEY = /(?:\btext|"aria-label"|"aria-description"|\btitle|\balt|\bplaceholder)\s*:\s*(["'`])(?=[^"'`]*[A-Za-z])[^"'`]*\1/g;
 
 export function hardCodedCopy(code: string): string[] {
-  return [...code.matchAll(TEXT_PROP), ...code.matchAll(TEXT_ATTR), ...code.matchAll(MARKUP_TEXT)].map((m) => m[0]);
+  return [...code.matchAll(TEXT_PROP), ...code.matchAll(TEXT_ATTR), ...code.matchAll(MARKUP_TEXT), ...code.matchAll(TEXT_KEY)].map((m) => m[0]);
 }
 
 describe("no hard-coded copy in src/ui", () => {
@@ -37,7 +38,9 @@ describe("no hard-coded copy in src/ui", () => {
     expect(hardCodedCopy('el.textContent = "Hello";')).toHaveLength(1);
     expect(hardCodedCopy('el.setAttribute("aria-label", "Close");')).toHaveLength(1);
     expect(hardCodedCopy("html`<p>Run now</p>`")).toHaveLength(1);
-    expect(hardCodedCopy('el.textContent = t("app.title"); el.className = "card"; el.setAttribute("aria-hidden", "true");')).toEqual([]);
+    expect(hardCodedCopy('h("p", { text: "Run now" })')).toHaveLength(1);
+    expect(hardCodedCopy('h("button", { "aria-label": "Close" })')).toHaveLength(1);
+    expect(hardCodedCopy('el.textContent = t("app.title"); el.className = "card"; el.setAttribute("aria-hidden", "true"); h("p", { text: t("x"), class: "card" });')).toEqual([]);
   });
 
   it("src/ui has none", () => {

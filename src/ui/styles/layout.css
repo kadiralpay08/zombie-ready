@@ -1,0 +1,270 @@
+/* Layout, forms, navigation and cards. Uses design tokens only. */
+.app {
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: calc(var(--border-width-thin) * -1);
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.masthead h1 {
+  margin: 0;
+}
+
+.tagline {
+  margin: var(--space-1) 0 var(--space-3);
+  font-size: var(--font-size-md);
+}
+
+.notice {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3);
+  border: var(--border-width-thick) dashed var(--color-ink);
+  background: var(--color-paper-shade);
+  font-size: var(--font-size-sm);
+}
+
+.steps ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+button,
+.button {
+  font: inherit;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width-thick) solid var(--color-ink);
+  border-radius: var(--border-radius-sm);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+button:disabled {
+  border-style: dashed;
+  color: var(--color-ink-muted);
+  cursor: not-allowed;
+}
+
+.steps button[aria-current="step"],
+button.primary {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.gate {
+  margin: var(--space-2) 0 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.screen {
+  margin-top: var(--space-5);
+}
+
+fieldset {
+  margin: 0 0 var(--space-5);
+  padding: var(--space-4);
+  border: var(--border-width-thin) solid var(--color-ink);
+  border-radius: var(--border-radius-md);
+}
+
+legend {
+  padding: 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+}
+
+.field {
+  margin: 0 0 var(--space-3);
+}
+
+.field label,
+.field .label {
+  display: block;
+  font-weight: var(--font-weight-bold);
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+}
+
+input[type="text"],
+select {
+  font: inherit;
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-width-thin) solid var(--color-ink);
+  background: var(--color-white);
+  color: var(--color-ink);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: var(--space-4);
+  height: var(--space-4);
+  margin: var(--space-1) 0 0;
+  accent-color: var(--color-ink);
+}
+
+.field-error {
+  margin: var(--space-1) 0 0;
+  color: var(--color-fail);
+  font-weight: var(--font-weight-bold);
+}
+
+.source {
+  font-size: var(--font-size-sm);
+}
+
+.hint {
+  margin: var(--space-1) 0 0;
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-sm);
+}
+
+.roster {
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.roster > li {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3);
+  border: var(--border-width-thin) solid var(--color-ink);
+  background: var(--color-paper-shade);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+}
+
+.clock {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3);
+  border: var(--border-width-thick) solid var(--color-ink);
+  background: var(--color-paper);
+}
+
+.clock__value {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+}
+
+.cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-4);
+  border: var(--border-width-thick) solid var(--color-ink);
+  background: var(--color-paper-shade);
+  transition: opacity var(--motion-duration) ease-out, transform var(--motion-duration) ease-out;
+}
+
+.card--enter {
+  opacity: 0;
+  transform: translateY(var(--space-3));
+}
+
+.card--fail {
+  border-color: var(--color-fail);
+}
+
+.card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.card__head h3 {
+  margin: 0;
+}
+
+.real-life {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: var(--border-width-thick) solid var(--color-ink);
+  background: var(--color-paper);
+}
+
+.outcome-line {
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+}
+
+.later {
+  display: inline-block;
+  margin: 0 0 var(--space-1);
+  padding: 0 var(--space-2);
+  border: var(--border-width-thin) dashed var(--color-ink);
+  font-size: var(--font-size-sm);
+}
+
+.wallet-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.wallet-card {
+  flex: 1 1 16rem;
+  padding: var(--space-3);
+  border: var(--border-width-thin) dashed var(--color-ink);
+  background: var(--color-white);
+}
+
+.wallet-card h4 {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+}
+
+.plan-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.plan-table th,
+.plan-table td {
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-width-thin) solid var(--color-ink);
+  text-align: left;
+  vertical-align: top;
+}
+
+.footer {
+  margin-top: var(--space-7);
+  padding-top: var(--space-4);
+  border-top: var(--border-width-thin) solid var(--color-ink);
+}

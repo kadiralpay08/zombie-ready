@@ -1,0 +1,49 @@
+// What every screen gets from the app shell.
+import type { Catalogs } from "../data/catalogs.ts";
+import type { Inventory } from "../model/inventory.ts";
+import type { Plan } from "../model/plan.ts";
+import type { AutopsyEntry } from "../sim/autopsy.ts";
+import type { SimInput } from "../sim/scoring.ts";
+import type { SimulationResult } from "../sim/engine.ts";
+import type { Store } from "./store.ts";
+
+export const SCREEN_IDS = ["household", "threat", "supplies", "night", "result", "manual"] as const;
+export type ScreenId = (typeof SCREEN_IDS)[number];
+
+/** One night and its autopsy, kept in memory while the user fixes and replays. */
+export interface Run {
+  /** The run shown as Event_Cards. */
+  readonly result: SimulationResult;
+  /** Inputs at the start of the night. Fixes are applied on top of these. */
+  readonly baseline: SimInput;
+  /** The autopsy of the baseline run: the checklist stays stable while fixes are checked. */
+  readonly autopsy: readonly AutopsyEntry[];
+  applied: string[];
+  revealed: number;
+  delta: string | null;
+  replayFailed: boolean;
+}
+
+export interface Session {
+  run: Run | null;
+}
+
+export interface ScreenContext {
+  readonly store: Store;
+  readonly catalogs: Catalogs;
+  readonly session: Session;
+  go(screen: ScreenId): void;
+  /** Rebuild the current screen, after an import or delete. */
+  refresh(): void;
+  /** Start a night from the current state. Returns false if it is not allowed yet. */
+  startNight(): boolean;
+  /** Apply the fixes of the given events to the baseline and replay. */
+  applyFixIds(ids: string[]): void;
+  /** Update the state from a screen without discarding the current run. */
+  updateKeepingRun(change: (inv: Inventory, plan: Plan) => { inventory: Inventory; plan: Plan }): void;
+}
+
+export interface Screen {
+  readonly element: HTMLElement;
+  update(): void;
+}

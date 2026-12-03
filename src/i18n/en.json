@@ -281,5 +281,14 @@
   "storage.problem.shape": "The file has the wrong structure at {path}.",
   "storage.problem.range": "A value is out of range at {path}.",
   "storage.problem.tooLarge": "The file is larger than 5 MB.",
-  "storage.importFailed": "Import failed: {problem}"
+  "storage.importFailed": "Import failed: {problem}",
+  "supplies.countLabel": "{label} ({unit})",
+  "quantity.amount": "{n} {unit}",
+  "quantity.flashlights": "{n} flashlights, one per person",
+  "quantity.blankets": "{n} sleeping bags or warm blankets, one per person",
+  "quantity.one": "1",
+  "manual.quantity": "{quantity}",
+  "night.started": "The night begins. Press Next hour to see what happens.",
+  "nav.blockedHint": "Locked: {reason}",
+  "storage.chooseFile": "Choose a plan file to import"
 }

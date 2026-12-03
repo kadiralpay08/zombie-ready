@@ -166,47 +166,47 @@ The screen order is Household, Threat, Supplies & Plan, The Night, Result + Auto
     - Write unit tests for notification, restore and save-failure flags using a mocked Storage.
     - _Requirements: 9.1, 9.2, 2.8, 6.2_
 
-- [ ] 8. Phase 1: UI shell and screens (in screen order)
-  - [ ] 8.1 Build the app shell, router, navigation gating, live region and focus helpers
+- [x] 8. Phase 1: UI shell and screens (in screen order)
+  - [x] 8.1 Build the app shell, router, navigation gating, live region and focus helpers
     - In `src/ui/app.ts`, add a hash-free screen router (so that Phase 2 share fragments stay free) with the order Household, Threat, Supplies & Plan, The Night, Result + Autopsy, Field Manual. Add a persistent `aria-live="polite"` region (`live-region.ts`) and `focusError(el)` (`focus.ts`). Move focus to the new screen's heading on each navigation step.
     - Gate navigation: the Supplies & Plan nav item is disabled with a text message that a Threat is required until a Threat is chosen. The start-night action also needs at least one Survivor, with its own text message. Each message clears within 1 second of the condition being met. A restored state with no Threat opens on Household with Supplies & Plan disabled.
     - Show the Unofficial_Notice in the first viewport without scrolling and without any action. It states that the app is not affiliated with or endorsed by any agency and that people should follow local officials.
     - Show no organization logos or seals.
     - _Requirements: 2.10, 3.3, 3.4, 3.6, 1.7, 10.6, 10.8, 10.9, 10.10, 11.3, 11.10_
-  - [ ] 8.2 Build the Household screen (screen 1)
+  - [x] 8.2 Build the Household screen (screen 1)
     - Add the add-Survivor and add-Pet forms with programmatically associated labels, the flag controls with coupling messages, edit and confirmed remove, and generated labels for unnamed Survivors.
     - Show validation messages next to the invalid field and keep the entered values. Show the "at least one Survivor is required" message and disable start-night while there are no Survivors.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 11.10_
-  - [ ] 8.3 Build the Threat picker screen (screen 2)
+  - [x] 8.3 Build the Threat picker screen (screen 2)
     - Add a single-choice control for the 8 threats on its own screen, reached right after Household. Choosing a threat enables the Supplies & Plan nav item and the start action (when a Survivor exists) and removes the "Threat is required" message within 1 second. Changing the threat re-runs the simulation and updates the clock within 1 second.
     - Leave a mount point for the Phase 2 city search, share-location control and Zombie radio on this screen.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.7_
-  - [ ] 8.4 Build the Supplies and Plan screen with the Survival_Clock (screen 3)
+  - [x] 8.4 Build the Supplies and Plan screen with the Survival_Clock (screen 3)
     - Generate the checklist from the Item_Catalog (one input per entry). Show counts for flashlights, water, days of food and blankets, and yes/no controls for the rest. Show the 7 Plan yes/no controls. Default counts to 0 and yes/no to unchecked.
     - Add the US/metric toggle (display conversion only, nearest 0.1) and count validation messages that name the field and the range 0 to 9999.
     - Add the Survival_Clock for the chosen Threat: the Hours_Survived as text with an accessible name, updated within 100 ms, announced once per change through the live region.
     - Show the "talk to a doctor, pharmacist or medical provider" statement next to medication and device advice.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.7, 2.8, 2.9, 10.5_
-  - [ ] 8.5 Build the Event_Card player (screen 4)
+  - [x] 8.5 Build the Event_Card player (screen 4)
     - Present one card per applicable event in hour order, stopping at death or hour 72. Each card shows hour, title, story line (named Survivors or a generic label), pass/fail as text plus icon, damage, meter value and an "In real life:" line with a source link. The flood evacuation card mentions not driving into flooded areas.
     - Announce the title, outcome and meter in the live region within 1 second. Add a keyboard-operable Skip control that goes straight to the identical final result. Skip all animation when `prefers-reduced-motion` matches.
     - Show the Zombified message at the death hour and no cards for Post_Death_Events. Choose story variants with the seed.
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 4.10, 4.12, 11.6_
-  - [ ] 8.6 Build the Result and Autopsy screen (screen 5)
+  - [x] 8.6 Build the Result and Autopsy screen (screen 5)
     - Show "Your family survived N of 72 hours" or "You saw dawn on day 3". Show the Autopsy as a checklist list with native checkboxes: rounded damage, fix, tailored quantity (water in the chosen unit), source link, and "would have got you later" only on Post_Death_Events.
     - Show the no-causes-of-death message when the list is empty.
     - Show the doctor/pharmacist statement on medication and device entries.
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 5.10_
-  - [ ] 8.7 Wire Fix and Replay
+  - [x] 8.7 Wire Fix and Replay
     - Checking a Fix calls `applyFix`, shows it as done and runs a Replay shown within 2 seconds. Show the delta ("+N hours", "-N hours", "+0 hours") and announce it in the polite live region.
     - For medication and device fixes, record only the confirmation. If the replay throws, keep the Fix marked done and the previous result, and show a retryable error.
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8_
-  - [ ] 8.8 Build the Field_Manual and print stylesheet (screen 6)
+  - [x] 8.8 Build the Field_Manual and print stylesheet (screen 6)
     - Build the one-page plan (names or labels, meeting place, out-of-area contact, medical notes, threat, Unofficial_Notice), the Shopping_List (missing items only, whole-number quantities from 1 to 999, water rounded up to 0.1 in the chosen unit, full source URL as visible text, "nothing missing" message) and exactly one Wallet_Card per Survivor with "None recorded" for empty values.
     - With no Survivors, show a "no wallet cards were generated" message.
     - Add `print.css`: black on white, body text at least 10 pt, controls and decorative art hidden, no information by color alone, one page at A4 or Letter at 100%.
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 7.10, 10.7_
-  - [ ] 8.9 Build the storage controls
+  - [x] 8.9 Build the storage controls
     - Add export, import and delete-all controls. Delete-all asks for confirmation, clears Storage, resets the state and shows a confirmation message.
     - Show the messages for "saved data could not be read", "changes were not saved" and the first import problem. Move focus to errors.
     - _Requirements: 9.4, 9.5, 9.6, 9.7, 9.8, 9.10, 11.10_

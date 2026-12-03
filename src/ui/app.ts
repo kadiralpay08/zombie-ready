@@ -1,14 +1,230 @@
 import "./styles/index.css";
-import { t } from "../i18n/index.ts";
+import { bundledCatalogs } from "../data/catalogs.ts";
+import type { Catalogs } from "../data/catalogs.ts";
+import { STRINGS, t } from "../i18n/index.ts";
+import type { StorageLike } from "../services/persistence.ts";
+import { buildAutopsy } from "../sim/autopsy.ts";
+import { runSimulation } from "../sim/engine.ts";
+import { applyFixes, formatDelta } from "../sim/fixes.ts";
+import { storageControls } from "./components/storage-controls.ts";
+import { SCREEN_IDS } from "./context.ts";
+import type { Screen, ScreenContext, ScreenId, Session } from "./context.ts";
+import { h } from "./dom.ts";
+import { focusHeading } from "./focus.ts";
+import { createLiveRegion } from "./live-region.ts";
+import { householdScreen } from "./screens/household.ts";
+import { manualScreen } from "./screens/manual.ts";
+import { nightScreen } from "./screens/night.ts";
+import { resultScreen } from "./screens/result.ts";
+import { suppliesScreen } from "./screens/supplies.ts";
+import { threatScreen } from "./screens/threat.ts";
+import { createStore } from "./store.ts";
+import type { Store } from "./store.ts";
 
-// App entry point. Task 8.1 replaces this placeholder with the real shell and router.
-export function mountApp(root: HTMLElement): void {
-  const heading = document.createElement("h1");
-  heading.textContent = t("app.title");
-  root.replaceChildren(heading);
+/** Browser storage, or an in-memory stand-in when the browser blocks it. */
+function browserStorage(): StorageLike {
+  try {
+    const s = window.localStorage;
+    const probe = "zombie-ready:probe";
+    s.setItem(probe, "1");
+    s.removeItem(probe);
+    return s;
+  } catch {
+    const memory = new Map<string, string>();
+    return {
+      getItem: (k) => memory.get(k) ?? null,
+      setItem: (k, v) => void memory.set(k, v),
+      removeItem: (k) => void memory.delete(k),
+    };
+  }
+}
+
+/** Why a screen is locked, as an en.json key, or null when it is open. */
+export function lockReason(id: ScreenId, store: Store): string | null {
+  const state = store.getState();
+  if ((id === "supplies" || id === "night" || id === "result") && state.threat === null) return "gate.threatRequired";
+  if ((id === "night" || id === "result") && state.household.survivors.length === 0) return "gate.survivorRequired";
+  return null;
+}
+
+export function mountApp(root: HTMLElement, storage: StorageLike = browserStorage()): void {
+  let catalogs: Catalogs;
+  try {
+    catalogs = bundledCatalogs(STRINGS);
+  } catch (error) {
+    root.replaceChildren(h("p", { role: "alert", text: t("app.loadError") }));
+    console.error(error);
+    return;
+  }
+  const store = createStore({ storage, catalogs, seed: Math.floor(Math.random() * 2 ** 31) });
+  const session: Session = { run: null };
+  let current: ScreenId = "household";
+  let screen: Screen | null = null;
+  // True while the app itself changes the state for a fix or replay, so the run is kept.
+  let keepRun = false;
+
+  const main = h("main", { id: "main" });
+  const navButtons = new Map<ScreenId, HTMLButtonElement>();
+  const gate = h("p", { class: "gate", id: "nav-gate", role: "status" });
+  const nav = h(
+    "nav",
+    { class: "steps", "aria-label": t("nav.label") },
+    h(
+      "ol",
+      {},
+      ...SCREEN_IDS.map((id) => {
+        const button = h("button", { type: "button", id: `nav-${id}`, text: t(`nav.${id}`), onclick: () => ctx.go(id) });
+        navButtons.set(id, button);
+        return h("li", {}, button);
+      }),
+    ),
+    gate,
+  );
+
+  const withRun = (change: () => void): void => {
+    keepRun = true;
+    try {
+      change();
+    } finally {
+      keepRun = false;
+    }
+  };
+
+  const ctx: ScreenContext = {
+    store,
+    catalogs,
+    session,
+    go(id) {
+      if (lockReason(id, store) !== null) return;
+      current = id;
+      renderScreen();
+      focusHeading(main);
+    },
+    refresh() {
+      renderScreen();
+    },
+    startNight() {
+      const state = store.getState();
+      const result = store.getDerived().result;
+      if (result === null || state.threat === null) return false;
+      const baseline = { household: state.household, inventory: state.inventory, plan: state.plan, threat: state.threat };
+      session.run = {
+        result,
+        baseline,
+        autopsy: buildAutopsy(result, state.household, catalogs.events),
+        applied: [],
+        revealed: 0,
+        delta: null,
+        replayFailed: false,
+      };
+      withRun(() => store.update((s) => ({ ...s, lastResult: { hoursSurvived: result.hoursSurvived } })));
+      if (current !== "night" && current !== "result") ctx.go("night");
+      else if (current === "night") renderScreen();
+      return true;
+    },
+    applyFixIds(ids) {
+      const run = session.run;
+      if (run === null) return;
+      const before = store.getDerived().result?.hoursSurvived ?? run.result.hoursSurvived;
+      run.applied = ids;
+      try {
+        const fixed = applyFixes(run.baseline, ids, catalogs.events);
+        // Replay: run the night again on the fixed inputs.
+        const replay = runSimulation(fixed, catalogs);
+        withRun(() =>
+          store.update((s) => ({ ...s, inventory: fixed.inventory, plan: fixed.plan, lastResult: { hoursSurvived: replay.hoursSurvived } })),
+        );
+        run.delta = formatDelta(before, replay.hoursSurvived, t("replay.delta"));
+        run.replayFailed = false;
+      } catch (error) {
+        console.error(error);
+        run.replayFailed = true;
+      }
+      screen?.update();
+      if (run.delta !== null && !run.replayFailed) {
+        const text = t("result.delta", { delta: run.delta });
+        setTimeout(() => announceDelta(text), 0);
+      }
+    },
+    updateKeepingRun(change) {
+      withRun(() => store.update((s) => ({ ...s, ...change(s.inventory, s.plan) })));
+    },
+  };
+
+  const FACTORIES: Record<ScreenId, (c: ScreenContext) => Screen> = {
+    household: householdScreen,
+    threat: threatScreen,
+    supplies: (c) => suppliesScreen(c),
+    night: (c) => nightScreen(c),
+    result: (c) => resultScreen(c),
+    manual: manualScreen,
+  };
+
+  function renderScreen(): void {
+    screen = FACTORIES[current](ctx);
+    main.replaceChildren(screen.element);
+    updateNav();
+  }
+
+  function updateNav(): void {
+    for (const [id, button] of navButtons) {
+      const reason = lockReason(id, store);
+      button.disabled = reason !== null;
+      if (id === current) button.setAttribute("aria-current", "step");
+      else button.removeAttribute("aria-current");
+      if (reason === null) button.removeAttribute("aria-describedby");
+      else button.setAttribute("aria-describedby", "nav-gate");
+    }
+    const state = store.getState();
+    const messages: string[] = [];
+    if (state.threat === null) messages.push(t("gate.threatRequired"));
+    if (state.household.survivors.length === 0) messages.push(t("gate.survivorRequired"));
+    gate.textContent = messages.join(" ");
+    gate.hidden = messages.length === 0;
+  }
+
+  const controls = storageControls(ctx, storage, () => {
+    current = "household";
+    renderScreen();
+  });
+  const live = createLiveRegion();
+  const announceDelta = (text: string): void => {
+    live.textContent = "";
+    setTimeout(() => {
+      live.textContent = text;
+    }, 30);
+  };
+
+  store.subscribe(() => {
+    if (!keepRun) session.run = null;
+    screen?.update();
+    updateNav();
+  });
+
+  root.replaceChildren(
+    h(
+      "div",
+      { class: "app" },
+      h(
+        "header",
+        { class: "masthead" },
+        h("h1", { text: t("app.title") }),
+        h("p", { class: "tagline", text: t("app.tagline") }),
+        h("p", { class: "notice", role: "note", "aria-label": t("notice.label"), text: t("notice.unofficial") }),
+      ),
+      nav,
+      main,
+      controls.element,
+      live,
+    ),
+  );
+  renderScreen();
+  controls.showStatus();
+  store.subscribe(() => {
+    if (store.getStatus().saveFailed) controls.showStatus();
+  });
+  window.addEventListener("pagehide", () => store.flush());
 }
 
 const root = document.getElementById("app");
-if (root) {
-  mountApp(root);
-}
+if (root) mountApp(root);

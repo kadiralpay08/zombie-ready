@@ -226,3 +226,22 @@ Added `tests/unit/sim/balance.test.ts` for the three brief targets with the 2-ad
 **Kiro feature that helped:** `structure.md`'s "no hard-coded copy in `src/ui`" became an automatic scan, so later UI tasks cannot slip copy in.
 
 **Bugs caught by tests:** None.
+
+## Tasks 8.1 to 8.9: UI shell and screens
+
+**What changed:**
+- `src/ui/app.ts`: the shell and router. It shows the header with the unofficial notice in the first viewport, step navigation in the order Household, Threat, Supplies & Plan, The Night, Autopsy, Field Manual, one live region, and the storage controls. Supplies & Plan, the night and the autopsy are locked until a threat is chosen. The night and the autopsy also need a survivor. Each locked step explains why in text. Focus moves to each new screen's heading.
+- `screens/household.ts`: add, edit and remove (with a confirm press) for survivors and pets, labels for unnamed survivors, the four flags with the refrigeration rule, and field errors that keep the typed values and take focus.
+- `screens/threat.ts`: the eight threats as one radio group, with a mount point for the Phase 2 lookup.
+- `screens/supplies.ts`: the checklist generated from the item catalog, with a source link on every item. Count fields reject bad input with a message that names the field. A US/metric toggle converts for display only. The plan notes and the live Survival_Clock are here too.
+- `screens/night.ts`: one card at a time with hour, title, a story using a survivor's name, PASS/FAIL text, damage, meter, the "In real life:" line and its source, and flood's extra line. Also a Next and a Skip button, live announcements, and no animation under reduced motion.
+- `screens/result.ts`: the result line and the autopsy checklist. Checking a fix replays the night and shows "+N hours".
+- `screens/manual.ts`: the plan table, a shopping list of missing items (quantities from household size and 3 days, URLs as visible text) and one wallet card per survivor. `styles/print.css` prints black on white with controls hidden.
+- `components/storage-controls.ts`: export, import with a readable error, and a delete-all that needs a second press.
+- Helpers: `dom.ts`, `live-region.ts`, `focus.ts`, `format.ts`, `context.ts`, `components/clock.ts`, `styles/layout.css`.
+
+**Checks run:** `npm test` (149 tests), `npm run build` and the e2e smoke test pass. A temporary Playwright walk-through (since deleted) built a household, chose a hurricane, entered supplies, skipped the night, applied every fix and printed, with no console errors. It saw: Supplies locked until a threat was chosen; the clock moving from 14 to 36 hours after 6 gallons of water; 6 gallons shown as 22.7 L; 12 causes of death, 4 of them "would have got you later"; Dawn after all fixes; 2 wallet cards; and the household kept after a reload. The permanent end-to-end tests come in task 11.
+
+**Kiro feature that helped:** The copy-scan test from task 7.1 flagged one line in the manual on its first run. It was a template made only of values, not real copy, so I restructured the line instead of loosening the test.
+
+**Bugs caught by tests:** The token test caught a hard-coded `-1px` margin in the visually-hidden class, which now uses the border token.
