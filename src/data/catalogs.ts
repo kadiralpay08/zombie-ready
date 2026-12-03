@@ -11,6 +11,10 @@ import { loadThreats } from "./loaders/threats.loader.ts";
 import type { ThreatCatalogEntry } from "./loaders/threats.loader.ts";
 
 import roomMapJson from "./room-map.json";
+import { loadDecisions } from "./loaders/decisions.loader.ts";
+import type { DecisionQuestion } from "./loaders/decisions.loader.ts";
+import { loadDecisionSchedule } from "./loaders/decision-schedule.loader.ts";
+import type { DecisionScheduleEntry } from "./loaders/decision-schedule.loader.ts";
 import { loadRoomMap } from "./loaders/room-map.loader.ts";
 import type { RoomMap } from "./loaders/room-map.loader.ts";
 
@@ -19,17 +23,22 @@ export interface Catalogs {
   readonly items: readonly ItemCatalogEntry[];
   readonly events: readonly EventDefinition[];
   readonly threats: readonly ThreatCatalogEntry[];
+  /** Empty until task 8.3 bundles decisions.json and decision-schedule.json. */
+  readonly decisions: readonly DecisionQuestion[];
+  readonly decisionSchedule: readonly DecisionScheduleEntry[];
 }
 
 export function loadCatalogs(
-  raw: { items: unknown; events: unknown; threats: unknown; roomMap: unknown },
+  raw: { items: unknown; events: unknown; threats: unknown; roomMap: unknown; decisions?: unknown; decisionSchedule?: unknown },
   strings: Readonly<Record<string, string>>,
 ): Catalogs {
   const items = loadItems(raw.items, strings);
   const events = loadEvents(raw.events, strings);
   const threats = loadThreats(raw.threats, events, strings);
   const roomMap = loadRoomMap(raw.roomMap, events);
-  return { items, events, threats, roomMap };
+  const decisions = raw.decisions === undefined ? [] : loadDecisions(raw.decisions, strings);
+  const decisionSchedule = raw.decisionSchedule === undefined ? [] : loadDecisionSchedule(raw.decisionSchedule, events);
+  return { items, events, threats, roomMap, decisions, decisionSchedule };
 }
 
 const cache = new WeakMap<object, Catalogs>();

@@ -484,3 +484,12 @@ ext-hour, skip-night, start-night, cards, see-result are kept. New 	ests/e2e/nig
 - Bug caught: npm run build (tsc, noUncheckedIndexedAccess) rejected the array swap in the shuffle; fixed with explicit casts. Vitest alone did not catch it.
 - Kiro feature that helped: the game-feel spec design.md and the post-save hook that ran related tests.
 - npm test (426 passed), npm run build and npm run test:e2e (41 passed) are green.
+
+## Game-feel tasks 8.2 and 8.6: Decision_Catalog and Decision_Schedule loaders
+- Added src/data/loaders/decisions.loader.ts (DecisionQuestion, DecisionOption, THREAT_SECTION_URLS, loadDecisions) and decision-schedule.loader.ts (DecisionScheduleEntry, loadDecisionSchedule). Added "decisions" and "decisionSchedule" to CatalogName in validate.ts. Types are assignable to the structural types in src/sim/selection.ts.
+- catalogs.ts: Catalogs gains decisions and decisionSchedule; loadCatalogs takes them as optional raw inputs and returns empty lists when absent. bundledCatalogs does not bundle them yet; task 8.3 adds the JSON and finishes the wiring.
+- Choices: schedule errors name the Threat as the entry; a missing Threat in the schedule is rejected; question-count and section checks name the Threat (or "general") as the entry. The Hurricane may cite hurricanes or floods.
+- Tests: tests/unit/data/decisions-loader.test.ts (fixtures built in the test, 36 tests) covers every broken field, count and section rules, 3 or 4 ascending hours, Event-hour collisions, and whole-catalog rejection.
+- Bug caught: none; the tests passed on the first run.
+- Kiro feature that helped: the game-feel design.md Data Models and the post-save hook that runs related tests.
+- npm test (455 passed), npm run build and npm run test:e2e (41 passed) are green.
