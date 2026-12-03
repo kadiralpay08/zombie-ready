@@ -10,9 +10,16 @@ async function balanceFamily(page: Page): Promise<void> {
   await addPet(page, "dog");
 }
 
-async function playWholeNight(page: Page): Promise<void> {
-  while (await page.locator("#next-hour").isVisible()) await page.click("#next-hour");
+/** Play the night one card at a time and return each card's verdict stamp. */
+async function playWholeNightVerdicts(page: Page): Promise<string[]> {
+  const verdicts: string[] = [];
+  for (;;) {
+    verdicts.push((await page.locator("[data-testid=card-verdict]").textContent()) ?? "");
+    if (!(await page.locator("#next-hour").isVisible())) return verdicts;
+    await page.click("#next-hour");
+  }
 }
+
 
 // 11.1 (Requirements 3.2 to 3.6, 1.7, 2.8, 2.10)
 test("screens come in order and lock until a threat and a survivor exist", async ({ page }) => {
@@ -61,13 +68,13 @@ test("an unprepared family is zombified, and later events appear only in the aut
   await chooseThreat(page, "hurricane");
   await page.click("#nav-supplies");
   await page.click("#start-night");
-  await playWholeNight(page);
+  const verdicts = await playWholeNightVerdicts(page);
   await expect(page.locator("#night-outcome")).toHaveText("Your family was zombified at hour 14.");
-  const shown = await page.locator(".card").evaluateAll((cards) => cards.map((c) => c.getAttribute("data-event")));
+  // The Timeline keeps every card played; the stage shows only the current one.
+  const shown = await page.locator("[data-testid=timeline] li[data-event]").evaluateAll((nodes) => nodes.map((n) => n.getAttribute("data-event")));
   expect(shown.at(-1)).toBe("the-taps-run-dry");
   expect(shown).not.toContain("evacuation-order");
   // Every card but the last is stamped SURVIVED; the card where the meter hits 0 is stamped ZOMBIFIED.
-  const verdicts = await page.locator("[data-testid=card-verdict]").allTextContents();
   expect(verdicts.at(-1)).toBe("Zombified");
   expect(verdicts.slice(0, -1).every((v) => v === "Survived")).toBe(true);
 
@@ -102,8 +109,7 @@ test("fixing everything in the autopsy gets the family to dawn", async ({ page }
   await page.click("#nav-supplies");
   await expect(page.locator("#clock-value")).toHaveText("Your family would see dawn on day 3");
   await page.click("#start-night");
-  while (await page.locator("#next-hour").isVisible()) await page.click("#next-hour");
-  expect(new Set(await page.locator("[data-testid=card-verdict]").allTextContents())).toEqual(new Set(["Survived"]));
+  expect(new Set(await playWholeNightVerdicts(page))).toEqual(new Set(["Survived"]));
   await page.click("#see-result");
   await expect(page.locator("#autopsy")).toContainText("No causes of death were found.");
 });

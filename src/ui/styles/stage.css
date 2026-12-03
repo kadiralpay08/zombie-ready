@@ -1,0 +1,387 @@
+/* Night_Stage and Timeline: a cozy haunted-house cross-section at night. Tokens only. */
+
+/* The stage takes the whole viewport; the page chrome steps aside while the night plays. */
+.app:has(.night-stage) {
+  max-width: none;
+  padding: 0;
+}
+
+.app:has(.night-stage) > .masthead,
+.app:has(.night-stage) > .steps,
+.app:has(.night-stage) > .footer {
+  display: none;
+}
+
+.app:has(.night-stage) .screen {
+  margin-top: 0;
+}
+
+.night-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: var(--night-bar-space);
+  background: var(--night-950);
+  color: var(--night-text);
+}
+
+/* Scene: a 4 x 2 grid of rooms, moved so one room fills the viewport. */
+.stage__scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.stage__world {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  width: 400%;
+  height: 200%;
+  transform: translate(calc(var(--stage-col, 0) * -25%), calc(var(--stage-row, 0) * -50%));
+  transition: transform var(--motion-slide) ease-in-out;
+}
+
+.stage__tile {
+  min-width: 0;
+  min-height: 0;
+}
+
+.stage-room-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.s-wall {
+  fill: var(--night-800);
+}
+
+.s-floor {
+  fill: var(--night-900);
+}
+
+.s-trim {
+  fill: var(--night-700);
+}
+
+.s-glass {
+  fill: var(--candle-amber);
+  fill-opacity: 0.35;
+}
+
+.s-moon,
+.s-moon-big {
+  fill: var(--flashlight-yellow);
+}
+
+.s-prop {
+  fill: var(--night-700);
+}
+
+.s-prop-alt {
+  fill: var(--ghost-purple-deep);
+}
+
+.s-pillow {
+  fill: var(--night-text-muted);
+}
+
+.s-warm {
+  fill: var(--candle-amber);
+}
+
+.s-wheel {
+  fill: var(--night-950);
+}
+
+.s-leaf {
+  fill: var(--ghost-green-deep);
+}
+
+.s-fog {
+  fill: var(--night-text-muted);
+  opacity: 0.1;
+}
+
+.s-line {
+  stroke: var(--night-950);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.s-line-thin {
+  stroke: var(--night-950);
+  stroke-width: 3;
+  stroke-linecap: round;
+  fill: none;
+}
+
+/* Top bar: heading, room and Timeline on a solid surface. */
+.stage__top {
+  position: relative;
+  z-index: 1;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border-width-thick) solid var(--night-700);
+  background: var(--night-900);
+}
+
+.stage__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+
+.stage__heading h2 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  color: var(--night-text);
+}
+
+.stage__heading h2:focus {
+  outline: none;
+}
+
+.stage__heading h2:focus-visible {
+  outline: var(--focus-ring-width) solid var(--night-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.stage__room {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--night-text-muted);
+}
+
+/* Timeline */
+.timeline {
+  margin: var(--space-2) 0 0;
+}
+
+.timeline__hour {
+  margin: 0 0 var(--space-1);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-sm);
+}
+
+.timeline__nodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline__node {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  padding: 0 var(--space-1);
+  border: var(--border-width-thick) solid var(--night-text-muted);
+  border-radius: var(--radius-pill);
+  background: var(--night-800);
+  color: var(--night-text);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-tight);
+}
+
+.timeline__node--pass {
+  border-color: var(--night-pass);
+}
+
+.timeline__node--fail {
+  border-color: var(--night-fail);
+}
+
+.timeline__node--current {
+  padding: 0 var(--space-2);
+  background: var(--night-700);
+  box-shadow: var(--glow-candle);
+  font-weight: var(--font-weight-bold);
+}
+
+.timeline__icon {
+  display: inline-flex;
+  width: 1rem;
+  height: 1rem;
+}
+
+.timeline__icon .icon {
+  width: 100%;
+  height: 100%;
+}
+
+.timeline__node--pass .icon .ink-line {
+  stroke: var(--night-pass);
+}
+
+.timeline__node--fail .icon .ink-line {
+  stroke: var(--night-fail);
+}
+
+/* The words stay in the page for everyone; they show on the current node and on wide screens. */
+.timeline__text,
+.timeline__now {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.timeline__node--current .timeline__text,
+.timeline__node--current .timeline__now,
+.timeline__text--zombified {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+}
+
+.timeline__node--current .timeline__now {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--candle-amber);
+  color: var(--night-950);
+}
+
+@media (min-width: 48rem) {
+  .timeline__text {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+  }
+}
+
+.timeline__track {
+  --timeline-progress: 0;
+  height: var(--space-1);
+  margin: var(--space-2) 0 0;
+  border-radius: var(--radius-pill);
+  background: var(--night-700);
+  overflow: hidden;
+}
+
+.timeline__fill {
+  display: block;
+  width: calc(var(--timeline-progress, 0) * 100%);
+  height: 100%;
+  background: var(--ghost-green);
+}
+
+/* One centered card. */
+.stage__card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--space-5) var(--space-4) var(--space-3);
+  overflow-y: auto;
+  order: 1;
+}
+
+.stage__card .cards {
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: auto;
+}
+
+.stage__card .card {
+  margin: 0;
+  color: var(--color-ink);
+  box-shadow: var(--shadow-lift);
+}
+
+.stage__ending {
+  position: relative;
+  z-index: 1;
+  padding: 0 var(--space-4) var(--space-3);
+  text-align: center;
+  order: 2;
+}
+
+.stage__ending:empty {
+  display: none;
+}
+
+.stage__ending .outcome-line {
+  margin: 0 0 var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--night-900);
+  color: var(--night-text);
+  font-size: var(--font-size-lg);
+}
+
+.stage__notice {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  background: var(--night-900);
+  color: var(--night-text-muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
+  order: 3;
+}
+
+/* Next and skip never move: the fixed bar of layout.css, restyled for the night. */
+.night-stage .night-controls {
+  border-top: var(--border-width-thick) solid var(--night-700);
+  background: var(--night-900);
+}
+
+.night-stage button {
+  border: var(--border-width-thick) solid var(--night-text);
+  border-radius: var(--radius-pill);
+  padding: var(--space-2) var(--space-5);
+  background: var(--night-800);
+  color: var(--night-text);
+}
+
+.night-stage button.primary {
+  border-color: var(--ghost-green);
+  background: var(--ghost-green);
+  color: var(--night-950);
+}
+
+.night-stage :focus-visible {
+  outline-color: var(--night-focus);
+}
+
+.night-stage .card h3:focus-visible {
+  outline-color: var(--color-focus);
+}
+
+@media (max-width: 30rem) {
+  .stage__card {
+    padding-right: var(--space-3);
+    padding-left: var(--space-3);
+  }
+
+  .night-stage .night-controls {
+    padding-right: var(--space-3);
+    padding-left: var(--space-3);
+  }
+
+  .night-stage button {
+    padding: var(--space-2) var(--space-4);
+  }
+}

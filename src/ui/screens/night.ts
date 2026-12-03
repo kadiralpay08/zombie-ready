@@ -2,8 +2,11 @@
 import type { EventDefinition } from "../../data/loaders/events.loader.ts";
 import { t } from "../../i18n/index.ts";
 import type { EventOutcome } from "../../sim/engine.ts";
-import type { ScreenContext, Screen } from "../context.ts";
+import type { StageRoomId } from "../../data/loaders/room-map.loader.ts";
+import type { Run, ScreenContext, Screen } from "../context.ts";
 import { h } from "../dom.ts";
+import { createStage } from "../components/stage.ts";
+import type { TimelineEntry } from "../components/stage.ts";
 import { sourceLinks } from "../components/sources.ts";
 import { fillStory, storyName } from "../format.ts";
 import { announce } from "../live-region.ts";
@@ -59,17 +62,27 @@ export function eventCard(ctx: ScreenContext, outcome: EventOutcome, index: numb
 }
 
 export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Screen {
-  const list = h("ol", { class: "cards", id: "cards" });
-  const ending = h("div", { id: "night-ending" });
+  const ending = h("div", { id: "night-ending", class: "stage__ending" });
   const next = h("button", { type: "button", class: "primary", id: "next-hour", text: t("night.next") });
   const skip = h("button", { type: "button", id: "skip-night", text: t("night.skip"), onclick: () => ctx.go("result") });
-  // A sticky bar, so the Next button stays in the same place on screen (playtest fix 2).
+  // A fixed bar, so Next and skip stay in the same place on screen all night (Requirement 1.6).
   const controls = h("div", { class: "actions night-controls no-print" }, next, skip);
   const startGate = h("p", { class: "gate", role: "status" });
   const start = h("button", { type: "button", class: "primary", id: "start-night", text: t("night.start"), onclick: () => ctx.startNight() });
-  const element = h("section", { class: "screen", "aria-labelledby": "night-title" }, h("h2", { id: "night-title", text: t("night.heading") }));
+  const title = h("h2", { id: "night-title", text: t("night.heading") });
+  const element = h("section", { class: "screen", "aria-labelledby": "night-title" });
 
   const reduced = (): boolean => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const stage = createStage({ title, controls, onAdvance: () => advance(), hint: t("night.started") });
+  stage.element.append(ending);
+
+  function timelineEntries(run: Run): TimelineEntry[] {
+    return run.result.cardEvents.slice(0, run.revealed).map((outcome) => {
+      const def = ctx.catalogs.events.find((e) => e.id === outcome.eventId) as EventDefinition;
+      return { eventId: def.id, hour: outcome.hour, title: t(def.titleKey), passed: outcome.passed, zombified: outcome.meterAfter === 0 };
+    });
+  }
 
   function reveal(animate: boolean): void {
     const run = ctx.session.run;
@@ -77,18 +90,19 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
     const outcome = run.result.cardEvents[run.revealed];
     if (outcome === undefined) return;
     const card = eventCard(ctx, outcome, run.revealed, decorate);
-    list.append(card);
     run.revealed += 1;
+    stage.focusRoom(ctx.catalogs.roomMap[outcome.eventId] as StageRoomId);
+    stage.showCard(card);
+    stage.setTimeline(timelineEntries(run));
     if (animate && !reduced()) requestAnimationFrame(() => requestAnimationFrame(() => card.classList.remove("card--enter")));
     else card.classList.remove("card--enter");
     if (animate) {
-      // Bring the new card into view and move focus to its heading (instant under reduced motion).
+      // Focus goes to the new card's heading (Requirement 1.6).
       const heading = card.querySelector<HTMLElement>("h3");
       if (heading !== null) {
         heading.setAttribute("tabindex", "-1");
         heading.focus({ preventScroll: true });
       }
-      card.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" });
     }
     const def = ctx.catalogs.events.find((e) => e.id === outcome.eventId);
     announce(
@@ -100,6 +114,12 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
       }),
     );
     if (run.revealed >= run.result.cardEvents.length) finish();
+  }
+
+  /** Next, or Enter or Space on the card heading or the stage: one card per call. */
+  function advance(): void {
+    if (next.hidden) return;
+    reveal(true);
   }
 
   function finish(): void {
@@ -117,7 +137,7 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
     if (zombified) setTimeout(() => announce(line), 400);
   }
 
-  next.addEventListener("click", () => reveal(true));
+  next.addEventListener("click", () => advance());
 
   function render(): void {
     const run = ctx.session.run;
@@ -125,18 +145,18 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
       const blocked = ctx.store.getState().household.survivors.length === 0 || ctx.store.getState().threat === null;
       start.disabled = blocked;
       startGate.textContent = blocked ? t("gate.survivorRequired") : "";
-      element.replaceChildren(element.firstChild!, startGate, start);
+      element.replaceChildren(title, startGate, start);
       return;
     }
-    list.replaceChildren();
     ending.replaceChildren();
     next.hidden = false;
     skip.hidden = false;
     controls.hidden = false;
-    element.replaceChildren(element.firstChild!, h("p", { class: "hint", text: t("night.started") }), list, ending, controls);
+    element.replaceChildren(stage.element);
+    // Rebuild the stage at the card the player had reached: the last revealed card, or the first.
     const shown = Math.max(run.revealed, 1);
-    run.revealed = 0;
-    for (let i = 0; i < shown; i++) reveal(false);
+    run.revealed = shown - 1;
+    reveal(false);
   }
 
   render();

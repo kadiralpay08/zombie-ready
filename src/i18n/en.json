@@ -349,5 +349,21 @@
   "missing.daysOfFood": "Non-perishable food for {n} days for this scenario (you have {have})",
   "missing.water": "Water: {amount} {unit}, 1 gallon per person per day for 3 days (you have {have})",
   "night.sources": "Sources:",
-  "supplies.outOfAreaContactHint": "The out-of-state contact in your communication plan"
+  "supplies.outOfAreaContactHint": "The out-of-state contact in your communication plan",
+  "stage.label": "The night stage",
+  "stage.room": "Room: {room}",
+  "stage.room.kitchen": "Kitchen",
+  "stage.room.garage": "Garage",
+  "stage.room.livingRoom": "Living room",
+  "stage.room.bedroom": "Bedroom",
+  "stage.room.bathroom": "Bathroom",
+  "stage.room.frontDoor": "Front door",
+  "stage.room.basement": "Basement",
+  "stage.room.yard": "Yard",
+  "timeline.label": "Timeline of the night, hours 0 to 72",
+  "timeline.hour": "Hour {hour} of 72",
+  "timeline.node": "Hour {hour}, {title}: {outcome}",
+  "timeline.nodeZombified": "Hour {hour}, {title}: {outcome}. Zombified.",
+  "timeline.zombified": "Zombified",
+  "timeline.now": "Now"
 }

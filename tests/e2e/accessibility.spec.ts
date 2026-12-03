@@ -32,7 +32,10 @@ test("the whole flow works with the keyboard alone", async ({ page }) => {
   await expect(page.locator("#night-title")).toBeFocused();
   await page.focus("#next-hour");
   await page.keyboard.press("Enter");
-  await expect(page.locator(".card")).toHaveCount(2);
+  // One card at a time (Requirement 1.5): the Timeline holds the played hours.
+  await expect(page.locator(".card")).toHaveCount(1);
+  await expect(page.locator("[data-testid=timeline] li")).toHaveCount(2);
+  await expect(page.locator(".card h3")).toBeFocused();
   await page.focus("#skip-night");
   await page.keyboard.press("Enter");
   await expect(page.locator("#result-title")).toBeFocused();
@@ -85,7 +88,7 @@ test("reduced motion removes animations and transitions", async ({ page }) => {
   await page.click("#nav-supplies");
   await page.click("#start-night");
   await page.click("#next-hour");
-  const card = page.locator(".card").nth(1);
+  const card = page.locator(".card");
   await expect(card).not.toHaveClass(/card--enter/);
   const timing = await card.evaluate((el) => {
     const s = getComputedStyle(el);
