@@ -222,13 +222,13 @@ The screen order is Household, Threat, Supplies & Plan, The Night, Result + Auto
     - Add no free-standing ornaments. All styling uses the Design_Tokens.
     - _Requirements: 12.1, 12.5, 12.6, 12.7, 12.8, 12.3_
 
-- [ ] 10. Phase 1: Accessibility and privacy baseline
-  - [ ] 10.1 Apply the accessibility baseline
+- [x] 10. Phase 1: Accessibility and privacy baseline
+  - [x] 10.1 Apply the accessibility baseline
     - Make every function keyboard-operable (Tab, Shift+Tab, Enter, Space, Escape, arrows) with no trap and a reading-order focus order. Add visible focus indicators with at least 3:1 contrast.
     - Make sure every control and status has an accessible name, and every status has text or an icon besides color. Under `prefers-reduced-motion`, show no animation and apply state changes within 100 ms.
     - Add a Vitest contrast test over the Design_Token color pairs (4.5:1 normal text, 3:1 large text and boundaries).
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6_
-  - [ ] 10.2 Enforce the Phase 1 privacy rules
+  - [x] 10.2 Enforce the Phase 1 privacy rules
     - Add a unit test that scans `src`, excluding `src/services`, for `fetch`, `XMLHttpRequest`, `sendBeacon` and analytics or tracker code, and finds none. Phase 2 adds `fetch` inside `src/services`, so the Phase 1 scan must not cover that folder (task 22.1 takes over the check for it). In Phase 1 `src/services` has no network code anyway.
     - Add an e2e check that records outbound requests during a full session and finds none to other origins. Write the check with an allow-list of hosts (empty in Phase 1) so that Phase 2 can allow only the FEMA and NWS hosts and the same origin without rewriting the test (task 22.1). The App needs no account or sign-in.
     - If the scan fails twice on code that is actually fine, loosen the test (narrower pattern or allow-list entry) instead of bending the app around it, and note it in `docs/progress-log.md`.

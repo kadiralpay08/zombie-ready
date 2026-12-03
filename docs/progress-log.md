@@ -259,3 +259,18 @@ Added `tests/unit/sim/balance.test.ts` for the three brief targets with the 2-ad
 **Kiro feature that helped:** The product steering's Design section ("every spooky element must help the app work") decided where each piece of art goes.
 
 **Bugs caught by tests and screenshots:** The screenshots showed three layout bugs that no test catches: tape overlapping the text above the first card, the result headline losing its tape when its text was replaced, and the browser's own file picker showing next to the import button. A temporary Playwright check confirmed the headline fix. I also fixed the wording "1 sleeping bags … one per person", which read wrong for a household of one.
+
+## Tasks 10.1 and 10.2: Accessibility and privacy baseline
+
+**What changed:**
+- `tests/unit/contrast.test.ts`: computes WCAG 2.1 contrast from `tokens.css` for 16 pairs the app actually uses. Text and stamps on paper and on the card shade, links, errors, primary buttons and print need 4.5:1. The focus ring and control borders need 3:1. It checks its own formula against known values (black on white is 21:1).
+- `tests/unit/privacy.test.ts`: scans `src` and `index.html`, except `src/services`, for `fetch`, `XMLHttpRequest`, `sendBeacon`, WebSockets and image beacons, and scans everything for analytics or tracker code. `src/services` is excluded because Phase 2 adds the FEMA and NWS clients there; task 22.1 checks that folder.
+- `tests/e2e/helpers.ts`: shared steps, and an outbound-request watcher with a host allow-list that is empty in Phase 1. Phase 2 will add only the FEMA and NWS hosts.
+- `tests/e2e/privacy.spec.ts`: a full session (household, threat, supplies, night, fix, manual, reload) sends no request to another origin and shows no sign-in.
+- `tests/e2e/accessibility.spec.ts`: the whole flow by keyboard alone. Every control has a label or accessible name. The focus ring is a visible solid outline. Locked steps and outcomes are shown as text. Under reduced motion, cards and stamps have zero-length transitions and animations.
+
+**Checks run:** `npm test` (181 tests), `npm run build` and `npm run test:e2e` (6 tests) pass. To confirm the privacy checks work, I added a `fetch` to example.com in `src/ui/app.ts`. The unit scan and the e2e test both failed and named the request. The file was restored from git.
+
+**Kiro feature that helped:** The task's note to scope the scan outside `src/services` saved a Phase 2 rewrite, because Phase 2 must keep every Phase 1 test passing.
+
+**Bugs caught by tests:** None in the app; every check passed first time, which is why I ran the probe. One probe run was invalid because I started its plant, test and restore steps in parallel; I re-ran them one at a time.
