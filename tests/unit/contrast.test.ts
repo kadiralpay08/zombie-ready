@@ -5,7 +5,7 @@ import { ROOT, stripCssComments } from "./helpers/source-files.ts";
 
 // Requirement 11.2 and 11.4: WCAG 2.1 contrast for every color pair the app uses.
 const css = stripCssComments(readFileSync(resolve(ROOT, "src/ui/styles/tokens.css"), "utf8"));
-const tokens = Object.fromEntries([...css.matchAll(/--(color-[\w-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1]!, m[2]!]));
+const tokens = Object.fromEntries([...css.matchAll(/--((?:color|night|ghost|candle|flashlight)-[\w-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1]!, m[2]!]));
 
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -38,7 +38,33 @@ const PAIRS: Array<[string, string, number, string]> = [
   ["color-focus", "color-paper-shade", 3, "focus ring on cards"],
   ["color-ink", "color-paper", 3, "control borders"],
   ["color-black", "color-white", 4.5, "printed text"],
-];
+  // Haunted-house palette (game-feel, requirements 17.3 and 20.7)
+  ["night-text", "night-950", 4.5, "dark-scene text on the stage"],
+  ["night-text", "night-900", 4.5, "dark-scene panel text"],
+  ["night-text", "night-800", 4.5, "dark-scene panel and card text, countdown text"],
+  ["night-text", "night-700", 4.5, "Timeline node text"],
+  ["night-text-muted", "night-900", 4.5, "secondary text on dark panels"],
+  ["night-text-muted", "night-800", 4.5, "secondary text on dark cards"],
+  ["night-text-muted", "night-700", 4.5, "Timeline node secondary text"],
+  ["candle-amber", "night-950", 4.5, "Courage_Candle text on the stage"],
+  ["candle-amber", "night-900", 4.5, "Courage_Candle text on dark panels"],
+  ["candle-amber", "night-800", 4.5, "Courage_Candle text and countdown on cards"],
+  ["night-950", "ghost-green", 4.5, "Speech_Bubble text"],
+  ["night-950", "ghost-purple", 4.5, "Speech_Bubble text, purple variant"],
+  ["night-950", "flashlight-yellow", 4.5, "text on beam-lit surfaces"],
+  ["ghost-green", "night-900", 4.5, "Stamped_Labels and accents on dark panels"],
+  ["ghost-purple", "night-900", 4.5, "accent text on dark panels"],
+  ["night-pass", "night-900", 4.5, "PASS text on dark panels"],
+  ["night-pass", "night-700", 4.5, "PASS Timeline node text"],
+  ["night-fail", "night-900", 4.5, "FAIL text on dark panels"],
+  ["night-fail", "night-700", 4.5, "FAIL Timeline node text"],
+  ["night-focus", "night-950", 3, "focus indicator on the stage"],
+  ["night-focus", "night-900", 3, "focus indicator on dark panels"],
+  ["night-focus", "night-800", 3, "focus indicator on dark cards"],
+  ["night-focus", "night-700", 3, "focus indicator on Timeline nodes"],
+  ["candle-amber", "night-900", 3, "Courage_Candle flame against the stage"],
+  ["ghost-green-deep", "night-900", 3, "icon and control boundaries"],
+  ["ghost-purple", "night-800", 3, "control boundaries on cards"],];
 
 describe("color contrast", () => {
   it.each(PAIRS)("%s on %s is at least %d:1 (%s)", (fg, bg, min) => {

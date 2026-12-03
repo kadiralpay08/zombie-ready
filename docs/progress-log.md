@@ -411,3 +411,9 @@ Added `tests/unit/sim/balance.test.ts` for the three brief targets with the 2-ad
 **Decisions:** MPL-2.0 is file-level copyleft and applies only to the dev tool, which is not distributed in the build, so there is no obligation on the app. Favicon author listed as the project since it is original artwork.
 **Checks:** npm test, npm run build, npm run test:e2e (results below). No UI change, so no Review_Pass.
 **Kiro feature that helped:** Spec task files and the tech.md dependency rule. No bug caught by a test.
+
+## Game-feel task 1.5: contrast test for the new palette
+- Extended PAIRS in tests/unit/contrast.test.ts with 26 pairs for the night/ghost/candle/flashlight tokens (dark-scene panel text, Timeline node text, Speech_Bubble text, Courage_Candle and countdown text, PASS/FAIL on dark, focus indicator and control boundaries at 3:1). The token regex now also reads the night-, ghost-, candle- and flashlight- tokens. No existing pair changed, since the old palette is unchanged. No token values needed adjusting; all pairs passed AA.
+- Kiro feature: spec tasks.md drove the scope; the steering art-direction rules defined the 4.5:1 and 3:1 targets.
+- Bugs caught by tests: none. Not a UI task, so no Review_Pass.
+- npm test, npm run build and npm run test:e2e all green.
