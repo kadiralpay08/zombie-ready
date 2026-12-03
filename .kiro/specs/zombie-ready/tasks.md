@@ -254,7 +254,7 @@ The screen order is Household, Threat, Supplies & Plan, The Night, Result + Auto
     - Add the npm script reference and state that the app is unofficial.
     - _Requirements: 13.18, 12.9_
 
-- [ ] 13. Checkpoint: run npm test, npm run build and npm run test:e2e; if all pass, continue to Phase 2, otherwise log the failure in docs/blockers.md and continue with the next independent task.
+- [x] 13. Checkpoint: run npm test, npm run build and npm run test:e2e; if all pass, continue to Phase 2, otherwise log the failure in docs/blockers.md and continue with the next independent task.
   - Phase 1 gate. All Phase 1 tests must pass with no failed or skipped tests, the build must produce a static output, and the app must run with no network calls. Do not stop to ask the user. If everything passes, continue with task 14. If something fails, write the failure or question in `docs/blockers.md` and continue with the next task that does not depend on it.
   - _Requirements: 13.1, 13.2, 13.17_
 

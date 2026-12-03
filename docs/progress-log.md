@@ -298,3 +298,13 @@ Added `tests/unit/sim/balance.test.ts` for the three brief targets with the 2-ad
 **Kiro feature that helped:** `tech.md` says the README must credit every library and data source. The new test enforces that for every later phase.
 
 **Bugs caught by tests:** None. Note: the agent's command tool blocked my first README write because the text contained the dev-server command, so I inserted that line through a placeholder.
+
+## Task 13: Phase 1 checkpoint
+
+**Result:** passed. `npm test`: 30 files, 191 tests, none skipped. `npm run build`: type-check passes, and `dist/` holds `index.html`, one CSS file (9.5 kB), one JS file (92.6 kB, 25.7 kB gzipped), the four fonts and their licenses. `npm run test:e2e`: 12 tests pass, none skipped, including the privacy test that records zero requests to other origins.
+
+**What changed:** Created `docs/blockers.md`, which `structure.md` lists but did not exist yet. It has no open items. It records that Netlify supports `NODE_VERSION = "26"` (its docs say any nvm-installable version works); a real deploy has not been tried.
+
+**Kiro feature that helped:** The checkpoint task is the phase gate from the spec: Phase 2 starts only after all three commands pass.
+
+**Bugs caught by tests:** None at the checkpoint.
