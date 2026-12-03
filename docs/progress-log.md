@@ -507,3 +507,8 @@ ext-hour, skip-night, start-night, cards, see-result are kept. New 	ests/e2e/nig
 - **Tests:** `tests/property/decision-engine.test.ts` holds Properties 1-7 (200 cases each).
 - **Kiro feature:** spec task execution from the game-feel spec (requirements and design properties).
 - **Bugs caught by tests:** none. npm test, build and e2e pass.
+## Game-feel tasks 8.15, 8.16 and 8.17: source, selection and live re-run properties
+- **Changed:** added `tests/property/decision-sources.test.ts` (Property 8), `selection.test.ts` (Property 9) and `night-rerun.test.ts` (Property 12). Added `seededOptionOrder` to `src/sim/selection.ts` (same seed gives the same option order, Requirement 7.2) and the pure `src/sim/night.ts` (`createNight`, `present`, `nextCard`, `presented`, `cardsOf`, `isOver`) that models the incremental re-run loop: one `runSimulation` per Decision_Answer, `currentRun` replaced, shown cards frozen. Task 9.4 will reuse it.
+- **Choices:** the go-bag catalog does not exist yet, so Property 8 covers decisions and the item catalog, with a TODO for task 12. Property 8 reads `docs/official-guidance.md` at test time. Property 12 also searches (fixed fast-check seed) for households the baseline zombifies and all-correct answers keep alive longer, and checks the night keeps presenting cards past the baseline death hour.
+- **Kiro feature:** spec task execution from the game-feel spec and the post-save hook that runs related tests.
+- **Bugs caught by tests:** none. npm test (474 passed), npm run build and npm run test:e2e (41 passed) are green.

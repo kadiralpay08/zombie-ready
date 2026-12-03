@@ -62,6 +62,18 @@ export function chooseDecisionQuestions<Q extends DecisionQuestionLike>(
   return seededSample(seed, `decisions:${threat}`, pool, decisionSlotsFor(threat, schedule).length);
 }
 
+/**
+ * The order in which a question's options are shown (Requirement 7.2: same order every time for
+ * the same seed). Returns a permutation of the options. Without a seed the catalog order is kept.
+ */
+export function seededOptionOrder<O extends { id: string }>(
+  seed: Seed | undefined,
+  questionId: string,
+  options: readonly O[],
+): O[] {
+  return seededSample(seed, `options:${questionId}`, options, options.length);
+}
+
 /** 8 Go_Bag_Items and 4 Decoy_Items for one night. */
 export function chooseGoBagItems<I extends { id: string }, D extends { id: string }>(
   seed: Seed | undefined,
