@@ -6,6 +6,7 @@ import { t } from "../../i18n/index.ts";
 import type { DecisionOutcome } from "../../sim/decisions.ts";
 import { runSimulation } from "../../sim/engine.ts";
 import type { DecisionSlotOutcome, EventOutcome } from "../../sim/engine.ts";
+import { foundKit, hasEnoughFlashlights, kitSpotFor } from "../../sim/flashlight.ts";
 import { cardsOf } from "../../sim/night.ts";
 import type { NightCard } from "../../sim/night.ts";
 import { chooseDecisionQuestions, decisionSlotsFor, seededOptionOrder } from "../../sim/selection.ts";
@@ -16,6 +17,8 @@ import { createAvatars, reactionForDecision, reactionForEnd, reactionForEvent } 
 import { combinedAnnouncement, createGhostGuide, ghostLine, ghostOutcomeForEvent } from "../components/ghost-guide.ts";
 import { createCandle } from "../components/candle.ts";
 import { createDecisionCard, outcomeText } from "../components/decision-card.ts";
+import { createFlashlightMoment, endMessage } from "../components/flashlight.ts";
+import type { FlashlightView } from "../components/flashlight.ts";
 import type { DecisionCardView, DecisionReveal } from "../components/decision-card.ts";
 import { countdownsOff, createSettingsPanel } from "../components/settings-panel.ts";
 import { createStage } from "../components/stage.ts";
@@ -23,6 +26,9 @@ import type { AnyTimelineEntry } from "../components/stage.ts";
 import { sourceLinks } from "../components/sources.ts";
 import { fillStory, storyName } from "../format.ts";
 import { announce } from "../live-region.ts";
+
+/** The event whose hour is the Flashlight_Moment (events.json). */
+const LIGHTS_OUT_ID = "lights-out";
 
 export type CardDecorator = (card: HTMLElement, outcome: EventOutcome) => void;
 
@@ -105,6 +111,8 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
 
   /** The Decision_Card on screen, while there is one. */
   let activeDecision: DecisionCardView | null = null;
+  /** The Flashlight_Moment on screen, while there is one. */
+  let activeMoment: FlashlightView | null = null;
   let planned: { readonly run: Run; readonly questions: ReadonlyMap<number, DecisionQuestion> } | null = null;
 
   /** Tonight's Decision_Question for each slot hour: seeded, no repeats (Requirement 7.2). */
@@ -154,6 +162,7 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
     if (run === null) return;
     activeDecision?.dispose();
     activeDecision = null;
+    disposeMoment();
     const card: NightCard | undefined = cardsOf(run.currentRun)[run.revealed];
     if (card === undefined) {
       finish();
@@ -164,7 +173,51 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
     else presentDecision(run, card.decision, animate);
   }
 
+  /** End the Flashlight_Moment on screen, if any, without a result. */
+  function disposeMoment(): void {
+    activeMoment?.dispose();
+    activeMoment = null;
+  }
+
+  /**
+   * At "Lights out" the family needs a flashlight each. With enough, a Flashlight_Moment plays before the card
+   * (Requirement 9.1). With too few the scene stays nearly black while the card shows (Requirement 9.6).
+   * Nothing here changes the run: the card below is the same either way (Requirement 9.9).
+   */
   function presentEvent(run: Run, outcome: EventOutcome, index: number, animate: boolean): void {
+    const lightsOut = outcome.eventId === LIGHTS_OUT_ID;
+    const enough = hasEnoughFlashlights(run.baseline.inventory.flashlights, run.baseline.household.survivors.length);
+    stage.element.classList.toggle("night-stage--dark", lightsOut && !enough);
+    if (!(lightsOut && enough && animate)) {
+      showEvent(run, outcome, index, animate, "");
+      return;
+    }
+    const staticVersion = reduced();
+    const moment = createFlashlightMoment({
+      spot: kitSpotFor(ctx.seed),
+      staticVersion,
+      timed: !countdownsOff(ctx.store.getState().settings),
+      onDone: (end) => {
+        if (activeMoment !== moment) return;
+        activeMoment = null;
+        stage.element.classList.remove("night-stage--dark", "night-stage--beam", "night-stage--moment");
+        // Only a played moment leaves a result; the still version records none (Requirement 9.5).
+        if (!staticVersion) run.minigames = { ...run.minigames, flashlightFound: foundKit(end) };
+        showEvent(run, outcome, index, true, endMessage(end));
+      },
+    });
+    activeMoment = moment;
+    stage.focusRoom(ctx.catalogs.roomMap[outcome.eventId] as StageRoomId);
+    stage.element.classList.add("night-stage--dark", "night-stage--moment");
+    stage.element.classList.toggle("night-stage--beam", !staticVersion);
+    stage.showCard(moment.element);
+    stage.setTimeline(timelineEntries(run).slice(0, -1));
+    moment.heading.setAttribute("tabindex", "-1");
+    moment.heading.focus({ preventScroll: true });
+    announce(moment.startMessage);
+  }
+
+  function showEvent(run: Run, outcome: EventOutcome, index: number, animate: boolean, prefix: string): void {
     const card = eventCard(ctx, outcome, index, decorate);
     stage.focusRoom(ctx.catalogs.roomMap[outcome.eventId] as StageRoomId);
     stage.showCard(card);
@@ -184,12 +237,12 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
     // One message for the card and the bubble, so nothing is announced twice (Requirement 4.7).
     announce(
       combinedAnnouncement(
-        t("night.announce", {
+        `${prefix === "" ? "" : `${prefix} `}${t("night.announce", {
           hour: outcome.hour,
           title: def === undefined ? "" : t(def.titleKey),
           outcome: outcome.passed ? t("night.pass") : t("night.fail"),
           meter: outcome.meterAfter,
-        }),
+        })}`,
         line.text,
       ),
     );
@@ -204,6 +257,7 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
   }
 
   function presentDecision(run: Run, slot: DecisionSlotOutcome, animate: boolean): void {
+    stage.element.classList.remove("night-stage--dark", "night-stage--beam", "night-stage--moment");
     const question = questionFor(run, slot.hour);
     const options = seededOptionOrder(ctx.seed, question.id, question.options);
     const given = run.decisionAnswers[slot.hour];
@@ -269,6 +323,11 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
   /** Next, or Enter or Space on the card heading or the stage: one step per call. */
   function advance(): void {
     if (next.hidden) return;
+    // Next during the Flashlight_Moment ends it, like its skip control.
+    if (activeMoment !== null) {
+      activeMoment.finish();
+      return;
+    }
     // Next on a card that waits for an answer records "no answer" and reveals it (Requirement 7.9).
     if (activeDecision?.isPending() === true) {
       activeDecision.answer("unanswered", false);
@@ -279,6 +338,7 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
 
   /** Skipping records every remaining slot as unanswered and re-runs once (Requirement 7.16). */
   function skipNight(): void {
+    disposeMoment();
     const run = ctx.session.run;
     if (run !== null) {
       activeDecision?.dispose();
@@ -317,6 +377,7 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
     const run = ctx.session.run;
     activeDecision?.dispose();
     activeDecision = null;
+    disposeMoment();
     if (run === null) {
       const blocked = ctx.store.getState().household.survivors.length === 0 || ctx.store.getState().threat === null;
       start.disabled = blocked;
@@ -341,6 +402,7 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
     // Turning the Timer_Setting on removes a running countdown (Requirement 7.11).
     update: () => {
       if (activeDecision !== null && countdownsOff(ctx.store.getState().settings)) activeDecision.stopTimer();
+      if (activeMoment !== null && countdownsOff(ctx.store.getState().settings)) activeMoment.stopTimer();
     },
   };
 }

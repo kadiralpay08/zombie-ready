@@ -17,6 +17,11 @@ test("a full night with a right, a wrong, a timed-out and an unanswered card", a
   for (let guard = 0; guard < 60; guard++) {
     const slot = await card.getAttribute("data-decision");
     if (slot === null) {
+      // With a flashlight each, the Flashlight_Moment plays before Lights out: Next ends it (task 11.1).
+      if ((await card.getAttribute("data-moment")) === "flashlight") {
+        await page.click("#next-hour");
+        continue;
+      }
       events += 1;
       await expect(card).toHaveAttribute("data-event", /.+/);
       // The last card of the night hides Next and shows the ending.

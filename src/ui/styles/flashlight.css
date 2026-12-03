@@ -1,0 +1,111 @@
+/* Flashlight_Moment and the nearly black "Lights out" scene. Tokens only. No animation, no flashing. */
+
+/* Too few flashlights, or the moment itself: the scene art nearly disappears.
+   Text sits on opaque panels (top bar, card, notice, controls), so darkness never hides it. */
+.night-stage--dark .stage__scene {
+  opacity: 0.12;
+}
+
+.card--flashlight .flashlight__arena-box {
+  width: 100%;
+  max-width: 28rem;
+  margin: var(--space-3) auto;
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--night-950);
+  touch-action: none;
+  line-height: 0;
+}
+
+.night-stage--beam .flashlight__arena-box {
+  cursor: crosshair;
+}
+
+.flashlight__arena {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.fl-wall {
+  fill: var(--night-800);
+}
+
+.fl-floor {
+  fill: var(--night-900);
+}
+
+.fl-prop {
+  fill: var(--night-700);
+}
+
+.fl-prop-alt {
+  fill: var(--ghost-purple-deep);
+}
+
+.fl-dark {
+  fill: var(--night-950);
+  fill-opacity: 0.96;
+}
+
+.fl-mask-lit {
+  fill: var(--color-white);
+}
+
+.fl-mask-hole {
+  fill: var(--color-black);
+}
+
+.fl-rim {
+  fill: none;
+  stroke: var(--flashlight-yellow);
+  stroke-width: 0.8;
+  stroke-opacity: 0.8;
+}
+
+.fl-halo {
+  fill: none;
+  stroke: var(--flashlight-yellow);
+  stroke-width: 0.8;
+}
+
+.fl-kit-body {
+  fill: var(--candle-amber);
+  stroke: var(--night-950);
+  stroke-width: 0.6;
+}
+
+.fl-kit-handle {
+  fill: var(--flashlight-yellow);
+  stroke: var(--night-950);
+  stroke-width: 0.4;
+}
+
+.fl-kit-band {
+  fill: var(--night-950);
+}
+
+.flashlight__status,
+.flashlight__kit-name {
+  margin: 0 0 var(--space-2);
+  font-weight: var(--font-weight-bold);
+}
+
+.card--flashlight .flashlight__skip {
+  border: var(--border-width-thick) solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.card--flashlight .flashlight__skip:focus-visible {
+  outline-color: var(--color-focus);
+}
+
+/* While the moment plays the card needs the room: Wick and the avatars step out of the way. */
+.night-stage--moment .ghost-guide,
+.night-stage--moment .avatars {
+  display: none;
+}

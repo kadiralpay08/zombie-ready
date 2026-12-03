@@ -6,6 +6,7 @@ import type { StorageLike } from "../services/persistence.ts";
 import { buildAutopsy } from "../sim/autopsy.ts";
 import { runSimulation } from "../sim/engine.ts";
 import { applyFixes, formatChange, summarize } from "../sim/fixes.ts";
+import { emptyMiniGames } from "../sim/minigames.ts";
 import { changeTemplates } from "./components/clock.ts";
 import { createSettingsPanel } from "./components/settings-panel.ts";
 import { storageControls } from "./components/storage-controls.ts";
@@ -119,6 +120,7 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
       session.run = {
         result,
         decisionAnswers: {},
+        minigames: emptyMiniGames(),
         baselineRun: result,
         currentRun: result,
         baseline,

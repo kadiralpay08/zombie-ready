@@ -7,6 +7,7 @@ import type { Settings } from "../services/app-state.ts";
 import type { SimInput } from "../sim/scoring.ts";
 import type { SimulationResult } from "../sim/engine.ts";
 import type { DecisionAnswers } from "../sim/decisions.ts";
+import type { MiniGameRecord } from "../sim/minigames.ts";
 import type { Store } from "./store.ts";
 
 export const SCREEN_IDS = ["household", "threat", "supplies", "night", "result", "manual"] as const;
@@ -18,6 +19,8 @@ export interface Run {
   result: SimulationResult;
   /** Decision_Answers given tonight, by hour. In memory only: never saved or exported. */
   decisionAnswers: DecisionAnswers;
+  /** Mini-game results for the Badges. In memory only: never saved or exported. */
+  minigames: MiniGameRecord;
   /** The all-unanswered run, set once at night start and never changed that night. */
   readonly baselineRun: SimulationResult;
   /** The run for `decisionAnswers`. Replaced by a fresh run after every answer, never merged. */

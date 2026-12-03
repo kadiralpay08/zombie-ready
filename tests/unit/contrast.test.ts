@@ -84,6 +84,14 @@ const PAIRS: Array<[string, string, number, string]> = [
   ["night-pass", "night-800", 4.5, "Right answer mark on an option button"],
   ["night-fail", "night-800", 4.5, "Your pick mark on a wrong option button"],
   ["color-link", "color-paper", 3, "countdown ring on the card"],
+  // Flashlight_Moment (game-feel task 11.1, requirements 9.10 and 17.3)
+  ["color-ink", "color-paper-shade", 4.5, "Flashlight card text, time left and kit name"],
+  ["color-ink", "color-paper", 3, "Skip the search button boundary"],
+  ["flashlight-yellow", "night-950", 3, "beam rim and kit halo against the dark room"],
+  ["candle-amber", "night-950", 3, "kit against the dark room"],
+  ["night-text", "night-950", 4.5, "stage text and notice while the scene is nearly black"],
+  ["night-text-muted", "night-900", 4.5, "Timeline and notice text while the scene is nearly black"],
+  ["candle-amber", "night-900", 4.5, "Courage_Candle text while the scene is nearly black"],
 ];
 
 describe("color contrast", () => {
