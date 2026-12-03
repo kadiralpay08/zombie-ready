@@ -105,9 +105,20 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
     seed,
     go(id) {
       if (lockReason(id, store) !== null) return;
+      // Any trip other than Supplies ends the "come back to the night" window.
+      if (id !== "supplies") session.returnToNight = false;
       current = id;
       renderScreen();
       focusHeading(main);
+    },
+    openSupplies(itemId) {
+      if (lockReason("supplies", store) !== null) return;
+      session.returnToNight = session.run !== null;
+      current = "supplies";
+      renderScreen();
+      const control = document.getElementById(`item-${itemId}`);
+      if (control instanceof HTMLElement) control.focus();
+      else focusHeading(main);
     },
     refresh() {
       renderScreen();
@@ -130,6 +141,7 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
         delta: null,
         replayFailed: false,
       };
+      session.returnToNight = false;
       withRun(() => store.update((s) => ({ ...s, lastResult: { hoursSurvived: result.hoursSurvived } })));
       if (current !== "night" && current !== "result") ctx.go("night");
       else if (current === "night") renderScreen();
@@ -216,7 +228,7 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
   };
 
   store.subscribe(() => {
-    if (!keepRun) session.run = null;
+    if (!keepRun && session.returnToNight !== true) session.run = null;
     screen?.update();
     updateNav();
   });

@@ -562,3 +562,12 @@ esult is the same object as currentRun.
 - Choice: the pool field is `items` (not the design's `kit`) so it matches `GoBagPoolLike` in `selection.ts`. No selection.ts or test changes were needed. The design text still says `kit`.
 - Filled the TODO(task 12) in `tests/property/decision-sources.test.ts`. Added `tests/unit/data/go-bag-loader.test.ts`.
 - Kiro features: spec task files and the post-save test hook. No bug caught by tests. No new dependency. Not a UI task, so no Review_Pass.
+
+## Game-feel tasks 12.3 and 12.4: Go_Bag_Game, Go_Bag_Report and e2e tests
+- What changed: src/sim/go-bag.ts (seeded layout, record helpers), src/ui/components/go-bag.ts (game and report), src/ui/styles/gobag.css, night screen hook after "Evacuation order", ctx.openSupplies plus a "Back to the night" button on Supplies, new en.json strings, contrast pairs, 	ests/unit/go-bag.test.ts, 	ests/e2e/go-bag.spec.ts.
+- Choices: Next acts as Skip during the game and as Continue on the report. Skip and Done both lead to the report. The report is kept in un.goBagReport and session.returnToNight keeps the night while the player edits Supplies from a report link, so the night resumes at the report. Items are always still (no flying), so the reduced-motion and timer-off versions only drop the countdown and the decoy bounce. The result goes to un.minigames.goBag (session only) for the Full_Go_Bag badge.
+- Existing e2e walkers adapted minimally for the extra game and report steps: decisions-flow.spec.ts and lows.spec.ts (playtest.spec.ts unchanged).
+- Review_Pass: 1 refinement pass at 1280 px and 390 px. Found words breaking mid-word in 3 columns at 390 px; fixed with 2 columns and normal word wrap.
+- Kiro features: spec task files and steering rules guided scope; the post-save hook prompted a unit test for src/sim/go-bag.ts.
+- Bugs caught by tests: the contrast test rejected two pairs I had listed (amber on paper, ink on night); e2e caught that the card after the evacuation order is a Decision_Card, and that two walkers needed the extra steps.
+- Under full-suite load, the longer nights pushed `flows.spec.ts` (fix everything to dawn) and `go-bag.spec.ts` past the 30 s default timeout. Both now use 90 s, the same budget as `decisions-flow.spec.ts`. Final run: 538 unit/property tests, build, 90 e2e tests all green.

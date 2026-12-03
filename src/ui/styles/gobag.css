@@ -1,0 +1,230 @@
+/* Go_Bag_Game and Go_Bag_Report. Tokens only. Items never move on their own and nothing flashes. */
+
+/* While the game or its report is on screen the card needs the room: Wick and the avatars step aside. */
+.night-stage--gobag .ghost-guide,
+.night-stage--gobag .avatars {
+  display: none;
+}
+
+.card--gobag .gobag__count {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.gobag__room {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-lg);
+  background: var(--night-800);
+}
+
+.card--gobag .gobag__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-2);
+  border: var(--border-width-thick) solid var(--color-ink);
+  border-radius: var(--radius-lg);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: var(--font-size-base);
+  text-align: center;
+  transform: translate(var(--gobag-x, 0), var(--gobag-y, 0)) rotate(var(--gobag-tilt, 0deg));
+}
+
+.card--gobag .gobag__item:focus-visible {
+  outline: var(--focus-ring-width) solid var(--night-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.gobag__pic {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+}
+
+.gobag__blob {
+  width: 100%;
+  height: 100%;
+}
+
+.gobag__blob-body {
+  fill: var(--candle-amber);
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+}
+
+.gobag__blob-handle {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.gobag__label {
+  overflow-wrap: break-word;hyphens: auto;
+}
+
+.gobag__mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.gobag__mark:empty {
+  display: none;
+}
+
+.gobag__mark-icon {
+  display: inline-flex;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.gobag__mark-icon .icon {
+  width: 100%;
+  height: 100%;
+}
+
+.card--gobag .gobag__item--packed {
+  border-style: solid;
+  background: var(--color-paper-shade);
+}
+
+.gobag__item--packed .gobag__mark {
+  color: var(--color-pass);
+}
+
+.card--gobag .gobag__item--silly {
+  border-style: dashed;
+  background: var(--color-paper-shade);
+  animation: gobag-boing var(--motion-reaction) ease-out 1;
+}
+
+.gobag__item--silly .gobag__mark {
+  color: var(--color-ink);
+}
+
+.gobag__item--packed .icon--pass .ink-line {
+  stroke: var(--color-pass);
+}
+
+.gobag__reaction {
+  min-height: 1.5em;
+  margin: 0 0 var(--space-2);
+  font-weight: var(--font-weight-bold);
+}
+
+.gobag__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.card--gobag .gobag__skip {
+  border: var(--border-width-thick) solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.card--gobag-report .gobag__summary,
+.card--gobag-report .gobag__decoys,
+.card--gobag-report .gobag__question {
+  margin: 0 0 var(--space-2);
+  font-weight: var(--font-weight-bold);
+}
+
+.card--gobag-report .gobag__question {
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+}
+
+.gobag__rows {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.gobag__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.gobag__row-name {
+  flex: 1 1 10rem;
+}
+
+.gobag__row--packed .gobag__row-status,
+.gobag__row--packed .icon--pass .ink-line {
+  color: var(--color-pass);
+  stroke: var(--color-pass);
+}
+
+.gobag__row--missed .gobag__row-status {
+  color: var(--color-fail);
+}
+
+.gobag__row--missed .icon--fail .ink-line {
+  stroke: var(--color-fail);
+}
+
+.gobag__link {
+  flex: 1 1 100%;
+  padding-left: var(--space-5);
+  font-size: var(--font-size-base);
+}
+
+.back-to-night {
+  margin: 0 0 var(--space-3);
+}
+
+@keyframes gobag-boing {
+  0% {
+    scale: 1 1;
+  }
+
+  35% {
+    scale: 1.12 0.88;
+  }
+
+  70% {
+    scale: 0.94 1.08;
+  }
+
+  100% {
+    scale: 1 1;
+  }
+}
+
+@media (max-width: 30rem) {
+  .gobag__room {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 48rem) {
+  .gobag__room {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card--gobag .gobag__item--silly {
+    animation: none;
+  }
+}

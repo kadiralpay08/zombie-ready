@@ -7,6 +7,7 @@ import type { Settings } from "../services/app-state.ts";
 import type { SimInput } from "../sim/scoring.ts";
 import type { SimulationResult } from "../sim/engine.ts";
 import type { DecisionAnswers } from "../sim/decisions.ts";
+import type { GoBagOutcome } from "../sim/go-bag.ts";
 import type { MiniGameRecord } from "../sim/minigames.ts";
 import type { Store } from "./store.ts";
 
@@ -21,6 +22,8 @@ export interface Run {
   decisionAnswers: DecisionAnswers;
   /** Mini-game results for the Badges. In memory only: never saved or exported. */
   minigames: MiniGameRecord;
+  /** The Go_Bag_Report waiting to be left with Next. In memory only. While set, the night resumes at the report. */
+  goBagReport?: GoBagOutcome | null;
   /** The all-unanswered run, set once at night start and never changed that night. */
   readonly baselineRun: SimulationResult;
   /** The run for `decisionAnswers`. Replaced by a fresh run after every answer, never merged. */
@@ -40,6 +43,8 @@ export interface Run {
 
 export interface Session {
   run: Run | null;
+  /** True while the player visits Supplies from the Go_Bag_Report: edits there keep the night (Requirement 10.14). */
+  returnToNight?: boolean;
 }
 
 export interface ScreenContext {
@@ -49,6 +54,8 @@ export interface ScreenContext {
   /** The seed the store runs with: it picks story variants, Decision_Questions and option order. */
   readonly seed?: number;
   go(screen: ScreenId): void;
+  /** Open Supplies with keyboard focus on one item's control, keeping the night to return to. */
+  openSupplies(itemId: string): void;
   /** Rebuild the current screen, after an import or delete. */
   refresh(): void;
   /** Start a night from the current state. Returns false if it is not allowed yet. */

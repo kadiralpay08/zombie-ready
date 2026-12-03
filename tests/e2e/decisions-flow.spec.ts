@@ -18,7 +18,8 @@ test("a full night with a right, a wrong, a timed-out and an unanswered card", a
     const slot = await card.getAttribute("data-decision");
     if (slot === null) {
       // With a flashlight each, the Flashlight_Moment plays before Lights out: Next ends it (task 11.1).
-      if ((await card.getAttribute("data-moment")) === "flashlight") {
+      // The Go_Bag_Game and its report follow "Evacuation order" the same way (task 12.3): Next skips, then continues.
+      if (["flashlight", "gobag", "gobag-report"].includes((await card.getAttribute("data-moment")) ?? "")) {
         await page.click("#next-hour");
         continue;
       }

@@ -185,6 +185,10 @@ export function suppliesScreen(ctx: ScreenContext, decorateClock?: Parameters<ty
     "section",
     { class: "screen", "aria-labelledby": "supplies-title" },
     h("h2", { id: "supplies-title", text: t("supplies.heading") }),
+    // Only after a visit from the Go_Bag_Report: a way back to the same night card (Requirement 10.14).
+    ctx.session.run !== null && ctx.session.returnToNight === true
+      ? h("p", { class: "back-to-night no-print" }, h("button", { type: "button", id: "back-to-night", text: t("goBag.backToNight"), onclick: () => ctx.go("night") }))
+      : null,
     // The clock stays visible while scrolling: a sticky panel beside the list on wide
     // screens, a sticky bar at the bottom on narrow ones (styles/layout.css).
     h(

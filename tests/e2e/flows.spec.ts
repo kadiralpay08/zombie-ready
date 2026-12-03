@@ -14,6 +14,11 @@ async function balanceFamily(page: Page): Promise<void> {
 async function playWholeNightVerdicts(page: Page): Promise<string[]> {
   const verdicts: string[] = [];
   for (;;) {
+    // The Go_Bag_Game and its report (task 12.3) have no verdict: Next skips the game, then goes on.
+    if (((await page.locator(".card").getAttribute("data-moment")) ?? "").startsWith("gobag")) {
+      await page.click("#next-hour");
+      continue;
+    }
     verdicts.push((await page.locator("[data-testid=card-verdict]").textContent()) ?? "");
     if (!(await page.locator("#next-hour").isVisible())) return verdicts;
     await page.click("#next-hour");
@@ -91,6 +96,8 @@ test("an unprepared family is zombified, and later events appear only in the aut
 
 // 11.3 (Requirements 13.14, 5.2, 6.3)
 test("fixing everything in the autopsy gets the family to dawn", async ({ page }) => {
+  // A whole night plus the go-bag game and report steps (task 12.3) runs close to the 30 s default.
+  test.setTimeout(90_000);
   await page.goto("/");
   await balanceFamily(page);
   await chooseThreat(page, "hurricane");

@@ -92,6 +92,15 @@ const PAIRS: Array<[string, string, number, string]> = [
   ["night-text", "night-950", 4.5, "stage text and notice while the scene is nearly black"],
   ["night-text-muted", "night-900", 4.5, "Timeline and notice text while the scene is nearly black"],
   ["candle-amber", "night-900", 4.5, "Courage_Candle text while the scene is nearly black"],
+  // Go_Bag_Game and Go_Bag_Report (game-feel task 12.3)
+  ["color-ink", "color-paper", 4.5, "go-bag item buttons and labels"],
+  ["color-ink", "color-paper-shade", 4.5, "packed and silly item buttons, report text"],
+  ["color-pass", "color-paper-shade", 4.5, "Packed mark and status text"],
+  ["color-fail", "color-paper-shade", 4.5, "Missed status text"],
+  ["color-link", "color-paper-shade", 4.5, "Supplies links in the report"],
+  ["color-ink-muted", "color-paper-shade", 4.5, "report hints"],
+  ["color-paper", "night-800", 3, "item button boundary against the room"],
+  ["night-focus", "night-800", 3, "focus indicator on item buttons"],
 ];
 
 describe("color contrast", () => {

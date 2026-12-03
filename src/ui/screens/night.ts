@@ -20,6 +20,11 @@ import { createDecisionCard, outcomeText } from "../components/decision-card.ts"
 import { createFlashlightMoment, endMessage } from "../components/flashlight.ts";
 import type { FlashlightView } from "../components/flashlight.ts";
 import type { DecisionCardView, DecisionReveal } from "../components/decision-card.ts";
+import { createGoBagGame, createGoBagReport, endAnnouncement } from "../components/go-bag.ts";
+import type { GoBagView } from "../components/go-bag.ts";
+import { goBagLayout, goBagRecord } from "../../sim/go-bag.ts";
+import type { GoBagOutcome } from "../../sim/go-bag.ts";
+import { itemApplies } from "../../model/applicability.ts";
 import { countdownsOff, createSettingsPanel } from "../components/settings-panel.ts";
 import { createStage } from "../components/stage.ts";
 import type { AnyTimelineEntry } from "../components/stage.ts";
@@ -29,6 +34,8 @@ import { announce } from "../live-region.ts";
 
 /** The event whose hour is the Flashlight_Moment (events.json). */
 const LIGHTS_OUT_ID = "lights-out";
+/** The event after which the Go_Bag_Game plays (events.json). */
+const EVACUATION_ID = "evacuation-order";
 
 export type CardDecorator = (card: HTMLElement, outcome: EventOutcome) => void;
 
@@ -113,6 +120,10 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
   let activeDecision: DecisionCardView | null = null;
   /** The Flashlight_Moment on screen, while there is one. */
   let activeMoment: FlashlightView | null = null;
+  /** The Go_Bag_Game on screen, while there is one. */
+  let activeGame: GoBagView | null = null;
+  /** True while the Go_Bag_Report is on screen: Next then goes on to the next card. */
+  let reportShown = false;
   let planned: { readonly run: Run; readonly questions: ReadonlyMap<number, DecisionQuestion> } | null = null;
 
   /** Tonight's Decision_Question for each slot hour: seeded, no repeats (Requirement 7.2). */
@@ -157,20 +168,79 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
   }
 
   /** Show the next card of the Current_Run, or finish when there is none. */
-  function presentNext(animate: boolean): void {
+  function presentNext(animate: boolean, skipGame = false): void {
     const run = ctx.session.run;
     if (run === null) return;
     activeDecision?.dispose();
     activeDecision = null;
     disposeMoment();
+    disposeGame();
+    reportShown = false;
     const card: NightCard | undefined = cardsOf(run.currentRun)[run.revealed];
     if (card === undefined) {
       finish();
       return;
     }
+    // Advancing from "Evacuation order" starts the Go_Bag_Game before the next card (Requirement 10.1).
+    const previous = run.revealed > 0 ? cardsOf(run.currentRun)[run.revealed - 1] : undefined;
+    if (animate && !skipGame && previous?.kind === "event" && previous.event.eventId === EVACUATION_ID && ctx.catalogs.goBag.items.length > 0) {
+      presentGame(run, previous.event);
+      return;
+    }
     run.revealed += 1;
     if (card.kind === "event") presentEvent(run, card.event, run.revealed - 1, animate);
     else presentDecision(run, card.decision, animate);
+  }
+
+  function disposeGame(): void {
+    activeGame?.dispose();
+    activeGame = null;
+    stage.element.classList.remove("night-stage--gobag");
+  }
+
+  /** The game plays in the room of the Evacuation order card. It changes nothing in the run (Requirement 10.10). */
+  function presentGame(run: Run, evacuation: EventOutcome): void {
+    const still = reduced() || countdownsOff(ctx.store.getState().settings);
+    const game = createGoBagGame({
+      placements: goBagLayout(ctx.seed, ctx.catalogs.goBag),
+      timed: !still,
+      onDone: (outcome) => {
+        if (activeGame !== game) return;
+        activeGame = null;
+        stage.element.classList.remove("night-stage--gobag");
+        // Session only, for the Full_Go_Bag badge (Requirement 10.4 of the spec's record).
+        run.minigames = { ...run.minigames, goBag: goBagRecord(outcome) };
+        run.goBagReport = outcome;
+        announce(endAnnouncement(outcome));
+        showReport(run, outcome, evacuation, true);
+      },
+    });
+    activeGame = game;
+    stage.focusRoom(ctx.catalogs.roomMap[evacuation.eventId] as StageRoomId);
+    stage.element.classList.add("night-stage--gobag");
+    stage.showCard(game.element);
+    stage.setTimeline(timelineEntries(run));
+    game.heading.setAttribute("tabindex", "-1");
+    game.heading.focus({ preventScroll: true });
+    announce(game.startMessage);
+  }
+
+  function showReport(run: Run, outcome: GoBagOutcome, evacuation: EventOutcome, focus: boolean): void {
+    const household = run.baseline.household;
+    const report = createGoBagReport({
+      outcome,
+      items: ctx.catalogs.goBag.items,
+      linkable: (itemId) => ctx.catalogs.items.some((i) => i.id === itemId && (i.group === "supply" || i.group === "plan") && itemApplies(i.id, household)),
+      onOpenSupplies: (itemId) => ctx.openSupplies(itemId),
+    });
+    reportShown = true;
+    stage.focusRoom(ctx.catalogs.roomMap[evacuation.eventId] as StageRoomId);
+    stage.element.classList.add("night-stage--gobag");
+    stage.showCard(report.element);
+    stage.setTimeline(timelineEntries(run));
+    candle.update(evacuation.meterAfter, { silent: true });
+    report.heading.setAttribute("tabindex", "-1");
+    if (focus) report.heading.focus({ preventScroll: true });
   }
 
   /** End the Flashlight_Moment on screen, if any, without a result. */
@@ -323,6 +393,17 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
   /** Next, or Enter or Space on the card heading or the stage: one step per call. */
   function advance(): void {
     if (next.hidden) return;
+    // Next during the Go_Bag_Game skips it; Next on the report goes on to the next card.
+    if (activeGame !== null) {
+      activeGame.finish("skipped");
+      return;
+    }
+    if (reportShown) {
+      const run = ctx.session.run;
+      if (run !== null) run.goBagReport = null;
+      presentNext(true, true);
+      return;
+    }
     // Next during the Flashlight_Moment ends it, like its skip control.
     if (activeMoment !== null) {
       activeMoment.finish();
@@ -339,6 +420,7 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
   /** Skipping records every remaining slot as unanswered and re-runs once (Requirement 7.16). */
   function skipNight(): void {
     disposeMoment();
+    disposeGame();
     const run = ctx.session.run;
     if (run !== null) {
       activeDecision?.dispose();
@@ -378,6 +460,7 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
     activeDecision?.dispose();
     activeDecision = null;
     disposeMoment();
+    disposeGame();
     if (run === null) {
       const blocked = ctx.store.getState().household.survivors.length === 0 || ctx.store.getState().threat === null;
       start.disabled = blocked;
@@ -390,6 +473,13 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
     skip.hidden = false;
     controls.hidden = false;
     element.replaceChildren(stage.element);
+    // Back from Supplies with a report waiting: show it again at the same place (Requirement 10.14).
+    const waiting = run.goBagReport ?? null;
+    const evacuation = cardsOf(run.currentRun)[run.revealed - 1];
+    if (waiting !== null && evacuation?.kind === "event") {
+      showReport(run, waiting, evacuation.event, true);
+      return;
+    }
     // Rebuild the stage at the card the player had reached: the last revealed card, or the first.
     const shown = Math.max(run.revealed, 1);
     run.revealed = shown - 1;
@@ -403,6 +493,7 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
     update: () => {
       if (activeDecision !== null && countdownsOff(ctx.store.getState().settings)) activeDecision.stopTimer();
       if (activeMoment !== null && countdownsOff(ctx.store.getState().settings)) activeMoment.stopTimer();
+      if (activeGame !== null && countdownsOff(ctx.store.getState().settings)) activeGame.stopTimer();
     },
   };
 }
