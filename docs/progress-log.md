@@ -512,3 +512,10 @@ ext-hour, skip-night, start-night, cards, see-result are kept. New 	ests/e2e/nig
 - **Choices:** the go-bag catalog does not exist yet, so Property 8 covers decisions and the item catalog, with a TODO for task 12. Property 8 reads `docs/official-guidance.md` at test time. Property 12 also searches (fixed fast-check seed) for households the baseline zombifies and all-correct answers keep alive longer, and checks the night keeps presenting cards past the baseline death hour.
 - **Kiro feature:** spec task execution from the game-feel spec and the post-save hook that runs related tests.
 - **Bugs caught by tests:** none. npm test (474 passed), npm run build and npm run test:e2e (41 passed) are green.
+## Game-feel tasks 9.1 and 9.2: Badges, settings and live-run session state
+- **Changed:** added src/sim/badges.ts (BADGE_IDS, BadgeId, isBadgeId). AppState now has adges (sorted, no duplicates) and settings ({ soundOn, noTimer }). A missing field in an older save or import takes the default (no Badges, sound off, timer on) with no problem reported; a wrong type or unknown Badge id is reported. Export, import and delete-all carry them because they share checkState and emptyState. Run in src/ui/context.ts gained decisionAnswers, aselineRun and currentRun (not persisted or exported; cleared with the run when a new night starts or the Threat changes). esult is the same object as currentRun.
+- **Choices:** startNight reuses the store's derived Baseline_Run (same seed) instead of calling createNight, so the result is identical and no extra run is made. The layer test now lets services import sim, as the task asked. "Sorted" means alphabetical.
+- **Tests:** 	ests/unit/services/app-state-extras.test.ts; the export/import property test and persistence sample now include the new fields.
+- **Kiro feature:** spec task execution from the game-feel spec and the post-save hook that runs related tests.
+- **Bug caught by a test:** layers.test.ts rejected the services to sim import until its allowed-layer table was updated.
+- npm test (480 passed), npm run build and npm run test:e2e (41 passed) are green. Not a UI task.

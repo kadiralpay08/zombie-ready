@@ -1,5 +1,6 @@
 import { describe, it } from "vitest";
 import fc from "fast-check";
+import { BADGE_IDS } from "../../src/sim/badges.ts";
 import { THREAT_IDS } from "../../src/model/threat.ts";
 import { STATE_VERSION } from "../../src/services/app-state.ts";
 import type { AppState } from "../../src/services/app-state.ts";
@@ -19,6 +20,8 @@ const stateArb: fc.Arbitrary<AppState> = fc.record({
   threat: fc.option(fc.constantFrom(...THREAT_IDS), { nil: null }),
   unitSystem: fc.constantFrom("us" as const, "metric" as const),
   lastResult: fc.option(fc.record({ hoursSurvived: fc.integer({ min: 0, max: 72 }) }), { nil: null }),
+  badges: fc.subarray([...BADGE_IDS]).map((a) => [...a].sort()),
+  settings: fc.record({ soundOn: fc.boolean(), noTimer: fc.boolean() }),
 });
 
 // Requirement 9.9 and 13.11.

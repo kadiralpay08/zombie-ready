@@ -5,6 +5,7 @@ import type { Plan } from "../model/plan.ts";
 import type { AutopsyEntry } from "../sim/autopsy.ts";
 import type { SimInput } from "../sim/scoring.ts";
 import type { SimulationResult } from "../sim/engine.ts";
+import type { DecisionAnswers } from "../sim/decisions.ts";
 import type { Store } from "./store.ts";
 
 export const SCREEN_IDS = ["household", "threat", "supplies", "night", "result", "manual"] as const;
@@ -12,8 +13,14 @@ export type ScreenId = (typeof SCREEN_IDS)[number];
 
 /** One night and its autopsy, kept in memory while the user fixes and replays. */
 export interface Run {
-  /** The run shown as Event_Cards. */
+  /** The run shown as Event_Cards. Always the same object as `currentRun`. */
   readonly result: SimulationResult;
+  /** Decision_Answers given tonight, by hour. In memory only: never saved or exported. */
+  decisionAnswers: DecisionAnswers;
+  /** The all-unanswered run, set once at night start and never changed that night. */
+  readonly baselineRun: SimulationResult;
+  /** The run for `decisionAnswers`. Replaced by a fresh run after every answer, never merged. */
+  currentRun: SimulationResult;
   /** Inputs at the start of the night. Fixes are applied on top of these. */
   readonly baseline: SimInput;
   /** The autopsy of the baseline run: the checklist stays stable while fixes are checked. */

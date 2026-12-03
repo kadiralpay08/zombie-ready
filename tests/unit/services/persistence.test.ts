@@ -25,6 +25,8 @@ const sample = (): AppState => ({
   threat: "flood",
   unitSystem: "metric",
   lastResult: { hoursSurvived: 14 },
+  badges: ["beamFinder", "firstDawn"],
+  settings: { soundOn: true, noTimer: true },
 });
 
 describe("persistence", () => {

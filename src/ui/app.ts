@@ -115,6 +115,9 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
       const baseline = { household: state.household, inventory: state.inventory, plan: state.plan, threat: state.threat };
       session.run = {
         result,
+        decisionAnswers: {},
+        baselineRun: result,
+        currentRun: result,
         baseline,
         autopsy: buildAutopsy(result, baseline, catalogs.events),
         applied: [],

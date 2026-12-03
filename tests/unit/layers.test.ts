@@ -12,7 +12,7 @@ const ALLOWED: Record<Layer, Layer[]> = {
   data: ["model"],
   i18n: [],
   sim: ["model", "data"],
-  services: ["model", "data"],
+  services: ["model", "sim", "data"],
   ui: ["model", "sim", "data", "services", "i18n"],
 };
 

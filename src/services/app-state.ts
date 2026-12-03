@@ -1,6 +1,8 @@
 // The persisted App state and its validator, shared by Storage and export/import so that
 // both accept exactly the same data (Requirement 9). No DOM access.
 import { EMPTY_HOUSEHOLD, SURVIVOR_FLAGS, isPetType, isSurvivorType } from "../model/household.ts";
+import { BADGE_IDS, isBadgeId } from "../sim/badges.ts";
+import type { BadgeId } from "../sim/badges.ts";
 import type { Household, Pet, Survivor, SurvivorFlags } from "../model/household.ts";
 import { BOOLEAN_ITEM_IDS, MAX_COUNT, emptyInventory } from "../model/inventory.ts";
 import type { Inventory } from "../model/inventory.ts";
@@ -22,7 +24,17 @@ export interface AppState {
   readonly unitSystem: UnitSystem;
   /** Hours survived on the last run, so the replay delta still works after a reload. */
   readonly lastResult: { readonly hoursSurvived: number } | null;
+  /** Earned Badges, a sorted list without duplicates. */
+  readonly badges: readonly BadgeId[];
+  readonly settings: Settings;
 }
+
+export interface Settings {
+  readonly soundOn: boolean;
+  readonly noTimer: boolean;
+}
+
+export const DEFAULT_SETTINGS: Settings = { soundOn: false, noTimer: false };
 
 export function emptyState(): AppState {
   return {
@@ -33,6 +45,8 @@ export function emptyState(): AppState {
     threat: null,
     unitSystem: "us",
     lastResult: null,
+    badges: [],
+    settings: DEFAULT_SETTINGS,
   };
 }
 
@@ -140,6 +154,25 @@ function plan(raw: unknown): Plan {
   };
 }
 
+/** Badges and settings are missing from older saves: a missing field takes its default, a wrong one is a problem. */
+function badges(raw: unknown): BadgeId[] {
+  if (raw === undefined) return [];
+  if (!Array.isArray(raw)) return fail("shape", "badges");
+  raw.forEach((b, i) => {
+    if (!isBadgeId(b)) fail("range", `badges[${i}]`);
+  });
+  return BADGE_IDS.filter((id) => raw.includes(id)).sort();
+}
+
+function settings(raw: unknown): Settings {
+  if (raw === undefined) return DEFAULT_SETTINGS;
+  const s = obj(raw, "settings");
+  return {
+    soundOn: s.soundOn === undefined ? false : bool(s.soundOn, "settings.soundOn"),
+    noTimer: s.noTimer === undefined ? false : bool(s.noTimer, "settings.noTimer"),
+  };
+}
+
 /** Validate any parsed value as an AppState. Unknown extra fields are ignored. */
 export function checkState(raw: unknown): StateCheck {
   try {
@@ -160,6 +193,8 @@ export function checkState(raw: unknown): StateCheck {
       threat: s.threat as ThreatId | null,
       unitSystem: s.unitSystem as UnitSystem,
       lastResult,
+      badges: badges(s.badges),
+      settings: settings(s.settings),
     };
     return { ok: true, state };
   } catch (e) {
