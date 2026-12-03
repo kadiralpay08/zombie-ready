@@ -248,8 +248,8 @@ The screen order is Household, Threat, Supplies & Plan, The Night, Result + Auto
     - Playwright: for several household sizes, open the print view and check that the Wallet_Card count equals the Survivor count.
     - _Requirements: 13.15, 7.3_
 
-- [ ] 12. Phase 1: README credits
-  - [ ] 12.1 Write the Phase 1 README sections
+- [x] 12. Phase 1: README credits
+  - [x] 12.1 Write the Phase 1 README sections
     - In `README.md`, list every third-party library (Vite, TypeScript, Vitest, fast-check, Playwright), font (Special Elite, Apache-2.0; Atkinson Hyperlegible, OFL-1.1) and data source (Ready.gov guidance) with its license name.
     - Add the npm script reference and state that the app is unofficial.
     - _Requirements: 13.18, 12.9_

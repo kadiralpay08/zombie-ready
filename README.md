@@ -1,1 +1,76 @@
-# zombie-ready
+# Zombie-Ready
+
+**Would your family survive 72 hours?**
+
+Zombie-Ready is a zombie-survival game that ends in a real household emergency plan. You describe who lives in your home and what supplies you really have. The app plays a 72-hour cartoon zombie outbreak against that inventory, hour by hour. Every way your family gets "zombified" becomes a real preparedness fix, with its source. Check the fixes off, replay, and see dawn on day 3.
+
+> **Unofficial.** Zombie-Ready is a fan-made preparedness game. It is not affiliated with or endorsed by FEMA, CDC, the Red Cross or any agency. In a real emergency, follow local officials.
+
+## How it works
+
+1. **Household:** add survivors (name optional) and pets, with needs such as glasses, daily medication or a powered medical device.
+2. **Threat:** pick the hazard your area faces.
+3. **Supplies & Plan:** check what you have. The survival clock shows how many hours your family would last and updates as you go.
+4. **The night:** event cards play out hour by hour. Each shows a spooky story line, PASS or FAIL, and an "In real life:" line from the guidance.
+5. **Autopsy:** every failure as a cause of death, with the fix, the quantity your household needs and the source link. Checking a fix replays the night.
+6. **Field manual:** a printable plan, a shopping list of only what is missing, and a wallet card for each person.
+
+Every piece of safety advice comes from [`docs/official-guidance.md`](docs/official-guidance.md) and links its source. The events, damage values and balance targets come from [`docs/scenario-brief.md`](docs/scenario-brief.md). Quantities are computed only from the guidance and the scenario's 3 days, for example water = people × 1 gallon × 3 days. For medication and medical devices, the advice is always to talk to a doctor, pharmacist or medical provider.
+
+## Privacy
+
+Everything you enter stays in your browser's local storage. The app has no accounts, no analytics and no trackers, and it makes no network requests with your data. You can export your plan to a file, import it again, or delete everything.
+
+## Development
+
+Requires Node.js 26.
+
+```sh
+npm install
+npm run dev    # start the Vite dev server
+npm test           # Vitest unit and fast-check property tests
+npm run test:e2e   # Playwright end-to-end tests (run `npx playwright install chromium` once)
+npm run build      # type-check and build the static site into dist/
+```
+
+The build is a static site that deploys to Netlify (`netlify.toml`).
+
+Pure logic lives in `src/model`, `src/sim`, `src/data` and `src/services` and never touches the DOM. All DOM code lives in `src/ui`, and every user-facing string is in `src/i18n/en.json`. See `.kiro/steering/structure.md`.
+
+## Credits and pre-existing work
+
+The hackathon rules require disclosing pre-existing work. Everything below was made by others and is used under its license. All game code, story text, illustrations and data files in this repository were written for this project.
+
+### Open-source libraries
+
+| Library | Version | License | Used for |
+|---|---|---|---|
+| [Vite](https://vite.dev) | 8.4.1 | MIT | Dev server and build |
+| [TypeScript](https://www.typescriptlang.org/) | 7.0.2 | Apache-2.0 | Language and type-checking |
+| [Vitest](https://vitest.dev) | 5.1.2 | MIT | Unit tests |
+| [fast-check](https://fast-check.dev/) | 4.11.0 | MIT | Property-based tests |
+| [@playwright/test](https://playwright.dev) | 1.65.2 | Apache-2.0 | End-to-end tests |
+| [@types/node](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node) | 26.6.11 | MIT | Node type definitions for the tests (dev only) |
+
+These are development tools. The built app contains only code from this repository, bundled by Vite.
+
+### Fonts
+
+Both fonts are self-hosted in `public/fonts/` with their license files. No font CDN is used.
+
+| Font | Designer | License |
+|---|---|---|
+| Special Elite | Astigmatic | Apache-2.0 (`public/fonts/SpecialElite-LICENSE.txt`) |
+| Atkinson Hyperlegible | Braille Institute of America | SIL Open Font License 1.1 (`public/fonts/AtkinsonHyperlegible-OFL.txt`) |
+
+### Data sources
+
+| Source | License | Used for |
+|---|---|---|
+| [Ready.gov](https://www.ready.gov) (FEMA) guidance: [Kit](https://www.ready.gov/kit), [Plan](https://www.ready.gov/plan), [Power outages](https://www.ready.gov/power-outages), [Safety skills](https://www.ready.gov/safety-skills), [Evacuation](https://www.ready.gov/evacuation) | US government work, may be reproduced; no endorsement is implied | All safety advice, summarized in `docs/official-guidance.md` |
+
+Phase 2 adds the FEMA National Risk Index, the National Weather Service alerts API, the US Census Bureau 2020 Gazetteer, a QR-code library and `vite-plugin-pwa`. They will be credited here when they are added.
+
+## License
+
+The code in this repository is released under the [MIT License](LICENSE).

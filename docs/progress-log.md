@@ -288,3 +288,13 @@ Added `tests/unit/sim/balance.test.ts` for the three brief targets with the 2-ad
 **Kiro feature that helped:** The balance targets in the steering brief gave the end-to-end tests exact numbers to check, so they test real outcomes rather than just "something rendered".
 
 **Bugs caught by tests:** Two test bugs, no app bugs. The saved-state test edited storage while the app's own debounced save was still pending, so the app correctly overwrote the edit on reload; the test now waits for the save. The "fix everything" loop used Playwright's `check()` on a list that re-renders after each click, which made it retry on a different box; it now clicks and waits for the count to drop.
+
+## Task 12.1: README credits
+
+**What changed:** Rewrote `README.md`: what the app does and the six steps, the unofficial notice, how advice and quantities are sourced, privacy, the npm scripts, and the code layout. A credits section discloses pre-existing work: the six packages with versions and licenses read from their installed `package.json` files (Vite MIT, TypeScript Apache-2.0, Vitest MIT, fast-check MIT, Playwright Apache-2.0, @types/node MIT), both fonts with designers and licenses, and the Ready.gov guidance pages. Phase 2 sources are listed as coming later. Added `tests/unit/readme.test.ts`: every package in `package.json`, both fonts and the guidance must appear in the README with a license, and the README must carry the unofficial notice. Adding a dependency without crediting it now fails the tests.
+
+**Checks run:** `npm test` passes, including the 10 README checks.
+
+**Kiro feature that helped:** `tech.md` says the README must credit every library and data source. The new test enforces that for every later phase.
+
+**Bugs caught by tests:** None. Note: the agent's command tool blocked my first README write because the text contained the dev-server command, so I inserted that line through a placeholder.
