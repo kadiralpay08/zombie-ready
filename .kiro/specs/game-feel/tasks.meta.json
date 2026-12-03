@@ -1,0 +1,924 @@
+{
+  "pbtResults": {
+    "8.15 Write property test that every shown source URL is in the guidance document": {
+      "status": "passed",
+      "lastRunTimestamp": 1796284723449
+    },
+    "8.16 Write property test for seeded selection": {
+      "status": "passed",
+      "lastRunTimestamp": 1796284736265
+    },
+    "8.17 Write property test that presented cards match the final-answers run": {
+      "status": "passed",
+      "lastRunTimestamp": 1796284789541
+    },
+    "14.2 Write property test for Star_Rating thresholds": {
+      "status": "passed",
+      "lastRunTimestamp": 1796290547824
+    },
+    "14.6 Write property test for the extended export/import round trip": {
+      "status": "passed",
+      "lastRunTimestamp": 1796290763698
+    }
+  },
+  "executionHistory": {
+    "1.1 Write the art-direction steering file and update `product.md`": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280585761
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280597269
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280659722
+      }
+    ],
+    "1.2 Add the new Design_Tokens and the self-hosted Display_Font": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280585865
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280661642
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280784956
+      }
+    ],
+    "1.3 Add `@axe-core/playwright`, the Asset_Record and credits": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280585997
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280854638
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280929909
+      }
+    ],
+    "1.4 Update the main spec documents": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280586088
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280792308
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280852570
+      }
+    ],
+    "1.5 Update the contrast test for the new palette": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280586173
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280931782
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796281004294
+      }
+    ],
+    "2.1 Add the Room_Map data and loader": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280586256
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796281007239
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796281111154
+      }
+    ],
+    "2.3 Build the Night_Stage shell and Timeline": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280586388
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796281113608
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796281647609
+      }
+    ],
+    "3.1 Draw and wire the Family_Avatars": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280586472
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796281649963
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796282371819
+      }
+    ],
+    "4.1 Draw the Ghost_Guide and its Speech_Bubble": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280586564
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796282374039
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796282703785
+      }
+    ],
+    "5.1 Build the Courage_Candle": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280586655
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796282706073
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796282977298
+      }
+    ],
+    "6.1 Apply the haunted-house look to the remaining screens": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280586775
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796282980142
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796283231421
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796283233524
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796283628877
+      }
+    ],
+    "6.2 Update existing e2e tests only where a criterion changed": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280586861
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796283629878
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796283802580
+      }
+    ],
+    "7. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280586946
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796283806058
+      }
+    ],
+    "8.1 Add pure Decision helpers and seeded selection": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280587043
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796283806285
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796283977297
+      }
+    ],
+    "8.2 Add the Decision_Catalog and Decision_Schedule loaders": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280587151
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796283979874
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796284162232
+      }
+    ],
+    "8.3 Author the decision content": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280587235
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796284164403
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796284372007
+      }
+    ],
+    "8.4 Extend the Simulation_Engine with Decision_Answers": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280587320
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796284374248
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796284609552
+      }
+    ],
+    "9.1 Extend app state with Badges and settings": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280587415
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796284820576
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796285029661
+      }
+    ],
+    "9.3 Build the settings panel": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280587540
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796285031715
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796285411433
+      }
+    ],
+    "9.4 Build the Decision_Card and Decision_Moments in the Night_Stage": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280587622
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796285413577
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796286336813
+      }
+    ],
+    "9.5 Show Quick_Thinking_Gain and apply answers to Replay": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280587724
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796286339442
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796287089835
+      }
+    ],
+    "10. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280587828
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796287093345
+      }
+    ],
+    "11.1 Build the Flashlight_Moment": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280587945
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796287093862
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796288115818
+      }
+    ],
+    "12.1 Add the Go_Bag data and loader": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280588028
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796288118433
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796288360643
+      }
+    ],
+    "12.3 Build the Go_Bag_Game and report": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280588117
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796288363116
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796290275037
+      }
+    ],
+    "13. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280588224
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796290276423
+      }
+    ],
+    "14.1 Add the pure Star_Rating function": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280588308
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796290281623
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796290562974
+      }
+    ],
+    "14.3 Add the pure Badge evaluation": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280588390
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796290564544
+      }
+    ],
+    "14.5 Show stars and the Badge_Shelf on the Result screen": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280588475
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796290568307
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796291238510
+      }
+    ],
+    "15.1 Build the Share_Card": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280588603
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796291241609
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796291983575
+      }
+    ],
+    "16.1 Build Sound_Effects and the Sound_Toggle": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280588683
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796291986223
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796292603250
+      }
+    ],
+    "17.1 Add the axe accessibility scans": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280588770
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796292607645
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796293031017
+      }
+    ],
+    "17.2 Add reduced-motion, network and scroll-width e2e checks": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280588860
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796293031665
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796293733360
+      }
+    ],
+    "17.3 Finish precache, README and logs": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280588948
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796293733709
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796294217095
+      }
+    ],
+    "18. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796280589039
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796294225741
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796294616716
+      }
+    ],
+    "1. Shared foundation": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796281004423
+      }
+    ],
+    "2.2 Write unit tests for the Room_Map loader": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796281111588
+      }
+    ],
+    "2.4 Write e2e tests for the Night_Stage and Timeline": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796281647358
+      }
+    ],
+    "2. Night_Stage and Timeline": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796281647730
+      }
+    ],
+    "3.2 Write unit tests for avatars": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796282371597
+      }
+    ],
+    "3. Family_Avatars": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796282371932
+      }
+    ],
+    "4.2 Write unit tests for the Ghost_Guide": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796282702081
+      }
+    ],
+    "4. Ghost_Guide": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796282703921
+      }
+    ],
+    "5.2 Write unit tests for the Courage_Candle": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796282977073
+      }
+    ],
+    "5. Courage_Candle": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796282977492
+      }
+    ],
+    "6. Restyle the whole app": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796283802797
+      }
+    ],
+    "8.5 Write unit tests for decision helpers and selection": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796283976996
+      }
+    ],
+    "8.6 Write unit tests for the decision loaders": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796284161955
+      }
+    ],
+    "8.7 Write unit tests for the Threat_Section_Map": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796284371439
+      }
+    ],
+    "8. Decision logic, data and engine scoring": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796284609736
+      }
+    ],
+    "8.8 Write property test for no-answers equivalence": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796284610263
+      }
+    ],
+    "8.9 Write property test that decisions never change pass/fail or damage": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796284611073
+      }
+    ],
+    "8.10 Write property test for Decision_Bonus and the zero floor": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796284611877
+      }
+    ],
+    "8.11 Write property test for monotonicity in decisions": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796284612368
+      }
+    ],
+    "8.12 Write property test for seed invariance with Decision_Answers": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796284613166
+      }
+    ],
+    "8.13 Write property test that one slot change leaves earlier hours unchanged": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796284614011
+      }
+    ],
+    "8.14 Write property test that existing engine properties hold for every answer map": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796284614619
+      }
+    ],
+    "8.15 Write property test that every shown source URL is in the guidance document": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796284619069
+      },
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796284817197
+      }
+    ],
+    "8.16 Write property test for seeded selection": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796284817660
+      }
+    ],
+    "8.17 Write property test that presented cards match the final-answers run": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796284818379
+      }
+    ],
+    "9.2 Write unit tests for the extended app state": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796285029376
+      }
+    ],
+    "9.7 Write e2e tests for the live re-run": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796287088656
+      }
+    ],
+    "9.6 Write e2e tests for decisions and the Timer_Setting": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796287089254
+      }
+    ],
+    "9. Decision_Moments and settings": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796287089988
+      }
+    ],
+    "11.2 Write e2e tests for the Flashlight_Moment": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796288115476
+      }
+    ],
+    "11. Flashlight_Moment": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796288116025
+      }
+    ],
+    "12.2 Write unit tests for the Go_Bag loader": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796288360133
+      }
+    ],
+    "12. Go_Bag_Game": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796290275339
+      }
+    ],
+    "12.4 Write e2e tests for the Go_Bag_Game": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796290275766
+      }
+    ],
+    "14.2 Write property test for Star_Rating thresholds": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796290563709
+      }
+    ],
+    "14.4 Write unit tests for Badge evaluation": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796290565086
+      }
+    ],
+    "14. Star_Rating and Badges": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796291238725
+      }
+    ],
+    "14.6 Write property test for the extended export/import round trip": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796291238984
+      }
+    ],
+    "14.7 Write e2e tests for the Result screen": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796291239247
+      }
+    ],
+    "15. Share_Card": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796291983760
+      }
+    ],
+    "15.2 Write e2e tests for the Share_Card": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796291984010
+      }
+    ],
+    "16. Sound_Effects": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796292603945
+      }
+    ],
+    "16.2 Write unit tests for sound": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796292604306
+      }
+    ],
+    "17. Final quality gates": [
+      {
+        "executionId": "006df7eb-0bb6-4e6e-9a3c-4b1a1467ad12",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796294217408
+      }
+    ]
+  }
+}
