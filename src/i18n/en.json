@@ -290,5 +290,7 @@
   "manual.quantity": "{quantity}",
   "night.started": "The night begins. Press Next hour to see what happens.",
   "nav.blockedHint": "Locked: {reason}",
-  "storage.chooseFile": "Choose a plan file to import"
+  "storage.chooseFile": "Choose a plan file to import",
+  "card.survived": "Survived",
+  "card.zombified": "Zombified"
 }

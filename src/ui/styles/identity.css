@@ -178,3 +178,83 @@ body {
 .result-box .outcome-line {
   margin: 0;
 }
+/* Event cards as pages torn from the field manual: ragged top and bottom edges,
+   binder holes, a slight tilt, and a big SURVIVED or ZOMBIFIED stamp. Tokens only. */
+.card {
+  --torn-edge: polygon(0.00% calc(var(--tear-depth) * 0.2), 4.00% calc(var(--tear-depth) * 0.9), 8.00% calc(var(--tear-depth) * 0.3), 12.00% calc(var(--tear-depth) * 1), 16.00% calc(var(--tear-depth) * 0.5), 20.00% calc(var(--tear-depth) * 0.1), 24.00% calc(var(--tear-depth) * 0.8), 28.00% calc(var(--tear-depth) * 0.4), 32.00% calc(var(--tear-depth) * 1), 36.00% calc(var(--tear-depth) * 0.2), 40.00% calc(var(--tear-depth) * 0.7), 44.00% calc(var(--tear-depth) * 0.3), 48.00% calc(var(--tear-depth) * 0.9), 52.00% calc(var(--tear-depth) * 0.1), 56.00% calc(var(--tear-depth) * 0.6), 60.00% calc(var(--tear-depth) * 1), 64.00% calc(var(--tear-depth) * 0.3), 68.00% calc(var(--tear-depth) * 0.8), 72.00% calc(var(--tear-depth) * 0.2), 76.00% calc(var(--tear-depth) * 0.9), 80.00% calc(var(--tear-depth) * 0.4), 84.00% calc(var(--tear-depth) * 0.7), 88.00% calc(var(--tear-depth) * 0.1), 92.00% calc(var(--tear-depth) * 0.8), 96.00% calc(var(--tear-depth) * 0.3), 100.00% calc(var(--tear-depth) * 1), 100.00% calc(100% - var(--tear-depth) * 0.6), 96.00% calc(100% - var(--tear-depth) * 0.4), 92.00% calc(100% - var(--tear-depth) * 0.9), 88.00% calc(100% - var(--tear-depth) * 0.2), 84.00% calc(100% - var(--tear-depth) * 0.5), 80.00% calc(100% - var(--tear-depth) * 1), 76.00% calc(100% - var(--tear-depth) * 0.3), 72.00% calc(100% - var(--tear-depth) * 0.8), 68.00% calc(100% - var(--tear-depth) * 0.1), 64.00% calc(100% - var(--tear-depth) * 0.7), 60.00% calc(100% - var(--tear-depth) * 0.4), 56.00% calc(100% - var(--tear-depth) * 0.9), 52.00% calc(100% - var(--tear-depth) * 0.2), 48.00% calc(100% - var(--tear-depth) * 0.5), 44.00% calc(100% - var(--tear-depth) * 1), 40.00% calc(100% - var(--tear-depth) * 0.1), 36.00% calc(100% - var(--tear-depth) * 0.8), 32.00% calc(100% - var(--tear-depth) * 0.3), 28.00% calc(100% - var(--tear-depth) * 0.9), 24.00% calc(100% - var(--tear-depth) * 0.6), 20.00% calc(100% - var(--tear-depth) * 0.2), 16.00% calc(100% - var(--tear-depth) * 1), 12.00% calc(100% - var(--tear-depth) * 0.4), 8.00% calc(100% - var(--tear-depth) * 0.9), 4.00% calc(100% - var(--tear-depth) * 0.1), 0.00% calc(100% - var(--tear-depth) * 0.7));
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  background: none;
+  padding: calc(var(--space-4) + var(--tear-depth)) var(--space-4) calc(var(--space-4) + var(--tear-depth)) var(--space-7);
+  transform: rotate(-0.4deg);
+}
+
+.cards > .card:nth-child(even) {
+  transform: rotate(0.5deg);
+}
+
+.card.card--enter {
+  transform: translateY(var(--space-3)) rotate(-2deg);
+}
+
+/* The page edge (ink, or red when the hour went badly) and the paper on top of it. */
+.card::before,
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: var(--torn-edge);
+}
+
+.card::before {
+  background: var(--color-ink);
+}
+
+.card--fail::before {
+  background: var(--color-fail);
+}
+
+.card::after {
+  inset: var(--border-width-thick);
+  background-color: var(--color-paper-shade);
+  background-image:
+    radial-gradient(circle at var(--space-5) var(--space-7), var(--color-paper) 0 0.42rem, var(--color-ink-muted) 0.42rem 0.52rem, transparent 0.52rem),
+    radial-gradient(circle at var(--space-5) calc(100% - var(--space-7)), var(--color-paper) 0 0.42rem, var(--color-ink-muted) 0.42rem 0.52rem, transparent 0.52rem);
+}
+
+.card .tape {
+  top: calc(var(--space-2) * -1);
+}
+
+/* Verdict stamp: SURVIVED after an hour the family lived through, ZOMBIFIED on the last card. */
+.verdict {
+  float: right;
+  margin: 0 0 var(--space-2) var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-xl);
+  transform: rotate(-9deg);
+  mix-blend-mode: multiply;
+}
+
+.verdict.stamp--thunk {
+  animation-name: verdict-thunk;
+}
+
+@keyframes verdict-thunk {
+  from {
+    opacity: 0;
+    transform: scale(1.8) rotate(-20deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(-9deg);
+  }
+}
+/* Keep the floated stamp inside its paragraph so it never covers the real-life line. */
+.card__numbers {
+  display: flow-root;
+  padding-bottom: var(--space-3);
+}

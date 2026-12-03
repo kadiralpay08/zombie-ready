@@ -55,6 +55,7 @@
   --border-radius-md: 6px;
   --focus-ring-width: 3px;
   --focus-ring-offset: 2px;
+  --tear-depth: 0.45rem;
 
   /* Motion (disabled under prefers-reduced-motion in base.css) */
   --motion-duration: 300ms;

@@ -32,7 +32,18 @@ export function eventCard(ctx: ScreenContext, outcome: EventOutcome, index: numb
       h("span", { class: "outcome", "data-testid": "outcome", text: outcomeText }),
     ),
     h("p", { class: "story", text: t(storyKey, { name: storyName(household, index) }) }),
-    h("p", { class: "card__numbers" }, t("night.damage", { damage: outcome.roundedDamage }), h("br"), t("night.meter", { meter: outcome.meterAfter })),
+    h(
+      "p",
+      { class: "card__numbers" },
+      h("span", {
+        class: `stamp verdict stamp--thunk ${outcome.meterAfter > 0 ? "stamp--pass" : "stamp--fail"}`,
+        "data-testid": "card-verdict",
+        text: outcome.meterAfter > 0 ? t("card.survived") : t("card.zombified"),
+      }),
+      t("night.damage", { damage: outcome.roundedDamage }),
+      h("br"),
+      t("night.meter", { meter: outcome.meterAfter }),
+    ),
     h(
       "p",
       { class: "real-life" },

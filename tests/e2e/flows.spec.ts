@@ -66,6 +66,10 @@ test("an unprepared family is zombified, and later events appear only in the aut
   const shown = await page.locator(".card").evaluateAll((cards) => cards.map((c) => c.getAttribute("data-event")));
   expect(shown.at(-1)).toBe("the-taps-run-dry");
   expect(shown).not.toContain("evacuation-order");
+  // Every card but the last is stamped SURVIVED; the card where the meter hits 0 is stamped ZOMBIFIED.
+  const verdicts = await page.locator("[data-testid=card-verdict]").allTextContents();
+  expect(verdicts.at(-1)).toBe("Zombified");
+  expect(verdicts.slice(0, -1).every((v) => v === "Survived")).toBe(true);
 
   await page.click("#see-result");
   await expect(page.locator("#result-headline")).toHaveText("Your family survived 14 of 72 hours");
@@ -98,7 +102,9 @@ test("fixing everything in the autopsy gets the family to dawn", async ({ page }
   await page.click("#nav-supplies");
   await expect(page.locator("#clock-value")).toHaveText("Your family would see dawn on day 3");
   await page.click("#start-night");
-  await page.click("#skip-night");
+  while (await page.locator("#next-hour").isVisible()) await page.click("#next-hour");
+  expect(new Set(await page.locator("[data-testid=card-verdict]").allTextContents())).toEqual(new Set(["Survived"]));
+  await page.click("#see-result");
   await expect(page.locator("#autopsy")).toContainText("No causes of death were found.");
 });
 

@@ -308,3 +308,13 @@ Added `tests/unit/sim/balance.test.ts` for the three brief targets with the 2-ad
 **Kiro feature that helped:** The checkpoint task is the phase gate from the spec: Phase 2 starts only after all three commands pass.
 
 **Bugs caught by tests:** None at the checkpoint.
+
+## Event cards as torn field-manual pages (request outside the task list)
+
+**What changed:** Event cards are now pages torn from the field manual: ragged top and bottom edges (a `clip-path` polygon sized by a new `--tear-depth` token), two binder holes, a slight alternating tilt, and a red page edge on failed hours. Each card also carries a large stamp, SURVIVED if the meter is still above 0 after that hour or ZOMBIFIED on the card where it reaches 0 (`card.survived` and `card.zombified` in `en.json`). The PASS/FAIL stamp stays, because Requirement 4.3 needs the per-hour outcome as text. `tests/e2e/flows.spec.ts` now checks that the death card says Zombified, every earlier card says Survived, and a fully fixed night is all Survived.
+
+**Checks run:** `npm test` (191), `npm run build` and `npm run test:e2e` (12) pass. Screenshots at 900 px and 360 px, plus a temporary check that the stamp never overlaps the real-life box.
+
+**Kiro feature that helped:** None in particular.
+
+**Bugs caught:** The screenshots showed the floated stamp spilling into the real-life box; the numbers paragraph now contains it. My first version of the new e2e step expected a Start button on the night screen while a run was still active; the app was right, the test was wrong.
