@@ -234,17 +234,17 @@ The screen order is Household, Threat, Supplies & Plan, The Night, Result + Auto
     - If the scan fails twice on code that is actually fine, loosen the test (narrower pattern or allow-list entry) instead of bending the app around it, and note it in `docs/progress-log.md`.
     - _Requirements: 11.7, 11.8, 9.11_
 
-- [ ] 11. Phase 1: End-to-end tests
-  - [ ] 11.1 E2E: screen order and gating
+- [x] 11. Phase 1: End-to-end tests
+  - [x] 11.1 E2E: screen order and gating
     - Playwright: walk Household, Threat, Supplies & Plan, The Night, Result, Field Manual in order. Verify that Supplies & Plan is disabled with a "Threat is required" text message until a Threat is chosen, that start-night is disabled with a message until a Survivor exists, and that the Survival_Clock on Supplies & Plan reflects the chosen Threat's modifiers.
     - _Requirements: 2.10, 3.2, 3.3, 3.4, 3.6, 1.7, 2.8_
-  - [ ] 11.2 E2E: unprepared family is zombified
+  - [x] 11.2 E2E: unprepared family is zombified
     - Playwright: build a household, choose a threat on the Threat screen, leave supplies empty and start the night. Verify a Zombified result with Hours_Survived below 72, and that the Autopsy lists events after the death hour labelled "would have got you later" while no Event_Card was shown for them.
     - _Requirements: 13.13, 13.16_
-  - [ ] 11.3 E2E: fully prepared family sees dawn
+  - [x] 11.3 E2E: fully prepared family sees dawn
     - Playwright: apply every Autopsy fix (or enter a full inventory and plan) and verify Dawn with Hours_Survived 72, "You saw dawn on day 3", and the replay delta text.
     - _Requirements: 13.14, 5.2, 6.3_
-  - [ ] 11.4 E2E: print view wallet cards
+  - [x] 11.4 E2E: print view wallet cards
     - Playwright: for several household sizes, open the print view and check that the Wallet_Card count equals the Survivor count.
     - _Requirements: 13.15, 7.3_
 

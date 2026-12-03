@@ -274,3 +274,17 @@ Added `tests/unit/sim/balance.test.ts` for the three brief targets with the 2-ad
 **Kiro feature that helped:** The task's note to scope the scan outside `src/services` saved a Phase 2 rewrite, because Phase 2 must keep every Phase 1 test passing.
 
 **Bugs caught by tests:** None in the app; every check passed first time, which is why I ran the probe. One probe run was invalid because I started its plant, test and restore steps in parallel; I re-ran them one at a time.
+
+## Tasks 11.1 to 11.4: End-to-end tests
+
+**What changed:** Added `tests/e2e/flows.spec.ts`:
+- **11.1:** the six steps appear in order. Supplies, the night and the autopsy are locked with text messages until a threat and a survivor exist. The Survival_Clock reflects the threat: one unprepared adult lasts 30 hours in a power outage and 18 in a tornado, because a tornado doubles the warning. A saved state with no threat reopens on Household with Supplies locked.
+- **11.2:** the brief's family (2 adults, 2 children, a dog), unprepared, in a hurricane. After playing every card the night ends with "zombified at hour 14". The last card is "The taps run dry" and no card is shown for later events. The autopsy says "Your family survived 14 of 72 hours", lists the evacuation order as "would have got you later", and tailors water to 12 gallons.
+- **11.3:** checking a fix shows "Replay: +N hours". Checking every fix gives "You saw dawn on day 3", the clock agrees, and a new night has no causes of death.
+- **11.4:** with 1, 3 and 5 survivors plus a pet, the print view shows exactly that many wallet cards. It hides the buttons and navigation, keeps the unofficial notice, and prints black on white.
+
+**Checks run:** `npm test` (181), `npm run build` and `npm run test:e2e` (12 tests) pass.
+
+**Kiro feature that helped:** The balance targets in the steering brief gave the end-to-end tests exact numbers to check, so they test real outcomes rather than just "something rendered".
+
+**Bugs caught by tests:** Two test bugs, no app bugs. The saved-state test edited storage while the app's own debounced save was still pending, so the app correctly overwrote the edit on reload; the test now waits for the save. The "fix everything" loop used Playwright's `check()` on a list that re-renders after each click, which made it retry on a different box; it now clicks and waits for the count to drop.
