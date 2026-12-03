@@ -469,3 +469,10 @@ ext-hour, skip-night, start-night, cards, see-result are kept. New 	ests/e2e/nig
 - Kiro feature that helped: the art-direction steering file and spec requirements, and the existing contrast and print tests.
 - Review_Pass: 2 passes at 1280 px and 390 px for household, threat, supplies, ending, result, manual and print (.playwright-mcp/r61-p1-* and r61-p2-*). Pass 1 found the invisible notice and the squeezed last card; pass 2 fixed both. Remaining small difference: the last card at 390 px still scrolls inside its area.
 - npm test (414 passed), npm run build and npm run test:e2e (41 passed) are green.
+
+## Game-feel task 6.2: update existing e2e tests where a criterion changed
+- Nothing needed changing. Grepped tests/e2e for "field manual", "Special Elite", "duct tape" and identity wording: the only hit is the "6. Field Manual" step label in flows.spec.ts, which is the screen name and is still correct. Tasks 2.3 and 6.1 already covered the stage markup, skip-night result and Timeline. The font and identity checks live in tests/unit/fonts.test.ts and contrast.test.ts (already on Griffy and the haunted-house palette).
+- flows.spec.ts, accessibility.spec.ts and playtest.spec.ts are unchanged and pass.
+- Flaky note: on the first full e2e run, candle.spec.ts "reduced motion" timed out waiting for #new-type under parallel load. It passed alone and in the second full run (41 passed). No code change.
+- Kiro feature that helped: the game-feel spec tasks and Requirement 20.7 to 20.9 told me which assertions might change.
+- npm test (414 passed), npm run build and npm run test:e2e (41 passed) are green.
