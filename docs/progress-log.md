@@ -476,3 +476,11 @@ ext-hour, skip-night, start-night, cards, see-result are kept. New 	ests/e2e/nig
 - Flaky note: on the first full e2e run, candle.spec.ts "reduced motion" timed out waiting for #new-type under parallel load. It passed alone and in the second full run (41 passed). No code change.
 - Kiro feature that helped: the game-feel spec tasks and Requirement 20.7 to 20.9 told me which assertions might change.
 - npm test (414 passed), npm run build and npm run test:e2e (41 passed) are green.
+
+## Game-feel tasks 8.1 and 8.5: pure Decision helpers and seeded selection
+- Added src/sim/decisions.ts (DecisionOutcome, DecisionAnswers, DECISION_BONUS, decisionBonus, RunSummary, quickThinkingGain) and src/sim/selection.ts (seededSample on seed.ts hashString/xorshift32, decisionSlotsFor, chooseDecisionQuestions, chooseGoBagItems).
+- Choices: DecisionQuestion, DecisionScheduleEntry and GoBagPool are not defined yet (tasks 8.2, 12.1), so selection.ts declares minimal structural types (DecisionQuestionLike, DecisionScheduleEntryLike, GoBagPoolLike) that the loaders will satisfy. chooseDecisionQuestions takes the schedule as a 4th argument because the slot count comes from it. Without a seed, seededSample keeps pool order (like variantIndex). Go-bag counts are 8 items and 4 decoys.
+- Tests: tests/unit/decisions.test.ts (12 tests) covers the 100 cap, 0 floor, all quickThinkingGain kinds, seededSample determinism and no repeats, and no repeated question per night.
+- Bug caught: npm run build (tsc, noUncheckedIndexedAccess) rejected the array swap in the shuffle; fixed with explicit casts. Vitest alone did not catch it.
+- Kiro feature that helped: the game-feel spec design.md and the post-save hook that ran related tests.
+- npm test (426 passed), npm run build and npm run test:e2e (41 passed) are green.
