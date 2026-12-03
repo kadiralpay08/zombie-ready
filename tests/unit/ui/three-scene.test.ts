@@ -1,0 +1,220 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { DirectionalLight, InstancedMesh, Light, Mesh, MeshBasicMaterial, MeshLambertMaterial, PointLight, SpotLight } from "three";
+import type { BufferGeometry, Material, Object3D } from "three";
+import { describe, expect, it } from "vitest";
+import { STAGE_ROOM_IDS } from "../../../src/data/loaders/room-map.loader.ts";
+import { ACCESSORIES, HAIR_STYLES, MOBILITY_AIDS } from "../../../src/model/look.ts";
+import type { SurvivorLook } from "../../../src/model/look.ts";
+import { ROOM_PROPS } from "../../../src/sim/room-props.ts";
+import { PARTICLE_BUDGET } from "../../../src/sim/weather.ts";
+import { buildSurvivor } from "../../../src/ui/three/avatar3d.ts";
+import { AVATAR_MAX_MESHES, DRAW_CALL_BUDGET, MAX_POINT_LIGHTS, SHADOW_MAP_NARROW, SHADOW_MAP_WIDE, TRIANGLE_BUDGET, WICK_MAX_MESHES } from "../../../src/ui/three/constants.ts";
+import { createHouseScene } from "../../../src/ui/three/house-scene.ts";
+import { MaterialCache } from "../../../src/ui/three/materials.ts";
+import { meshCount } from "../../../src/ui/three/primitives.ts";
+import type { Kit } from "../../../src/ui/three/primitives.ts";
+import { createPalette } from "../../../src/ui/three/tokens.ts";
+import type { TokenSource } from "../../../src/ui/three/tokens.ts";
+import { ROOT, stripCssComments } from "../helpers/source-files.ts";
+
+// The House_3D scene graph is built without a WebGL context, so its structure and budgets are
+// checked here in Node. The real renderer counts come from the chromium-3d e2e test (task 1.14).
+const css = stripCssComments(readFileSync(resolve(ROOT, "src/ui/styles/tokens.css"), "utf8"));
+const values = new Map([...css.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1] ?? "", (m[2] ?? "").trim()]));
+const tokens: TokenSource = (name) => values.get(name) ?? "";
+
+/** The 3D_Proof sample look: differs from the default, with curly hair, glasses and a wheelchair. */
+const SAMPLE: SurvivorLook = { skinTone: "skin-6", hairStyle: "curly", hairColor: "black", outfitColor: "outfit-3", accessory: "glasses", mobilityAid: "wheelchair" };
+
+const makeScene = (viewportWidth = 1280) => createHouseScene({ tokens, look: SAMPLE, room: "kitchen", viewportWidth, seed: 7 });
+
+const materialsOf = (mesh: Mesh): Material[] => (Array.isArray(mesh.material) ? mesh.material : [mesh.material]);
+const drawn = (mesh: Mesh): boolean => mesh.visible && materialsOf(mesh).some((m) => m.visible) && !(mesh instanceof InstancedMesh && mesh.count === 0);
+
+function triangles(geometry: BufferGeometry): number {
+  const index = geometry.getIndex();
+  return (index ? index.count : geometry.getAttribute("position").count) / 3;
+}
+
+/** Upper bound of one frame with no frustum culling: every drawn mesh once, plus every shadow caster in the shadow pass. */
+function frameCost(root: Object3D): { drawCalls: number; triangles: number } {
+  let drawCalls = 0;
+  let tris = 0;
+  root.traverseVisible((o) => {
+    if (!(o instanceof Mesh) || !drawn(o)) return;
+    const copies = o instanceof InstancedMesh ? o.count : 1;
+    const passes = o.castShadow ? 2 : 1;
+    drawCalls += passes;
+    tris += passes * copies * triangles(o.geometry);
+  });
+  return { drawCalls, triangles: tris };
+}
+
+describe("House_3D scene graph", () => {
+  it("names one group per Prop of Requirement 2 in each of the eight rooms (Requirements 2.2 to 2.9, 42.5)", () => {
+    const view = makeScene();
+    const description = view.describe();
+    expect(description.rooms.map((r) => r.room)).toEqual([...STAGE_ROOM_IDS]);
+    for (const { room, props } of description.rooms) {
+      expect(props, room).toEqual([...ROOM_PROPS[room]]);
+      const group = view.scene.getObjectByName(room);
+      for (const prop of props) {
+        const found = group?.getObjectByName(prop);
+        expect(found?.userData["prop"], `${room}/${prop}`).toBe(prop);
+        expect(meshCount(found as Object3D), `${room}/${prop}`).toBeGreaterThan(0);
+      }
+    }
+    for (const layer of ["sky", "far-houses", "ground", "roof"]) expect(view.scene.getObjectByName(layer), layer).toBeDefined();
+    view.dispose();
+  });
+
+  it("stays within the draw-call and triangle budgets with rain on (Requirements 47.1, 47.2)", () => {
+    const view = makeScene();
+    view.rain.setCount(PARTICLE_BUDGET(1280), 1280);
+    const cost = frameCost(view.scene);
+    expect(cost.drawCalls).toBeLessThanOrEqual(DRAW_CALL_BUDGET);
+    expect(cost.triangles).toBeLessThanOrEqual(TRIANGLE_BUDGET);
+    view.dispose();
+  });
+
+  it("uses flat-shaded Lambert or unlit materials and no textures (Requirement 42.3)", () => {
+    const view = makeScene();
+    view.scene.traverse((o) => {
+      if (!(o instanceof Mesh)) return;
+      for (const m of materialsOf(o)) {
+        expect(m instanceof MeshLambertMaterial || m instanceof MeshBasicMaterial, m.name).toBe(true);
+        if (m instanceof MeshLambertMaterial) expect(m.flatShading, m.name).toBe(true);
+        if (m instanceof MeshLambertMaterial || m instanceof MeshBasicMaterial) expect(m.map, m.name).toBeNull();
+      }
+    });
+    view.dispose();
+  });
+
+  it("keeps the light limits: one shadow caster, 8 or fewer point lights, one spotlight (Requirements 44.6, 47.3, 47.4)", () => {
+    for (const [width, size] of [[1280, SHADOW_MAP_WIDE], [390, SHADOW_MAP_NARROW]] as const) {
+      const view = makeScene(width);
+      const lights: Light[] = [];
+      view.scene.traverse((o) => {
+        if (o instanceof Light) lights.push(o);
+      });
+      const casters = lights.filter((l) => l.castShadow);
+      expect(casters).toHaveLength(1);
+      expect(casters[0]).toBeInstanceOf(DirectionalLight);
+      expect((casters[0] as DirectionalLight).shadow.mapSize.x).toBe(size);
+      expect(lights.filter((l) => l instanceof PointLight).length).toBeLessThanOrEqual(MAX_POINT_LIGHTS);
+      expect(lights.filter((l) => l instanceof SpotLight)).toHaveLength(1);
+      expect(lights.filter((l) => l instanceof DirectionalLight)).toHaveLength(1);
+      expect(view.lights.flashlight.intensity).toBe(0);
+      expect(view.scene.fog).not.toBeNull();
+      view.dispose();
+    }
+  });
+
+  it("turns off the warm lights, darkens the windows and hides the flames for lights out (Requirements 44.3, 44.4)", () => {
+    const view = makeScene();
+    const windowMats = new Set<MeshLambertMaterial>();
+    const flameMats = new Set<Material>();
+    view.scene.traverse((o) => {
+      if (!(o instanceof Mesh)) return;
+      for (const m of materialsOf(o)) {
+        if (m.name.startsWith("window:") && m instanceof MeshLambertMaterial) windowMats.add(m);
+        if (m.name.startsWith("flame:")) flameMats.add(m);
+      }
+    });
+    expect(windowMats.size).toBeGreaterThan(0);
+    expect(flameMats.size).toBeGreaterThan(0);
+    expect(view.lights.warm.length).toBeGreaterThan(0);
+    for (const l of view.lights.warm) expect(l.intensity).toBeGreaterThan(0);
+    for (const m of windowMats) expect(m.emissiveIntensity).toBeGreaterThan(0);
+
+    view.setLightsOut(true);
+    for (const l of view.lights.warm) expect(l.intensity).toBe(0);
+    for (const m of windowMats) expect(m.emissiveIntensity).toBe(0);
+    for (const m of flameMats) expect(m.visible).toBe(false);
+
+    view.aimFlashlight(true, "kitchen");
+    expect(view.lights.flashlight.intensity).toBeGreaterThan(0);
+    view.setLightsOut(false);
+    for (const m of windowMats) expect(m.emissiveIntensity).toBeGreaterThan(0);
+    view.dispose();
+  });
+
+  it("draws rain within the Particle_Budget and none when stopped (Requirements 44.10, 47.5)", () => {
+    const view = makeScene();
+    for (const width of [1280, 390]) {
+      view.rain.setCount(1000, width);
+      expect(view.rain.count).toBe(PARTICLE_BUDGET(width));
+      expect(view.rain.mesh.count).toBe(PARTICLE_BUDGET(width));
+      view.rain.update(1234, view.family.position);
+    }
+    view.rain.setCount(0, 1280);
+    expect(view.rain.mesh.visible).toBe(false);
+    view.dispose();
+  });
+
+  it("shows one Lightning_Flash event of 1 or 2 flashes, and none under reduced motion (Requirements 13.6, 13.7, 44.12)", () => {
+    const view = makeScene();
+    view.lightning.trigger(0, true);
+    expect(view.lightning.active).toBe(false);
+    expect(view.lightning.flashes).toBe(0);
+
+    view.lightning.trigger(1000, false);
+    expect(view.lightning.active).toBe(true);
+    let lit = 0;
+    for (let t = 1000; t < 4000 && view.lightning.active; t += 16) lit += view.lightning.tick(t, false);
+    expect(view.lightning.active).toBe(false);
+    expect(view.lightning.flashes).toBeGreaterThanOrEqual(1);
+    expect(view.lightning.flashes).toBeLessThanOrEqual(2);
+    expect(lit).toBeGreaterThan(0);
+    view.dispose();
+  });
+});
+
+describe("House_3D figures", () => {
+  const kit = (): Kit => {
+    const palette = createPalette(tokens);
+    return { palette, materials: new MaterialCache(palette) };
+  };
+
+  it("builds every hair style, accessory and mobility aid within 16 meshes (Requirements 43.2, 43.8)", () => {
+    const k = kit();
+    for (const hairStyle of HAIR_STYLES) {
+      for (const accessory of ACCESSORIES) {
+        for (const mobilityAid of MOBILITY_AIDS) {
+          const figure = buildSurvivor({ ...SAMPLE, hairStyle, accessory, mobilityAid }, k);
+          expect(meshCount(figure.group), `${hairStyle}/${accessory}/${mobilityAid}`).toBeLessThanOrEqual(AVATAR_MAX_MESHES);
+        }
+      }
+    }
+  });
+
+  it("gives curly hair, glasses and a wheelchair their own shapes, at the same head size (Requirements 43.2, 43.9)", () => {
+    const k = kit();
+    const triCount = (look: SurvivorLook): number => {
+      let n = 0;
+      buildSurvivor(look, k).group.traverse((o) => {
+        if (o instanceof Mesh) n += triangles(o.geometry);
+      });
+      return n;
+    };
+    const plain: SurvivorLook = { ...SAMPLE, hairStyle: "short-crop", accessory: "none", mobilityAid: "none" };
+    expect(triCount({ ...plain, hairStyle: "curly" })).not.toBe(triCount(plain));
+    expect(triCount({ ...plain, accessory: "glasses" })).toBeGreaterThan(triCount(plain));
+    expect(triCount({ ...plain, mobilityAid: "wheelchair" })).toBeGreaterThan(triCount(plain));
+    const standing = buildSurvivor(plain, k);
+    const seated = buildSurvivor({ ...plain, mobilityAid: "wheelchair" }, k);
+    expect(seated.group.getObjectByName("survivor:aid")).toBeDefined();
+    expect(standing.group.getObjectByName("survivor:aid")).toBeUndefined();
+    expect(Math.abs(seated.height - standing.height)).toBeLessThan(0.5);
+  });
+
+  it("builds Wick within 12 meshes, with a warm lantern light (Requirements 43.4, 43.8)", () => {
+    const view = makeScene();
+    expect(meshCount(view.wick.group)).toBeLessThanOrEqual(WICK_MAX_MESHES);
+    expect(view.wick.lanternLight.intensity).toBeGreaterThan(0);
+    expect(view.wick.lanternLight.castShadow).toBe(false);
+    expect(meshCount(view.avatar.group)).toBeLessThanOrEqual(AVATAR_MAX_MESHES);
+    view.dispose();
+  });
+});

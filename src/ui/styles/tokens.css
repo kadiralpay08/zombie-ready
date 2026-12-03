@@ -111,4 +111,113 @@
   --shadow-lift: 0 0.5rem 1.5rem rgb(11 16 38 / 55%);
   --glow-candle: 0 0 1.25rem rgb(255 179 71 / 55%);
   --glow-ghost: 0 0 1.25rem rgb(143 240 180 / 40%);
+
+  /*
+   * House_3D scene colors (Requirements 42.4, 53.4). Read by src/ui/three/tokens.ts through the
+   * computed custom properties. They are decorative surface colors only: no text sits on them,
+   * so they carry no contrast pair. Night blues, ghost greens and purples; the warm family stays
+   * with --candle-amber and --flashlight-yellow, plus the dawn sky and dawn moonlight colors.
+   */
+  --scene-outline: #0a0e24;
+  --scene-sky-night: #141c44;
+  --scene-sky-storm: #1c2236;
+  --scene-sky-dawn: #f0a98a;
+  --scene-fog-night: #1a2350;
+  --scene-fog-storm: #232a40;
+  --scene-fog-dawn: #c79bb0;
+  --scene-moonlight: #c4d0ff;
+  --scene-moonlight-dawn: #ffd6b8;
+  --scene-hemi-sky: #6a7ad0;
+  --scene-hemi-ground: #2a1f3a;
+  --scene-lightning: #e8ebff;
+  --scene-moon: #eef0ff;
+  --scene-moon-shade: #c7cbe8;
+  --scene-ground: #1f3a3a;
+  --scene-soil: #3b2f4a;
+  --scene-street: #262c4a;
+  --scene-street-line: #6a7096;
+  --scene-far-house: #2a3468;
+  --scene-far-roof: #1e2550;
+  --scene-roof: #4a3a7a;
+  --scene-brick: #5e4870;
+  --scene-window-dark: #26305e;
+  --scene-glass: #9fb4e8;
+  --scene-wood: #7d5c55;
+  --scene-wood-dark: #4e3a40;
+  --scene-metal: #a3abcf;
+  --scene-metal-dark: #505878;
+  --scene-appliance: #dfe3f2;
+  --scene-screen: #161b38;
+  --scene-fabric-1: #6b54b8;
+  --scene-fabric-2: #3e8a86;
+  --scene-fabric-3: #b86a94;
+  --scene-linen: #e6e2f0;
+  --scene-car: #4f78c8;
+  --scene-tire: #23263c;
+  --scene-generator: #4f9a8e;
+  --scene-leaf: #2f6e52;
+  --scene-water: #6f9fe0;
+  --scene-rain: #a9b8ff;
+  --scene-blush: #f0a0c0;
+
+  /* Stage_Room floor, wall and trim colors: neighboring rooms differ (Requirement 2.11). */
+  --room-living-room-floor: #5a4a6e;
+  --room-living-room-wall: #34407a;
+  --room-living-room-trim: #8a7fc0;
+  --room-kitchen-floor: #3f6a6e;
+  --room-kitchen-wall: #3d5f7a;
+  --room-kitchen-trim: #a6d6c8;
+  --room-front-door-floor: #6b5a52;
+  --room-front-door-wall: #4a3f6e;
+  --room-front-door-trim: #c8b6e6;
+  --room-garage-floor: #4a5066;
+  --room-garage-wall: #3a4258;
+  --room-garage-trim: #8f98b8;
+  --room-bedroom-floor: #5e4a5a;
+  --room-bedroom-wall: #5a4a8e;
+  --room-bedroom-trim: #d0c4f0;
+  --room-bathroom-floor: #3e6e8a;
+  --room-bathroom-wall: #3b7a8a;
+  --room-bathroom-trim: #bfe8ec;
+  --room-basement-floor: #3a3550;
+  --room-basement-wall: #4a4360;
+  --room-basement-trim: #7a7096;
+  --room-yard-floor: #2e5a48;
+  --room-yard-wall: #275040;
+  --room-yard-trim: #8a8fa8;
+
+  /* Survivor_Look and Pet_Look colors (src/model/look.ts). Skin tones run from very light to dark brown. */
+  --skin-1: #f6dcc8;
+  --skin-2: #efc9a8;
+  --skin-3: #e2b48e;
+  --skin-4: #c99470;
+  --skin-5: #a8754f;
+  --skin-6: #8a5a3b;
+  --skin-7: #6b4430;
+  --skin-8: #4a2e22;
+  --hair-black: #1d1a22;
+  --hair-dark-brown: #3b2a24;
+  --hair-brown: #6b4632;
+  --hair-auburn: #8f3f2a;
+  --hair-blonde: #e0c27a;
+  --hair-gray: #9a9aa6;
+  --hair-white: #e8e8ee;
+  --outfit-1: #5b7fd6;
+  --outfit-2: #4aa37a;
+  --outfit-3: #9a6bd6;
+  --outfit-4: #c8607f;
+  --outfit-5: #3aa6b8;
+  --outfit-6: #6a7390;
+  --collar-1: #d6455b;
+  --collar-2: #3b6fd6;
+  --collar-3: #3fae78;
+  --collar-4: #9b5bd6;
+  --collar-5: #e07ab0;
+  --collar-6: #2bb3c4;
+  --coat-cream: #e9dcc0;
+  --coat-brown: #7a5236;
+  --coat-black: #24212b;
+  --coat-gray: #8a8d99;
+  --coat-orange: #d9843f;
+  --coat-white: #f2f2f5;
 }

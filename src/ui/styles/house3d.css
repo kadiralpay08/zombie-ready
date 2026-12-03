@@ -1,0 +1,14 @@
+/* The one 3D_Canvas of House_3D (src/ui/three/renderer.ts). It fills its Scene_Panel; the
+   renderer sizes the drawing buffer to the panel. Decorative, and hidden in print (Req 50.10). */
+.house3d-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+
+@media print {
+  .house3d-canvas {
+    display: none;
+  }
+}

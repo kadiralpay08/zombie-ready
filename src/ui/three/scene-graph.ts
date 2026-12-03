@@ -1,0 +1,532 @@
+// The House_3D dollhouse: eight Stage_Rooms with their Props as named groups, the cut-away roof,
+// the soil cross-section under the house, and the Parallax_Layers behind it (ground plane, street,
+// far houses, sky dome with stars). Requirements 2.1 to 2.9, 2.13, 2.16, 42.2, 42.3, 42.5, 42.6.
+// Every color is a token; every size is a named constant or a local layout number in world units.
+import { Group, InstancedMesh, Matrix4, Mesh, Object3D, Quaternion, SphereGeometry, Vector3 } from "three";
+import { STAGE_ROOM_IDS } from "../../data/loaders/room-map.loader.ts";
+import type { StageRoomId } from "../../data/loaders/room-map.loader.ts";
+import type { RoomBox } from "../../sim/house-layout.ts";
+import { ROOM_PROPS } from "../../sim/room-props.ts";
+import type { PropId } from "../../sim/room-props.ts";
+import {
+  BACK_Z,
+  CORNICE_HEIGHT,
+  DOORWAY_DEPTH,
+  DOORWAY_HEIGHT,
+  FAR_HOUSE_COUNT,
+  FAR_HOUSE_DEPTH,
+  FAR_HOUSE_FIRST_X,
+  FAR_HOUSE_HEIGHT,
+  FAR_HOUSE_SPACING,
+  FAR_HOUSE_WIDTH,
+  FAR_HOUSE_Z,
+  FAR_WINDOWS_PER_HOUSE,
+  FLOOR_FRONT_LIP,
+  FLOOR_THICKNESS,
+  GROUND_CENTER_X,
+  GROUND_CENTER_Z,
+  GROUND_RADIUS,
+  GROUND_SEGMENTS,
+  GROUND_THICKNESS,
+  GROUND_Y,
+  ROOF_OVERHANG,
+  ROOF_RISE,
+  ROOF_RUN,
+  ROOF_THICKNESS,
+  ROOM_BOXES,
+  SKY_RADIUS,
+  STAR_COUNT,
+  STAR_RADIUS,
+  STREET_DASH,
+  STREET_DASH_GAP,
+  STREET_MAX_X,
+  STREET_MIN_X,
+  STREET_WIDTH,
+  STREET_Z,
+  STRUCTURE_BEVEL,
+  TRIM_DEPTH,
+  TRIM_HEIGHT,
+  WALL_THICKNESS,
+} from "./constants.ts";
+import { domeDirections } from "./kit-math.ts";
+import { roomToken } from "./palette.ts";
+import type { TokenName } from "./palette.ts";
+import { PartSet, box, capsule, cylinder, sphere } from "./primitives.ts";
+import type { Kit, Placement } from "./primitives.ts";
+
+const W = WALL_THICKNESS;
+const F = FLOOR_THICKNESS;
+const HALF_PI = Math.PI / 2;
+const STAR_SEED = 0x5eed5;
+
+export interface SceneDescription {
+  readonly rooms: readonly { readonly room: StageRoomId; readonly props: readonly string[] }[];
+}
+
+export interface HouseBuild {
+  /** Everything static: the house, its rooms and Props, and the backdrop layers. */
+  readonly root: Group;
+  readonly rooms: ReadonlyMap<StageRoomId, Group>;
+  /** Positions of the warm point lights of the lamps and candles (Requirement 44.3). */
+  readonly warmLights: readonly Vector3[];
+  /** The sky dome (its color follows the sky, the storm and the Lightning_Flash). */
+  readonly sky: Mesh;
+}
+
+/** Add an axis-aligned box given by two corners. */
+function span(parts: PartSet, token: TokenName, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, bevel = STRUCTURE_BEVEL, shell?: boolean): void {
+  const at: Placement["at"] = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2];
+  parts.add(box(x1 - x0, y1 - y0, z1 - z0, bevel), token, { at }, shell === undefined ? {} : { shell });
+}
+
+const isExteriorLeft = (b: RoomBox): boolean => b.min.x === 0;
+/** Rooms whose right side is an outside wall of the house. */
+const EXTERIOR_RIGHT: readonly StageRoomId[] = ["garage", "bathroom", "basement"];
+/** Main-floor partitions that have a doorway at the front, so the family can walk between rooms. */
+const DOORWAY_ROOMS: readonly StageRoomId[] = ["kitchen", "frontDoor", "garage"];
+
+/** Floor, back wall, left wall (with doorway), outside right wall and trim of one room. */
+function roomStructure(room: StageRoomId, b: RoomBox, parts: PartSet, windows: PartSet): void {
+  const floor = roomToken(room, "floor");
+  const wall = roomToken(room, "wall");
+  const trim = roomToken(room, "trim");
+  if (room === "yard") {
+    span(parts, floor, b.min.x, -F, BACK_Z, b.max.x, 0, b.max.z);
+    // Hedge bushes at the back corner, stepping stones near the front.
+    parts.add(sphere(0.45), wall, { at: [b.min.x + 0.45, 0.32, BACK_Z + 0.5], scale: [1, 0.8, 1] });
+    parts.add(sphere(0.4), wall, { at: [b.min.x + 0.45, 0.28, BACK_Z + 1.3], scale: [1, 0.8, 1] });
+    for (let i = 0; i < 5; i++) parts.add(cylinder(0.26, 0.28, 0.05), trim, { at: [b.min.x + 0.6 + i * 1.05, 0.02, 0.35 - (i % 2) * 0.25] }, { shell: false });
+    return;
+  }
+  const x0 = isExteriorLeft(b) ? b.min.x - W / 2 : b.min.x;
+  const x1 = EXTERIOR_RIGHT.includes(room) ? b.max.x + W / 2 : b.max.x;
+  span(parts, floor, x0, b.min.y - F, BACK_Z, x1, b.min.y, FLOOR_FRONT_LIP);
+  span(parts, wall, x0, b.min.y - F, BACK_Z - W, x1, b.max.y, BACK_Z);
+  // Left wall: full height, or with a doorway at the front on the main floor.
+  const lx0 = b.min.x - W / 2;
+  const lx1 = b.min.x + W / 2;
+  if (DOORWAY_ROOMS.includes(room)) {
+    span(parts, wall, lx0, b.min.y, BACK_Z, lx1, b.max.y, -DOORWAY_DEPTH);
+    span(parts, wall, lx0, b.min.y + DOORWAY_HEIGHT, -DOORWAY_DEPTH, lx1, b.max.y, 0);
+  } else {
+    span(parts, wall, lx0, b.min.y, BACK_Z, lx1, b.max.y, 0);
+  }
+  span(parts, trim, lx0 - 0.03, b.min.y - F, -0.1, lx1 + 0.03, b.max.y, 0.03, 0.02);
+  if (EXTERIOR_RIGHT.includes(room)) {
+    span(parts, wall, b.max.x - W / 2, b.min.y, BACK_Z, b.max.x + W / 2, b.max.y, 0);
+    span(parts, trim, b.max.x - W / 2 - 0.03, b.min.y - F, -0.1, b.max.x + W / 2 + 0.03, b.max.y, 0.03, 0.02);
+  }
+  // Floor lip, baseboard and cornice in the room's trim color.
+  span(parts, trim, x0, b.min.y - F - 0.02, FLOOR_FRONT_LIP - 0.1, x1, b.min.y + 0.03, FLOOR_FRONT_LIP + 0.04, 0.02);
+  span(parts, trim, b.min.x + W / 2, b.min.y, BACK_Z, b.max.x - W / 2, b.min.y + TRIM_HEIGHT, BACK_Z + TRIM_DEPTH, 0.02, false);
+  span(parts, trim, b.min.x + W / 2, b.max.y - CORNICE_HEIGHT, BACK_Z, b.max.x - W / 2, b.max.y, BACK_Z + TRIM_DEPTH, 0.02, false);
+  wallWindows(room, b, parts, windows, trim);
+}
+
+/** A rectangular window on the back wall: pane in the window material, frame in the trim color. */
+function backWindow(parts: PartSet, windows: PartSet, trim: TokenName, cx: number, cy: number, w: number, h: number): void {
+  const z = BACK_Z + 0.03;
+  windows.add(box(w, h, 0.04), "scene-window-dark", { at: [cx, cy, z] }, { slot: "window" });
+  span(parts, trim, cx - w / 2 - 0.08, cy + h / 2, z - 0.03, cx + w / 2 + 0.08, cy + h / 2 + 0.08, z + 0.06, 0.02, false);
+  span(parts, trim, cx - w / 2 - 0.08, cy - h / 2 - 0.08, z - 0.03, cx + w / 2 + 0.08, cy - h / 2, z + 0.06, 0.02, false);
+  span(parts, trim, cx - w / 2 - 0.08, cy - h / 2, z - 0.03, cx - w / 2, cy + h / 2, z + 0.06, 0.02, false);
+  span(parts, trim, cx + w / 2, cy - h / 2, z - 0.03, cx + w / 2 + 0.08, cy + h / 2, z + 0.06, 0.02, false);
+  span(parts, trim, cx - 0.025, cy - h / 2, z, cx + 0.025, cy + h / 2, z + 0.05, 0, false);
+}
+
+function wallWindows(room: StageRoomId, b: RoomBox, parts: PartSet, windows: PartSet, trim: TokenName): void {
+  switch (room) {
+    case "kitchen":
+      backWindow(parts, windows, trim, 6.75, 1.9, 0.9, 0.8);
+      return;
+    case "bedroom":
+      backWindow(parts, windows, trim, 3.6, b.min.y + 1.6, 1.0, 0.9);
+      return;
+    case "bathroom": {
+      const at: Placement["at"] = [7.6, b.min.y + 1.8, BACK_Z + 0.03];
+      windows.add(cylinder(0.3, 0.3, 0.04), "scene-window-dark", { at, rot: [HALF_PI, 0, 0] }, { slot: "window" });
+      parts.add(cylinder(0.38, 0.38, 0.03), trim, { at: [7.6, b.min.y + 1.8, BACK_Z + 0.015], rot: [HALF_PI, 0, 0] }, { shell: false });
+      return;
+    }
+    case "garage": {
+      // On the outside face of the right wall, which the three-quarter camera sees.
+      const x = b.max.x + W / 2 + 0.02;
+      windows.add(box(0.04, 0.7, 1.0), "scene-window-dark", { at: [x, 1.9, -2.5] }, { slot: "window" });
+      span(parts, trim, x - 0.03, 1.5, -3.08, x + 0.05, 2.3, -1.92, 0.02, false);
+      return;
+    }
+    default:
+      return;
+  }
+}
+
+/** A candle: wax, flame (drawn only while the house lights are on) and its warm light position. */
+function candle(parts: PartSet, lights: Vector3[], x: number, y: number, z: number): void {
+  parts.add(cylinder(0.05, 0.05, 0.18), "color-paper", { at: [x, y + 0.09, z] }, { shell: false });
+  parts.add(sphere(0.045), "candle-amber", { at: [x, y + 0.23, z], scale: [1, 1.5, 1] }, { slot: "flame" });
+  lights.push(new Vector3(x, y + 0.45, z + 0.2));
+}
+
+type PropBuilder = (parts: PartSet, b: RoomBox, lights: Vector3[]) => void;
+
+/** One builder per Prop. Each places its parts on the floor or wall of its room (Requirement 2.16). */
+const PROP_BUILDERS: Readonly<Record<PropId, PropBuilder>> = {
+  stove(p) {
+    p.add(box(0.95, 0.92, 0.7, 0.05), "scene-appliance", { at: [5.25, 0.46, -4.63] });
+    p.add(box(0.95, 0.2, 0.08, 0.03), "scene-appliance", { at: [5.25, 1.02, -4.94] });
+    p.add(box(0.6, 0.32, 0.03, 0.02), "scene-screen", { at: [5.25, 0.42, -4.27] }, { shell: false });
+    p.add(capsule(0.025, 0.5), "scene-metal", { at: [5.25, 0.7, -4.24], rot: [0, 0, HALF_PI] }, { shell: false });
+    for (const [x, z] of [[5.03, -4.8], [5.47, -4.8], [5.03, -4.46], [5.47, -4.46]] as const) {
+      p.add(cylinder(0.12, 0.12, 0.03), "scene-metal-dark", { at: [x, 0.935, z] }, { shell: false });
+    }
+    for (const x of [5.0, 5.25, 5.5]) p.add(sphere(0.035), "scene-metal-dark", { at: [x, 0.84, -4.27] }, { shell: false });
+    p.add(cylinder(0.16, 0.14, 0.2), "scene-metal-dark", { at: [5.47, 1.05, -4.46] });
+    p.add(sphere(0.16, 0.5), "scene-metal-dark", { at: [5.47, 1.15, -4.46], scale: [1, 0.35, 1] }, { shell: false });
+  },
+  fridge(p) {
+    p.add(box(0.85, 2.0, 0.72, 0.1), "scene-appliance", { at: [7.9, 1.0, -4.62] });
+    p.add(box(0.86, 0.03, 0.02), "scene-metal-dark", { at: [7.9, 1.32, -4.26] }, { shell: false });
+    p.add(capsule(0.025, 0.3), "scene-metal", { at: [7.6, 1.68, -4.23] }, { shell: false });
+    p.add(capsule(0.025, 0.3), "scene-metal", { at: [7.6, 0.98, -4.23] }, { shell: false });
+    p.add(sphere(0.05), "scene-fabric-3", { at: [8.08, 1.62, -4.25], scale: [1, 1, 0.4] }, { shell: false });
+    p.add(sphere(0.05), "ghost-green", { at: [8.15, 1.5, -4.25], scale: [1, 1, 0.4] }, { shell: false });
+  },
+  table(p, _b, lights) {
+    p.add(box(1.4, 0.1, 0.9, 0.04), "scene-wood", { at: [6.4, 0.78, -2.6] });
+    for (const [x, z] of [[5.8, -2.25], [7.0, -2.25], [5.8, -2.95], [7.0, -2.95]] as const) {
+      p.add(cylinder(0.05, 0.05, 0.73), "scene-wood-dark", { at: [x, 0.365, z] });
+    }
+    p.add(cylinder(0.14, 0.14, 0.02), "scene-linen", { at: [5.95, 0.84, -2.45] }, { shell: false });
+    p.add(cylinder(0.14, 0.14, 0.02), "scene-linen", { at: [6.85, 0.84, -2.75] }, { shell: false });
+    candle(p, lights, 6.4, 0.83, -2.6);
+  },
+  car(p) {
+    p.add(box(2.9, 0.6, 1.5, 0.22), "scene-car", { at: [13.7, 0.58, -2.8] });
+    p.add(box(1.6, 0.6, 1.3, 0.25), "scene-car", { at: [13.5, 1.12, -2.8] });
+    p.add(box(1.25, 0.34, 1.34, 0.06), "scene-glass", { at: [13.5, 1.16, -2.8] }, { shell: false });
+    p.add(box(1.66, 0.34, 1.06, 0.06), "scene-glass", { at: [13.5, 1.16, -2.8] }, { shell: false });
+    for (const [x, z] of [[12.75, -2.1], [14.65, -2.1], [12.75, -3.5], [14.65, -3.5]] as const) {
+      p.add(cylinder(0.3, 0.3, 0.24), "scene-tire", { at: [x, 0.3, z], rot: [HALF_PI, 0, 0] });
+      p.add(cylinder(0.12, 0.12, 0.26), "scene-metal", { at: [x, 0.3, z], rot: [HALF_PI, 0, 0] }, { shell: false });
+    }
+    p.add(sphere(0.09), "scene-glass", { at: [15.13, 0.66, -2.35] }, { shell: false });
+    p.add(sphere(0.09), "scene-glass", { at: [15.13, 0.66, -3.25] }, { shell: false });
+    p.add(capsule(0.06, 1.3), "scene-metal", { at: [15.18, 0.36, -2.8], rot: [HALF_PI, 0, 0] });
+    p.add(capsule(0.06, 1.3), "scene-metal", { at: [12.22, 0.36, -2.8], rot: [HALF_PI, 0, 0] });
+  },
+  generator(p) {
+    p.add(box(0.8, 0.5, 0.55, 0.07), "scene-generator", { at: [11.75, 0.4, -4.4] });
+    p.add(cylinder(0.15, 0.15, 0.62), "scene-metal-dark", { at: [11.75, 0.4, -4.1], rot: [0, 0, HALF_PI] }, { shell: false });
+    p.add(capsule(0.03, 0.8), "scene-metal-dark", { at: [11.75, 0.74, -4.15], rot: [0, 0, HALF_PI] });
+    p.add(capsule(0.03, 0.8), "scene-metal-dark", { at: [11.75, 0.74, -4.65], rot: [0, 0, HALF_PI] });
+    p.add(cylinder(0.11, 0.11, 0.06), "scene-tire", { at: [11.33, 0.11, -4.4], rot: [0, 0, HALF_PI] });
+    p.add(cylinder(0.11, 0.11, 0.06), "scene-tire", { at: [12.17, 0.11, -4.4], rot: [0, 0, HALF_PI] });
+    p.add(cylinder(0.05, 0.05, 0.06), "scene-metal", { at: [11.95, 0.68, -4.4] }, { shell: false });
+  },
+  "tool-wall"(p) {
+    p.add(box(1.8, 1.1, 0.05, 0.03), "scene-wood", { at: [14.6, 1.95, -4.95] });
+    p.add(capsule(0.03, 0.42), "scene-metal", { at: [14.0, 1.88, -4.89] }, { shell: false });
+    p.add(sphere(0.08), "scene-metal", { at: [14.0, 2.18, -4.89], scale: [1, 1, 0.5] }, { shell: false });
+    p.add(capsule(0.03, 0.38), "scene-wood-dark", { at: [14.5, 1.84, -4.89] }, { shell: false });
+    p.add(box(0.28, 0.1, 0.08, 0.02), "scene-metal-dark", { at: [14.5, 2.12, -4.89] }, { shell: false });
+    p.add(capsule(0.025, 0.4), "scene-metal", { at: [15.0, 1.92, -4.89], rot: [0, 0, 0.3] }, { shell: false });
+    p.add(capsule(0.025, 0.4), "scene-metal", { at: [15.0, 1.92, -4.89], rot: [0, 0, -0.3] }, { shell: false });
+    p.add(box(1.8, 0.05, 0.25, 0.02), "scene-wood-dark", { at: [14.6, 1.3, -4.85] });
+    p.add(cylinder(0.09, 0.09, 0.16), "scene-fabric-2", { at: [14.1, 1.41, -4.85] }, { shell: false });
+    p.add(cylinder(0.09, 0.09, 0.16), "scene-fabric-1", { at: [14.4, 1.41, -4.85] }, { shell: false });
+  },
+  sofa(p) {
+    p.add(box(2.2, 0.42, 0.85, 0.1), "scene-fabric-1", { at: [1.5, 0.32, -4.45] });
+    p.add(box(2.2, 0.62, 0.26, 0.1), "scene-fabric-1", { at: [1.5, 0.78, -4.79] });
+    p.add(capsule(0.14, 0.6), "scene-fabric-1", { at: [0.45, 0.58, -4.45], rot: [HALF_PI, 0, 0] });
+    p.add(capsule(0.14, 0.6), "scene-fabric-1", { at: [2.55, 0.58, -4.45], rot: [HALF_PI, 0, 0] });
+    p.add(box(0.95, 0.16, 0.62, 0.07), "scene-fabric-3", { at: [1.02, 0.6, -4.35] });
+    p.add(box(0.95, 0.16, 0.62, 0.07), "scene-fabric-3", { at: [1.98, 0.6, -4.35] });
+    for (const [x, z] of [[0.5, -4.1], [2.5, -4.1], [0.5, -4.8], [2.5, -4.8]] as const) {
+      p.add(sphere(0.06), "scene-wood-dark", { at: [x, 0.06, z] }, { shell: false });
+    }
+  },
+  tv(p, _b, lights) {
+    p.add(box(1.2, 0.5, 0.45, 0.05), "scene-wood", { at: [3.6, 0.25, -4.7] });
+    p.add(cylinder(0.04, 0.07, 0.1), "scene-metal-dark", { at: [3.6, 0.55, -4.75] }, { shell: false });
+    p.add(box(1.0, 0.62, 0.12, 0.06), "scene-metal-dark", { at: [3.6, 0.9, -4.76] });
+    p.add(box(0.86, 0.5, 0.02, 0.02), "scene-screen", { at: [3.6, 0.9, -4.69] }, { shell: false });
+    p.add(capsule(0.015, 0.3), "scene-metal", { at: [3.48, 1.34, -4.76], rot: [0, 0, 0.45] }, { shell: false });
+    p.add(capsule(0.015, 0.3), "scene-metal", { at: [3.72, 1.34, -4.76], rot: [0, 0, -0.45] }, { shell: false });
+    p.add(sphere(0.035), "scene-metal", { at: [3.41, 1.49, -4.76] }, { shell: false });
+    p.add(sphere(0.035), "scene-metal", { at: [3.79, 1.49, -4.76] }, { shell: false });
+    candle(p, lights, 4.1, 0.5, -4.6);
+  },
+  window(p) {
+    const cx = 1.5;
+    const cy = 1.95;
+    const z = BACK_Z + 0.03;
+    const trim = roomToken("livingRoom", "trim");
+    p.add(box(1.3, 0.9, 0.04), "scene-window-dark", { at: [cx, cy, z] }, { slot: "window" });
+    p.add(box(1.46, 0.08, 0.08, 0.02), trim, { at: [cx, cy + 0.49, z + 0.02] });
+    p.add(box(1.46, 0.08, 0.08, 0.02), trim, { at: [cx, cy - 0.49, z + 0.02] });
+    p.add(box(0.08, 0.98, 0.08, 0.02), trim, { at: [cx - 0.69, cy, z + 0.02] });
+    p.add(box(0.08, 0.98, 0.08, 0.02), trim, { at: [cx + 0.69, cy, z + 0.02] });
+    p.add(box(0.05, 0.9, 0.05), trim, { at: [cx, cy, z + 0.03] }, { shell: false });
+    p.add(box(1.6, 0.06, 0.2, 0.02), trim, { at: [cx, cy - 0.55, BACK_Z + 0.1] });
+    p.add(capsule(0.09, 0.85), "scene-fabric-2", { at: [cx - 0.82, cy - 0.02, BACK_Z + 0.12] });
+    p.add(capsule(0.09, 0.85), "scene-fabric-2", { at: [cx + 0.82, cy - 0.02, BACK_Z + 0.12] });
+  },
+  door(p, _b, lights) {
+    const trim = roomToken("frontDoor", "trim");
+    p.add(box(1.0, 2.05, 0.1, 0.04), "scene-wood", { at: [9.8, 1.025, -4.93] });
+    p.add(box(0.7, 0.55, 0.02, 0.02), "scene-wood-dark", { at: [9.8, 0.55, -4.875] }, { shell: false });
+    p.add(box(1.24, 0.1, 0.12, 0.02), trim, { at: [9.8, 2.1, -4.92] });
+    p.add(box(0.1, 2.1, 0.12, 0.02), trim, { at: [9.25, 1.05, -4.92] });
+    p.add(box(0.1, 2.1, 0.12, 0.02), trim, { at: [10.35, 1.05, -4.92] });
+    p.add(sphere(0.05), "scene-metal", { at: [10.12, 1.0, -4.86] }, { shell: false });
+    p.add(cylinder(0.16, 0.16, 0.03), "scene-window-dark", { at: [9.8, 1.6, -4.87], rot: [HALF_PI, 0, 0] }, { slot: "window" });
+    p.add(box(0.9, 0.02, 0.5, 0.01), "scene-fabric-3", { at: [9.8, 0.01, -4.5] }, { shell: false });
+    // Wall lantern next to the door with a candle inside.
+    p.add(box(0.14, 0.24, 0.14, 0.03), "scene-metal-dark", { at: [10.7, 1.85, -4.9] });
+    p.add(sphere(0.04), "candle-amber", { at: [10.7, 1.86, -4.82], scale: [1, 1.5, 1] }, { slot: "flame" });
+    lights.push(new Vector3(10.7, 1.9, -4.5));
+  },
+  "coat-hooks"(p) {
+    const x = 8.5 + W / 2;
+    p.add(box(0.06, 0.16, 1.4, 0.02), "scene-wood-dark", { at: [x + 0.03, 1.78, -2.9] });
+    for (const z of [-3.4, -2.9, -2.4]) p.add(capsule(0.025, 0.1), "scene-metal", { at: [x + 0.12, 1.76, z], rot: [0, 0, HALF_PI] }, { shell: false });
+    p.add(capsule(0.16, 0.5), "scene-fabric-2", { at: [x + 0.22, 1.24, -3.4], scale: [0.8, 1, 1] });
+    p.add(sphere(0.15), "scene-fabric-2", { at: [x + 0.2, 1.58, -3.4], scale: [0.8, 0.7, 1] }, { shell: false });
+    p.add(capsule(0.16, 0.5), "scene-fabric-1", { at: [x + 0.22, 1.24, -2.4], scale: [0.8, 1, 1] });
+    p.add(sphere(0.15), "scene-fabric-1", { at: [x + 0.2, 1.58, -2.4], scale: [0.8, 0.7, 1] }, { shell: false });
+    p.add(sphere(0.15, 0.5), "scene-wood", { at: [x + 0.2, 1.76, -2.9] });
+  },
+  stairs(p, b) {
+    const floor = b.min.y;
+    for (let i = 0; i < 6; i++) {
+      const h = (i + 1) * 0.42;
+      span(p, "scene-wood", 0.25, floor, -1.15 - i * 0.5, 1.25, floor + h, -0.65 - i * 0.5, 0.03);
+    }
+    p.add(capsule(0.03, 1.9), "scene-wood-dark", { at: [1.3, floor + 1.85, -1.65], rot: [-0.87, 0, 0] });
+    p.add(capsule(0.025, 0.7), "scene-wood-dark", { at: [1.3, floor + 0.82, -0.9] });
+    p.add(capsule(0.025, 0.7), "scene-wood-dark", { at: [1.3, floor + 2.08, -2.4] });
+  },
+  shelves(p, b, lights) {
+    const floor = b.min.y;
+    p.add(box(0.06, 1.8, 0.4, 0.02), "scene-wood-dark", { at: [2.6, floor + 0.9, -4.75] });
+    p.add(box(0.06, 1.8, 0.4, 0.02), "scene-wood-dark", { at: [4.2, floor + 0.9, -4.75] });
+    for (const y of [0.25, 0.8, 1.35, 1.8]) p.add(box(1.66, 0.05, 0.42, 0.02), "scene-wood", { at: [3.4, floor + y, -4.75] });
+    p.add(cylinder(0.12, 0.12, 0.34), "scene-water", { at: [2.9, floor + 0.45, -4.75] });
+    p.add(cylinder(0.12, 0.12, 0.34), "scene-water", { at: [3.2, floor + 0.45, -4.75] });
+    p.add(cylinder(0.08, 0.08, 0.16), "scene-metal", { at: [3.7, floor + 0.91, -4.75] });
+    p.add(cylinder(0.08, 0.08, 0.16), "scene-metal", { at: [3.95, floor + 0.91, -4.75] });
+    p.add(box(0.4, 0.26, 0.3, 0.04), "scene-fabric-2", { at: [2.95, floor + 1.5, -4.75] });
+    candle(p, lights, 3.9, floor + 1.83, -4.7);
+  },
+  "water-heater"(p, b) {
+    const floor = b.min.y;
+    p.add(cylinder(0.42, 0.42, 0.08), "scene-metal-dark", { at: [7.4, floor + 0.04, -4.45] });
+    p.add(cylinder(0.38, 0.38, 1.5), "scene-metal", { at: [7.4, floor + 0.83, -4.45] });
+    p.add(sphere(0.38, 0.5), "scene-metal", { at: [7.4, floor + 1.58, -4.45], scale: [1, 0.5, 1] });
+    p.add(capsule(0.04, 0.5), "scene-metal-dark", { at: [7.25, floor + 2.05, -4.6] });
+    p.add(capsule(0.04, 0.5), "scene-metal-dark", { at: [7.55, floor + 2.05, -4.6] });
+    p.add(box(0.3, 0.2, 0.02, 0.01), "scene-fabric-2", { at: [7.4, floor + 1.0, -4.06] }, { shell: false });
+    p.add(sphere(0.06), "scene-fabric-3", { at: [7.4, floor + 0.4, -4.04] }, { shell: false });
+  },
+  bed(p, b) {
+    const y = b.min.y;
+    p.add(box(1.5, 0.35, 2.2, 0.06), "scene-wood", { at: [1.15, y + 0.28, -3.9] });
+    p.add(box(1.4, 0.2, 2.05, 0.08), "scene-linen", { at: [1.15, y + 0.54, -3.92] });
+    p.add(box(1.46, 0.12, 1.4, 0.06), "scene-fabric-2", { at: [1.15, y + 0.62, -3.4] });
+    p.add(box(0.9, 0.16, 0.4, 0.07), "scene-linen", { at: [1.15, y + 0.72, -4.65] });
+    p.add(box(1.6, 0.95, 0.1, 0.08), "scene-wood", { at: [1.15, y + 0.62, -4.97] });
+    for (const [x, z] of [[0.48, -2.85], [1.82, -2.85]] as const) p.add(sphere(0.07), "scene-wood-dark", { at: [x, y + 0.07, z] }, { shell: false });
+  },
+  lamp(p, b, lights) {
+    const y = b.min.y;
+    p.add(box(0.5, 0.5, 0.45, 0.05), "scene-wood-dark", { at: [2.3, y + 0.25, -4.7] });
+    p.add(cylinder(0.07, 0.11, 0.08), "scene-metal-dark", { at: [2.3, y + 0.54, -4.7] });
+    p.add(cylinder(0.025, 0.025, 0.32), "scene-metal", { at: [2.3, y + 0.74, -4.7] }, { shell: false });
+    p.add(cylinder(0.12, 0.2, 0.24), "candle-amber", { at: [2.3, y + 0.98, -4.7] }, { slot: "warm", shell: true });
+    lights.push(new Vector3(2.3, y + 0.95, -4.4));
+  },
+  tub(p, b, lights) {
+    const y = b.min.y;
+    p.add(box(1.9, 0.6, 0.9, 0.2), "scene-appliance", { at: [6.4, y + 0.42, -4.45] });
+    p.add(box(1.62, 0.05, 0.66, 0.02), "scene-water", { at: [6.4, y + 0.7, -4.45] }, { shell: false });
+    for (const [x, z] of [[5.6, -4.1], [7.2, -4.1], [5.6, -4.8], [7.2, -4.8]] as const) p.add(sphere(0.07), "scene-metal", { at: [x, y + 0.08, z] }, { shell: false });
+    p.add(capsule(0.03, 0.18), "scene-metal", { at: [5.6, y + 0.88, -4.8] }, { shell: false });
+    p.add(capsule(0.025, 0.16), "scene-metal", { at: [5.66, y + 1.0, -4.72], rot: [HALF_PI, 0, 0] }, { shell: false });
+    candle(p, lights, 7.2, y + 0.72, -4.78);
+  },
+  fence(p, b) {
+    const zBack = BACK_Z + 0.25;
+    const xSide = b.max.x - 0.25;
+    for (let i = 0; i <= 10; i++) p.add(capsule(0.07, 0.8), "scene-linen", { at: [b.min.x + 0.3 + i * 0.5, 0.47, zBack] });
+    for (let i = 1; i <= 10; i++) p.add(capsule(0.07, 0.8), "scene-linen", { at: [xSide, 0.47, zBack + i * 0.55] });
+    const backLen = xSide - (b.min.x + 0.3);
+    const sideLen = 10 * 0.55;
+    for (const y of [0.35, 0.7]) {
+      p.add(box(backLen, 0.07, 0.05), "scene-linen", { at: [b.min.x + 0.3 + backLen / 2, y, zBack - 0.06] }, { shell: false });
+      p.add(box(0.05, 0.07, sideLen), "scene-linen", { at: [xSide + 0.06, y, zBack + sideLen / 2] }, { shell: false });
+    }
+  },
+  trees(p) {
+    for (const [x, z, s] of [[17.4, -3.5, 1], [18.9, -4.2, 0.85], [20.2, -3.0, 0.95]] as const) {
+      p.add(cylinder(0.12 * s, 0.16 * s, 0.9 * s), "scene-wood-dark", { at: [x, 0.45 * s, z] });
+      p.add(sphere(0.6 * s), "scene-leaf", { at: [x, 1.35 * s, z] });
+      p.add(sphere(0.42 * s), "scene-leaf", { at: [x + 0.32 * s, 1.75 * s, z + 0.1] });
+      p.add(sphere(0.38 * s), "scene-leaf", { at: [x - 0.3 * s, 1.7 * s, z - 0.1] });
+    }
+  },
+  moon(p) {
+    const c = [21.0, 1.95, -4.35] as const;
+    p.add(sphere(0.42, 1), "scene-moon", { at: c }, { slot: "unlit" });
+    for (const [dx, dy, dz, r] of [[0.18, 0.12, 0.32, 0.08], [0.3, -0.1, 0.24, 0.06], [0.05, -0.2, 0.34, 0.05]] as const) {
+      p.add(sphere(r), "scene-moon-shade", { at: [c[0] + dx, c[1] + dy, c[2] + dz], scale: [1, 1, 0.45] }, { slot: "unlit" });
+    }
+  },
+};
+
+/** The cut-away roof (a short back slope over each roofed block, plus a chimney). */
+function roof(parts: PartSet): void {
+  const slope = Math.hypot(ROOF_RISE, ROOF_RUN);
+  const angle = -Math.atan2(ROOF_RISE, ROOF_RUN);
+  const strip = (x0: number, x1: number, y: number): void => {
+    const z0 = BACK_Z - W - 0.1;
+    parts.add(box(x1 - x0, ROOF_THICKNESS, slope, 0.06), "scene-roof", { at: [(x0 + x1) / 2, y + ROOF_RISE / 2 + 0.06, z0 + ROOF_RUN / 2], rot: [angle, 0, 0] });
+    parts.add(capsule(0.12, x1 - x0 - 0.24), "scene-roof", { at: [(x0 + x1) / 2, y + ROOF_RISE + 0.08, z0 + ROOF_RUN], rot: [0, 0, HALF_PI] });
+  };
+  const upper = ROOM_BOXES.bedroom;
+  const garage = ROOM_BOXES.garage;
+  strip(upper.min.x - W / 2 - ROOF_OVERHANG, ROOM_BOXES.bathroom.max.x + W / 2 + ROOF_OVERHANG, upper.max.y);
+  strip(ROOM_BOXES.frontDoor.min.x + W / 2, garage.max.x + W / 2 + ROOF_OVERHANG, garage.max.y);
+  parts.add(box(0.5, 1.3, 0.5, 0.05), "scene-brick", { at: [1.3, upper.max.y + 0.65, BACK_Z - 0.2] });
+  parts.add(box(0.62, 0.12, 0.62, 0.04), "scene-roof", { at: [1.3, upper.max.y + 1.32, BACK_Z - 0.2] });
+}
+
+/** The soil cross-section under the main floor and the yard (the basement is carved out of it). */
+function soil(parts: PartSet): void {
+  const hall = ROOM_BOXES.frontDoor;
+  const yard = ROOM_BOXES.yard;
+  span(parts, "scene-soil", hall.min.x + W / 2, GROUND_Y, BACK_Z - W, yard.min.x, -F, 0, 0.04, false);
+  span(parts, "scene-soil", yard.min.x, GROUND_Y, BACK_Z - W, yard.max.x, -F, yard.max.z, 0.04, false);
+  for (const [x, y, r] of [[10.2, -1.2, 0.22], [13.6, -2.1, 0.3], [18.4, -0.9, 0.2], [20.9, -1.9, 0.26]] as const) {
+    parts.add(sphere(r), "scene-wood-dark", { at: [x, y, x > yard.min.x ? yard.max.z : 0], scale: [1.3, 0.8, 0.5] }, { shell: false });
+  }
+}
+
+/** Ground plane and street: the nearest Parallax_Layers below the house. */
+function groundAndStreet(parts: PartSet): void {
+  parts.add(cylinder(GROUND_RADIUS, GROUND_RADIUS, GROUND_THICKNESS, GROUND_SEGMENTS), "scene-ground", { at: [GROUND_CENTER_X, GROUND_Y - GROUND_THICKNESS / 2 - 0.005, GROUND_CENTER_Z] }, { shell: false });
+  const len = STREET_MAX_X - STREET_MIN_X;
+  parts.add(box(len, 0.04, STREET_WIDTH), "scene-street", { at: [STREET_MIN_X + len / 2, GROUND_Y + 0.02, STREET_Z] }, { shell: false });
+  for (let x = STREET_MIN_X + 1; x + STREET_DASH < STREET_MAX_X; x += STREET_DASH + STREET_DASH_GAP) {
+    parts.add(box(STREET_DASH, 0.045, 0.12), "scene-street-line", { at: [x + STREET_DASH / 2, GROUND_Y + 0.025, STREET_Z] }, { shell: false });
+  }
+}
+
+const FAR_HOUSE_SCALES = [1, 1.18, 0.9, 1.08, 0.95, 1.2, 0.88, 1.05, 1.12] as const;
+
+/** The far houses across the street, one InstancedMesh for the houses and one for their windows. */
+function farHouses(kit: Kit): Group {
+  const group = new Group();
+  group.name = "far-houses";
+  const house = new PartSet();
+  house.add(box(FAR_HOUSE_WIDTH, FAR_HOUSE_HEIGHT, FAR_HOUSE_DEPTH, 0.12), "scene-far-house", { at: [0, FAR_HOUSE_HEIGHT / 2, 0] });
+  house.add(cylinder(FAR_HOUSE_WIDTH / 2 + 0.15, FAR_HOUSE_WIDTH / 2 + 0.15, FAR_HOUSE_DEPTH + 0.3, 10, Math.PI, HALF_PI), "scene-far-roof", { at: [0, FAR_HOUSE_HEIGHT, 0], rot: [HALF_PI, 0, 0] });
+  house.add(box(0.6, 1.1, 0.06, 0.03), "scene-far-roof", { at: [0, 0.55, FAR_HOUSE_DEPTH / 2 + 0.02] });
+  const houses = new InstancedMesh(house.bodyGeometry(kit.palette), kit.materials.get("vertex"), FAR_HOUSE_COUNT);
+  houses.name = "far-houses:body";
+  const windowParts = new PartSet().add(box(0.55, 0.6, 0.04), "candle-amber");
+  const windows = new InstancedMesh(windowParts.bodyGeometry(kit.palette), kit.materials.get("farWindow"), FAR_HOUSE_COUNT * FAR_WINDOWS_PER_HOUSE);
+  windows.name = "far-houses:windows";
+  const m = new Matrix4();
+  const local = new Matrix4();
+  for (let i = 0; i < FAR_HOUSE_COUNT; i++) {
+    const s = FAR_HOUSE_SCALES[i % FAR_HOUSE_SCALES.length] ?? 1;
+    m.compose(new Vector3(FAR_HOUSE_FIRST_X + i * FAR_HOUSE_SPACING, GROUND_Y, FAR_HOUSE_Z), new Quaternion(), new Vector3(s, s, s));
+    houses.setMatrixAt(i, m);
+    for (let w = 0; w < FAR_WINDOWS_PER_HOUSE; w++) {
+      const side = w % 2 === 0 ? -1 : 1;
+      local.makeTranslation(side * FAR_HOUSE_WIDTH * 0.27, FAR_HOUSE_HEIGHT * 0.62, FAR_HOUSE_DEPTH / 2 + 0.02);
+      windows.setMatrixAt(i * FAR_WINDOWS_PER_HOUSE + w, new Matrix4().multiplyMatrices(m, local));
+    }
+  }
+  houses.computeBoundingSphere();
+  windows.computeBoundingSphere();
+  houses.receiveShadow = true;
+  group.add(houses, windows);
+  return group;
+}
+
+/** The sky dome and its stars: the farthest Parallax_Layer. */
+function skyDome(kit: Kit): { group: Group; sky: Mesh } {
+  const group = new Group();
+  group.name = "sky";
+  const sky = new Mesh(new SphereGeometry(SKY_RADIUS, 16, 10), kit.materials.get("sky", "scene-sky-night"));
+  sky.name = "sky:dome";
+  sky.position.set(GROUND_CENTER_X, 0, GROUND_CENTER_Z);
+  sky.frustumCulled = false;
+  sky.renderOrder = -1;
+  const stars = new InstancedMesh(new SphereGeometry(STAR_RADIUS, 6, 4), kit.materials.get("star", "night-text"), STAR_COUNT);
+  stars.name = "sky:stars";
+  const m = new Matrix4();
+  domeDirections(STAR_COUNT, STAR_SEED).forEach((d, i) => {
+    const r = SKY_RADIUS * 0.94;
+    m.makeTranslation(GROUND_CENTER_X + d.x * r, Math.abs(d.y) * r * 0.6 + 4, GROUND_CENTER_Z + d.z * r);
+    stars.setMatrixAt(i, m);
+  });
+  stars.computeBoundingSphere();
+  group.add(sky, stars);
+  return { group, sky };
+}
+
+/** Build the whole static House_3D scene graph. */
+export function buildHouse(kit: Kit): HouseBuild {
+  const root = new Group();
+  root.name = "house3d";
+  const rooms = new Map<StageRoomId, Group>();
+  const warmLights: Vector3[] = [];
+  const windows = new PartSet();
+  for (const room of STAGE_ROOM_IDS) {
+    const b = ROOM_BOXES[room];
+    const group = new Group();
+    group.name = room;
+    group.userData = { room };
+    const structure = new PartSet();
+    roomStructure(room, b, structure, windows);
+    group.add(structure.build(kit, `${room}:structure`, { castShadow: room !== "yard", receiveShadow: true }));
+    for (const prop of ROOM_PROPS[room]) {
+      const parts = new PartSet();
+      PROP_BUILDERS[prop](parts, b, warmLights);
+      const propGroup = parts.build(kit, prop, { castShadow: prop !== "moon" && prop !== "window", receiveShadow: true });
+      propGroup.userData = { prop, room };
+      group.add(propGroup);
+    }
+    rooms.set(room, group);
+    root.add(group);
+  }
+  root.add(windows.build(kit, "house-windows"));
+  const roofParts = new PartSet();
+  roof(roofParts);
+  root.add(roofParts.build(kit, "roof", { castShadow: true }));
+  const soilParts = new PartSet();
+  soil(soilParts);
+  root.add(soilParts.build(kit, "soil", { receiveShadow: true }));
+  const ground = new PartSet();
+  groundAndStreet(ground);
+  root.add(ground.build(kit, "ground", { receiveShadow: true }));
+  root.add(farHouses(kit));
+  const { group: skyGroup, sky } = skyDome(kit);
+  root.add(skyGroup);
+  return { root, rooms, warmLights, sky };
+}
+
+/** The rooms and the Prop groups actually built, in the room-map order, for the Scene_Mirror. */
+export function describeHouse(root: Object3D): SceneDescription {
+  const out: { room: StageRoomId; props: string[] }[] = [];
+  for (const room of STAGE_ROOM_IDS) {
+    const group = root.getObjectByName(room);
+    if (!group) continue;
+    const props = group.children.filter((c) => typeof c.userData["prop"] === "string").map((c) => c.name);
+    out.push({ room, props });
+  }
+  return { rooms: out };
+}
