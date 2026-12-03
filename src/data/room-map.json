@@ -1,0 +1,21 @@
+{
+  "the-warning": "livingRoom",
+  "scattered": "frontDoor",
+  "lights-out": "livingRoom",
+  "phone-at-4": "bedroom",
+  "the-hungry-baby": "bedroom",
+  "dinner-in-the-dark": "kitchen",
+  "the-taps-run-dry": "bathroom",
+  "a-cut-while-barricading": "basement",
+  "lost-glasses": "bedroom",
+  "medicine-check": "bathroom",
+  "device-down": "bedroom",
+  "hiss-in-the-kitchen": "kitchen",
+  "evacuation-order": "frontDoor",
+  "bad-air": "basement",
+  "the-cold-night": "bedroom",
+  "staying-clean": "bathroom",
+  "the-generator-in-the-garage": "garage",
+  "signal-the-rescuers": "yard",
+  "dawn": "yard"
+}

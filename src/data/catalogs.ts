@@ -10,20 +10,26 @@ import type { ItemCatalogEntry } from "./loaders/items.loader.ts";
 import { loadThreats } from "./loaders/threats.loader.ts";
 import type { ThreatCatalogEntry } from "./loaders/threats.loader.ts";
 
+import roomMapJson from "./room-map.json";
+import { loadRoomMap } from "./loaders/room-map.loader.ts";
+import type { RoomMap } from "./loaders/room-map.loader.ts";
+
 export interface Catalogs {
+  readonly roomMap: RoomMap;
   readonly items: readonly ItemCatalogEntry[];
   readonly events: readonly EventDefinition[];
   readonly threats: readonly ThreatCatalogEntry[];
 }
 
 export function loadCatalogs(
-  raw: { items: unknown; events: unknown; threats: unknown },
+  raw: { items: unknown; events: unknown; threats: unknown; roomMap: unknown },
   strings: Readonly<Record<string, string>>,
 ): Catalogs {
   const items = loadItems(raw.items, strings);
   const events = loadEvents(raw.events, strings);
   const threats = loadThreats(raw.threats, events, strings);
-  return { items, events, threats };
+  const roomMap = loadRoomMap(raw.roomMap, events);
+  return { items, events, threats, roomMap };
 }
 
 const cache = new WeakMap<object, Catalogs>();
@@ -35,7 +41,7 @@ const cache = new WeakMap<object, Catalogs>();
 export function bundledCatalogs(strings: Readonly<Record<string, string>>): Catalogs {
   let catalogs = cache.get(strings);
   if (catalogs === undefined) {
-    catalogs = loadCatalogs({ items: itemsJson, events: eventsJson, threats: threatsJson }, strings);
+    catalogs = loadCatalogs({ items: itemsJson, events: eventsJson, threats: threatsJson, roomMap: roomMapJson }, strings);
     cache.set(strings, catalogs);
   }
   return catalogs;

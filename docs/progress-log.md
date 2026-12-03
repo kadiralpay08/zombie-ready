@@ -417,3 +417,8 @@ Added `tests/unit/sim/balance.test.ts` for the three brief targets with the 2-ad
 - Kiro feature: spec tasks.md drove the scope; the steering art-direction rules defined the 4.5:1 and 3:1 targets.
 - Bugs caught by tests: none. Not a UI task, so no Review_Pass.
 - npm test, npm run build and npm run test:e2e all green.
+## Game-feel tasks 2.1 and 2.2: Room_Map data, loader and tests
+- Added `src/data/room-map.json` (event id -> Stage_Room for all 19 events) and `src/data/loaders/room-map.loader.ts` with `STAGE_ROOM_IDS`, `StageRoomId`, `RoomMap` and `loadRoomMap`. It rejects a missing event, an unknown room, an entry for a non-existent event, and a wrong room for "Hiss in the kitchen" (kitchen) or "The generator in the garage" (garage). Errors are `CatalogValidationError` with catalog name `roomMap` and the event id. `CatalogName` gained `roomMap`; `Catalogs` and `loadCatalogs` now carry `roomMap`; en.json has eight `room.*` names. Tests: `tests/unit/data/room-map.test.ts`.
+- Choices: the map is a plain object keyed by event id (`assertCatalog` is list-based and needs an `id` field per entry, so it does not fit). Other rooms are my assignment: living room (warning, lights out), front door (scattered, evacuation), bedroom (phone, baby, glasses, device, cold night), bathroom (taps, medicine, clean), kitchen (dinner, hiss), basement (cut, bad air), garage (generator), yard (signal, dawn). Decision rooms stay in the Decision_Catalog per the design.
+- Kiro feature that helped: the spec's design.md Data Models section and the PostFileSave test hook. No bug caught by a test. Not a UI task, so no Review_Pass.
+- npm test (257 passed), npm run build and npm run test:e2e (21 passed) are green.

@@ -1,7 +1,7 @@
 // Shared catalog validation. A failure rejects the whole catalog: loaders validate
 // every entry before returning anything, so no partial data is ever loaded. Pure.
 
-export type CatalogName = "items" | "events" | "threats" | "cities";
+export type CatalogName = "items" | "events" | "threats" | "cities" | "roomMap";
 
 export class CatalogValidationError extends Error {
   readonly catalogName: CatalogName;
