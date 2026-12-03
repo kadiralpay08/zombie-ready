@@ -79,7 +79,12 @@ const PAIRS: Array<[string, string, number, string]> = [
   ["night-focus", "night-900", 3, "focus indicator in the stage Settings panel"],
   ["color-focus", "color-paper", 3, "focus indicator in the page Settings panel"],
   ["color-ink", "color-paper", 4.5, "Settings panel text and state pills on the page"],
-  ["color-paper", "color-ink", 4.5, "Close settings button"],];
+  ["color-paper", "color-ink", 4.5, "Close settings button"],
+  // Decision_Card (game-feel task 9.4)
+  ["night-pass", "night-800", 4.5, "Right answer mark on an option button"],
+  ["night-fail", "night-800", 4.5, "Your pick mark on a wrong option button"],
+  ["color-link", "color-paper", 3, "countdown ring on the card"],
+];
 
 describe("color contrast", () => {
   it.each(PAIRS)("%s on %s is at least %d:1 (%s)", (fg, bg, min) => {

@@ -36,6 +36,13 @@ test("only the current card is shown, and the stage moves to its room", async ({
   await page.click("#next-hour");
   await expect(page.locator(".card")).toHaveCount(1);
   await expect(page.locator(".card")).toHaveAttribute("data-event", "lights-out");
+  // A hurricane night asks its first quick question at hour 4 (task 9.4): Next records "no answer",
+  // and the next Next moves on. The Decision_Card has no data-event.
+  await page.click("#next-hour");
+  await expect(page.locator(".card")).toHaveCount(1);
+  await expect(page.locator(".card")).toHaveAttribute("data-decision", "4");
+  await expect(page.locator(".card")).not.toHaveAttribute("data-event", /.+/);
+  await page.click("#next-hour");
   await page.click("#next-hour");
   await expect(page.locator(".card")).toHaveCount(1);
   await expect(page.locator(".card")).toHaveAttribute("data-event", "phone-at-4");
@@ -60,6 +67,10 @@ test("Enter and Space on the heading advance once, and auto-repeat is ignored", 
   await page.click("#next-hour");
   await expect(nodes(page)).toHaveCount(2);
   await page.keyboard.press("Enter");
+  await expect(nodes(page)).toHaveCount(3);
+  // Node 3 is the hour-4 Decision_Card (task 9.4): Space on its heading records "no answer" and
+  // reveals it, so the count stays at 3; the next key press then moves on.
+  await page.keyboard.press("Space");
   await expect(nodes(page)).toHaveCount(3);
   await page.keyboard.press("Space");
   await expect(nodes(page)).toHaveCount(4);

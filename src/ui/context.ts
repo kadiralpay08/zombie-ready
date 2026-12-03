@@ -14,8 +14,8 @@ export type ScreenId = (typeof SCREEN_IDS)[number];
 
 /** One night and its autopsy, kept in memory while the user fixes and replays. */
 export interface Run {
-  /** The run shown as Event_Cards. Always the same object as `currentRun`. */
-  readonly result: SimulationResult;
+  /** The run shown as Event_Cards. Always the same object as `currentRun`; replaced together with it. */
+  result: SimulationResult;
   /** Decision_Answers given tonight, by hour. In memory only: never saved or exported. */
   decisionAnswers: DecisionAnswers;
   /** The all-unanswered run, set once at night start and never changed that night. */
@@ -40,6 +40,8 @@ export interface ScreenContext {
   readonly store: Store;
   readonly catalogs: Catalogs;
   readonly session: Session;
+  /** The seed the store runs with: it picks story variants, Decision_Questions and option order. */
+  readonly seed?: number;
   go(screen: ScreenId): void;
   /** Rebuild the current screen, after an import or delete. */
   refresh(): void;

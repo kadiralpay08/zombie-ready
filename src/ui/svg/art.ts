@@ -46,6 +46,10 @@ export const passIcon = (): string =>
 export const failIcon = (): string =>
   svg("0 0 24 24", "icon icon--fail", `<path class="ink-line" d="M5 5c5 4 9 9 14 14M19 5c-5 4-9 9-14 14"/>`);
 
+/** A question mark, for a Decision_Card that is waiting or went unanswered. */
+export const questionIcon = (): string =>
+  svg("0 0 24 24", "icon icon--ask", `<path class="ink-line" d="M8 9c0-5 8-5 8 0 0 3-4 3-4 7M12 20v.5"/>`);
+
 /** A torn strip of duct tape across the top edge of a component. */
 export const tapeStrip = (): string =>
   svg("0 0 120 24", "tape", `<path class="tape-fill" d="M2 4l6 2 5-3 7 2 6-2 8 3 7-2 9 2 8-3 7 3 8-2 7 2 9-2 8 3 6-2 7 2 4-1v16l-5 2-7-3-6 2-8-2-7 3-9-2-6 2-8-3-7 2-9-1-6 2-8-3-6 2-7-1-6 2-5-2z"/><path class="tape-lines" d="M10 9h100M10 15h100"/>`);
@@ -394,6 +398,7 @@ export const ALL_ART: Readonly<Record<string, string>> = {
   zombieDawn: zombieDawn(),
   passIcon: passIcon(),
   failIcon: failIcon(),
+  questionIcon: questionIcon(),
   tapeStrip: tapeStrip(),
   hauntedSkyline: hauntedSkyline(),
   ...Object.fromEntries(STAGE_ROOM_IDS.map((room) => [`stageRoom.${room}`, stageRoomArt(room)])),

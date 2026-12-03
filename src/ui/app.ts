@@ -62,7 +62,8 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
     console.error(error);
     return;
   }
-  const store = createStore({ storage, catalogs, seed: Math.floor(Math.random() * 2 ** 31) });
+  const seed = Math.floor(Math.random() * 2 ** 31);
+  const store = createStore({ storage, catalogs, seed });
   const session: Session = { run: null };
   let current: ScreenId = "household";
   let screen: Screen | null = null;
@@ -100,6 +101,7 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
     store,
     catalogs,
     session,
+    seed,
     go(id) {
       if (lockReason(id, store) !== null) return;
       current = id;
