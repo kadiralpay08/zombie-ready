@@ -10,7 +10,7 @@ The screens appear in this order: Household, Threat, Supplies & Plan, The Night,
 
 Delivery is split into three phases. Each phase must build, pass its tests and be deployable on its own.
 
-- **Phase 1 (Requirements 1 to 13):** survivors, supplies and plan, manual threat choice, the night, autopsy, fix and replay, field manual, simulation engine, local storage, safety and branding rules, accessibility and privacy baseline, survival field-manual visual identity, and Phase 1 tests.
+- **Phase 1 (Requirements 1 to 13):** survivors, supplies and plan, manual threat choice, the night, autopsy, fix and replay, field manual, simulation engine, local storage, safety and branding rules, accessibility and privacy baseline, haunted-house visual identity, and Phase 1 tests.
 - **Phase 2 (Requirements 14 to 20):** US city list, location sharing, FEMA National Risk Index lookup, Zombie radio, share link and QR code, offline support, and Phase 2 tests.
 - **Phase 3 (Requirements 21 to 23):** extra accessibility and visual polish, the optional Outbreak drill as the final item, and Phase 3 tests.
 
@@ -68,7 +68,8 @@ The app has one language, English. All user-facing strings live in `src/i18n/en.
 - **Outbreak_Drill**: The optional practice timer feature of Phase 3 for rehearsing the Household's Plan.
 - **I18n_Catalog**: The translation file `src/i18n/en.json`, which holds every user-facing string.
 - **Design_Tokens**: The CSS custom properties that define the single color palette, the single type scale, spacing and border styles.
-- **Duct_Tape_Element**: An inline SVG or CSS strip of duct tape that fastens a functional component to the page.
+- **Duct_Tape_Element**: An inline SVG or CSS strip of duct tape that fastens a functional component to the page. It is an optional accent.
+- **Scene_Element**: A cartoon part of the haunted-house scene, such as the house, a room, fog, the ghost guide or an avatar.
 - **Stamped_Label**: A text label rendered as a rubber stamp, such as "FAIL", "PASS" or "DONE".
 - **Zombie_Illustration**: A hand-drawn cartoon zombie rendered as inline SVG.
 - **Reduced_Motion_Preference**: The user's `prefers-reduced-motion` setting.
@@ -145,13 +146,14 @@ The app has one language, English. All user-facing strings live in `src/i18n/en.
 5. WHEN an Event_Card is shown, THE App SHALL announce the event title, outcome and Survival_Meter value in a polite live region within 1 second.
 6. WHEN the Survival_Meter reaches 0 at an Event, THE App SHALL stop presenting further Event_Cards and, within 1 second, show that the family is Zombified at that Event's hour. THE App SHALL present no Event_Card for any Post_Death_Event, and Post_Death_Events SHALL NOT change the Hours_Survived or the Event_Cards already presented. Post_Death_Events appear only in the Autopsy.
 7. WHILE the Reduced_Motion_Preference is set, THE App SHALL present Event_Cards with no animation or transition.
-8. WHILE Event_Cards are being presented, THE App SHALL provide a skip control that is reachable and operable by keyboard alone and that, when activated, goes directly to the result without presenting the remaining Event_Cards. The result SHALL be identical to the result of playing all Event_Cards.
+8. WHILE Event_Cards are being presented, THE App SHALL provide a skip control that is reachable and operable by keyboard alone and that, when activated, goes directly to the result without presenting the remaining Event_Cards. The result SHALL be the result of a night with every Decision_Slot unanswered.
 9. THE "In real life:" line of each Event_Card SHALL trace to a statement in the Guidance_Doc (see Requirement 10 criterion 1) and SHALL include a link to the source URL of every Guidance_Doc section it draws on.
 10. WHEN the Threat is flood, THE evacuation Event_Card's "In real life:" line SHALL mention not driving into flooded areas.
 11. THE story lines SHALL be cartoon-spooky and SHALL NOT contain depictions of gore, graphic injury or graphic death.
 12. WHEN a Seed is supplied, THE App SHALL choose among the story variants for the Event_Card's outcome (passed or failed) using that Seed. Given the same Seed, Household and Threat, THE App SHALL choose the same story variants every time. The pass or fail outcomes, damage and Survival_Meter values SHALL be identical with or without a Seed.
 13. THE Event_Card SHALL use a story variant written for its outcome, so that an Event_Card with a pass outcome never describes a failure.
 14. WHEN the user reveals the next Event_Card, THE App SHALL scroll it into view, instantly WHILE the Reduced_Motion_Preference is set and smoothly otherwise, SHALL move keyboard focus to its heading, and SHALL keep the next and skip controls in a fixed position on screen until the night ends.
+15. THE Night screen SHALL be the Night_Stage of the game-feel spec (.kiro/specs/game-feel), and the Decision_Answers belong to that spec.
 
 ### Requirement 5: Show the result and autopsy
 
@@ -283,22 +285,26 @@ The app has one language, English. All user-facing strings live in `src/i18n/en.
 9. THE App SHALL put every user-facing string, including screen-reader labels and error messages, in `src/i18n/en.json` and no hard-coded copy in `src/ui`.
 10. IF a keyboard-only or screen-reader user triggers an error or validation failure, THEN THE App SHALL move focus to the error message or the first invalid field and expose the error text to screen readers within 1 second, while retaining all entered data.
 
-### Requirement 12: Survival field-manual visual identity
+### Requirement 12: Haunted-house visual identity
 
-**User Story:** As a user, I want a haunting, polished survival field manual look in which every spooky element helps me use the app, so that the app is memorable and its feedback is instant and clear.
+**User Story:** As a user, I want a friendly-spooky cartoon haunted-house look in which every spooky element helps me use the app, so that the app is memorable and its feedback is instant and clear.
 
 #### Acceptance Criteria
 
-1. THE App SHALL render every screen with a survival field manual visual identity that includes at least one Duct_Tape_Element, at least one Stamped_Label and at least one Zombie_Illustration.
-2. THE App SHALL render every Zombie_Illustration as hand-drawn cartoon inline SVG, and THE App SHALL include zero stock images, zero raster images of zombies and zero third-party logos.
+1. THE App SHALL render every screen with the haunted-house visual identity defined in `.kiro/steering/art-direction.md`, including at least one Scene_Element and at least one Zombie_Illustration. THE App MAY use Duct_Tape_Elements, torn-page edges and Stamped_Labels as accents where they fit.
+2. THE App SHALL render every Zombie_Illustration as hand-drawn cartoon inline SVG, and THE App SHALL include zero stock photographs, zero raster images of zombies, zero third-party logos and zero characters, names or look-alikes from any existing game or film. THE App MAY use fonts, images and sounds that are licensed under OFL, CC0 or CC-BY.
 3. THE App SHALL define colors (exactly one palette), font sizes (exactly one type scale), spacing and border styles once as Design_Tokens, and THE App SHALL reference the Design_Tokens for all colors, font sizes, spacing and border styles on every screen, with zero hard-coded values outside the Design_Token definitions.
-4. THE App SHALL give each decorative inline SVG an empty text alternative (`alt=""` or `aria-hidden="true"`) and each informative inline SVG an accessible name of 1 to 150 characters.
+4. THE App SHALL give each decorative inline SVG and each decorative Scene_Element (house, fog, ghost guide, avatars) an empty text alternative (`alt=""` or `aria-hidden="true"`) and each informative inline SVG an accessible name of 1 to 150 characters.
 5. WHEN the Survival_Clock value changes, THE Survival_Clock SHALL show the Hours_Survived on a Stamped_Label together with a Zombie_Illustration in a zombified variant while the Hours_Survived is below 72 and in a dawn variant when the Hours_Survived is 72, so that the change is visible as instant feedback.
 6. THE Event_Card SHALL show its pass or fail outcome on a Stamped_Label with the text "PASS" or "FAIL" and an icon, together with a Zombie_Illustration that relates to the Event, so that the visual reinforces the lesson in the "In real life:" line.
-7. THE Autopsy SHALL render each Fix as a checklist entry in the field manual style, and WHEN the user marks a Fix as done, THE Autopsy SHALL show a Stamped_Label with the text "DONE" on that entry.
-8. THE App SHALL place every Zombie_Illustration, Stamped_Label and Duct_Tape_Element on or attached to a functional component (the Survival_Clock, an Event_Card, the result screen, an Autopsy entry, the Unofficial_Notice or a form section), and THE App SHALL render zero free-standing ornamental elements that convey no App state and fasten no component.
-9. THE App SHALL bundle every font with the build and load fonts only from the App's own origin, with zero requests to Google Fonts or any CDN, and THE README SHALL credit each font with its name and license.
+7. THE Autopsy SHALL render each Fix as a checklist entry in the haunted-house style with a torn-page accent, and WHEN the user marks a Fix as done, THE Autopsy SHALL show a Stamped_Label with the text "DONE" on that entry.
+8. THE App SHALL place every Zombie_Illustration, Stamped_Label and Duct_Tape_Element on or attached to a functional component (the Survival_Clock, an Event_Card, the result screen, an Autopsy entry, the Unofficial_Notice or a form section). Scene_Elements MAY form the background of a screen.
+9. THE App SHALL bundle every font, image and sound with the build and load them only from the App's own origin, with zero requests to Google Fonts or any CDN, and THE README SHALL credit each font, image and sound with its name, author and license.
 10. THE App SHALL use an original hand-drawn cartoon ghost SVG as its favicon (`public/favicon.svg`), with no third-party logo.
+11. WHILE the Reduced_Motion_Preference is set, THE App SHALL render every Scene_Element without motion.
+12. THE project SHALL keep the art direction in `.kiro/steering/art-direction.md`, and the "Visual identity" line of `.kiro/steering/product.md` SHALL point to that file.
+13. THE App SHALL license every font, image and sound it ships under OFL, CC0 or CC-BY, and the project SHALL keep a record of each file's name, author, license and source URL.
+14. THE Family_Avatars and the Ghost_Guide of the game-feel spec SHALL be Scene_Elements that MAY appear inside functional components.
 
 ### Requirement 13: Phase 1 quality gates
 
@@ -323,7 +329,7 @@ The app has one language, English. All user-facing strings live in `src/i18n/en.
 15. THE end-to-end tests SHALL verify that the print view contains exactly one Wallet_Card for each Survivor, with the number of Wallet_Cards equal to the number of Survivors.
 16. THE end-to-end tests SHALL verify that, for a Zombified family, the Autopsy lists failed Events after the hour of death labelled "would have got you later" while no Event_Card is shown for them.
 17. WHEN `npm run build` runs, THE project SHALL produce a static build containing no server-side runtime dependency, and SHALL exit with code 0 only if the build output can be served by Netlify as static files.
-18. THE README SHALL list every third-party library, font and data source used by the project, and SHALL state the license name for each entry.
+18. THE README SHALL list every third-party library, font, image, sound and data source used by the project, and SHALL state the license name for each entry.
 
 ---
 

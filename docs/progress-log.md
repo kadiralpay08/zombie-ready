@@ -400,3 +400,9 @@ Added `tests/unit/sim/balance.test.ts` for the three brief targets with the 2-ad
 **Checks:** npm test (222 passed), npm run build, npm run test:e2e (21 passed).
 
 **Kiro feature that helped:** Spec task files and steering rules gave the exact font criteria and fallback. No bug caught by a test; the readme test needed its Special Elite needle renamed.
+
+## Task 1.4 (game-feel): Update the main spec documents
+**What changed:** In .kiro/specs/zombie-ready/requirements.md: Requirement 12 now describes the haunted-house identity (Scene_Element term added, 12.1, 12.2, 12.4, 12.7, 12.8, 12.9 reworded; 12.11 to 12.13 were already present from earlier uncommitted edits and were verified, not duplicated); criterion 13.18 lists libraries, fonts, images, sounds and data sources; criterion 4.8 now says skipping gives the result of a night with every Decision_Slot unanswered; new 12.14 (avatars and Ghost_Guide inside functional components) and 4.15 (Night screen is the Night_Stage) added at the end, no numbers shifted. design.md now describes the haunted-house look, the Night_Stage, the Griffy/Atkinson fonts and the art-direction tokens instead of the field-manual identity.
+**Decisions:** No test checked these criteria text, so no tests changed. Left the "field manual" print view as is, since it is still the printable plan.
+**Checks:** validate_spec_format on both files (no issues), npm test (222 passed), npm run build. No UI change, so no Review_Pass.
+**Kiro feature that helped:** Spec format validation tool and the game-feel requirement 20 as the checklist. No bug caught by a test.
