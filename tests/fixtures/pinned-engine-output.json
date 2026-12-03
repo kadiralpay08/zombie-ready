@@ -1,0 +1,474 @@
+{
+  "input": {
+    "household": {
+      "survivors": [
+        {
+          "id": "s1",
+          "type": "adult",
+          "name": null,
+          "flags": {
+            "wearsGlassesOrContacts": true,
+            "takesMedication": true,
+            "medicationNeedsRefrigeration": true,
+            "usesPoweredMedicalDevice": false
+          }
+        },
+        {
+          "id": "s2",
+          "type": "olderAdult",
+          "name": null,
+          "flags": {
+            "wearsGlassesOrContacts": false,
+            "takesMedication": false,
+            "medicationNeedsRefrigeration": false,
+            "usesPoweredMedicalDevice": true
+          }
+        },
+        {
+          "id": "s3",
+          "type": "child",
+          "name": null,
+          "flags": {
+            "wearsGlassesOrContacts": false,
+            "takesMedication": false,
+            "medicationNeedsRefrigeration": false,
+            "usesPoweredMedicalDevice": false
+          }
+        },
+        {
+          "id": "s4",
+          "type": "infant",
+          "name": null,
+          "flags": {
+            "wearsGlassesOrContacts": false,
+            "takesMedication": false,
+            "medicationNeedsRefrigeration": false,
+            "usesPoweredMedicalDevice": false
+          }
+        }
+      ],
+      "pets": [
+        {
+          "id": "p1",
+          "type": "dog"
+        },
+        {
+          "id": "p2",
+          "type": "cat"
+        }
+      ]
+    },
+    "inventory": {
+      "waterGallons": 7.5,
+      "flashlights": 2,
+      "daysOfFood": 3,
+      "blankets": 4,
+      "has": {
+        "radio": true,
+        "extraBatteries": true,
+        "powerBank": true,
+        "infantSupplies": true,
+        "canOpener": false,
+        "firstAidKit": false,
+        "spareGlasses": true,
+        "medicationPlanConfirmed": true,
+        "refrigeratedMedicinePlanConfirmed": true,
+        "devicePowerPlanConfirmed": false,
+        "wrenchOrPliers": true,
+        "goBag": true,
+        "localMaps": false,
+        "cash": true,
+        "importantDocuments": false,
+        "petFoodAndWater": true,
+        "dustMasks": true,
+        "shelterInPlaceKit": false,
+        "changeOfClothes": true,
+        "sanitationSupplies": true,
+        "soapOrSanitizer": true,
+        "whistle": true
+      }
+    },
+    "plan": {
+      "items": {
+        "familyMeetingPlace": true,
+        "outOfAreaContact": false,
+        "emergencyAlertsOn": false,
+        "knowsShutoffs": true,
+        "carHalfFull": true,
+        "petFriendlyDestination": false,
+        "coDetectorsEveryLevel": true
+      },
+      "notes": {
+        "meetingPlace": "",
+        "outOfAreaContact": ""
+      }
+    },
+    "threat": "earthquake",
+    "seed": "showtime-1.1",
+    "decisionAnswers": {
+      "4": "correct",
+      "15": "wrong",
+      "34": "correct",
+      "58": "unanswered"
+    }
+  },
+  "result": {
+    "finalMeter": 0,
+    "hoursSurvived": 44,
+    "outcome": "zombified",
+    "cardEvents": [
+      {
+        "eventId": "the-warning",
+        "hour": 0,
+        "passed": true,
+        "roundedDamage": 0,
+        "meterAfter": 100,
+        "isPostDeath": false,
+        "storyVariantIndex": 0,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "scattered",
+        "hour": 1,
+        "passed": false,
+        "roundedDamage": 15,
+        "meterAfter": 85,
+        "isPostDeath": false,
+        "storyVariantIndex": 0,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "lights-out",
+        "hour": 3,
+        "passed": false,
+        "roundedDamage": 5,
+        "meterAfter": 80,
+        "isPostDeath": false,
+        "storyVariantIndex": 0,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "phone-at-4",
+        "hour": 6,
+        "passed": true,
+        "roundedDamage": 0,
+        "meterAfter": 85,
+        "isPostDeath": false,
+        "storyVariantIndex": 1,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "the-hungry-baby",
+        "hour": 8,
+        "passed": true,
+        "roundedDamage": 0,
+        "meterAfter": 85,
+        "isPostDeath": false,
+        "storyVariantIndex": 1,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "dinner-in-the-dark",
+        "hour": 10,
+        "passed": false,
+        "roundedDamage": 10,
+        "meterAfter": 75,
+        "isPostDeath": false,
+        "storyVariantIndex": 0,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "the-taps-run-dry",
+        "hour": 14,
+        "passed": false,
+        "roundedDamage": 13,
+        "meterAfter": 62,
+        "isPostDeath": false,
+        "storyVariantIndex": 0,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "a-cut-while-barricading",
+        "hour": 18,
+        "passed": false,
+        "roundedDamage": 15,
+        "meterAfter": 47,
+        "isPostDeath": false,
+        "storyVariantIndex": 0,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "lost-glasses",
+        "hour": 20,
+        "passed": true,
+        "roundedDamage": 0,
+        "meterAfter": 47,
+        "isPostDeath": false,
+        "storyVariantIndex": 1,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "medicine-check",
+        "hour": 24,
+        "passed": true,
+        "roundedDamage": 0,
+        "meterAfter": 47,
+        "isPostDeath": false,
+        "storyVariantIndex": 1,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "device-down",
+        "hour": 24,
+        "passed": false,
+        "roundedDamage": 30,
+        "meterAfter": 17,
+        "isPostDeath": false,
+        "storyVariantIndex": 1,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "hiss-in-the-kitchen",
+        "hour": 30,
+        "passed": true,
+        "roundedDamage": 0,
+        "meterAfter": 17,
+        "isPostDeath": false,
+        "storyVariantIndex": 1,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "evacuation-order",
+        "hour": 36,
+        "passed": false,
+        "roundedDamage": 15,
+        "meterAfter": 7,
+        "isPostDeath": false,
+        "storyVariantIndex": 1,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "bad-air",
+        "hour": 44,
+        "passed": false,
+        "roundedDamage": 10,
+        "meterAfter": 0,
+        "isPostDeath": false,
+        "storyVariantIndex": 0,
+        "extraRealLifeLineKey": null
+      }
+    ],
+    "allEvents": [
+      {
+        "eventId": "the-warning",
+        "hour": 0,
+        "passed": true,
+        "roundedDamage": 0,
+        "meterAfter": 100,
+        "isPostDeath": false,
+        "storyVariantIndex": 0,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "scattered",
+        "hour": 1,
+        "passed": false,
+        "roundedDamage": 15,
+        "meterAfter": 85,
+        "isPostDeath": false,
+        "storyVariantIndex": 0,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "lights-out",
+        "hour": 3,
+        "passed": false,
+        "roundedDamage": 5,
+        "meterAfter": 80,
+        "isPostDeath": false,
+        "storyVariantIndex": 0,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "phone-at-4",
+        "hour": 6,
+        "passed": true,
+        "roundedDamage": 0,
+        "meterAfter": 85,
+        "isPostDeath": false,
+        "storyVariantIndex": 1,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "the-hungry-baby",
+        "hour": 8,
+        "passed": true,
+        "roundedDamage": 0,
+        "meterAfter": 85,
+        "isPostDeath": false,
+        "storyVariantIndex": 1,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "dinner-in-the-dark",
+        "hour": 10,
+        "passed": false,
+        "roundedDamage": 10,
+        "meterAfter": 75,
+        "isPostDeath": false,
+        "storyVariantIndex": 0,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "the-taps-run-dry",
+        "hour": 14,
+        "passed": false,
+        "roundedDamage": 13,
+        "meterAfter": 62,
+        "isPostDeath": false,
+        "storyVariantIndex": 0,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "a-cut-while-barricading",
+        "hour": 18,
+        "passed": false,
+        "roundedDamage": 15,
+        "meterAfter": 47,
+        "isPostDeath": false,
+        "storyVariantIndex": 0,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "lost-glasses",
+        "hour": 20,
+        "passed": true,
+        "roundedDamage": 0,
+        "meterAfter": 47,
+        "isPostDeath": false,
+        "storyVariantIndex": 1,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "medicine-check",
+        "hour": 24,
+        "passed": true,
+        "roundedDamage": 0,
+        "meterAfter": 47,
+        "isPostDeath": false,
+        "storyVariantIndex": 1,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "device-down",
+        "hour": 24,
+        "passed": false,
+        "roundedDamage": 30,
+        "meterAfter": 17,
+        "isPostDeath": false,
+        "storyVariantIndex": 1,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "hiss-in-the-kitchen",
+        "hour": 30,
+        "passed": true,
+        "roundedDamage": 0,
+        "meterAfter": 17,
+        "isPostDeath": false,
+        "storyVariantIndex": 1,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "evacuation-order",
+        "hour": 36,
+        "passed": false,
+        "roundedDamage": 15,
+        "meterAfter": 7,
+        "isPostDeath": false,
+        "storyVariantIndex": 1,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "bad-air",
+        "hour": 44,
+        "passed": false,
+        "roundedDamage": 10,
+        "meterAfter": 0,
+        "isPostDeath": false,
+        "storyVariantIndex": 0,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "the-cold-night",
+        "hour": 50,
+        "passed": true,
+        "roundedDamage": 0,
+        "meterAfter": 0,
+        "isPostDeath": true,
+        "storyVariantIndex": 1,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "staying-clean",
+        "hour": 56,
+        "passed": true,
+        "roundedDamage": 0,
+        "meterAfter": 0,
+        "isPostDeath": true,
+        "storyVariantIndex": 0,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "the-generator-in-the-garage",
+        "hour": 62,
+        "passed": true,
+        "roundedDamage": 0,
+        "meterAfter": 0,
+        "isPostDeath": true,
+        "storyVariantIndex": 1,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "signal-the-rescuers",
+        "hour": 68,
+        "passed": true,
+        "roundedDamage": 0,
+        "meterAfter": 0,
+        "isPostDeath": true,
+        "storyVariantIndex": 0,
+        "extraRealLifeLineKey": null
+      },
+      {
+        "eventId": "dawn",
+        "hour": 72,
+        "passed": true,
+        "roundedDamage": 0,
+        "meterAfter": 0,
+        "isPostDeath": true,
+        "storyVariantIndex": 0,
+        "extraRealLifeLineKey": null
+      }
+    ],
+    "decisionOutcomes": [
+      {
+        "hour": 4,
+        "outcome": "correct",
+        "bonusApplied": 5,
+        "meterAfter": 85
+      },
+      {
+        "hour": 15,
+        "outcome": "wrong",
+        "bonusApplied": 0,
+        "meterAfter": 62
+      },
+      {
+        "hour": 34,
+        "outcome": "correct",
+        "bonusApplied": 5,
+        "meterAfter": 22
+      }
+    ]
+  }
+}

@@ -1,0 +1,642 @@
+{
+  "promptExempt": [
+    "winter-storm-heating"
+  ],
+  "questions": [
+    {
+      "id": "hurricane-evacuate",
+      "threat": "hurricane",
+      "room": "frontDoor",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correctOptionId": "b",
+      "correctOptionTextKey": "decision.hurricane-evacuate.option.b",
+      "correctOptionText": "Leave right away",
+      "promptKey": "decision.hurricane-evacuate.prompt",
+      "prompt": "Wick's lantern flickers. Officials say your zone must evacuate. What now?",
+      "explanationKey": "decision.hurricane-evacuate.explanation",
+      "explanation": "If you live in a mandatory evacuation zone and local officials tell you to evacuate, do so immediately.",
+      "sourceUrls": [
+        "https://www.ready.gov/hurricanes"
+      ]
+    },
+    {
+      "id": "hurricane-high-winds",
+      "threat": "hurricane",
+      "room": "livingRoom",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correctOptionId": "b",
+      "correctOptionTextKey": "decision.hurricane-high-winds.option.b",
+      "correctOptionText": "A designated storm shelter or an interior room",
+      "promptKey": "decision.hurricane-high-winds.prompt",
+      "prompt": "The wind howls like a lonely ghost. Where do you take refuge from the high winds?",
+      "explanationKey": "decision.hurricane-high-winds.explanation",
+      "explanation": "For high winds, take refuge in a designated storm shelter or an interior room.",
+      "sourceUrls": [
+        "https://www.ready.gov/hurricanes"
+      ]
+    },
+    {
+      "id": "hurricane-trapped-flood",
+      "threat": "hurricane",
+      "room": "basement",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correctOptionId": "b",
+      "correctOptionTextKey": "decision.hurricane-trapped-flood.option.b",
+      "correctOptionText": "The highest level of the building, but not a closed attic",
+      "promptKey": "decision.hurricane-trapped-flood.prompt",
+      "prompt": "Floodwater is creeping up the stairs and you are trapped. Where do you go?",
+      "explanationKey": "decision.hurricane-trapped-flood.explanation",
+      "explanation": "If trapped by flooding, go to the highest level of the building. Do not climb into a closed attic.",
+      "sourceUrls": [
+        "https://www.ready.gov/hurricanes",
+        "https://www.ready.gov/floods"
+      ]
+    },
+    {
+      "id": "tornado-safe-location",
+      "threat": "tornado",
+      "room": "basement",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correctOptionId": "b",
+      "correctOptionTextKey": "decision.tornado-safe-location.option.b",
+      "correctOptionText": "The safe location you picked out ahead of time",
+      "promptKey": "decision.tornado-safe-location.prompt",
+      "prompt": "The tornado alert hoots. Where do you go first?",
+      "explanationKey": "decision.tornado-safe-location.explanation",
+      "explanation": "Immediately go to a safe location you have identified.",
+      "sourceUrls": [
+        "https://www.ready.gov/tornadoes"
+      ]
+    },
+    {
+      "id": "tornado-best-room",
+      "threat": "tornado",
+      "room": "livingRoom",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correctOptionId": "a",
+      "correctOptionTextKey": "decision.tornado-best-room.option.a",
+      "correctOptionText": "A small, interior, windowless room or a basement on the lowest level of a sturdy building",
+      "promptKey": "decision.tornado-best-room.prompt",
+      "prompt": "You have no special shelter picked out. What is the next best protection?",
+      "explanationKey": "decision.tornado-best-room.explanation",
+      "explanation": "The next best protection is a small, interior, windowless room or basement on the lowest level of a sturdy building.",
+      "sourceUrls": [
+        "https://www.ready.gov/tornadoes"
+      ]
+    },
+    {
+      "id": "tornado-protect-body",
+      "threat": "tornado",
+      "room": "bedroom",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correctOptionId": "b",
+      "correctOptionTextKey": "decision.tornado-protect-body.option.b",
+      "correctOptionText": "Use your arms to protect your head and neck, away from windows, doors and outside walls",
+      "promptKey": "decision.tornado-protect-body.prompt",
+      "prompt": "You are sheltering. How do you keep your head and neck safe?",
+      "explanationKey": "decision.tornado-protect-body.explanation",
+      "explanation": "Stay away from windows, doors and outside walls, and use your arms to protect your head and neck. Do not shelter under bridges.",
+      "sourceUrls": [
+        "https://www.ready.gov/tornadoes"
+      ]
+    },
+    {
+      "id": "flood-turn-around",
+      "threat": "flood",
+      "room": "yard",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correctOptionId": "a",
+      "correctOptionTextKey": "decision.flood-turn-around.option.a",
+      "correctOptionText": "Turn Around, Don't Drown",
+      "promptKey": "decision.flood-turn-around.prompt",
+      "prompt": "A road ahead is covered by rushing water. What does the motto say?",
+      "explanationKey": "decision.flood-turn-around.explanation",
+      "explanation": "Turn Around, Don't Drown: do not walk, swim or drive through flood waters.",
+      "sourceUrls": [
+        "https://www.ready.gov/floods"
+      ]
+    },
+    {
+      "id": "flood-six-inches",
+      "threat": "flood",
+      "room": "frontDoor",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correctOptionId": "b",
+      "correctOptionTextKey": "decision.flood-six-inches.option.b",
+      "correctOptionText": "Knock you down",
+      "promptKey": "decision.flood-six-inches.prompt",
+      "prompt": "How much can just six inches of moving water do?",
+      "explanationKey": "decision.flood-six-inches.explanation",
+      "explanation": "Just six inches of moving water can knock you down, and one foot of moving water can sweep your vehicle away.",
+      "sourceUrls": [
+        "https://www.ready.gov/floods"
+      ]
+    },
+    {
+      "id": "flood-trapped-building",
+      "threat": "flood",
+      "room": "basement",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correctOptionId": "a",
+      "correctOptionTextKey": "decision.flood-trapped-building.option.a",
+      "correctOptionText": "The highest level, and not a closed attic",
+      "promptKey": "decision.flood-trapped-building.prompt",
+      "prompt": "Water is rising and you are trapped in a building. Where do you go?",
+      "explanationKey": "decision.flood-trapped-building.explanation",
+      "explanation": "If trapped in a building, get to the highest level. Do not climb into a closed attic.",
+      "sourceUrls": [
+        "https://www.ready.gov/floods"
+      ]
+    },
+    {
+      "id": "wildfire-evacuate",
+      "threat": "wildfire",
+      "room": "frontDoor",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correctOptionId": "c",
+      "correctOptionTextKey": "decision.wildfire-evacuate.option.c",
+      "correctOptionText": "Evacuate immediately",
+      "promptKey": "decision.wildfire-evacuate.prompt",
+      "prompt": "Smoky skies and a knock at the door. Authorities say to evacuate. What now?",
+      "explanationKey": "decision.wildfire-evacuate.explanation",
+      "explanation": "Evacuate immediately if authorities tell you to.",
+      "sourceUrls": [
+        "https://www.ready.gov/wildfires"
+      ]
+    },
+    {
+      "id": "wildfire-smoke-mask",
+      "threat": "wildfire",
+      "room": "basement",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correctOptionId": "a",
+      "correctOptionTextKey": "decision.wildfire-smoke-mask.option.a",
+      "correctOptionText": "An N95 mask",
+      "promptKey": "decision.wildfire-smoke-mask.prompt",
+      "prompt": "Which mask protects you from smoke inhalation?",
+      "explanationKey": "decision.wildfire-smoke-mask.explanation",
+      "explanation": "Use an N95 mask to protect yourself from smoke inhalation.",
+      "sourceUrls": [
+        "https://www.ready.gov/wildfires"
+      ]
+    },
+    {
+      "id": "wildfire-smoky-no-order",
+      "threat": "wildfire",
+      "room": "livingRoom",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correctOptionId": "a",
+      "correctOptionTextKey": "decision.wildfire-smoky-no-order.option.a",
+      "correctOptionText": "Stay inside in a safe location, or go to a community building where smoke levels are lower",
+      "promptKey": "decision.wildfire-smoky-no-order.prompt",
+      "prompt": "It is smoky but no evacuation order has come. What is a safe choice?",
+      "explanationKey": "decision.wildfire-smoky-no-order.explanation",
+      "explanation": "If you are not ordered to evacuate but it is smoky, stay inside in a safe location or go to a community building where smoke levels are lower.",
+      "sourceUrls": [
+        "https://www.ready.gov/wildfires"
+      ]
+    },
+    {
+      "id": "earthquake-drop-cover",
+      "threat": "earthquake",
+      "room": "livingRoom",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correctOptionId": "b",
+      "correctOptionTextKey": "decision.earthquake-drop-cover.option.b",
+      "correctOptionText": "Drop, Cover, and Hold On",
+      "promptKey": "decision.earthquake-drop-cover.prompt",
+      "prompt": "The house wobbles like jelly. You are inside. What do you do?",
+      "explanationKey": "decision.earthquake-drop-cover.explanation",
+      "explanation": "Drop onto your hands and knees, cover your head and neck with one arm and hand, and hold on until the shaking stops. If you are inside, stay inside and avoid doorways.",
+      "sourceUrls": [
+        "https://www.ready.gov/earthquakes"
+      ]
+    },
+    {
+      "id": "earthquake-in-bed",
+      "threat": "earthquake",
+      "room": "bedroom",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correctOptionId": "a",
+      "correctOptionTextKey": "decision.earthquake-in-bed.option.a",
+      "correctOptionText": "Turn face down and cover your head and neck with a pillow",
+      "promptKey": "decision.earthquake-in-bed.prompt",
+      "prompt": "The shaking starts while you are tucked in bed. What do you do?",
+      "explanationKey": "decision.earthquake-in-bed.explanation",
+      "explanation": "If you are in bed, turn face down and cover your head and neck with a pillow.",
+      "sourceUrls": [
+        "https://www.ready.gov/earthquakes"
+      ]
+    },
+    {
+      "id": "earthquake-trapped",
+      "threat": "earthquake",
+      "room": "basement",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correctOptionId": "b",
+      "correctOptionTextKey": "decision.earthquake-trapped.option.b",
+      "correctOptionText": "Send a text or bang on a pipe or wall, and use a whistle instead of shouting",
+      "promptKey": "decision.earthquake-trapped.prompt",
+      "prompt": "You are trapped after the shaking stops. How do you call for help?",
+      "explanationKey": "decision.earthquake-trapped.explanation",
+      "explanation": "If you are trapped, send a text or bang on a pipe or wall. Use a whistle instead of shouting.",
+      "sourceUrls": [
+        "https://www.ready.gov/earthquakes"
+      ]
+    },
+    {
+      "id": "winter-storm-warning",
+      "threat": "winterStorm",
+      "room": "frontDoor",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correctOptionId": "a",
+      "correctOptionTextKey": "decision.winter-storm-warning.option.a",
+      "correctOptionText": "Find shelter right away and stay off roads if at all possible",
+      "promptKey": "decision.winter-storm-warning.prompt",
+      "prompt": "A winter storm warning just rang out. What is the smart move?",
+      "explanationKey": "decision.winter-storm-warning.explanation",
+      "explanation": "Under a winter storm warning, find shelter right away. Stay off roads if at all possible.",
+      "sourceUrls": [
+        "https://www.ready.gov/winter-weather"
+      ]
+    },
+    {
+      "id": "winter-storm-car",
+      "threat": "winterStorm",
+      "room": "yard",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correctOptionId": "b",
+      "correctOptionTextKey": "decision.winter-storm-car.option.b",
+      "correctOptionText": "Stay inside the car",
+      "promptKey": "decision.winter-storm-car.prompt",
+      "prompt": "Your car is trapped by snow. What do you do?",
+      "explanationKey": "decision.winter-storm-car.explanation",
+      "explanation": "If trapped in your car, stay inside.",
+      "sourceUrls": [
+        "https://www.ready.gov/winter-weather"
+      ]
+    },
+    {
+      "id": "winter-storm-heating",
+      "threat": "winterStorm",
+      "room": "kitchen",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correctOptionId": "c",
+      "correctOptionTextKey": "decision.winter-storm-heating.option.c",
+      "correctOptionText": "Use generators and grills only outdoors and away from windows",
+      "promptKey": "decision.winter-storm-heating.prompt",
+      "prompt": null,
+      "explanationKey": "decision.winter-storm-heating.explanation",
+      "explanation": "Only use generators and grills outdoors and away from windows. Never heat your home with a gas stovetop or oven.",
+      "sourceUrls": [
+        "https://www.ready.gov/winter-weather",
+        "https://www.ready.gov/power-outages"
+      ]
+    },
+    {
+      "id": "heat-closed-car",
+      "threat": "heatWave",
+      "room": "yard",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correctOptionId": "c",
+      "correctOptionTextKey": "decision.heat-closed-car.option.c",
+      "correctOptionText": "No, never leave people or pets in a closed car on a warm day",
+      "promptKey": "decision.heat-closed-car.prompt",
+      "prompt": "It is a warm day. Can you leave a pet in a closed car for just a minute?",
+      "explanationKey": "decision.heat-closed-car.explanation",
+      "explanation": "Never leave people or pets in a closed car on a warm day.",
+      "sourceUrls": [
+        "https://www.ready.gov/heat"
+      ]
+    },
+    {
+      "id": "heat-no-ac",
+      "threat": "heatWave",
+      "room": "livingRoom",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correctOptionId": "a",
+      "correctOptionTextKey": "decision.heat-no-ac.option.a",
+      "correctOptionText": "Find a cooling center and do not rely on a fan as your primary cooling device",
+      "promptKey": "decision.heat-no-ac.prompt",
+      "prompt": "There is no air conditioning at home. What do you do?",
+      "explanationKey": "decision.heat-no-ac.explanation",
+      "explanation": "If air conditioning is not available at home, find a cooling center. Do not rely on a fan as your primary cooling device.",
+      "sourceUrls": [
+        "https://www.ready.gov/heat"
+      ]
+    },
+    {
+      "id": "heat-stroke",
+      "threat": "heatWave",
+      "room": "bedroom",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correctOptionId": "a",
+      "correctOptionTextKey": "decision.heat-stroke.option.a",
+      "correctOptionText": "Call 9-1-1 or take the person to a hospital immediately",
+      "promptKey": "decision.heat-stroke.prompt",
+      "prompt": "Someone has red, hot, dry skin with no sweat and a body temperature above 103°F. What do you do?",
+      "explanationKey": "decision.heat-stroke.explanation",
+      "explanation": "Heat stroke is a body temperature above 103°F with red, hot, dry skin and no sweat. Call 9-1-1 or take the person to a hospital immediately.",
+      "sourceUrls": [
+        "https://www.ready.gov/heat"
+      ]
+    },
+    {
+      "id": "power-fridge-time",
+      "threat": "powerOutage",
+      "room": "kitchen",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correctOptionId": "b",
+      "correctOptionTextKey": "decision.power-fridge-time.option.b",
+      "correctOptionText": "About four hours",
+      "promptKey": "decision.power-fridge-time.prompt",
+      "prompt": "The lights go out. About how long will the refrigerator keep food cold?",
+      "explanationKey": "decision.power-fridge-time.explanation",
+      "explanation": "The refrigerator will keep food cold for about four hours.",
+      "sourceUrls": [
+        "https://www.ready.gov/power-outages"
+      ]
+    },
+    {
+      "id": "power-warm-food",
+      "threat": "powerOutage",
+      "room": "kitchen",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correctOptionId": "a",
+      "correctOptionTextKey": "decision.power-warm-food.option.a",
+      "correctOptionText": "Throw it out",
+      "promptKey": "decision.power-warm-food.prompt",
+      "prompt": "Food has sat at 40°F or higher for two hours or more. What now?",
+      "explanationKey": "decision.power-warm-food.explanation",
+      "explanation": "Throw out food that has been at 40°F or higher for two hours or more. When in doubt, throw it out.",
+      "sourceUrls": [
+        "https://www.ready.gov/power-outages"
+      ]
+    },
+    {
+      "id": "power-fridge-medicine",
+      "threat": "powerOutage",
+      "room": "bathroom",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correctOptionId": "a",
+      "correctOptionTextKey": "decision.power-fridge-medicine.option.a",
+      "correctOptionText": "Discard it unless the label says otherwise, and ask a doctor or pharmacist about a new supply",
+      "promptKey": "decision.power-fridge-medicine.prompt",
+      "prompt": "The power has been out for more than a day and the fridge medicine is warm. What now?",
+      "explanationKey": "decision.power-fridge-medicine.explanation",
+      "explanation": "If the power is out for more than a day, discard any medication that should be refrigerated, unless the drug's label says otherwise. Consult a doctor or pharmacist for a new supply.",
+      "sourceUrls": [
+        "https://www.ready.gov/power-outages"
+      ]
+    },
+    {
+      "id": "general-generator",
+      "threat": "general",
+      "room": "garage",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correctOptionId": "b",
+      "correctOptionTextKey": "decision.general-generator.option.b",
+      "correctOptionText": "Outdoors, at least 20 feet away from windows, doors and attached garages",
+      "promptKey": "decision.general-generator.prompt",
+      "prompt": "The generator hums. Where do you use it?",
+      "explanationKey": "decision.general-generator.explanation",
+      "explanation": "Use generators only outdoors and at least 20 feet away from windows, doors and attached garages.",
+      "sourceUrls": [
+        "https://www.ready.gov/power-outages"
+      ]
+    },
+    {
+      "id": "general-flood-barricade",
+      "threat": "general",
+      "room": "yard",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correctOptionId": "a",
+      "correctOptionTextKey": "decision.general-flood-barricade.option.a",
+      "correctOptionText": "Never drive around the barricade",
+      "promptKey": "decision.general-flood-barricade.prompt",
+      "prompt": "A barricade blocks a flooded road. What do you do?",
+      "explanationKey": "decision.general-flood-barricade.explanation",
+      "explanation": "Do not walk, swim or drive through flood waters, and never drive around barricades.",
+      "sourceUrls": [
+        "https://www.ready.gov/floods"
+      ]
+    },
+    {
+      "id": "general-gas-smell",
+      "threat": "general",
+      "room": "kitchen",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correctOptionId": "a",
+      "correctOptionTextKey": "decision.general-gas-smell.option.a",
+      "correctOptionText": "Open a window and get everyone out quickly",
+      "promptKey": "decision.general-gas-smell.prompt",
+      "prompt": "You smell gas in the kitchen and hear a hissing sound. What do you do?",
+      "explanationKey": "decision.general-gas-smell.explanation",
+      "explanation": "If you smell gas or hear a blowing or hissing noise, open a window and get everyone out quickly.",
+      "sourceUrls": [
+        "https://www.ready.gov/safety-skills"
+      ]
+    },
+    {
+      "id": "general-gas-restart",
+      "threat": "general",
+      "room": "garage",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correctOptionId": "b",
+      "correctOptionTextKey": "decision.general-gas-restart.option.b",
+      "correctOptionText": "Only a qualified professional",
+      "promptKey": "decision.general-gas-restart.prompt",
+      "prompt": "The gas was turned off at the outside main valve. Who turns it back on?",
+      "explanationKey": "decision.general-gas-restart.explanation",
+      "explanation": "Only a qualified professional can turn the gas back on. Never attempt to turn it back on yourself.",
+      "sourceUrls": [
+        "https://www.ready.gov/safety-skills"
+      ]
+    }
+  ],
+  "schedule": [
+    {
+      "threat": "hurricane",
+      "hours": [
+        4,
+        16,
+        40,
+        60
+      ]
+    },
+    {
+      "threat": "tornado",
+      "hours": [
+        2,
+        12,
+        28
+      ]
+    },
+    {
+      "threat": "flood",
+      "hours": [
+        5,
+        22,
+        48,
+        66
+      ]
+    },
+    {
+      "threat": "wildfire",
+      "hours": [
+        7,
+        26,
+        42
+      ]
+    },
+    {
+      "threat": "earthquake",
+      "hours": [
+        4,
+        15,
+        34,
+        58
+      ]
+    },
+    {
+      "threat": "winterStorm",
+      "hours": [
+        9,
+        32,
+        52,
+        64
+      ]
+    },
+    {
+      "threat": "heatWave",
+      "hours": [
+        11,
+        27,
+        46,
+        70
+      ]
+    },
+    {
+      "threat": "powerOutage",
+      "hours": [
+        5,
+        21,
+        38,
+        54
+      ]
+    }
+  ],
+  "shortened": []
+}
