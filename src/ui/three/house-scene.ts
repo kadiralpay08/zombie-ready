@@ -4,8 +4,8 @@
 import { Color, Group, Mesh, MeshBasicMaterial, Scene, Vector3 } from "three";
 import type { StageRoomId } from "../../data/loaders/room-map.loader.ts";
 import { BASE_YAW_DEG } from "../../sim/camera.ts";
-import { roomBox } from "../../sim/house-layout.ts";
-import type { Vec3 } from "../../sim/house-layout.ts";
+import { cutawayFor, roomBox } from "../../sim/house-layout.ts";
+import type { Cutaway, Vec3 } from "../../sim/house-layout.ts";
 import type { SurvivorLook } from "../../model/look.ts";
 import { buildSurvivor } from "./avatar3d.ts";
 import type { SurvivorFigure } from "./avatar3d.ts";
@@ -39,6 +39,13 @@ export interface HouseScene {
   /** Aim the flashlight from the family into a room's back half (Requirement 44.5). */
   aimFlashlight(on: boolean, room: StageRoomId): void;
   setLightsOut(out: boolean): void;
+  /**
+   * Lift the floor above and the right partition off the focused rooms (both ends of a pan), so
+   * the three-quarter camera sees into them.
+   */
+  setCutaway(focus: readonly StageRoomId[]): void;
+  /** Rooms lifted away by the cutaway now. */
+  readonly liftedRooms: readonly StageRoomId[];
   /** The still stormy sky and fog while it rains, the night sky otherwise. */
   setStormy(stormy: boolean): void;
   /** 1 while a Lightning_Flash is lit: sky color and the hemisphere light rise. */
@@ -81,6 +88,19 @@ export function createHouseScene(options: HouseSceneOptions): HouseScene {
 
   let stormy = false;
   let level = 0;
+  // The lamps of a lifted room keep their light (Requirement 44.3 lights every lamp until lights out).
+  let cut: Cutaway = cutawayFor([options.room]);
+  let cutKey = "";
+  const setCutaway = (focus: readonly StageRoomId[]): void => {
+    const key = [...focus].sort().join(" ");
+    if (key === cutKey) return;
+    cutKey = key;
+    cut = cutawayFor(focus);
+    for (const [room, group] of house.rooms) group.visible = !cut.rooms.includes(room);
+    for (const [room, parts] of house.leftWalls) for (const part of parts) part.visible = !cut.walls.includes(room);
+    house.roof.visible = !cut.roof;
+  };
+  setCutaway([options.room]);
   const background = new Color();
   const applySky = (): void => {
     const token = skyToken(stormy, level);
@@ -114,6 +134,10 @@ export function createHouseScene(options: HouseSceneOptions): HouseScene {
       from.set(family.position.x, family.position.y + FLASHLIGHT_HEIGHT, family.position.z + 0.3);
       to.set((b.min.x + b.max.x) / 2, b.min.y + 0.8, BACK_Z + 1.2);
       lights.setFlashlight(on, from, to);
+    },
+    setCutaway,
+    get liftedRooms() {
+      return cut.rooms;
     },
     setLightsOut(out) {
       lights.setWarmLightsOn(!out);

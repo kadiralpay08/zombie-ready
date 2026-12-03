@@ -82,6 +82,11 @@
   --candle-wax-width: 1.25rem;
   --candle-flame-width: 0.75rem;
   --candle-flame-height: 1.1rem;
+  /* 3D_Proof Scene_Panel (src/ui/styles/proof.css) */
+  --proof-scene-height-wide: calc(100vh - 2rem);
+  --proof-scene-height-narrow: 52vh;
+  --proof-scene-min-height: 18rem;
+  --proof-aside-width: 24rem;
   --motion-flicker: 400ms;
   --motion-candle: 500ms;
 

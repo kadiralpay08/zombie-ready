@@ -118,6 +118,16 @@ const PAIRS: Array<[string, string, number, string]> = [
   ["night-text-muted", "night-950", 3, "Share_Card empty star outline"],
   ["night-950", "candle-amber", 3, "Share_Card filled star outline"],
   ["night-text", "night-800", 4.5, "Share_Card text near the lower sky"],
+  // 3D_Proof at /?proof=3d (showtime task 1.13): panels, buttons and notes on night blue
+  ["ghost-green", "night-900", 4.5, "3D_Proof headings on their panels"],
+  ["color-ink", "color-paper-shade", 4.5, "3D_Proof Unofficial_Notice"],
+  ["night-text", "night-900", 4.5, "3D_Proof explanation and the no-WebGL text"],
+  ["night-text-muted", "night-900", 4.5, "3D_Proof status and family text"],
+  ["night-text", "night-800", 4.5, "3D_Proof button text and the reduced-motion note"],
+  ["night-text-muted", "night-900", 3, "3D_Proof button boundary on the panel"],
+  ["ghost-green", "night-900", 3, "3D_Proof button boundary on hover"],
+  ["ghost-purple", "night-900", 3, "3D_Proof reduced-motion note boundary"],
+  ["night-focus", "night-900", 3, "3D_Proof focus indicator"],
 ];
 
 describe("color contrast", () => {

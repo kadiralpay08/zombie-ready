@@ -69,6 +69,10 @@ export interface HouseBuild {
   readonly rooms: ReadonlyMap<StageRoomId, Group>;
   /** Positions of the warm point lights of the lamps and candles (Requirement 44.3). */
   readonly warmLights: readonly Vector3[];
+  /** The inside left partition of each room that has one, with the Props hung on it (lifted away by the cutaway). */
+  readonly leftWalls: ReadonlyMap<StageRoomId, readonly Object3D[]>;
+  /** The cut-away roof (lifted with the upper floor). */
+  readonly roof: Group;
   /** The sky dome (its color follows the sky, the storm and the Lightning_Flash). */
   readonly sky: Mesh;
 }
@@ -84,9 +88,11 @@ const isExteriorLeft = (b: RoomBox): boolean => b.min.x === 0;
 const EXTERIOR_RIGHT: readonly StageRoomId[] = ["garage", "bathroom", "basement"];
 /** Main-floor partitions that have a doorway at the front, so the family can walk between rooms. */
 const DOORWAY_ROOMS: readonly StageRoomId[] = ["kitchen", "frontDoor", "garage"];
+/** Props that hang on their room's inside left partition, so they lift away with it. */
+const PROPS_ON_LEFT_WALL: readonly PropId[] = ["coat-hooks"];
 
 /** Floor, back wall, left wall (with doorway), outside right wall and trim of one room. */
-function roomStructure(room: StageRoomId, b: RoomBox, parts: PartSet, windows: PartSet): void {
+function roomStructure(room: StageRoomId, b: RoomBox, parts: PartSet, leftWall: PartSet, windows: PartSet): void {
   const floor = roomToken(room, "floor");
   const wall = roomToken(room, "wall");
   const trim = roomToken(room, "trim");
@@ -103,15 +109,17 @@ function roomStructure(room: StageRoomId, b: RoomBox, parts: PartSet, windows: P
   span(parts, floor, x0, b.min.y - F, BACK_Z, x1, b.min.y, FLOOR_FRONT_LIP);
   span(parts, wall, x0, b.min.y - F, BACK_Z - W, x1, b.max.y, BACK_Z);
   // Left wall: full height, or with a doorway at the front on the main floor.
+  // An inside partition goes in its own group, so the cutaway can lift it off the room to its left.
+  const left = isExteriorLeft(b) ? parts : leftWall;
   const lx0 = b.min.x - W / 2;
   const lx1 = b.min.x + W / 2;
   if (DOORWAY_ROOMS.includes(room)) {
-    span(parts, wall, lx0, b.min.y, BACK_Z, lx1, b.max.y, -DOORWAY_DEPTH);
-    span(parts, wall, lx0, b.min.y + DOORWAY_HEIGHT, -DOORWAY_DEPTH, lx1, b.max.y, 0);
+    span(left, wall, lx0, b.min.y, BACK_Z, lx1, b.max.y, -DOORWAY_DEPTH);
+    span(left, wall, lx0, b.min.y + DOORWAY_HEIGHT, -DOORWAY_DEPTH, lx1, b.max.y, 0);
   } else {
-    span(parts, wall, lx0, b.min.y, BACK_Z, lx1, b.max.y, 0);
+    span(left, wall, lx0, b.min.y, BACK_Z, lx1, b.max.y, 0);
   }
-  span(parts, trim, lx0 - 0.03, b.min.y - F, -0.1, lx1 + 0.03, b.max.y, 0.03, 0.02);
+  span(left, trim, lx0 - 0.03, b.min.y - F, -0.1, lx1 + 0.03, b.max.y, 0.03, 0.02);
   if (EXTERIOR_RIGHT.includes(room)) {
     span(parts, wall, b.max.x - W / 2, b.min.y, BACK_Z, b.max.x + W / 2, b.max.y, 0);
     span(parts, trim, b.max.x - W / 2 - 0.03, b.min.y - F, -0.1, b.max.x + W / 2 + 0.03, b.max.y, 0.03, 0.02);
@@ -484,29 +492,39 @@ export function buildHouse(kit: Kit): HouseBuild {
   root.name = "house3d";
   const rooms = new Map<StageRoomId, Group>();
   const warmLights: Vector3[] = [];
-  const windows = new PartSet();
+  const leftWalls = new Map<StageRoomId, Object3D[]>();
   for (const room of STAGE_ROOM_IDS) {
     const b = ROOM_BOXES[room];
     const group = new Group();
     group.name = room;
     group.userData = { room };
     const structure = new PartSet();
-    roomStructure(room, b, structure, windows);
+    const leftWall = new PartSet();
+    const windows = new PartSet();
+    roomStructure(room, b, structure, leftWall, windows);
     group.add(structure.build(kit, `${room}:structure`, { castShadow: room !== "yard", receiveShadow: true }));
+    if (leftWall.size > 0) {
+      const wallGroup = leftWall.build(kit, `${room}:left-wall`, { castShadow: true, receiveShadow: true });
+      leftWalls.set(room, [wallGroup]);
+      group.add(wallGroup);
+    }
+    // Each room keeps its own window panes, so they lift away with it (one shared window material).
+    if (windows.size > 0) group.add(windows.build(kit, `${room}:windows`));
     for (const prop of ROOM_PROPS[room]) {
       const parts = new PartSet();
       PROP_BUILDERS[prop](parts, b, warmLights);
       const propGroup = parts.build(kit, prop, { castShadow: prop !== "moon" && prop !== "window", receiveShadow: true });
       propGroup.userData = { prop, room };
       group.add(propGroup);
+      if (PROPS_ON_LEFT_WALL.includes(prop)) leftWalls.get(room)?.push(propGroup);
     }
     rooms.set(room, group);
     root.add(group);
   }
-  root.add(windows.build(kit, "house-windows"));
   const roofParts = new PartSet();
   roof(roofParts);
-  root.add(roofParts.build(kit, "roof", { castShadow: true }));
+  const roofGroup = roofParts.build(kit, "roof", { castShadow: true });
+  root.add(roofGroup);
   const soilParts = new PartSet();
   soil(soilParts);
   root.add(soilParts.build(kit, "soil", { receiveShadow: true }));
@@ -516,7 +534,7 @@ export function buildHouse(kit: Kit): HouseBuild {
   root.add(farHouses(kit));
   const { group: skyGroup, sky } = skyDome(kit);
   root.add(skyGroup);
-  return { root, rooms, warmLights, sky };
+  return { root, rooms, warmLights, leftWalls, roof: roofGroup, sky };
 }
 
 /** The rooms and the Prop groups actually built, in the room-map order, for the Scene_Mirror. */

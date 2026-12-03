@@ -61,5 +61,40 @@ export function boxCorners(b: RoomBox): readonly Vec3[] {
   return out;
 }
 
+/** What the dollhouse lifts away so the three-quarter camera can see into the focused room. */
+export interface Cutaway {
+  /** Rooms directly above the focused room (the floor above, its walls and Props). */
+  readonly rooms: readonly StageRoomId[];
+  /** Rooms whose left partition wall stands on the focused room's right side, on the same floor. */
+  readonly walls: readonly StageRoomId[];
+  /** True when an upper-floor room is lifted away, so the roof goes with it. */
+  readonly roof: boolean;
+}
+
+/**
+ * The cutaway for one or more focused rooms (both ends of a Camera_Pan). The camera looks down
+ * at 30 degrees from the front right, so the floor above and the partition on the right hide a
+ * main-floor room; these are lifted away. A room in focus is never lifted away. The yard is open.
+ */
+export function cutawayFor(focus: readonly StageRoomId[]): Cutaway {
+  const rooms = new Set<StageRoomId>();
+  const walls = new Set<StageRoomId>();
+  for (const f of focus) {
+    const b = ROOM_BOXES[f];
+    for (const q of STAGE_ROOM_IDS) {
+      if (q === "yard" || q === f) continue;
+      const o = ROOM_BOXES[q];
+      const overlapsX = o.min.x < b.max.x && o.max.x > b.min.x;
+      if (overlapsX && o.min.y >= b.max.y) rooms.add(q);
+      if (o.min.y === b.min.y && o.min.x === b.max.x) walls.add(q);
+    }
+  }
+  for (const f of focus) {
+    rooms.delete(f);
+  }
+  const ordered = (s: Set<StageRoomId>): StageRoomId[] => STAGE_ROOM_IDS.filter((r) => s.has(r));
+  return { rooms: ordered(rooms), walls: ordered(walls), roof: [...rooms].some((r) => ROOM_BOXES[r].min.y >= FLOOR_HEIGHT) };
+}
+
 /** Every Stage_Room id, in the room-map order. */
 export const LAYOUT_ROOMS: readonly StageRoomId[] = STAGE_ROOM_IDS;

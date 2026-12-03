@@ -126,6 +126,8 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
 
   /** Family and flashlight follow the camera during a pan. */
   function placeFamily(): void {
+    // Both ends of a pan stay uncovered while it runs; the cutaway settles on the new room after.
+    view.setCutaway(rig.moving ? [rig.fromRoom, rig.room] : [rig.room]);
     view.setFamilyPosition(familyPosition(rig.fromRoom, rig.room, rig.progress));
     view.aimFlashlight(flashlightOn, rig.room);
   }

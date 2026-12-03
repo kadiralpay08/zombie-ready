@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { STAGE_ROOM_IDS } from "../../../src/data/loaders/room-map.loader.ts";
-import { FLOOR_HEIGHT, ROOM_BOXES } from "../../../src/sim/house-layout.ts";
+import { FLOOR_HEIGHT, ROOM_BOXES, cutawayFor } from "../../../src/sim/house-layout.ts";
 import type { RoomBox } from "../../../src/sim/house-layout.ts";
 
 const overlaps = (a: RoomBox, b: RoomBox): boolean =>
@@ -22,5 +22,27 @@ describe("house layout (Requirement 42.2)", () => {
     expect(ROOM_BOXES.basement.max.y).toBe(0);
     const houseRight = Math.max(...STAGE_ROOM_IDS.filter((r) => r !== "yard").map((r) => ROOM_BOXES[r].max.x));
     expect(ROOM_BOXES.yard.min.x).toBeGreaterThanOrEqual(houseRight);
+  });
+});
+
+describe("dollhouse cutaway (showtime task 1.13, Requirement 3.5)", () => {
+  it("lifts the upper floor, the roof and the right partition off the kitchen", () => {
+    expect(cutawayFor(["kitchen"])).toEqual({ rooms: ["bedroom", "bathroom"], walls: ["frontDoor"], roof: true });
+  });
+
+  it("lifts nothing off the garage, the yard or an upper-floor room's floor", () => {
+    expect(cutawayFor(["garage"])).toEqual({ rooms: [], walls: [], roof: false });
+    expect(cutawayFor(["yard"])).toEqual({ rooms: [], walls: [], roof: false });
+    expect(cutawayFor(["bedroom"])).toEqual({ rooms: [], walls: ["bathroom"], roof: false });
+  });
+
+  it("lifts the main floor off the basement, and never lifts a room in focus", () => {
+    expect(cutawayFor(["basement"]).rooms).toEqual(["kitchen", "livingRoom", "bedroom", "bathroom"]);
+    for (const a of STAGE_ROOM_IDS) {
+      for (const b of STAGE_ROOM_IDS) {
+        const c = cutawayFor([a, b]);
+        expect(c.rooms.includes(a) || c.rooms.includes(b), `${a}/${b}`).toBe(false);
+      }
+    }
   });
 });
