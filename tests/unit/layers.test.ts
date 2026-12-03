@@ -64,6 +64,11 @@ function importsOf(code: string): string[] {
   return specs;
 }
 
+// True for the bare `three` package and any `three/...` subpath.
+function isThreeSpecifier(spec: string): boolean {
+  return spec === "three" || spec.startsWith("three/");
+}
+
 const files = listTs(SRC);
 
 describe("layer boundaries", () => {
@@ -98,6 +103,28 @@ describe("layer boundaries", () => {
       }
     }
     expect(violations).toEqual([]);
+  });
+
+  // Requirement 27.2 and 55.2: three.js is imported only under src/ui/three/.
+  it("only modules under src/ui/three/ import three", () => {
+    const threeDir = resolve(SRC, "ui", "three") + sep;
+    const violations: string[] = [];
+    for (const file of files) {
+      if (file.startsWith(threeDir)) continue;
+      for (const spec of importsOf(readFileSync(file, "utf8"))) {
+        if (isThreeSpecifier(spec)) violations.push(`${relative(SRC, file)} imports ${spec}`);
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
+  it("the three specifier rule matches three and its subpaths only", () => {
+    expect(["three", "three/addons/controls/OrbitControls.js", "three/webgpu"].every(isThreeSpecifier)).toBe(true);
+    expect(["threejs-extra", "./three", "../three/scene.ts", "three-stdlib"].some(isThreeSpecifier)).toBe(false);
+    expect(importsOf('import * as T from "three";\nconst m = await import("three/addons/x.js");')).toEqual([
+      "three",
+      "three/addons/x.js",
+    ]);
   });
 
   it("the comment and string stripper keeps code and drops prose", () => {
