@@ -1,0 +1,162 @@
+/* Ghost_Guide "Wick" and the Speech_Bubble. Colors, sizes and times are tokens only. */
+.ghost-guide {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  max-width: calc(100% - var(--space-4));
+  margin: 0 auto var(--space-2);
+  order: 1;
+}
+
+.ghost-guide__art {
+  display: block;
+  flex: none;
+  width: var(--ghost-size);
+  height: var(--ghost-size);
+  transform-origin: 50% 100%;
+}
+
+.wick-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* The bubble sits on a solid ghost-green surface with dark text. */
+.speech-bubble {
+  position: relative;
+  max-width: var(--content-max-width);
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width-thick) solid var(--night-950);
+  border-radius: var(--radius-xl);
+  background: var(--ghost-green);
+  box-shadow: var(--shadow-soft);
+  color: var(--night-950);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-tight);
+}
+
+.speech-bubble a {
+  color: var(--night-950);
+}
+
+/* The little tail points at Wick. */
+.speech-bubble::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(var(--space-2) * -1 - var(--border-width-thick));
+  width: var(--space-3);
+  height: var(--space-3);
+  border-bottom: var(--border-width-thick) solid var(--night-950);
+  border-left: var(--border-width-thick) solid var(--night-950);
+  border-radius: 0 0 0 var(--space-2);
+  background: var(--ghost-green);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.w-body {
+  fill: var(--ghost-green);
+}
+
+.w-body,
+.w-lantern,
+.w-mouth {
+  stroke: var(--night-950);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+
+.w-arm,
+.w-stroke,
+.w-handle {
+  fill: none;
+  stroke: var(--night-950);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.w-arm {
+  stroke-width: 6;
+}
+
+.w-handle {
+  stroke-width: 2.5;
+}
+
+.w-eye,
+.w-mouth {
+  fill: var(--night-950);
+}
+
+.w-shine {
+  fill: var(--night-text);
+}
+
+.w-blush {
+  fill: var(--ghost-purple);
+  opacity: 0.6;
+}
+
+/* The lantern is warm light: it marks something that helps the player. */
+.w-lantern {
+  fill: var(--candle-amber);
+}
+
+.w-glow {
+  fill: var(--flashlight-yellow);
+  opacity: 0.45;
+}
+
+/* One short squash-and-stretch each time Wick speaks. Never added under reduced motion. */
+.ghost-guide__art--pop {
+  animation: ghost-pop var(--motion-reaction) ease-out 1;
+}
+
+@keyframes ghost-pop {
+  0% {
+    transform: scale(1.1, 0.88);
+  }
+
+  40% {
+    transform: translateY(calc(var(--avatar-lift) * -1)) scale(0.94, 1.1);
+  }
+
+  70% {
+    transform: scale(1.05, 0.95);
+  }
+
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+@media (max-width: 30rem) {
+  .ghost-guide__art {
+    width: var(--ghost-size-sm);
+    height: var(--ghost-size-sm);
+  }
+
+  .speech-bubble {
+    padding: var(--space-1) var(--space-3);
+  }
+}
+
+@media print {
+  .ghost-guide {
+    display: none;
+  }
+}
+
+@media (max-width: 30rem) {
+  .stage__ending .outcome-line {
+    margin-bottom: var(--space-1);
+    font-size: var(--font-size-md);
+  }
+}

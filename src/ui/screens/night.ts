@@ -6,6 +6,7 @@ import type { StageRoomId } from "../../data/loaders/room-map.loader.ts";
 import type { Run, ScreenContext, Screen } from "../context.ts";
 import { h } from "../dom.ts";
 import { createAvatars, reactionForEnd, reactionForEvent } from "../components/avatars.ts";
+import { combinedAnnouncement, createGhostGuide, ghostLine, ghostOutcomeForEvent } from "../components/ghost-guide.ts";
 import { createStage } from "../components/stage.ts";
 import type { TimelineEntry } from "../components/stage.ts";
 import { sourceLinks } from "../components/sources.ts";
@@ -76,7 +77,8 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
   const reduced = (): boolean => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const avatars = createAvatars();
-  const stage = createStage({ title, controls, onAdvance: () => advance(), hint: t("night.started"), avatars: avatars.element });
+  const guide = createGhostGuide();
+  const stage = createStage({ title, controls, onAdvance: () => advance(), hint: t("night.started"), avatars: avatars.element, guide: guide.element });
   stage.element.append(ending);
 
   function timelineEntries(run: Run): TimelineEntry[] {
@@ -110,14 +112,21 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
         heading.focus({ preventScroll: true });
       }
     }
+    // Wick speaks a line for this outcome (Requirements 4.2, 4.3).
+    const line = ghostLine(ghostOutcomeForEvent(outcome), outcome.storyVariantIndex, outcome.eventId);
+    guide.speak(line);
     const def = ctx.catalogs.events.find((e) => e.id === outcome.eventId);
+    // One message for the card and the bubble, so nothing is announced twice (Requirement 4.7).
     announce(
-      t("night.announce", {
-        hour: outcome.hour,
-        title: def === undefined ? "" : t(def.titleKey),
-        outcome: outcome.passed ? t("night.pass") : t("night.fail"),
-        meter: outcome.meterAfter,
-      }),
+      combinedAnnouncement(
+        t("night.announce", {
+          hour: outcome.hour,
+          title: def === undefined ? "" : t(def.titleKey),
+          outcome: outcome.passed ? t("night.pass") : t("night.fail"),
+          meter: outcome.meterAfter,
+        }),
+        line.text,
+      ),
     );
     if (run.revealed >= run.result.cardEvents.length) finish();
   }

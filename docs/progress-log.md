@@ -441,3 +441,11 @@ ext-hour, skip-night, start-night, cards, see-result are kept. New 	ests/e2e/nig
 - Kiro feature that helped: the spec's requirements and design and the art-direction steering file. No bug caught by a test.
 - Review_Pass: 2 passes at 1280 px and 390 px (.playwright-mcp/avatars-p1-* and avatars-p2-*: pass, fail, zombified, dawn, result). Pass 1: at 390 px eight avatars wrapped into tall rows and squeezed the card; pass 2 shrank the small avatar token to 2.75rem. Remaining small difference: at 390 px eight avatars still wrap to two rows, so the card scrolls inside its area. Not a blocker.
 - npm test (380 passed), npm run build and npm run test:e2e (34 passed) are green.
+## Game-feel tasks 4.1 and 4.2: Ghost_Guide Wick
+- Added the Wick lantern-ghost SVG (art.ts), components/ghost-guide.ts, ghost.css, 29 outcome lines in en.json (pass, fail, zombified, correct, wrong, unanswered). Lines are picked from the seed-derived story variant, so a seed varies them. The lines give no advice, so no source links are shown yet. Decision lines are ready for task 9.
+- The Night_Stage now announces the card and Wick's line as one message. Reduced motion adds no pop class.
+- Tests: tests/unit/ui/ghost-guide.test.ts (line length 1-120 for every line, selection, art, one combined message) and tests/e2e/ghost-guide.spec.ts (expressions, aria-hidden, announcement, screenshots).
+- Kiro feature that helped: spec requirements and steering files (art-direction) for Wick's design; the existing hard-coded-copy and contrast tests guarded the new strings and colors.
+- Bug caught by a test: none.
+- Review_Pass: 2 refinement passes at 1280 and 390 px (pass, fail, zombified). Pass 1 enlarged Wick and the lantern; pass 2 tried a smaller ending line at 390 px. One difference remains (see blockers.md).
+- Choice made: Wick winces on a zombified card and is neutral when a decision goes unanswered.

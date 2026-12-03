@@ -332,9 +332,43 @@ export function avatarSvg(kind: AvatarKind, reaction: AvatarReaction): string {
   return svg("0 0 100 120", `avatar-svg avatar-svg--${kind} avatar-svg--${reaction}`, body);
 }
 
+/* ------------------------------------------------------------------------------------------
+ * Wick, the Ghost_Guide: a small lantern ghost. Round pale-green body, wobbly hem, big kind eyes,
+ * a tiny smile and a lantern in one stubby arm. Original; colors live in CSS (styles/ghost.css).
+ * ---------------------------------------------------------------------------------------- */
+export const WICK_EXPRESSIONS = ["neutral", "cheer", "wince"] as const;
+export type WickExpression = (typeof WICK_EXPRESSIONS)[number];
+
+const WICK_EYES: Readonly<Record<WickExpression, string>> = {
+  neutral: `<circle class="w-eye" cx="40" cy="50" r="6"/><circle class="w-eye" cx="62" cy="50" r="6"/><circle class="w-shine" cx="42" cy="48" r="2"/><circle class="w-shine" cx="64" cy="48" r="2"/>`,
+  cheer: `<path class="w-stroke" d="M33 53q7-11 14 0M55 53q7-11 14 0"/>`,
+  wince: `<path class="w-stroke" d="M34 47l11 5-11 5M68 47l-11 5 11 5"/>`,
+};
+const WICK_MOUTH: Readonly<Record<WickExpression, string>> = {
+  neutral: `<path class="w-stroke" d="M45 67q6 5 12 0"/>`,
+  cheer: `<path class="w-mouth" d="M42 64q9 14 18 0z"/>`,
+  wince: `<path class="w-stroke" d="M43 70q4-5 8 0t8 0"/>`,
+};
+/** The lantern arm: down and to the side, or raised when Wick cheers. */
+const WICK_ARM: Readonly<Record<WickExpression, string>> = {
+  neutral: `<path class="w-arm" d="M78 76q10 2 14 10"/><g transform="translate(91 86) scale(1.4)">${wickLantern()}</g>`,
+  cheer: `<path class="w-arm" d="M78 72q12-4 15-18"/><g transform="translate(93 50) scale(1.4)">${wickLantern()}</g>`,
+  wince: `<path class="w-arm" d="M78 78q8 4 11 11"/><g transform="translate(89 88) scale(1.4)">${wickLantern()}</g>`,
+};
+
+function wickLantern(): string {
+  return `<circle class="w-glow" cx="0" cy="6" r="14"/><path class="w-handle" d="M-5 -2q5-9 10 0"/><rect class="w-lantern" x="-7" y="-2" width="14" height="16" rx="6"/>`;
+}
+
+export function wickSvg(expression: WickExpression): string {
+  const body = `<path class="w-body" d="M20 62C20 30 34 14 50 14s30 16 30 48v38q-7 12-13 2-8 10-17 0-9 10-17 0-6 10-13-2z"/><path class="w-arm" d="M22 76q-9 3-11 12"/>${WICK_EYES[expression]}${WICK_MOUTH[expression]}<ellipse class="w-blush" cx="32" cy="62" rx="5" ry="3"/><ellipse class="w-blush" cx="70" cy="62" rx="5" ry="3"/>${WICK_ARM[expression]}`;
+  return svg("0 0 110 120", `wick-svg wick-svg--${expression}`, body);
+}
+
 /** Every markup string exported here, for the accessibility tests. */
 export const ALL_ART: Readonly<Record<string, string>> = {
   ...Object.fromEntries(AVATAR_KINDS.flatMap((kind) => AVATAR_REACTIONS.map((reaction) => [`avatar.${kind}.${reaction}`, avatarSvg(kind, reaction)]))),
+  ...Object.fromEntries(WICK_EXPRESSIONS.map((expression) => [`wick.${expression}`, wickSvg(expression)])),
   zombieLurking: zombieLurking(),
   zombieDawn: zombieDawn(),
   passIcon: passIcon(),

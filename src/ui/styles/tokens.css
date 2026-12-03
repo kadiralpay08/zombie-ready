@@ -85,6 +85,8 @@
   --radius-lg: 1rem;
   --radius-xl: 1.5rem;
   --radius-pill: 999px;
+  --ghost-size: 5rem;
+  --ghost-size-sm: 3.25rem;
   --focus-ring-width: 3px;
   --focus-ring-offset: 2px;
   --tear-depth: 0.45rem;

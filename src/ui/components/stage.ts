@@ -39,6 +39,8 @@ export interface StageOptions {
   readonly hint: string;
   /** The Family_Avatars row, shown under the card. */
   readonly avatars?: HTMLElement;
+  /** The Ghost_Guide and its Speech_Bubble, shown between the card and the avatars. */
+  readonly guide?: HTMLElement;
 }
 
 export interface Stage {
@@ -114,6 +116,7 @@ export function createStage(options: StageOptions): Stage {
     scene,
     top,
     cardArea,
+    options.guide ?? null,
     options.avatars ?? null,
     notice,
     hint,
