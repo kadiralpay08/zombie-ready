@@ -1,0 +1,72 @@
+[
+  {
+    "threat": "hurricane",
+    "hours": [
+      4,
+      16,
+      40,
+      60
+    ]
+  },
+  {
+    "threat": "tornado",
+    "hours": [
+      2,
+      12,
+      28
+    ]
+  },
+  {
+    "threat": "flood",
+    "hours": [
+      5,
+      22,
+      48,
+      66
+    ]
+  },
+  {
+    "threat": "wildfire",
+    "hours": [
+      7,
+      26,
+      42
+    ]
+  },
+  {
+    "threat": "earthquake",
+    "hours": [
+      4,
+      15,
+      34,
+      58
+    ]
+  },
+  {
+    "threat": "winterStorm",
+    "hours": [
+      9,
+      32,
+      52,
+      64
+    ]
+  },
+  {
+    "threat": "heatWave",
+    "hours": [
+      11,
+      27,
+      46,
+      70
+    ]
+  },
+  {
+    "threat": "powerOutage",
+    "hours": [
+      5,
+      21,
+      38,
+      54
+    ]
+  }
+]

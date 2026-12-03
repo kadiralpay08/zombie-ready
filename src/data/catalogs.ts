@@ -11,6 +11,8 @@ import { loadThreats } from "./loaders/threats.loader.ts";
 import type { ThreatCatalogEntry } from "./loaders/threats.loader.ts";
 
 import roomMapJson from "./room-map.json";
+import decisionsJson from "./decisions.json";
+import decisionScheduleJson from "./decision-schedule.json";
 import { loadDecisions } from "./loaders/decisions.loader.ts";
 import type { DecisionQuestion } from "./loaders/decisions.loader.ts";
 import { loadDecisionSchedule } from "./loaders/decision-schedule.loader.ts";
@@ -23,7 +25,7 @@ export interface Catalogs {
   readonly items: readonly ItemCatalogEntry[];
   readonly events: readonly EventDefinition[];
   readonly threats: readonly ThreatCatalogEntry[];
-  /** Empty until task 8.3 bundles decisions.json and decision-schedule.json. */
+  /** From decisions.json and decision-schedule.json; empty when a caller supplies none. */
   readonly decisions: readonly DecisionQuestion[];
   readonly decisionSchedule: readonly DecisionScheduleEntry[];
 }
@@ -50,7 +52,17 @@ const cache = new WeakMap<object, Catalogs>();
 export function bundledCatalogs(strings: Readonly<Record<string, string>>): Catalogs {
   let catalogs = cache.get(strings);
   if (catalogs === undefined) {
-    catalogs = loadCatalogs({ items: itemsJson, events: eventsJson, threats: threatsJson, roomMap: roomMapJson }, strings);
+    catalogs = loadCatalogs(
+      {
+        items: itemsJson,
+        events: eventsJson,
+        threats: threatsJson,
+        roomMap: roomMapJson,
+        decisions: decisionsJson,
+        decisionSchedule: decisionScheduleJson,
+      },
+      strings,
+    );
     cache.set(strings, catalogs);
   }
   return catalogs;

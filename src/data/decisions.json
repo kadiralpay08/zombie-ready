@@ -1,0 +1,704 @@
+[
+  {
+    "id": "hurricane-evacuate",
+    "threat": "hurricane",
+    "promptKey": "decision.hurricane-evacuate.prompt",
+    "options": [
+      {
+        "id": "a",
+        "textKey": "decision.hurricane-evacuate.option.a"
+      },
+      {
+        "id": "b",
+        "textKey": "decision.hurricane-evacuate.option.b"
+      },
+      {
+        "id": "c",
+        "textKey": "decision.hurricane-evacuate.option.c"
+      }
+    ],
+    "correctOptionId": "b",
+    "explanationKey": "decision.hurricane-evacuate.explanation",
+    "room": "frontDoor",
+    "sourceUrls": [
+      "https://www.ready.gov/hurricanes"
+    ]
+  },
+  {
+    "id": "hurricane-high-winds",
+    "threat": "hurricane",
+    "promptKey": "decision.hurricane-high-winds.prompt",
+    "options": [
+      {
+        "id": "a",
+        "textKey": "decision.hurricane-high-winds.option.a"
+      },
+      {
+        "id": "b",
+        "textKey": "decision.hurricane-high-winds.option.b"
+      },
+      {
+        "id": "c",
+        "textKey": "decision.hurricane-high-winds.option.c"
+      }
+    ],
+    "correctOptionId": "b",
+    "explanationKey": "decision.hurricane-high-winds.explanation",
+    "room": "livingRoom",
+    "sourceUrls": [
+      "https://www.ready.gov/hurricanes"
+    ]
+  },
+  {
+    "id": "hurricane-trapped-flood",
+    "threat": "hurricane",
+    "promptKey": "decision.hurricane-trapped-flood.prompt",
+    "options": [
+      {
+        "id": "a",
+        "textKey": "decision.hurricane-trapped-flood.option.a"
+      },
+      {
+        "id": "b",
+        "textKey": "decision.hurricane-trapped-flood.option.b"
+      },
+      {
+        "id": "c",
+        "textKey": "decision.hurricane-trapped-flood.option.c"
+      }
+    ],
+    "correctOptionId": "b",
+    "explanationKey": "decision.hurricane-trapped-flood.explanation",
+    "room": "basement",
+    "sourceUrls": [
+      "https://www.ready.gov/hurricanes",
+      "https://www.ready.gov/floods"
+    ]
+  },
+  {
+    "id": "tornado-safe-location",
+    "threat": "tornado",
+    "promptKey": "decision.tornado-safe-location.prompt",
+    "options": [
+      {
+        "id": "a",
+        "textKey": "decision.tornado-safe-location.option.a"
+      },
+      {
+        "id": "b",
+        "textKey": "decision.tornado-safe-location.option.b"
+      },
+      {
+        "id": "c",
+        "textKey": "decision.tornado-safe-location.option.c"
+      }
+    ],
+    "correctOptionId": "b",
+    "explanationKey": "decision.tornado-safe-location.explanation",
+    "room": "basement",
+    "sourceUrls": [
+      "https://www.ready.gov/tornadoes"
+    ]
+  },
+  {
+    "id": "tornado-best-room",
+    "threat": "tornado",
+    "promptKey": "decision.tornado-best-room.prompt",
+    "options": [
+      {
+        "id": "a",
+        "textKey": "decision.tornado-best-room.option.a"
+      },
+      {
+        "id": "b",
+        "textKey": "decision.tornado-best-room.option.b"
+      },
+      {
+        "id": "c",
+        "textKey": "decision.tornado-best-room.option.c"
+      }
+    ],
+    "correctOptionId": "a",
+    "explanationKey": "decision.tornado-best-room.explanation",
+    "room": "livingRoom",
+    "sourceUrls": [
+      "https://www.ready.gov/tornadoes"
+    ]
+  },
+  {
+    "id": "tornado-protect-body",
+    "threat": "tornado",
+    "promptKey": "decision.tornado-protect-body.prompt",
+    "options": [
+      {
+        "id": "a",
+        "textKey": "decision.tornado-protect-body.option.a"
+      },
+      {
+        "id": "b",
+        "textKey": "decision.tornado-protect-body.option.b"
+      },
+      {
+        "id": "c",
+        "textKey": "decision.tornado-protect-body.option.c"
+      }
+    ],
+    "correctOptionId": "b",
+    "explanationKey": "decision.tornado-protect-body.explanation",
+    "room": "bedroom",
+    "sourceUrls": [
+      "https://www.ready.gov/tornadoes"
+    ]
+  },
+  {
+    "id": "flood-turn-around",
+    "threat": "flood",
+    "promptKey": "decision.flood-turn-around.prompt",
+    "options": [
+      {
+        "id": "a",
+        "textKey": "decision.flood-turn-around.option.a"
+      },
+      {
+        "id": "b",
+        "textKey": "decision.flood-turn-around.option.b"
+      },
+      {
+        "id": "c",
+        "textKey": "decision.flood-turn-around.option.c"
+      }
+    ],
+    "correctOptionId": "a",
+    "explanationKey": "decision.flood-turn-around.explanation",
+    "room": "yard",
+    "sourceUrls": [
+      "https://www.ready.gov/floods"
+    ]
+  },
+  {
+    "id": "flood-six-inches",
+    "threat": "flood",
+    "promptKey": "decision.flood-six-inches.prompt",
+    "options": [
+      {
+        "id": "a",
+        "textKey": "decision.flood-six-inches.option.a"
+      },
+      {
+        "id": "b",
+        "textKey": "decision.flood-six-inches.option.b"
+      },
+      {
+        "id": "c",
+        "textKey": "decision.flood-six-inches.option.c"
+      }
+    ],
+    "correctOptionId": "b",
+    "explanationKey": "decision.flood-six-inches.explanation",
+    "room": "frontDoor",
+    "sourceUrls": [
+      "https://www.ready.gov/floods"
+    ]
+  },
+  {
+    "id": "flood-trapped-building",
+    "threat": "flood",
+    "promptKey": "decision.flood-trapped-building.prompt",
+    "options": [
+      {
+        "id": "a",
+        "textKey": "decision.flood-trapped-building.option.a"
+      },
+      {
+        "id": "b",
+        "textKey": "decision.flood-trapped-building.option.b"
+      },
+      {
+        "id": "c",
+        "textKey": "decision.flood-trapped-building.option.c"
+      }
+    ],
+    "correctOptionId": "a",
+    "explanationKey": "decision.flood-trapped-building.explanation",
+    "room": "basement",
+    "sourceUrls": [
+      "https://www.ready.gov/floods"
+    ]
+  },
+  {
+    "id": "wildfire-evacuate",
+    "threat": "wildfire",
+    "promptKey": "decision.wildfire-evacuate.prompt",
+    "options": [
+      {
+        "id": "a",
+        "textKey": "decision.wildfire-evacuate.option.a"
+      },
+      {
+        "id": "b",
+        "textKey": "decision.wildfire-evacuate.option.b"
+      },
+      {
+        "id": "c",
+        "textKey": "decision.wildfire-evacuate.option.c"
+      }
+    ],
+    "correctOptionId": "c",
+    "explanationKey": "decision.wildfire-evacuate.explanation",
+    "room": "frontDoor",
+    "sourceUrls": [
+      "https://www.ready.gov/wildfires"
+    ]
+  },
+  {
+    "id": "wildfire-smoke-mask",
+    "threat": "wildfire",
+    "promptKey": "decision.wildfire-smoke-mask.prompt",
+    "options": [
+      {
+        "id": "a",
+        "textKey": "decision.wildfire-smoke-mask.option.a"
+      },
+      {
+        "id": "b",
+        "textKey": "decision.wildfire-smoke-mask.option.b"
+      },
+      {
+        "id": "c",
+        "textKey": "decision.wildfire-smoke-mask.option.c"
+      }
+    ],
+    "correctOptionId": "a",
+    "explanationKey": "decision.wildfire-smoke-mask.explanation",
+    "room": "basement",
+    "sourceUrls": [
+      "https://www.ready.gov/wildfires"
+    ]
+  },
+  {
+    "id": "wildfire-smoky-no-order",
+    "threat": "wildfire",
+    "promptKey": "decision.wildfire-smoky-no-order.prompt",
+    "options": [
+      {
+        "id": "a",
+        "textKey": "decision.wildfire-smoky-no-order.option.a"
+      },
+      {
+        "id": "b",
+        "textKey": "decision.wildfire-smoky-no-order.option.b"
+      },
+      {
+        "id": "c",
+        "textKey": "decision.wildfire-smoky-no-order.option.c"
+      }
+    ],
+    "correctOptionId": "a",
+    "explanationKey": "decision.wildfire-smoky-no-order.explanation",
+    "room": "livingRoom",
+    "sourceUrls": [
+      "https://www.ready.gov/wildfires"
+    ]
+  },
+  {
+    "id": "earthquake-drop-cover",
+    "threat": "earthquake",
+    "promptKey": "decision.earthquake-drop-cover.prompt",
+    "options": [
+      {
+        "id": "a",
+        "textKey": "decision.earthquake-drop-cover.option.a"
+      },
+      {
+        "id": "b",
+        "textKey": "decision.earthquake-drop-cover.option.b"
+      },
+      {
+        "id": "c",
+        "textKey": "decision.earthquake-drop-cover.option.c"
+      }
+    ],
+    "correctOptionId": "b",
+    "explanationKey": "decision.earthquake-drop-cover.explanation",
+    "room": "livingRoom",
+    "sourceUrls": [
+      "https://www.ready.gov/earthquakes"
+    ]
+  },
+  {
+    "id": "earthquake-in-bed",
+    "threat": "earthquake",
+    "promptKey": "decision.earthquake-in-bed.prompt",
+    "options": [
+      {
+        "id": "a",
+        "textKey": "decision.earthquake-in-bed.option.a"
+      },
+      {
+        "id": "b",
+        "textKey": "decision.earthquake-in-bed.option.b"
+      },
+      {
+        "id": "c",
+        "textKey": "decision.earthquake-in-bed.option.c"
+      }
+    ],
+    "correctOptionId": "a",
+    "explanationKey": "decision.earthquake-in-bed.explanation",
+    "room": "bedroom",
+    "sourceUrls": [
+      "https://www.ready.gov/earthquakes"
+    ]
+  },
+  {
+    "id": "earthquake-trapped",
+    "threat": "earthquake",
+    "promptKey": "decision.earthquake-trapped.prompt",
+    "options": [
+      {
+        "id": "a",
+        "textKey": "decision.earthquake-trapped.option.a"
+      },
+      {
+        "id": "b",
+        "textKey": "decision.earthquake-trapped.option.b"
+      },
+      {
+        "id": "c",
+        "textKey": "decision.earthquake-trapped.option.c"
+      }
+    ],
+    "correctOptionId": "b",
+    "explanationKey": "decision.earthquake-trapped.explanation",
+    "room": "basement",
+    "sourceUrls": [
+      "https://www.ready.gov/earthquakes"
+    ]
+  },
+  {
+    "id": "winter-storm-warning",
+    "threat": "winterStorm",
+    "promptKey": "decision.winter-storm-warning.prompt",
+    "options": [
+      {
+        "id": "a",
+        "textKey": "decision.winter-storm-warning.option.a"
+      },
+      {
+        "id": "b",
+        "textKey": "decision.winter-storm-warning.option.b"
+      },
+      {
+        "id": "c",
+        "textKey": "decision.winter-storm-warning.option.c"
+      }
+    ],
+    "correctOptionId": "a",
+    "explanationKey": "decision.winter-storm-warning.explanation",
+    "room": "frontDoor",
+    "sourceUrls": [
+      "https://www.ready.gov/winter-weather"
+    ]
+  },
+  {
+    "id": "winter-storm-car",
+    "threat": "winterStorm",
+    "promptKey": "decision.winter-storm-car.prompt",
+    "options": [
+      {
+        "id": "a",
+        "textKey": "decision.winter-storm-car.option.a"
+      },
+      {
+        "id": "b",
+        "textKey": "decision.winter-storm-car.option.b"
+      },
+      {
+        "id": "c",
+        "textKey": "decision.winter-storm-car.option.c"
+      }
+    ],
+    "correctOptionId": "b",
+    "explanationKey": "decision.winter-storm-car.explanation",
+    "room": "yard",
+    "sourceUrls": [
+      "https://www.ready.gov/winter-weather"
+    ]
+  },
+  {
+    "id": "winter-storm-heating",
+    "threat": "winterStorm",
+    "promptKey": "decision.winter-storm-heating.prompt",
+    "options": [
+      {
+        "id": "a",
+        "textKey": "decision.winter-storm-heating.option.a"
+      },
+      {
+        "id": "b",
+        "textKey": "decision.winter-storm-heating.option.b"
+      },
+      {
+        "id": "c",
+        "textKey": "decision.winter-storm-heating.option.c"
+      }
+    ],
+    "correctOptionId": "c",
+    "explanationKey": "decision.winter-storm-heating.explanation",
+    "room": "kitchen",
+    "sourceUrls": [
+      "https://www.ready.gov/winter-weather",
+      "https://www.ready.gov/power-outages"
+    ]
+  },
+  {
+    "id": "heat-closed-car",
+    "threat": "heatWave",
+    "promptKey": "decision.heat-closed-car.prompt",
+    "options": [
+      {
+        "id": "a",
+        "textKey": "decision.heat-closed-car.option.a"
+      },
+      {
+        "id": "b",
+        "textKey": "decision.heat-closed-car.option.b"
+      },
+      {
+        "id": "c",
+        "textKey": "decision.heat-closed-car.option.c"
+      }
+    ],
+    "correctOptionId": "c",
+    "explanationKey": "decision.heat-closed-car.explanation",
+    "room": "yard",
+    "sourceUrls": [
+      "https://www.ready.gov/heat"
+    ]
+  },
+  {
+    "id": "heat-no-ac",
+    "threat": "heatWave",
+    "promptKey": "decision.heat-no-ac.prompt",
+    "options": [
+      {
+        "id": "a",
+        "textKey": "decision.heat-no-ac.option.a"
+      },
+      {
+        "id": "b",
+        "textKey": "decision.heat-no-ac.option.b"
+      },
+      {
+        "id": "c",
+        "textKey": "decision.heat-no-ac.option.c"
+      }
+    ],
+    "correctOptionId": "a",
+    "explanationKey": "decision.heat-no-ac.explanation",
+    "room": "livingRoom",
+    "sourceUrls": [
+      "https://www.ready.gov/heat"
+    ]
+  },
+  {
+    "id": "heat-stroke",
+    "threat": "heatWave",
+    "promptKey": "decision.heat-stroke.prompt",
+    "options": [
+      {
+        "id": "a",
+        "textKey": "decision.heat-stroke.option.a"
+      },
+      {
+        "id": "b",
+        "textKey": "decision.heat-stroke.option.b"
+      },
+      {
+        "id": "c",
+        "textKey": "decision.heat-stroke.option.c"
+      }
+    ],
+    "correctOptionId": "a",
+    "explanationKey": "decision.heat-stroke.explanation",
+    "room": "bedroom",
+    "sourceUrls": [
+      "https://www.ready.gov/heat"
+    ]
+  },
+  {
+    "id": "power-fridge-time",
+    "threat": "powerOutage",
+    "promptKey": "decision.power-fridge-time.prompt",
+    "options": [
+      {
+        "id": "a",
+        "textKey": "decision.power-fridge-time.option.a"
+      },
+      {
+        "id": "b",
+        "textKey": "decision.power-fridge-time.option.b"
+      },
+      {
+        "id": "c",
+        "textKey": "decision.power-fridge-time.option.c"
+      }
+    ],
+    "correctOptionId": "b",
+    "explanationKey": "decision.power-fridge-time.explanation",
+    "room": "kitchen",
+    "sourceUrls": [
+      "https://www.ready.gov/power-outages"
+    ]
+  },
+  {
+    "id": "power-warm-food",
+    "threat": "powerOutage",
+    "promptKey": "decision.power-warm-food.prompt",
+    "options": [
+      {
+        "id": "a",
+        "textKey": "decision.power-warm-food.option.a"
+      },
+      {
+        "id": "b",
+        "textKey": "decision.power-warm-food.option.b"
+      },
+      {
+        "id": "c",
+        "textKey": "decision.power-warm-food.option.c"
+      }
+    ],
+    "correctOptionId": "a",
+    "explanationKey": "decision.power-warm-food.explanation",
+    "room": "kitchen",
+    "sourceUrls": [
+      "https://www.ready.gov/power-outages"
+    ]
+  },
+  {
+    "id": "power-fridge-medicine",
+    "threat": "powerOutage",
+    "promptKey": "decision.power-fridge-medicine.prompt",
+    "options": [
+      {
+        "id": "a",
+        "textKey": "decision.power-fridge-medicine.option.a"
+      },
+      {
+        "id": "b",
+        "textKey": "decision.power-fridge-medicine.option.b"
+      },
+      {
+        "id": "c",
+        "textKey": "decision.power-fridge-medicine.option.c"
+      }
+    ],
+    "correctOptionId": "a",
+    "explanationKey": "decision.power-fridge-medicine.explanation",
+    "room": "bathroom",
+    "sourceUrls": [
+      "https://www.ready.gov/power-outages"
+    ]
+  },
+  {
+    "id": "general-generator",
+    "threat": "general",
+    "promptKey": "decision.general-generator.prompt",
+    "options": [
+      {
+        "id": "a",
+        "textKey": "decision.general-generator.option.a"
+      },
+      {
+        "id": "b",
+        "textKey": "decision.general-generator.option.b"
+      },
+      {
+        "id": "c",
+        "textKey": "decision.general-generator.option.c"
+      }
+    ],
+    "correctOptionId": "b",
+    "explanationKey": "decision.general-generator.explanation",
+    "room": "garage",
+    "sourceUrls": [
+      "https://www.ready.gov/power-outages"
+    ]
+  },
+  {
+    "id": "general-flood-barricade",
+    "threat": "general",
+    "promptKey": "decision.general-flood-barricade.prompt",
+    "options": [
+      {
+        "id": "a",
+        "textKey": "decision.general-flood-barricade.option.a"
+      },
+      {
+        "id": "b",
+        "textKey": "decision.general-flood-barricade.option.b"
+      },
+      {
+        "id": "c",
+        "textKey": "decision.general-flood-barricade.option.c"
+      }
+    ],
+    "correctOptionId": "a",
+    "explanationKey": "decision.general-flood-barricade.explanation",
+    "room": "yard",
+    "sourceUrls": [
+      "https://www.ready.gov/floods"
+    ]
+  },
+  {
+    "id": "general-gas-smell",
+    "threat": "general",
+    "promptKey": "decision.general-gas-smell.prompt",
+    "options": [
+      {
+        "id": "a",
+        "textKey": "decision.general-gas-smell.option.a"
+      },
+      {
+        "id": "b",
+        "textKey": "decision.general-gas-smell.option.b"
+      },
+      {
+        "id": "c",
+        "textKey": "decision.general-gas-smell.option.c"
+      }
+    ],
+    "correctOptionId": "a",
+    "explanationKey": "decision.general-gas-smell.explanation",
+    "room": "kitchen",
+    "sourceUrls": [
+      "https://www.ready.gov/safety-skills"
+    ]
+  },
+  {
+    "id": "general-gas-restart",
+    "threat": "general",
+    "promptKey": "decision.general-gas-restart.prompt",
+    "options": [
+      {
+        "id": "a",
+        "textKey": "decision.general-gas-restart.option.a"
+      },
+      {
+        "id": "b",
+        "textKey": "decision.general-gas-restart.option.b"
+      },
+      {
+        "id": "c",
+        "textKey": "decision.general-gas-restart.option.c"
+      }
+    ],
+    "correctOptionId": "b",
+    "explanationKey": "decision.general-gas-restart.explanation",
+    "room": "garage",
+    "sourceUrls": [
+      "https://www.ready.gov/safety-skills"
+    ]
+  }
+]

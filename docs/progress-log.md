@@ -493,3 +493,10 @@ ext-hour, skip-night, start-night, cards, see-result are kept. New 	ests/e2e/nig
 - Bug caught: none; the tests passed on the first run.
 - Kiro feature that helped: the game-feel design.md Data Models and the post-save hook that runs related tests.
 - npm test (455 passed), npm run build and npm run test:e2e (41 passed) are green.
+## Game-feel tasks 8.3 and 8.7: decision content and its unit tests
+- Added src/data/decisions.json (28 questions: 3 per Threat, 4 general covering generator, flood barricade, gas smell and gas restart) and src/data/decision-schedule.json (3 or 4 fixed hours per Threat, none on an Event hour). Added the matching prompt, option and explanation strings to src/i18n/en.json (keys decision.<id>.prompt, .option.a/b/c, .explanation). catalogs.ts now bundles both files, so the loaders validate them on first use.
+- Choices: every correct option and explanation restates a bullet of docs/official-guidance.md (Tornadoes and Hurricanes stay within their three bullets). Wrong options are plain, silly or unsafe actions, never phrased as advice. The medication question tells the player to ask a doctor or pharmacist. The winter-storm heating question also cites Power outages; the hurricane flooding question also cites Floods. Correct answers sit in varied positions.
+- Tests: tests/unit/data/decisions-content.test.ts (4 tests): mapped section per Threat question, general coverage of Power outages, Floods and Safety skills, every sourceUrl found in the guidance doc, and valid schedule hours.
+- Bug caught: none; the loaders accepted the content on the first run.
+- Kiro feature that helped: the game-feel spec requirements and the post-save hook that runs related tests.
+- npm test (459 passed), npm run build and npm run test:e2e (41 passed) are green.
