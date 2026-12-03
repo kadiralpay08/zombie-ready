@@ -406,3 +406,8 @@ Added `tests/unit/sim/balance.test.ts` for the three brief targets with the 2-ad
 **Decisions:** No test checked these criteria text, so no tests changed. Left the "field manual" print view as is, since it is still the printable plan.
 **Checks:** validate_spec_format on both files (no issues), npm test (222 passed), npm run build. No UI change, so no Review_Pass.
 **Kiro feature that helped:** Spec format validation tool and the game-feel requirement 20 as the checklist. No bug caught by a test.
+## Task 1.3 (game-feel): @axe-core/playwright, Asset_Record and credits
+**What changed:** Installed `@axe-core/playwright` 4.14.1 as a devDependency (it pulls in `axe-core` ~4.14.1 as its own dependency). It is Deque's accessibility engine for Playwright; it will run automated WCAG checks in the e2e tests (Requirements 18.6, 18.8). It is used only from `tests/e2e` and is never imported from `src/`. License read from the installed package metadata: MPL-2.0. Credited in README.md with version, license and purpose. `docs/assets.md` already listed Griffy and Atkinson Hyperlegible; added the shipped favicon (original project artwork, MIT) and a note that no sounds ship yet. `tests/unit/readme.test.ts` now accepts MPL-2.0 as a license.
+**Decisions:** MPL-2.0 is file-level copyleft and applies only to the dev tool, which is not distributed in the build, so there is no obligation on the app. Favicon author listed as the project since it is original artwork.
+**Checks:** npm test, npm run build, npm run test:e2e (results below). No UI change, so no Review_Pass.
+**Kiro feature that helped:** Spec task files and the tech.md dependency rule. No bug caught by a test.

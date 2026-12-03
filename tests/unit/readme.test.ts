@@ -9,7 +9,7 @@ const pkg = JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8")) as {
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
 };
-const LICENSE = /\b(MIT|Apache-2\.0|ISC|BSD-[23]-Clause|SIL Open Font License|US government work|public domain)\b/;
+const LICENSE = /\b(MIT|MPL-2\.0|Apache-2\.0|ISC|BSD-[23]-Clause|SIL Open Font License|US government work|public domain)\b/;
 /** Display names used in the README table, where they differ from the package name. */
 const DISPLAY: Record<string, string> = { vite: "Vite", typescript: "TypeScript", vitest: "Vitest" };
 

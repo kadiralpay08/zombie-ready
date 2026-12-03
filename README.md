@@ -50,6 +50,7 @@ The hackathon rules require disclosing pre-existing work. Everything below was m
 | [Vitest](https://vitest.dev) | 5.1.2 | MIT | Unit tests |
 | [fast-check](https://fast-check.dev/) | 4.11.0 | MIT | Property-based tests |
 | [@playwright/test](https://playwright.dev) | 1.65.2 | Apache-2.0 | End-to-end tests |
+| [@axe-core/playwright](https://github.com/dequelabs/axe-core-npm) | 4.14.1 | MPL-2.0 | Automated accessibility checks in end-to-end tests (dev only, never shipped) |
 | [@types/node](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node) | 26.6.11 | MIT | Node type definitions for the tests (dev only) |
 
 These are development tools. The built app contains only code from this repository, bundled by Vite.
