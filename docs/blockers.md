@@ -5,6 +5,7 @@ Open problems that stopped a task, or questions that need a decision. Each entry
 ## Open
 
 - **Offline precache not yet set up (game-feel 17.3):** the repo has no service worker or `vite-plugin-pwa`; that is main-spec Phase 2 task 23.1. Until then, offline use is not available. The build does copy `griffy-latin-400.woff2`, the Atkinson fonts and the licenses into `dist/fonts/`, and a unit test checks that every file in `public/` is in `docs/assets.md` and every WOFF2 is used by `fonts.css`. When task 23.1 lands it must precache `/fonts/*.woff2` (all globbed from `public/`) and add an offline e2e test.
+- **Axe Night_Stage e2e tests time out under parallel load (showtime 1.2):** on the first full `npm run test:e2e` run, "Night_Stage: event card, decision card…" and "Night_Stage: Go_Bag_Game and its report" in `tests/e2e/axe.spec.ts` hit the 90 s test timeout. The Go_Bag test passed alone in 15 s, and the next full run passed 118 of 118. Task 1.2 changed no `src/` or e2e file, so this is load-related flakiness. The fix is the one used for the candle test: a longer per-test timeout for these slow axe scans. Not changed here because it is outside task 1.2.
 
 ## Resolved
 

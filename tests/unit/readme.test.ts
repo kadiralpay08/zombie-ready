@@ -11,7 +11,7 @@ const pkg = JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8")) as {
 };
 const LICENSE = /\b(MIT|MPL-2\.0|Apache-2\.0|ISC|BSD-[23]-Clause|SIL Open Font License|US government work|public domain)\b/;
 /** Display names used in the README table, where they differ from the package name. */
-const DISPLAY: Record<string, string> = { vite: "Vite", typescript: "TypeScript", vitest: "Vitest" };
+const DISPLAY: Record<string, string> = { vite: "Vite", typescript: "TypeScript", vitest: "Vitest", three: "three.js" };
 
 const lineWith = (needle: string): string | undefined => README.split("\n").find((l) => l.includes(needle));
 
@@ -22,6 +22,26 @@ describe("README credits", () => {
     const line = lineWith(`[${DISPLAY[name] ?? name}]`);
     expect(line, `${name} is missing from the README credits`).toBeDefined();
     expect(line).toMatch(LICENSE);
+  });
+
+  // Showtime Requirement 54.1, 54.6 and 54.7: three.js is the one runtime dependency, pinned
+  // exactly, and credited with its MIT license and the copyright notice of the installed package.
+  it("credits three.js with its pinned version, MIT license and copyright notice", () => {
+    const version = pkg.dependencies?.["three"];
+    expect(version, "three must be a runtime dependency").toMatch(/^\d+\.\d+\.\d+$/);
+    expect(pkg.devDependencies?.["@types/three"], "@types/three must match three exactly").toBe(version);
+    const line = lineWith("[three.js]");
+    expect(line).toContain(`| ${version} |`);
+    expect(line).toMatch(/\bMIT\b/);
+    const notice = readFileSync(resolve(ROOT, "node_modules/three/LICENSE"), "utf8")
+      .split("\n")
+      .find((l) => l.startsWith("Copyright"));
+    expect(notice, "node_modules/three/LICENSE has no copyright line").toBeDefined();
+    expect(README).toContain(notice?.trim());
+    expect(README).toMatch(/Permission is hereby granted, free of charge/);
+    const assets = readFileSync(resolve(ROOT, "docs/assets.md"), "utf8");
+    expect(assets).toMatch(/\| three\.js .*\| three\.js authors \| MIT/);
+    expect(assets).toMatch(/All 3D art is built in code with no models or textures/);
   });
 
   it.each(["| Griffy (Display_Font) |", "| Atkinson Hyperlegible |", "[Ready.gov]"])("credits %s with its license", (needle) => {

@@ -52,8 +52,22 @@ The hackathon rules require disclosing pre-existing work. Everything below was m
 | [@playwright/test](https://playwright.dev) | 1.65.2 | Apache-2.0 | End-to-end tests |
 | [@axe-core/playwright](https://github.com/dequelabs/axe-core-npm) | 4.14.1 | MPL-2.0 | Automated accessibility checks in end-to-end tests (dev only, never shipped) |
 | [@types/node](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node) | 26.6.11 | MIT | Node type definitions for the tests (dev only) |
+| [three.js](https://threejs.org) (`three`) | 0.187.0 | MIT, Copyright © 2010-2026 three.js authors | 3D drawing of the haunted house (the only runtime library) |
+| [@types/three](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/three) | 0.187.0 | MIT | three.js type definitions (dev only) |
 
-These are development tools. The built app contains only code from this repository, bundled by Vite.
+All of these except three.js are development tools. three.js is the only library shipped in the built app. It is bundled by Vite into a separate chunk that loads from the app's own origin, never from a CDN. All 3D art is built in code from simple shapes, with no downloaded models or textures. The rest of the built app is code from this repository.
+
+three.js is used under the MIT License:
+
+> The MIT License
+>
+> Copyright © 2010-2026 three.js authors
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ### Fonts
 

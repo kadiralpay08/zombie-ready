@@ -25,6 +25,8 @@ Use these everywhere (docs, CI, Netlify, hooks):
 
 ## Dependencies
 - Allowed: `vite`, `typescript`, `vitest`, `fast-check`, `@playwright/test`, `vite-plugin-pwa` (offline support) and one small QR-code library.
+- `three` `0.187.0` (three.js, MIT), pinned exactly with no range prefix. It is the only runtime dependency. It is imported only by modules under `src/ui/three/` and loaded only as the Three_Chunk through dynamic `import()`, bundled by Vite and served from the app's own origin (no CDN). Only the three.js core and the addons inside the `three` package are used.
+- `@types/three` `0.187.0` (MIT), a devDependency pinned to the exact version that matches `three`.
 - Any other dependency needs a note in `docs/progress-log.md` stating what it is and why it was added.
 
 ## Licenses and credits
