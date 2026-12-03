@@ -11,6 +11,7 @@ import { SCREEN_IDS } from "./context.ts";
 import type { Screen, ScreenContext, ScreenId, Session } from "./context.ts";
 import { h } from "./dom.ts";
 import { focusHeading } from "./focus.ts";
+import { decorateCard, decorateClock, decorateFix, tape } from "./identity.ts";
 import { createLiveRegion } from "./live-region.ts";
 import { householdScreen } from "./screens/household.ts";
 import { manualScreen } from "./screens/manual.ts";
@@ -52,7 +53,9 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
   try {
     catalogs = bundledCatalogs(STRINGS);
   } catch (error) {
-    root.replaceChildren(h("p", { role: "alert", text: t("app.loadError") }));
+    const noticeEl = h("p", { class: "notice", role: "note", "aria-label": t("notice.label"), text: t("notice.unofficial") });
+  tape(noticeEl);
+  root.replaceChildren(h("p", { role: "alert", text: t("app.loadError") }));
     console.error(error);
     return;
   }
@@ -154,9 +157,9 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
   const FACTORIES: Record<ScreenId, (c: ScreenContext) => Screen> = {
     household: householdScreen,
     threat: threatScreen,
-    supplies: (c) => suppliesScreen(c),
-    night: (c) => nightScreen(c),
-    result: (c) => resultScreen(c),
+    supplies: (c) => suppliesScreen(c, decorateClock),
+    night: (c) => nightScreen(c, decorateCard),
+    result: (c) => resultScreen(c, decorateFix),
     manual: manualScreen,
   };
 
@@ -201,6 +204,8 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
     updateNav();
   });
 
+  const noticeEl = h("p", { class: "notice", role: "note", "aria-label": t("notice.label"), text: t("notice.unofficial") });
+  tape(noticeEl);
   root.replaceChildren(
     h(
       "div",
@@ -210,7 +215,7 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
         { class: "masthead" },
         h("h1", { text: t("app.title") }),
         h("p", { class: "tagline", text: t("app.tagline") }),
-        h("p", { class: "notice", role: "note", "aria-label": t("notice.label"), text: t("notice.unofficial") }),
+        noticeEl,
       ),
       nav,
       main,

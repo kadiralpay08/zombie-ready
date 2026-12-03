@@ -4,6 +4,7 @@ import type { AutopsyEntry } from "../../sim/autopsy.ts";
 import type { ScreenContext, Screen } from "../context.ts";
 import { h, keepFocus } from "../dom.ts";
 import { quantityText, sourceText } from "../format.ts";
+import { tape } from "../identity.ts";
 
 export type FixDecorator = (row: HTMLElement, entry: AutopsyEntry, done: boolean) => void;
 
@@ -11,6 +12,7 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
   const { store } = ctx;
   if (ctx.session.run === null) ctx.startNight();
   const headline = h("p", { class: "outcome-line", id: "result-headline", "data-testid": "result" });
+  const headlineBox = h("div", { class: "result-box" }, headline);
   const delta = h("p", { class: "gate", id: "replay-delta", role: "status" });
   const failure = h("div", { id: "replay-failure" });
   const list = h("ul", { class: "roster", id: "autopsy", "aria-labelledby": "autopsy-title" });
@@ -86,7 +88,7 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
     "section",
     { class: "screen", "aria-labelledby": "result-title" },
     h("h2", { id: "result-title", text: t("result.heading") }),
-    headline,
+    headlineBox,
     delta,
     failure,
     h("p", { text: t("result.intro") }),
@@ -94,6 +96,7 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
     list,
     h("button", { type: "button", class: "primary", text: t("nav.next", { screen: t("nav.manual") }), onclick: () => ctx.go("manual") }),
   );
+  tape(headlineBox);
   render();
   return { element, update: () => keepFocus(render) };
 }

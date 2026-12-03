@@ -1,0 +1,180 @@
+/* Survival field manual: paper, duct tape, stamps and ink drawings. Tokens only. */
+body {
+  background-color: var(--color-paper);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--space-6) - var(--border-width-thin)),
+    var(--color-paper-shade) calc(var(--space-6) - var(--border-width-thin)),
+    var(--color-paper-shade) var(--space-6)
+  );
+}
+
+.masthead h1 {
+  letter-spacing: 0.04em;
+}
+
+/* Duct tape */
+.taped {
+  position: relative;
+  margin-top: var(--space-5);
+  padding-top: var(--space-5);
+}
+
+.tape {
+  position: absolute;
+  top: calc(var(--space-3) * -1);
+  left: 50%;
+  width: 7rem;
+  height: 1.5rem;
+  transform: translateX(-50%) rotate(-3deg);
+  pointer-events: none;
+}
+
+.tape-fill {
+  fill: var(--color-tape);
+  opacity: 0.85;
+}
+
+.tape-lines {
+  stroke: var(--color-tape-highlight);
+  stroke-width: 1;
+  fill: none;
+}
+
+/* Rubber stamps */
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  border: var(--border-width-thick) double currentColor;
+  border-radius: var(--border-radius-md);
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+}
+
+.stamp--pass {
+  color: var(--color-pass);
+}
+
+.stamp--fail {
+  color: var(--color-fail);
+}
+
+.stamp--ink {
+  color: var(--color-ink);
+}
+
+.stamp--thunk {
+  animation: stamp-thunk var(--motion-duration) ease-out;
+}
+
+.stamp--done {
+  float: right;
+  margin: 0 0 var(--space-2) var(--space-2);
+}
+
+.stamp--clock {
+  font-size: var(--font-size-lg);
+}
+
+@keyframes stamp-thunk {
+  from {
+    opacity: 0;
+    transform: scale(1.6) rotate(-12deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(-4deg);
+  }
+}
+
+/* Ink drawings */
+.ink-line {
+  stroke: var(--color-ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.ink-thin {
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.z-skin {
+  fill: var(--color-pass);
+}
+
+.z-shirt {
+  fill: var(--color-paper-shade);
+}
+
+.z-eye {
+  fill: var(--color-white);
+}
+
+.z-pupil,
+.z-mouth {
+  fill: var(--color-ink);
+}
+
+.z-sun {
+  fill: var(--color-paper-shade);
+}
+
+.zombie {
+  display: block;
+  flex: none;
+}
+
+.zombie--clock {
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+.zombie--card {
+  width: 3rem;
+  height: 3rem;
+  margin-left: auto;
+}
+
+.icon {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.icon--pass .ink-line {
+  stroke: var(--color-pass);
+}
+
+.icon--fail .ink-line {
+  stroke: var(--color-fail);
+}
+
+.clock {
+  justify-content: space-between;
+}
+
+.clock__art {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.result-box {
+  padding: var(--space-4);
+  border: var(--border-width-thick) solid var(--color-ink);
+  background: var(--color-paper);
+}
+
+.result-box .outcome-line {
+  margin: 0;
+}

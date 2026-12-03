@@ -41,7 +41,7 @@ export function storageControls(ctx: ScreenContext, storage: StorageLike, onRese
     },
   });
 
-  const fileInput = h("input", { type: "file", id: "import-plan", accept: "application/json,.json" });
+  const fileInput = h("input", { type: "file", id: "import-plan", class: "visually-hidden file-input", accept: "application/json,.json" });
   fileInput.addEventListener("change", async () => {
     const file = fileInput.files?.[0];
     fileInput.value = "";
@@ -80,8 +80,8 @@ export function storageControls(ctx: ScreenContext, storage: StorageLike, onRese
       "div",
       { class: "actions" },
       exportButton,
-      h("label", { for: "import-plan", class: "button", text: t("storage.import") }),
       fileInput,
+      h("label", { for: "import-plan", class: "button", text: t("storage.import") }),
       deleteButton,
     ),
     message,

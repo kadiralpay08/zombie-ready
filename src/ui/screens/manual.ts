@@ -7,7 +7,7 @@ import { displayWaterNeeded, waterNeedGallons } from "../../model/units.ts";
 import type { AppState } from "../../services/app-state.ts";
 import type { ScreenContext, Screen } from "../context.ts";
 import { h } from "../dom.ts";
-import { labelOf, medicalNotes, sourceText, threatLabel, unitWord } from "../format.ts";
+import { labelOf, medicalNotes, threatLabel, unitWord } from "../format.ts";
 
 const MAX_QUANTITY = 999;
 /** Confirmations with a provider are not things to buy; they appear in the medical notes. */

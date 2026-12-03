@@ -245,3 +245,17 @@ Added `tests/unit/sim/balance.test.ts` for the three brief targets with the 2-ad
 **Kiro feature that helped:** The copy-scan test from task 7.1 flagged one line in the manual on its first run. It was a template made only of values, not real copy, so I restructured the line instead of loosening the test.
 
 **Bugs caught by tests:** The token test caught a hard-coded `-1px` margin in the visually-hidden class, which now uses the border token.
+
+## Tasks 9.1 and 9.2: Survival field-manual visual identity
+
+**What changed:**
+- `src/ui/svg/art.ts`: hand-drawn inline SVGs as markup strings. A goofy lurking zombie, the same zombie yawning at sunrise, a drawn tick and cross, and a torn duct-tape strip. They carry no color values (colors come from token-based CSS classes), and every one is `aria-hidden`, not focusable and hidden in print.
+- `src/ui/identity.ts`: puts the art on working parts only. The Survival_Clock gets an hours stamp ("36 H", or "DAWN") and a zombie that falls asleep at dawn. Event_Cards get a PASS or FAIL stamp with the tick or cross next to the text, and a zombie on failures. Fixed autopsy items get a DONE stamp. Tape goes on the unofficial notice, the clock, each card and the result box. There are no free-standing ornaments.
+- `src/ui/styles/identity.css`: ruled-paper background, tape, rubber stamps with a "thunk" animation (turned off under reduced motion by the base rule) and ink-line drawing styles, all using tokens.
+- `tests/unit/ui/art.test.ts`: every SVG is hidden from screen readers and print, has no colors, text, links or raster images, and the app ships no image files.
+
+**Checks run:** `npm test` (161 tests), `npm run build` and `npm run test:e2e` pass. I took Playwright screenshots of the household, supplies, night and autopsy screens to look at the result.
+
+**Kiro feature that helped:** The product steering's Design section ("every spooky element must help the app work") decided where each piece of art goes.
+
+**Bugs caught by tests and screenshots:** The screenshots showed three layout bugs that no test catches: tape overlapping the text above the first card, the result headline losing its tape when its text was replaced, and the browser's own file picker showing next to the import button. A temporary Playwright check confirmed the headline fix. I also fixed the wording "1 sleeping bags … one per person", which read wrong for a household of one.

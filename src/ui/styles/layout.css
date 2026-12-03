@@ -268,3 +268,8 @@ input[type="radio"] {
   padding-top: var(--space-4);
   border-top: var(--border-width-thin) solid var(--color-ink);
 }
+/* The native file input is hidden visually; its label is the visible button. */
+.file-input:focus-visible + label {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}

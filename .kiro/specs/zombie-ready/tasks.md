@@ -211,13 +211,13 @@ The screen order is Household, Threat, Supplies & Plan, The Night, Result + Auto
     - Show the messages for "saved data could not be read", "changes were not saved" and the first import problem. Move focus to errors.
     - _Requirements: 9.4, 9.5, 9.6, 9.7, 9.8, 9.10, 11.10_
 
-- [ ] 9. Phase 1: Survival field-manual visual identity
-  - [ ] 9.1 Create the inline SVG components
+- [x] 9. Phase 1: Survival field-manual visual identity
+  - [x] 9.1 Create the inline SVG components
     - In `src/ui/svg/*.ts`, build the hand-drawn cartoon zombie illustrations (zombified and dawn variants, plus per-event variants), Duct_Tape_Element strips and Stamped_Label components ("PASS", "FAIL", "DONE", hours).
     - Decorative SVG gets `aria-hidden="true"`. Informative SVG gets an accessible name of 1 to 150 characters. No raster images, stock art or third-party logos.
     - Write unit tests for the accessibility attributes.
     - _Requirements: 12.1, 12.2, 12.4_
-  - [ ] 9.2 Attach the visuals to functional components
+  - [x] 9.2 Attach the visuals to functional components
     - Put the Stamped_Label hours and zombie variant on the Survival_Clock (zombified below 72, dawn at 72), the PASS/FAIL stamp with icon and event zombie on each Event_Card, the DONE stamp on completed Autopsy entries, and tape on the Unofficial_Notice, the result screen and form sections.
     - Add no free-standing ornaments. All styling uses the Design_Tokens.
     - _Requirements: 12.1, 12.5, 12.6, 12.7, 12.8, 12.3_
