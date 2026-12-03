@@ -60,7 +60,7 @@ Both fonts are self-hosted in `public/fonts/` with their license files. No font 
 
 | Font | Designer | License |
 |---|---|---|
-| Special Elite | Astigmatic | Apache-2.0 (`public/fonts/SpecialElite-LICENSE.txt`) |
+| Griffy (Display_Font) | Font Diner | SIL Open Font License 1.1 (`public/fonts/Griffy-OFL.txt`) |
 | Atkinson Hyperlegible | Braille Institute of America | SIL Open Font License 1.1 (`public/fonts/AtkinsonHyperlegible-OFL.txt`) |
 
 ### Data sources

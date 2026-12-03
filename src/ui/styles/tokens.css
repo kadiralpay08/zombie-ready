@@ -23,8 +23,25 @@
   --color-white: #ffffff;
   --color-black: #000000;
 
+  /* Haunted-house palette (game-feel). Pairs are checked in the contrast test (task 1.5). */
+  --night-950: #0b1026;
+  --night-900: #121a3a;
+  --night-800: #1b2550;
+  --night-700: #28346a;
+  --night-text: #eef1ff;
+  --night-text-muted: #b9c2ea;
+  --ghost-green: #8ff0b4;
+  --ghost-green-deep: #3fae78;
+  --ghost-purple: #b69bff;
+  --ghost-purple-deep: #6b4fc4;
+  --candle-amber: #ffb347;
+  --flashlight-yellow: #fff6c9;
+  --night-pass: #8ff0b4;
+  --night-fail: #ffb0a8;
+  --night-focus: #fff6c9;
+
   /* Type */
-  --font-display: "Special Elite", "Courier New", monospace;
+  --font-display: "Griffy", "Trebuchet MS", system-ui, sans-serif;
   --font-body: "Atkinson Hyperlegible", system-ui, sans-serif;
   --font-size-sm: 0.875rem;
   --font-size-base: 1rem;
@@ -33,6 +50,10 @@
   --font-size-xl: 1.953rem;
   --font-size-xxl: 2.441rem;
   --font-size-print: 11pt;
+  --font-size-stamp: 1rem;
+  --font-size-display-sm: 1.5625rem;
+  --font-size-display-md: 1.953rem;
+  --font-size-display-lg: 2.441rem;
   --line-height-body: 1.5;
   --line-height-tight: 1.2;
   --font-weight-regular: 400;
@@ -57,10 +78,22 @@
   --border-width-thick: 3px;
   --border-radius-sm: 2px;
   --border-radius-md: 6px;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-pill: 999px;
   --focus-ring-width: 3px;
   --focus-ring-offset: 2px;
   --tear-depth: 0.45rem;
 
   /* Motion (disabled under prefers-reduced-motion in base.css) */
   --motion-duration: 300ms;
+  --motion-fast: 150ms;
+  --motion-reaction: 600ms;
+  --motion-slide: 600ms;
+
+  /* Shadows and glows */
+  --shadow-soft: 0 0.25rem 0.75rem rgb(11 16 38 / 45%);
+  --shadow-lift: 0 0.5rem 1.5rem rgb(11 16 38 / 55%);
+  --glow-candle: 0 0 1.25rem rgb(255 179 71 / 55%);
+  --glow-ghost: 0 0 1.25rem rgb(143 240 180 / 40%);
 }

@@ -1,11 +1,11 @@
 /*
  * Self-hosted fonts, served from the App's own origin. No font CDN is used.
- * Special Elite: Apache License 2.0 (public/fonts/SpecialElite-LICENSE.txt).
+ * Griffy (Display_Font): SIL Open Font License 1.1 (public/fonts/Griffy-OFL.txt).
  * Atkinson Hyperlegible: SIL Open Font License 1.1 (public/fonts/AtkinsonHyperlegible-OFL.txt).
  */
 @font-face {
-  font-family: "Special Elite";
-  src: url("/fonts/special-elite-latin-400.woff2") format("woff2");
+  font-family: "Griffy";
+  src: url("/fonts/griffy-latin-400.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;

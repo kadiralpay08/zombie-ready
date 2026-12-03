@@ -388,3 +388,15 @@ Added `tests/unit/sim/balance.test.ts` for the three brief targets with the 2-ad
 **Checks run:** `npm test` (32 files, 222 tests) and `npm run build` pass. No UI changed, so no Review_Pass was needed (0 passes).
 **Kiro feature that helped:** Steering files. The art-direction file is loaded as a workspace rule for later tasks.
 **Bugs caught by tests:** None.
+
+## Task 1.2 (game-feel): Design_Tokens and self-hosted Display_Font
+
+**What changed:** Added the haunted-house palette (night blues, ghost green/purple, candle amber, flashlight yellow), stamp and display type sizes, large radii, motion durations (reaction and slide at 600 ms), shadows and glows to `src/ui/styles/tokens.css`. Existing field-manual tokens stay until later tasks restyle the screens. Added Griffy (SIL OFL 1.1, Font Diner) as the Display_Font: the Latin WOFF2 subset from fonts.gstatic.com and `OFL.txt` from the google/fonts repo, saved to `public/fonts/` (`griffy-latin-400.woff2`, `Griffy-OFL.txt`), wired in `fonts.css` and `--font-display`. Removed Special Elite (font file, license, CSS, README row). Created `docs/assets.md` (Asset_Record) with Griffy and Atkinson Hyperlegible. Updated `tests/unit/fonts.test.ts` (Griffy file, WOFF2 signature, OFL, token wiring, Special Elite gone) and the README credit test.
+
+**Decision:** Kept Griffy. In the 1280 px and 390 px screenshots, headings are curly and friendly with no dripping or blood-like shapes and read clearly. No switch to Mystery Quest. Stamped_Labels use Griffy at the existing stamp size; re-check them when the stamps are restyled.
+
+**Review_Pass:** 1 pass at 1280 px and 390 px (`.playwright-mcp/task-1-2-*.png`). Griffy loads, no horizontal scroll, no differences needing a second pass. The paper look is unchanged on purpose; the new palette is applied by later tasks.
+
+**Checks:** npm test (222 passed), npm run build, npm run test:e2e (21 passed).
+
+**Kiro feature that helped:** Spec task files and steering rules gave the exact font criteria and fallback. No bug caught by a test; the readme test needed its Special Elite needle renamed.

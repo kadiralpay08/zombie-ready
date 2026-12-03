@@ -24,7 +24,7 @@ describe("README credits", () => {
     expect(line).toMatch(LICENSE);
   });
 
-  it.each(["| Special Elite |", "| Atkinson Hyperlegible |", "[Ready.gov]"])("credits %s with its license", (needle) => {
+  it.each(["| Griffy (Display_Font) |", "| Atkinson Hyperlegible |", "[Ready.gov]"])("credits %s with its license", (needle) => {
     expect(lineWith(needle)).toMatch(LICENSE);
   });
 

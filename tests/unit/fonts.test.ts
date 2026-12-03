@@ -37,7 +37,7 @@ describe("bundled fonts", () => {
   });
 
   it("ships the license text of each font", () => {
-    expect(existsSync(resolve(ROOT, "public/fonts/SpecialElite-LICENSE.txt"))).toBe(true);
+    expect(existsSync(resolve(ROOT, "public/fonts/Griffy-OFL.txt"))).toBe(true);
     expect(existsSync(resolve(ROOT, "public/fonts/AtkinsonHyperlegible-OFL.txt"))).toBe(true);
   });
 });
