@@ -3,7 +3,19 @@
 // docs/official-guidance.md and fails on any difference. Pure.
 import index from "./guidance-index.json";
 
-export type GuidanceSectionTitle = "Kit" | "Plan" | "Power outages" | "Safety skills" | "Evacuation";
+export type GuidanceSectionTitle =
+  | "Kit"
+  | "Plan"
+  | "Power outages"
+  | "Safety skills"
+  | "Evacuation"
+  | "Earthquakes"
+  | "Tornadoes"
+  | "Floods"
+  | "Hurricanes"
+  | "Wildfires"
+  | "Winter weather"
+  | "Extreme heat";
 
 export interface GuidanceSection {
   readonly id: string;

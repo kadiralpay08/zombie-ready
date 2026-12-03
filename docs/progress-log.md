@@ -364,3 +364,18 @@ Added `tests/unit/sim/balance.test.ts` for the three brief targets with the 2-ad
 - A tab-focused control could sit behind the bar. It is now kept clear with `scroll-padding-bottom`, and the e2e test checks this.
 - The Next button moved until the page was long enough to scroll, because a sticky bar only pins once the page scrolls. It is now a fixed bar.
 - Two of my own test expectations were wrong (+22 instead of +6 hours, and the overlap check run on the wide layout). The app was right.
+## Disaster-specific guidance sections (request outside the task list)
+
+**What changed:**
+- **Guidance doc:** `docs/official-guidance.md` has seven new sections, inserted exactly as provided after Evacuation and before "Data sources used by the app": Earthquakes, Tornadoes, Floods, Hurricanes, Wildfires, Winter weather and Extreme heat, each with its ready.gov URL. They are not used by any event yet; they are there for the upcoming decision moments.
+- **Guidance index:** `src/data/guidance-index.json` lists them in the same order (ids `earthquakes`, `tornadoes`, `floods`, `hurricanes`, `wildfires`, `winter-weather`, `extreme-heat`), and `GuidanceSectionTitle` in `src/data/guidance.ts` includes the seven titles. The existing guidance-index test re-derives the index from the doc, so it checks the new headings too. A new test confirms that the earthquakes URL counts as a guidance URL and that the seven ids follow the original five.
+- **README:** the seven pages are added to the Ready.gov credit row, as `tech.md` requires.
+- **Cleanups:** the Supplies contact field label is now "Out-of-state contact (name and phone or email)", with the hint "The out-of-state contact in your communication plan" under it, linked to the input with `aria-describedby`. The `src/model/plan.ts` comments say "out-of-state contact". The field name and every storage and share key are unchanged, so saved data and share links keep working.
+
+**Checks run:** `npm test` (32 files, 222 tests), `npm run build` and `npm run test:e2e` (21 tests) pass.
+
+**Kiro feature that helped:** The guidance-index test from task 4.1, which picked up the new headings with no changes to the test itself.
+
+**Bugs caught by tests:** None. While checking the doc by hand I found that the inserted text had no blank line before "## Data sources used by the app" and added one.
+
+**Not verified:** I inserted the text as you gave it and did not compare it against the live ready.gov pages.

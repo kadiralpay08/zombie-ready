@@ -80,6 +80,80 @@ Ready.gov materials may be reproduced, but the app must not imply endorsement by
   - Leave a note saying when you left and where you are going.
 - On the road: follow recommended evacuation routes, don't take shortcuts, and don't drive into flooded areas.
 
+## Earthquakes (https://www.ready.gov/earthquakes)
+
+- Drop, Cover, and Hold On: drop onto your hands and knees, cover your head and neck with one arm and hand, and hold on until the shaking stops.
+
+- If you are inside, stay inside and do not run outside; avoid doorways.
+
+- If you are in bed, turn face down and cover your head and neck with a pillow.
+
+- If you are in a car, pull over and stop, and set your parking brake.
+
+- If you are outside, stay there and move to an open area away from buildings, trees, streetlights and power lines.
+
+- If you are trapped, send a text or bang on a pipe or wall; use a whistle instead of shouting.
+
+- Be ready to Drop, Cover and Hold On if you feel an aftershock. Do not enter damaged buildings.
+
+## Tornadoes (https://www.ready.gov/tornadoes)
+
+- Immediately go to a safe location you have identified. The next best protection is a small, interior, windowless room or basement on the lowest level of a sturdy building.
+
+- Stay away from windows, doors and outside walls. Use your arms to protect your head and neck.
+
+- Do not shelter under bridges: they create deadly traffic hazards and offer little protection against flying debris.
+
+## Floods (https://www.ready.gov/floods)
+
+- Turn Around, Don't Drown: do not walk, swim or drive through flood waters.
+
+- Just six inches of moving water can knock you down, and one foot of moving water can sweep your vehicle away.
+
+- Stay off bridges over fast-moving water. Evacuate immediately if told to, and never drive around barricades.
+
+- If trapped in a building, get to the highest level; do not climb into a closed attic.
+
+- If your car is trapped in rapidly moving water, stay inside; get on the roof if water is rising inside the car.
+
+## Hurricanes (https://www.ready.gov/hurricanes)
+
+- If you live in a mandatory evacuation zone and local officials tell you to evacuate, do so immediately.
+
+- For high winds, take refuge in a designated storm shelter or an interior room.
+
+- If trapped by flooding, go to the highest level of the building; do not climb into a closed attic.
+
+## Wildfires (https://www.ready.gov/wildfires)
+
+- Evacuate immediately if authorities tell you to.
+
+- Use an N95 mask to protect yourself from smoke inhalation.
+
+- If trapped, call 9-1-1 and give your location (help may be delayed), and turn on lights to help rescuers find you.
+
+- If you are not ordered to evacuate but it is smoky, stay inside in a safe location or go to a community building where smoke levels are lower.
+
+## Winter weather (https://www.ready.gov/winter-weather)
+
+- Under a winter storm warning, find shelter right away. Stay off roads if at all possible; if trapped in your car, stay inside.
+
+- Frostbite signs: numbness, white or grayish-yellow skin, firm or waxy skin. Go to a warm room, soak in warm water, use body heat to warm; do not massage or use a heating pad.
+
+- A body temperature below 95 degrees is an emergency.
+
+- Only use generators and grills outdoors and away from windows; never heat your home with a gas stovetop or oven.
+
+## Extreme heat (https://www.ready.gov/heat)
+
+- Never leave people or pets in a closed car on a warm day.
+
+- If air conditioning is not available at home, find a cooling center. Do not rely on a fan as your primary cooling device.
+
+- Drink plenty of fluids. Give pets plenty of cool water and access to shade.
+
+- Heat stroke (body temperature above 103°F; red, hot, dry skin with no sweat): call 9-1-1 or take the person to a hospital immediately.
+
 ## Data sources used by the app
 - FEMA National Risk Index, county hazard ratings: https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/National_Risk_Index_Counties/FeatureServer
 - National Weather Service active alerts: https://api.weather.gov/alerts/active?point={lat},{lon}

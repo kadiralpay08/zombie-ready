@@ -1,10 +1,65 @@
 {
   "source": "docs/official-guidance.md",
   "sections": [
-    { "id": "kit", "title": "Kit", "url": "https://www.ready.gov/kit" },
-    { "id": "plan", "title": "Plan", "url": "https://www.ready.gov/plan" },
-    { "id": "power-outages", "title": "Power outages", "url": "https://www.ready.gov/power-outages" },
-    { "id": "safety-skills", "title": "Safety skills", "url": "https://www.ready.gov/safety-skills" },
-    { "id": "evacuation", "title": "Evacuation", "url": "https://www.ready.gov/evacuation" }
+    {
+      "id": "kit",
+      "title": "Kit",
+      "url": "https://www.ready.gov/kit"
+    },
+    {
+      "id": "plan",
+      "title": "Plan",
+      "url": "https://www.ready.gov/plan"
+    },
+    {
+      "id": "power-outages",
+      "title": "Power outages",
+      "url": "https://www.ready.gov/power-outages"
+    },
+    {
+      "id": "safety-skills",
+      "title": "Safety skills",
+      "url": "https://www.ready.gov/safety-skills"
+    },
+    {
+      "id": "evacuation",
+      "title": "Evacuation",
+      "url": "https://www.ready.gov/evacuation"
+    },
+    {
+      "id": "earthquakes",
+      "title": "Earthquakes",
+      "url": "https://www.ready.gov/earthquakes"
+    },
+    {
+      "id": "tornadoes",
+      "title": "Tornadoes",
+      "url": "https://www.ready.gov/tornadoes"
+    },
+    {
+      "id": "floods",
+      "title": "Floods",
+      "url": "https://www.ready.gov/floods"
+    },
+    {
+      "id": "hurricanes",
+      "title": "Hurricanes",
+      "url": "https://www.ready.gov/hurricanes"
+    },
+    {
+      "id": "wildfires",
+      "title": "Wildfires",
+      "url": "https://www.ready.gov/wildfires"
+    },
+    {
+      "id": "winter-weather",
+      "title": "Winter weather",
+      "url": "https://www.ready.gov/winter-weather"
+    },
+    {
+      "id": "extreme-heat",
+      "title": "Extreme heat",
+      "url": "https://www.ready.gov/heat"
+    }
   ]
 }

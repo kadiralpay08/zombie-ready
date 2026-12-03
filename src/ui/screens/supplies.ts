@@ -150,14 +150,18 @@ export function suppliesScreen(ctx: ScreenContext, decorateClock?: Parameters<ty
   const planItems = catalogs.items.filter((i) => i.group === "plan" && itemApplies(i.id, household));
   const note = (key: "meetingPlace" | "outOfAreaContact"): HTMLElement => {
     const id = `note-${key}`;
+    const hintId = `${id}-hint`;
+    const hint = key === "outOfAreaContact" ? h("p", { class: "hint", id: hintId, text: t("supplies.outOfAreaContactHint") }) : null;
     return h(
       "div",
       { class: "field" },
       h("label", { for: id, text: t(`supplies.${key}`) }),
+      hint,
       h("input", {
         id,
         type: "text",
         maxlength: PLAN_NOTE_MAX_LENGTH,
+        "aria-describedby": hint === null ? null : hintId,
         value: store.getState().plan.notes[key],
         oninput: (event) => {
           const value = (event.currentTarget as HTMLInputElement).value;

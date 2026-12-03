@@ -1,5 +1,5 @@
 // Household plan: the seven yes/no plan items of Requirement 2.3, plus free-text notes
-// for the meeting place and the out-of-area contact so the Field_Manual and Wallet_Cards
+// for the meeting place and the out-of-state contact so the Field_Manual and Wallet_Cards
 // can show them (Requirement 7.1, 7.4). Pure.
 
 export const PLAN_ITEM_IDS = [
@@ -18,7 +18,7 @@ export const PLAN_NOTE_MAX_LENGTH = 200;
 export interface PlanNotes {
   /** Where the household meets. Empty string when not recorded. */
   readonly meetingPlace: string;
-  /** Name and phone or email of the out-of-area contact. Empty string when not recorded. */
+  /** Name and phone or email of the out-of-state contact. Empty string when not recorded. */
   readonly outOfAreaContact: string;
 }
 

@@ -33,6 +33,19 @@ describe("guidance index", () => {
     expect(isGuidanceUrl("https://example.com/kit")).toBe(false);
   });
 
+  it("recognizes the disaster-specific sections, such as earthquakes", () => {
+    expect(isGuidanceUrl("https://www.ready.gov/earthquakes")).toBe(true);
+    expect(GUIDANCE_SECTIONS.map((s) => s.id).slice(5)).toEqual([
+      "earthquakes",
+      "tornadoes",
+      "floods",
+      "hurricanes",
+      "wildfires",
+      "winter-weather",
+      "extreme-heat",
+    ]);
+  });
+
   it("every indexed URL appears verbatim in the guidance doc", () => {
     for (const s of GUIDANCE_SECTIONS) expect(GUIDANCE.includes(s.url), s.url).toBe(true);
   });

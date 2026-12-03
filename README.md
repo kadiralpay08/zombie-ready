@@ -67,7 +67,7 @@ Both fonts are self-hosted in `public/fonts/` with their license files. No font 
 
 | Source | License | Used for |
 |---|---|---|
-| [Ready.gov](https://www.ready.gov) (FEMA) guidance: [Kit](https://www.ready.gov/kit), [Plan](https://www.ready.gov/plan), [Power outages](https://www.ready.gov/power-outages), [Safety skills](https://www.ready.gov/safety-skills), [Evacuation](https://www.ready.gov/evacuation) | US government work, may be reproduced; no endorsement is implied | All safety advice, summarized in `docs/official-guidance.md` |
+| [Ready.gov](https://www.ready.gov) (FEMA) guidance: [Kit](https://www.ready.gov/kit), [Plan](https://www.ready.gov/plan), [Power outages](https://www.ready.gov/power-outages), [Safety skills](https://www.ready.gov/safety-skills), [Evacuation](https://www.ready.gov/evacuation), [Earthquakes](https://www.ready.gov/earthquakes), [Tornadoes](https://www.ready.gov/tornadoes), [Floods](https://www.ready.gov/floods), [Hurricanes](https://www.ready.gov/hurricanes), [Wildfires](https://www.ready.gov/wildfires), [Winter weather](https://www.ready.gov/winter-weather), [Extreme heat](https://www.ready.gov/heat) | US government work, may be reproduced; no endorsement is implied | All safety advice, summarized in `docs/official-guidance.md` |
 
 Phase 2 adds the FEMA National Risk Index, the National Weather Service alerts API, the US Census Bureau 2020 Gazetteer, a QR-code library and `vite-plugin-pwa`. They will be credited here when they are added.
 

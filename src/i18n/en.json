@@ -206,7 +206,7 @@
   "supplies.units.metric": "Metric (liters)",
   "supplies.notes": "Plan details",
   "supplies.meetingPlace": "Family meeting place",
-  "supplies.outOfAreaContact": "Out-of-state contact in your communication plan (name and phone or email)",
+  "supplies.outOfAreaContact": "Out-of-state contact (name and phone or email)",
   "supplies.source": "Source",
   "supplies.medicalNote": "Medication and medical devices: talk to a doctor, pharmacist or medical provider.",
   "supplies.waterNeed": "This scenario needs {amount} {unit}: 1 gallon per person per day for 3 days.",
@@ -340,5 +340,6 @@
   "missing.perSurvivor.blankets": "Sleeping bags or warm blankets: {n}, one per person (you have {have})",
   "missing.daysOfFood": "Non-perishable food for {n} days for this scenario (you have {have})",
   "missing.water": "Water: {amount} {unit}, 1 gallon per person per day for 3 days (you have {have})",
-  "night.sources": "Sources:"
+  "night.sources": "Sources:",
+  "supplies.outOfAreaContactHint": "The out-of-state contact in your communication plan"
 }
