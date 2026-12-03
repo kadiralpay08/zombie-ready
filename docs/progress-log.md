@@ -623,3 +623,5 @@ pm run build copies Griffy, Atkinson and both OFL files to dist/fonts/. Added tw
 - **Results:** npm run build ok, npm test 606 passed, npm run test:e2e 118 passed. No test uses skip or fixme. The quality-gates last cast fix passed in the full e2e run.
 - **Kiro features that helped:** spec task files, steering rules and the existing source-scanning unit tests. Not a UI task, so no Review_Pass.
 - **Bugs caught by tests:** none new; the earlier candle timeout was a load-related flake, now hardened.
+
+- **Game-feel task 18 (final checkpoint):** no code changes. npm run build ok, npm test 606 passed (52 files), npm run test:e2e 118 passed. Working tree clean apart from .kiro/specs/. docs/blockers.md checked and still accurate.
