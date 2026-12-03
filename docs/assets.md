@@ -8,4 +8,6 @@ Every shipped font, image and sound, with its author, license and source. Fonts 
 | Atkinson Hyperlegible (400, 400 italic, 700, Latin WOFF2) | Font | Braille Institute of America | SIL Open Font License 1.1 (`public/fonts/AtkinsonHyperlegible-OFL.txt`) | https://fonts.google.com/specimen/Atkinson+Hyperlegible |
 | Favicon (`public/favicon.svg`) | Image | Zombie-Ready project (original artwork) | MIT (project license, `LICENSE`) | https://github.com/kadiralpay08/zombie-ready |
 
-No sounds are shipped yet. Add each new image or sound to this table when it is added, and credit it in `README.md`.
+| Sound_Effects: thunder, creak, ghost giggle, candle puff, dawn chime | Sound (synthesized in code) | Zombie-Ready project (original work) | MIT (project license, `LICENSE`) | `src/ui/components/sound-plan.ts` and `sound.ts` |
+
+No sound files are shipped (`public/sounds/` does not exist). The five Sound_Effects are synthesized in the browser with the Web Audio API from plain oscillators and noise, so they are original work with no third-party audio and no network request. Add each new image or sound file to this table when it is added, and credit it in `README.md`.

@@ -80,6 +80,10 @@ const PAIRS: Array<[string, string, number, string]> = [
   ["color-focus", "color-paper", 3, "focus indicator in the page Settings panel"],
   ["color-ink", "color-paper", 4.5, "Settings panel text and state pills on the page"],
   ["color-paper", "color-ink", 4.5, "Close settings button"],
+  // Sound_Toggle (game-feel task 16.1, requirement 14.2)
+  ["night-text", "night-800", 4.5, "Sound_Toggle text on the page and on the stage"],
+  ["night-text-muted", "night-950", 3, "Sound_Toggle boundary on the night page"],
+  ["night-text", "night-900", 3, "Sound_Toggle boundary on the stage top bar"],
   // Decision_Card (game-feel task 9.4)
   ["night-pass", "night-800", 4.5, "Right answer mark on an option button"],
   ["night-fail", "night-800", 4.5, "Your pick mark on a wrong option button"],

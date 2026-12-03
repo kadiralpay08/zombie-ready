@@ -26,6 +26,9 @@ import { goBagLayout, goBagRecord } from "../../sim/go-bag.ts";
 import type { GoBagOutcome } from "../../sim/go-bag.ts";
 import { itemApplies } from "../../model/applicability.ts";
 import { countdownsOff, createSettingsPanel } from "../components/settings-panel.ts";
+import { effectFor } from "../components/sound-plan.ts";
+import type { SoundMoment } from "../components/sound-plan.ts";
+import { sound } from "../components/sound.ts";
 import { createStage } from "../components/stage.ts";
 import type { AnyTimelineEntry } from "../components/stage.ts";
 import { sourceLinks } from "../components/sources.ts";
@@ -115,6 +118,19 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
     settings: settings.element,
   });
   stage.element.append(ending);
+
+  /** The room on screen, to play the creak only when the Night_Stage moves to a new one (Requirement 14.4). */
+  let lastRoom: StageRoomId | null = null;
+  function focusRoom(room: StageRoomId): void {
+    if (lastRoom !== null && room !== lastRoom) sound.play("creak");
+    lastRoom = room;
+    stage.focusRoom(room);
+  }
+  /** Play the effect for a moment, if it has one. Nothing plays while sound is off. */
+  function cue(moment: SoundMoment): void {
+    const effect = effectFor(moment);
+    if (effect !== null) sound.play(effect);
+  }
 
   /** The Decision_Card on screen, while there is one. */
   let activeDecision: DecisionCardView | null = null;
@@ -216,7 +232,7 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
       },
     });
     activeGame = game;
-    stage.focusRoom(ctx.catalogs.roomMap[evacuation.eventId] as StageRoomId);
+    focusRoom(ctx.catalogs.roomMap[evacuation.eventId] as StageRoomId);
     stage.element.classList.add("night-stage--gobag");
     stage.showCard(game.element);
     stage.setTimeline(timelineEntries(run));
@@ -234,7 +250,7 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
       onOpenSupplies: (itemId) => ctx.openSupplies(itemId),
     });
     reportShown = true;
-    stage.focusRoom(ctx.catalogs.roomMap[evacuation.eventId] as StageRoomId);
+    focusRoom(ctx.catalogs.roomMap[evacuation.eventId] as StageRoomId);
     stage.element.classList.add("night-stage--gobag");
     stage.showCard(report.element);
     stage.setTimeline(timelineEntries(run));
@@ -277,7 +293,7 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
       },
     });
     activeMoment = moment;
-    stage.focusRoom(ctx.catalogs.roomMap[outcome.eventId] as StageRoomId);
+    focusRoom(ctx.catalogs.roomMap[outcome.eventId] as StageRoomId);
     stage.element.classList.add("night-stage--dark", "night-stage--moment");
     stage.element.classList.toggle("night-stage--beam", !staticVersion);
     stage.showCard(moment.element);
@@ -289,7 +305,7 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
 
   function showEvent(run: Run, outcome: EventOutcome, index: number, animate: boolean, prefix: string): void {
     const card = eventCard(ctx, outcome, index, decorate);
-    stage.focusRoom(ctx.catalogs.roomMap[outcome.eventId] as StageRoomId);
+    focusRoom(ctx.catalogs.roomMap[outcome.eventId] as StageRoomId);
     stage.showCard(card);
     stage.setTimeline(timelineEntries(run));
     // The candle shows the meter after the card now shown, from the Current_Run (Requirement 5.1).
@@ -298,6 +314,8 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
     const lastCard = run.revealed >= cardsOf(run.currentRun).length;
     const reaction = lastCard && run.currentRun.outcome === "dawn" ? reactionForEnd(run.currentRun) : reactionForEvent(outcome);
     avatars.update(run.baseline.household, reaction, { replay: animate });
+    // Giggle on a pass, candle puff at meter 0, dawn chime at Dawn. Each has text on the card too (Requirement 14.7).
+    if (animate) cue({ kind: "event", passed: outcome.passed, meterAfter: outcome.meterAfter, dawn: lastCard && run.currentRun.outcome === "dawn" });
     settle(card, animate);
     if (animate) focusHeading(card);
     // Wick speaks a line for this outcome (Requirements 4.2, 4.3).
@@ -347,6 +365,7 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
       candle.update(r.meterAfter);
       const reaction = last && run.currentRun.outcome === "dawn" ? reactionForEnd(run.currentRun) : reactionForDecision(r.answer);
       avatars.update(household, reaction, { replay: true });
+      cue({ kind: "decision", correct: r.answer === "correct", meterAfter: r.meterAfter, dawn: last && run.currentRun.outcome === "dawn" });
       const line = ghostLine(r.answer, ctx.seed ?? 0, question.id);
       guide.speak(line);
       const correct = options.find((o) => o.id === question.correctOptionId);
@@ -373,7 +392,7 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
       onRevealed,
     });
     activeDecision = given === undefined ? view : null;
-    stage.focusRoom(question.room);
+    focusRoom(question.room);
     stage.showCard(view.element);
     stage.setTimeline(timelineEntries(run));
     candle.update(given === undefined ? meterBefore : slot.meterAfter, { silent: !animate });
@@ -473,6 +492,8 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
     skip.hidden = false;
     controls.hidden = false;
     element.replaceChildren(stage.element);
+    // A night that has just begun opens with thunder; coming back from Supplies does not.
+    if (run.revealed === 0) cue({ kind: "nightStart" });
     // Back from Supplies with a report waiting: show it again at the same place (Requirement 10.14).
     const waiting = run.goBagReport ?? null;
     const evacuation = cardsOf(run.currentRun)[run.revealed - 1];

@@ -4,7 +4,8 @@
 }
 
 .settings__open,
-.settings__close {
+.settings__close,
+.sound-toggle {
   border-radius: var(--radius-pill);
   padding: var(--space-2) var(--space-4);
 }
@@ -129,4 +130,34 @@
   .settings {
     display: none !important;
   }
+}
+
+/* The Sound_Toggle: always visible next to the opener. Its words and a note glyph say the state; color never does alone. */
+.settings__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.sound-toggle[aria-pressed="true"]::before {
+  content: "\266A  ";
+}
+
+.sound-toggle[aria-pressed="true"] {
+  font-weight: var(--font-weight-bold);
+}
+
+.settings--page .sound-toggle {
+  border-color: var(--night-text-muted);
+  background: var(--night-800);
+  color: var(--night-text);
+}
+
+.settings--page .sound-toggle:focus-visible {
+  outline-color: var(--night-focus);
+}
+
+.settings--stage .sound-toggle {
+  padding: var(--space-1) var(--space-4);
 }

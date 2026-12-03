@@ -10,6 +10,7 @@ import { applyFixes, formatChange, summarize } from "../sim/fixes.ts";
 import { emptyMiniGames } from "../sim/minigames.ts";
 import { changeTemplates } from "./components/clock.ts";
 import { createSettingsPanel } from "./components/settings-panel.ts";
+import { sound } from "./components/sound.ts";
 import { storageControls } from "./components/storage-controls.ts";
 import { SCREEN_IDS } from "./context.ts";
 import type { Screen, ScreenContext, ScreenId, Session } from "./context.ts";
@@ -236,6 +237,11 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
       live.textContent = text;
     }, 30);
   };
+
+  // The saved choice drives the sound engine; the context itself waits for a user action (Requirement 14.3).
+  sound.setEnabled(store.getState().settings.soundOn);
+  sound.armOnGesture(document);
+  store.subscribe(() => sound.setEnabled(store.getState().settings.soundOn));
 
   store.subscribe(() => {
     if (!keepRun && session.returnToNight !== true) session.run = null;

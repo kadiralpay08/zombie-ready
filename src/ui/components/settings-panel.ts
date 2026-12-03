@@ -6,6 +6,7 @@ import type { Settings } from "../../services/app-state.ts";
 import { h } from "../dom.ts";
 import { announce } from "../live-region.ts";
 import type { Store } from "../store.ts";
+import { createSoundToggle, requestSound, sound } from "./sound.ts";
 
 export const settingsReducedMotion = (): boolean => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -58,7 +59,8 @@ export function createSettingsPanel(options: SettingsPanelOptions): SettingsPane
   );
   timerRow.prepend(timerBox);
 
-  // The Sound_Toggle slot. The audio itself arrives with the sound task; this control only keeps the choice.
+  // The always-visible Sound_Toggle sits next to the opener; the checkbox below is the same choice (Requirement 14.2).
+  const soundToggle = createSoundToggle({ store, update, id: id("sound-toggle") });
   const soundBox = h("input", { type: "checkbox", id: id("sound"), "aria-describedby": id("sound-help") });
   const soundState = h("span", { class: "settings__state", id: id("sound-state"), "aria-hidden": "true" });
   const soundHelp = h("p", { class: "hint settings__help", id: id("sound-help"), text: t("settings.sound.help") });
@@ -82,7 +84,8 @@ export function createSettingsPanel(options: SettingsPanelOptions): SettingsPane
     h("p", { class: "hint", text: t("settings.hint") }),
     close,
   );
-  const element = h("div", { class: `settings settings--${options.variant} no-print` }, opener, panel);
+  const bar = h("div", { class: "settings__bar" }, opener, soundToggle.element);
+  const element = h("div", { class: `settings settings--${options.variant} no-print` }, bar, panel);
 
   const stateText = (on: boolean, key: "timer" | "sound"): string => t(`settings.${key}.${on ? "on" : "off"}`);
 
@@ -93,8 +96,10 @@ export function createSettingsPanel(options: SettingsPanelOptions): SettingsPane
     timerBox.disabled = locked;
     timerState.textContent = stateText(timerBox.checked, "timer");
     timerHelp.textContent = locked ? t("settings.timer.reduced") : t("settings.timer.help");
-    soundBox.checked = soundOn;
-    soundState.textContent = stateText(soundOn, "sound");
+    const soundShown = soundOn && !sound.isUnavailable();
+    soundBox.checked = soundShown;
+    soundState.textContent = sound.isUnavailable() ? t("sound.toggle.unavailable") : stateText(soundShown, "sound");
+    soundToggle.render();
   }
 
   function open(): void {
@@ -129,9 +134,8 @@ export function createSettingsPanel(options: SettingsPanelOptions): SettingsPane
     announce(t(timerBox.checked ? "settings.announce.timerOn" : "settings.announce.timerOff"));
   });
   soundBox.addEventListener("change", () => {
-    update({ soundOn: soundBox.checked });
+    requestSound(soundBox.checked, update);
     render();
-    announce(t(soundBox.checked ? "settings.announce.soundOn" : "settings.announce.soundOff"));
   });
 
   // Keep the panel in step with an import, a delete-all or a change of the reduced-motion preference.
@@ -139,6 +143,12 @@ export function createSettingsPanel(options: SettingsPanelOptions): SettingsPane
   const stop = store.subscribe(() => {
     if (element.isConnected) seenInPage = true;
     else if (seenInPage) return stop();
+    render();
+  });
+  // The toggle also changes when Web Audio turns out to be unavailable, which is not a store change.
+  const stopSound = sound.subscribe(() => {
+    if (element.isConnected) seenInPage = true;
+    else if (seenInPage) return stopSound();
     render();
   });
   if (typeof matchMedia === "function") {

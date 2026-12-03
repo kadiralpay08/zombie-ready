@@ -64,6 +64,10 @@ Both fonts are self-hosted in `public/fonts/` with their license files. No font 
 | Griffy (Display_Font) | Font Diner | SIL Open Font License 1.1 (`public/fonts/Griffy-OFL.txt`) |
 | Atkinson Hyperlegible | Braille Institute of America | SIL Open Font License 1.1 (`public/fonts/AtkinsonHyperlegible-OFL.txt`) |
 
+### Sound
+
+No sound files are shipped. The five optional sound effects (thunder, creak, ghost giggle, candle puff, dawn chime) are synthesized in the browser with the Web Audio API. They are original work under this project's MIT license, off by default, and listed in `docs/assets.md`.
+
 ### Data sources
 
 | Source | License | Used for |
