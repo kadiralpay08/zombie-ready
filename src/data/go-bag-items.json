@@ -1,0 +1,126 @@
+{
+    "items":  [
+                  {
+                      "id":  "water",
+                      "labelKey":  "goBag.item.water.label",
+                      "sourceUrl":  "https://www.ready.gov/kit",
+                      "itemId":  "water"
+                  },
+                  {
+                      "id":  "food",
+                      "labelKey":  "goBag.item.food.label",
+                      "sourceUrl":  "https://www.ready.gov/kit",
+                      "itemId":  "daysOfFood"
+                  },
+                  {
+                      "id":  "can-opener",
+                      "labelKey":  "goBag.item.can-opener.label",
+                      "sourceUrl":  "https://www.ready.gov/kit",
+                      "itemId":  "canOpener"
+                  },
+                  {
+                      "id":  "radio",
+                      "labelKey":  "goBag.item.radio.label",
+                      "sourceUrl":  "https://www.ready.gov/kit",
+                      "itemId":  "radio"
+                  },
+                  {
+                      "id":  "flashlight",
+                      "labelKey":  "goBag.item.flashlight.label",
+                      "sourceUrl":  "https://www.ready.gov/kit",
+                      "itemId":  "flashlights"
+                  },
+                  {
+                      "id":  "batteries",
+                      "labelKey":  "goBag.item.batteries.label",
+                      "sourceUrl":  "https://www.ready.gov/kit",
+                      "itemId":  "extraBatteries"
+                  },
+                  {
+                      "id":  "first-aid-kit",
+                      "labelKey":  "goBag.item.first-aid-kit.label",
+                      "sourceUrl":  "https://www.ready.gov/kit",
+                      "itemId":  "firstAidKit"
+                  },
+                  {
+                      "id":  "whistle",
+                      "labelKey":  "goBag.item.whistle.label",
+                      "sourceUrl":  "https://www.ready.gov/kit",
+                      "itemId":  "whistle"
+                  },
+                  {
+                      "id":  "dust-mask",
+                      "labelKey":  "goBag.item.dust-mask.label",
+                      "sourceUrl":  "https://www.ready.gov/kit",
+                      "itemId":  "dustMasks"
+                  },
+                  {
+                      "id":  "duct-tape",
+                      "labelKey":  "goBag.item.duct-tape.label",
+                      "sourceUrl":  "https://www.ready.gov/kit",
+                      "itemId":  "shelterInPlaceKit"
+                  },
+                  {
+                      "id":  "wrench",
+                      "labelKey":  "goBag.item.wrench.label",
+                      "sourceUrl":  "https://www.ready.gov/kit",
+                      "itemId":  "wrenchOrPliers"
+                  },
+                  {
+                      "id":  "maps",
+                      "labelKey":  "goBag.item.maps.label",
+                      "sourceUrl":  "https://www.ready.gov/kit",
+                      "itemId":  "localMaps"
+                  },
+                  {
+                      "id":  "power-bank",
+                      "labelKey":  "goBag.item.power-bank.label",
+                      "sourceUrl":  "https://www.ready.gov/kit",
+                      "itemId":  "powerBank"
+                  },
+                  {
+                      "id":  "cash",
+                      "labelKey":  "goBag.item.cash.label",
+                      "sourceUrl":  "https://www.ready.gov/kit",
+                      "itemId":  "cash"
+                  },
+                  {
+                      "id":  "documents",
+                      "labelKey":  "goBag.item.documents.label",
+                      "sourceUrl":  "https://www.ready.gov/kit",
+                      "itemId":  "importantDocuments"
+                  },
+                  {
+                      "id":  "blanket",
+                      "labelKey":  "goBag.item.blanket.label",
+                      "sourceUrl":  "https://www.ready.gov/kit",
+                      "itemId":  "blankets"
+                  }
+              ],
+    "decoys":  [
+                   {
+                       "id":  "rubber-chicken",
+                       "labelKey":  "goBag.decoy.rubber-chicken.label"
+                   },
+                   {
+                       "id":  "disco-ball",
+                       "labelKey":  "goBag.decoy.disco-ball.label"
+                   },
+                   {
+                       "id":  "lava-lamp",
+                       "labelKey":  "goBag.decoy.lava-lamp.label"
+                   },
+                   {
+                       "id":  "inflatable-flamingo",
+                       "labelKey":  "goBag.decoy.inflatable-flamingo.label"
+                   },
+                   {
+                       "id":  "whoopee-cushion",
+                       "labelKey":  "goBag.decoy.whoopee-cushion.label"
+                   },
+                   {
+                       "id":  "trombone",
+                       "labelKey":  "goBag.decoy.trombone.label"
+                   }
+               ]
+}

@@ -45,5 +45,12 @@ describe("source URLs trace to docs/official-guidance.md", () => {
     );
   });
 
-  // TODO(task 12): when src/data/go-bag-items.json exists, also check every go-bag item sourceUrl here.
+  // Feature: game-feel, Property 8: go-bag kit item source URLs
+  it("every go-bag kit item sourceUrl is in the guidance file", () => {
+    expect(catalogs.goBag.items.length).toBeGreaterThan(0);
+    fc.assert(
+      fc.property(fc.constantFrom(...catalogs.goBag.items), (item) => inGuidance(item.sourceUrl)),
+      { numRuns: 100 },
+    );
+  });
 });

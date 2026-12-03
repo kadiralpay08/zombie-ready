@@ -557,3 +557,8 @@ esult is the same object as currentRun.
 - **Kiro features:** spec task execution from the game-feel spec, a PostFileSave hook (no tests existed for the new modules, so I wrote them), and Playwright screenshots.
 - **Bug caught by a test:** the pointer e2e failed because the arena was taller than the stage's card area, so the mouse hit the controls; capped the arena width. An existing decisions test also caught the new step.
 - npm test (514+ passed), npm run build and npm run test:e2e are green.
+## Task 12.1 and 12.2: Go_Bag data and loader (game-feel)
+- Added `src/data/go-bag-items.json` (16 kit items from the Guidance_Doc Kit list, each with the Kit URL and an `itemId` linking to the Item_Catalog; 6 cartoon-safe decoys including rubber chicken, disco ball, lava lamp), `src/data/loaders/go-bag.loader.ts` (unique ids, label keys, Kit URL, itemId in catalog, pool sizes, required decoys), a `goBag` catalog name in `validate.ts`, `goBag` in `catalogs.ts` and labels in `en.json`.
+- Choice: the pool field is `items` (not the design's `kit`) so it matches `GoBagPoolLike` in `selection.ts`. No selection.ts or test changes were needed. The design text still says `kit`.
+- Filled the TODO(task 12) in `tests/property/decision-sources.test.ts`. Added `tests/unit/data/go-bag-loader.test.ts`.
+- Kiro features: spec task files and the post-save test hook. No bug caught by tests. No new dependency. Not a UI task, so no Review_Pass.
