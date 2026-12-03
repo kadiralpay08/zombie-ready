@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ROOT } from "./helpers/source-files.ts";
+import { ROOT, listFiles } from "./helpers/source-files.ts";
 
 // Requirement 13.18 and tech.md: the README credits every library and data source with its license.
 const README = readFileSync(resolve(ROOT, "README.md"), "utf8");
@@ -26,6 +26,32 @@ describe("README credits", () => {
 
   it.each(["| Griffy (Display_Font) |", "| Atkinson Hyperlegible |", "[Ready.gov]"])("credits %s with its license", (needle) => {
     expect(lineWith(needle)).toMatch(LICENSE);
+  });
+
+  // Task 17.3: the Service_Worker (main spec task 23.1) is not set up yet. Until then the
+  // guarantee is that every shipped static file lives in public/ (Vite copies it to dist/),
+  // is recorded in the Asset_Record, and every WOFF2 is referenced by fonts.css.
+  it("records every file shipped from public/ in the Asset_Record", () => {
+    const assets = readFileSync(resolve(ROOT, "docs/assets.md"), "utf8");
+    const shipped = listFiles(resolve(ROOT, "public"), [".woff2", ".svg", ".png", ".jpg", ".webp", ".mp3", ".ogg", ".wav"]);
+    expect(shipped.length).toBeGreaterThan(0);
+    for (const file of shipped) {
+      const rel = file.slice(resolve(ROOT, "public").length + 1).replaceAll("\\", "/");
+      const base = rel.split("/").pop() ?? rel;
+      if (base.endsWith(".woff2")) {
+        const family = base.split("-")[0] ?? "";
+        expect(assets.toLowerCase(), `${rel} is not in docs/assets.md`).toContain(family);
+      } else {
+        expect(assets, `${rel} is not in docs/assets.md`).toContain(base);
+      }
+    }
+  });
+
+  it("every WOFF2 in public/fonts is used by fonts.css", () => {
+    const css = readFileSync(resolve(ROOT, "src/ui/styles/fonts.css"), "utf8");
+    for (const f of listFiles(resolve(ROOT, "public/fonts"), [".woff2"])) {
+      expect(css).toContain(f.split(/[\\/]/).pop() ?? "");
+    }
   });
 
   it("states that the app is unofficial", () => {

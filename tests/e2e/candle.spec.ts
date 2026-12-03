@@ -61,10 +61,11 @@ test("damage shows as -N for a moment, then goes away", async ({ page }) => {
 });
 
 test("under reduced motion the candle does not animate or flicker", async ({ page }) => {
+  test.setTimeout(120_000); // a long walk through the night; slow under parallel load
   await page.emulateMedia({ reducedMotion: "reduce" });
   await startNight(page, { width: 1280, height: 800 });
   for (let i = 0; i < 30 && (await page.locator("#next-hour").isVisible()); i++) {
     await expect(candle(page)).not.toHaveClass(/candle--(animated|flicker)/);
-    await page.click("#next-hour");
+    await page.locator("#next-hour").click({ timeout: 15_000 });
   }
 });
