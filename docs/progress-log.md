@@ -379,3 +379,12 @@ Added `tests/unit/sim/balance.test.ts` for the three brief targets with the 2-ad
 **Bugs caught by tests:** None. While checking the doc by hand I found that the inserted text had no blank line before "## Data sources used by the app" and added one.
 
 **Not verified:** I inserted the text as you gave it and did not compare it against the live ready.gov pages.
+
+## Game-feel task 1.1: art-direction steering file and product.md update
+**What changed:**
+- **Art direction:** new `.kiro/steering/art-direction.md` with the palette, rounded shape language, squash-and-stretch durations (600 ms or less), fog and light treatment, font rules (Griffy first, Mystery Quest fallback, Atkinson Hyperlegible for body), the Ghost_Guide "Wick", Family_Avatar style, originality rules, dark-scene accessibility rules and the Review_Pass process (1280 and 390 px, at most two refinement passes, screenshots in `.playwright-mcp/`).
+- **Product steering:** the "Visual identity" line of `.kiro/steering/product.md` now points to the art-direction file and no longer mentions the field manual. Other field-manual wording in product.md (the autopsy and print rules) is outside this task and unchanged.
+- **Git:** `.gitignore` already excludes `.playwright-mcp/`; no change needed.
+**Checks run:** `npm test` (32 files, 222 tests) and `npm run build` pass. No UI changed, so no Review_Pass was needed (0 passes).
+**Kiro feature that helped:** Steering files. The art-direction file is loaded as a workspace rule for later tasks.
+**Bugs caught by tests:** None.

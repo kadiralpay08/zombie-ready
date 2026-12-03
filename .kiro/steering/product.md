@@ -18,7 +18,7 @@ Zombie-Ready is a zombie-survival simulation that ends in a real household emerg
   - The survival clock gives instant feedback on every choice.
   - The event cards teach the real-life lesson.
   - The autopsy becomes the household's checklist.
-- Visual identity: a survival field manual. Use duct tape, stamped labels and hand-drawn cartoon zombies as inline SVG.
+- Visual identity: see `.kiro/steering/art-direction.md` (cozy, friendly-spooky haunted house).
 - One consistent color palette and one type scale across the whole app. Define them once as design tokens (CSS custom properties) and reuse them.
 - No stock art. No third-party logos.
 - Design choices must still meet the accessibility rules below.
