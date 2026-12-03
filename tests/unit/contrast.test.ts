@@ -108,6 +108,12 @@ const PAIRS: Array<[string, string, number, string]> = [
   ["color-ink", "ghost-green", 3, "badge glyph on an earned badge"],
   ["color-ink", "color-paper", 3, "badge glyph and star outline on an unearned one"],
   ["night-text", "night-900", 4.5, "new-Badge notice text"],
+  // Share_Card (game-feel task 15.1): text drawn on the canvas over night blue and the notice panel
+  ["night-text", "night-950", 4.5, "Share_Card headline, stars text and notice on the notice panel"],
+  ["ghost-green", "night-950", 4.5, "Share_Card title and Threat name"],
+  ["night-text-muted", "night-950", 3, "Share_Card empty star outline"],
+  ["night-950", "candle-amber", 3, "Share_Card filled star outline"],
+  ["night-text", "night-800", 4.5, "Share_Card text near the lower sky"],
 ];
 
 describe("color contrast", () => {

@@ -685,5 +685,15 @@
   "goBag.report.game": "This was only a game. Your supplies, plan and survival meter did not change.",
   "goBag.report.source": "Kit list",
   "goBag.backToNight": "Back to the night",
-  "goBag.continue": "Press Next hour to go on."
+  "goBag.continue": "Press Next hour to go on.",
+  "share.heading": "Share your result",
+  "share.privacy": "The picture is made in your browser. Nothing is uploaded, and it shows no names or places.",
+  "share.make": "Make share image",
+  "share.working": "Making your image...",
+  "share.ready": "Your share image is ready. Use the download link to save it.",
+  "share.error": "The image could not be created in this browser. The rest of your result is unchanged.",
+  "share.download": "Download the image (PNG)",
+  "share.filename": "zombie-ready-result.png",
+  "share.notice": "Unofficial fan-made preparedness game. Not endorsed by any agency. In a real emergency, follow local officials.",
+  "share.alt": "Share card. {headline}. {stars}. {threat}."
 }

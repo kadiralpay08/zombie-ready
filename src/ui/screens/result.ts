@@ -16,6 +16,7 @@ import { fromMarkup, h, keepFocus } from "../dom.ts";
 import { announce } from "../live-region.ts";
 import { badgeIcon, starIcon } from "../svg/art.ts";
 import { createAvatars, reactionForEnd } from "../components/avatars.ts";
+import { createShareControl } from "../components/share-card.ts";
 import { sourceLinks } from "../components/sources.ts";
 import { missingText } from "../format.ts";
 import { tape } from "../identity.ts";
@@ -144,6 +145,21 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
     }, 100);
   }
 
+  // The Share_Card shows the Final_Run, so it is rebuilt from the current run each time it is made.
+  const share = createShareControl(() => {
+    const run = ctx.session.run;
+    if (run === null) return null;
+    const result = run.currentRun;
+    return {
+      outcome: result.outcome,
+      hours: result.hoursSurvived,
+      stars: starRating(result.finalMeter, result.outcome),
+      threat: run.baseline.threat,
+      household: run.baseline.household,
+    };
+  });
+  let shareKey = "";
+
   function render(): void {
     const run = ctx.session.run;
     if (run === null) {
@@ -164,6 +180,11 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
     finalMeter.hidden = false;
     finalMeter.textContent = t("result.finalMeter", { meter: result.finalMeter });
     renderRewards(run, result);
+    const key = `${result.outcome}|${result.hoursSurvived}|${result.finalMeter}`;
+    if (key !== shareKey) {
+      shareKey = key;
+      share.clear();
+    }
     // Quick_Thinking_Gain: the same inputs without and with the answers. Before any fix the "without"
     // side is the Baseline_Run; after a fix it is the fixed night with no answers, so a fix is never
     // counted as quick thinking (Requirement 8.22).
@@ -203,6 +224,7 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
     headlineBox,
     finalMeter,
     rating,
+    share.element,
     newBadges,
     delta,
     failure,
