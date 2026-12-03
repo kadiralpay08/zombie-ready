@@ -609,3 +609,10 @@ un.minigames.goBag (session only) for the Full_Go_Bag badge.
 - axe is imported only from tests/e2e; src/ is untouched. Kiro feature: spec task workflow with the existing e2e helpers.
 - Results: npm test 604 passed, npm run build ok, npm run test:e2e 114 passed.
 
+## Game-feel task 17.2: reduced-motion, network and scroll-width e2e checks
+- Added tests/e2e/quality-gates.spec.ts (4 tests). Reduced motion: a full prepared night (decision, static flashlight, go-bag, report), the result and the share image have no running or infinite animation, no non-zero animation or transition duration in the stage, no visible countdown, and room changes leave no running animation. Network: the same night plus both mini-games and the Share_Card make only own-origin GET requests, no media or audio-file requests, and no AudioContext is created (Sound_Toggle off). Scroll: no horizontal overflow at 320, 390, 768, 1280 and 1920 px on the stage card, decision card, flashlight, go-bag game and report, settings panel, and result with stars, badges and share preview.
+- Real app problems found: none, so `src/` and the UI are unchanged and no Review_Pass was needed. No check was weakened.
+- Choices: reduced-motion checks are scoped to `#night-stage` during the night and to `body` on the result; viewport resizes happen in place on each reached state.
+- Kiro feature: spec task workflow, reusing the decision helpers and existing selectors.
+- Bug a test caught: only in the test itself. My first scroll test walked to the decision card before the flashlight hour and ran past the go-bag, so it now checks each state the first time it appears in one walk. The build also flagged a `playState` typing mismatch, fixed with a cast.
+- Results: npm test 604 passed, npm run build ok, npm run test:e2e 118 passed.
