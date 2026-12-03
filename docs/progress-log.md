@@ -602,3 +602,10 @@ un.minigames.goBag (session only) for the Full_Go_Bag badge.
 - **Choices made:** Persisted sound-on after reload creates the context on the first user action instead of at load. At Dawn the chime wins over the giggle, and the puff wins at meter 0.
 - **Kiro features that helped:** The spec's requirements and design pointed to the exact acceptance criteria and the fallback behaviour. The steering rules (art direction and tech) shaped the originality, tokens-only styling and layer boundaries.
 - **Bug a test caught:** My first e2e run failed because `reachStage` tried to add a survivor after navigating away from the Household screen. The helper now opens `#nav-household` first.
+
+## Game-feel task 17.1: axe accessibility scans
+- Added tests/e2e/axe.spec.ts using @axe-core/playwright (WCAG tags wcag2a, wcag2aa, wcag21a, wcag21aa, zero violations allowed). It scans: household, threat, supplies, event card, Decision_Card before and after an answer, Flashlight_Moment (dark with beam), nearly-black no-flashlight state, Go_Bag_Game (before and after packing) and report, Result (zombified and dawn with stars/badges), share image preview, manual, and the settings panel on the page and on the stage. Each scan first waits for .card--enter to go and running animations to finish.
+- Real violations found: none. No rules were disabled or excluded, and no UI changed, so no Review_Pass was needed.
+- axe is imported only from tests/e2e; src/ is untouched. Kiro feature: spec task workflow with the existing e2e helpers.
+- Results: npm test 604 passed, npm run build ok, npm run test:e2e 114 passed.
+
