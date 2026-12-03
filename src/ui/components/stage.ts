@@ -43,6 +43,8 @@ export interface StageOptions {
   readonly guide?: HTMLElement;
   /** The Courage_Candle, shown next to the Timeline. */
   readonly candle?: HTMLElement;
+  /** The settings opener and panel, shown in the top bar (away from the fixed Next bar). */
+  readonly settings?: HTMLElement;
 }
 
 export interface Stage {
@@ -103,7 +105,7 @@ export function createStage(options: StageOptions): Stage {
   const top = h(
     "header",
     { class: "stage__top" },
-    h("div", { class: "stage__heading" }, options.title, roomText),
+    h("div", { class: "stage__heading" }, options.title, roomText, options.settings ?? null),
     h("div", { class: "stage__row" }, h("nav", { class: "timeline", "aria-label": t("timeline.label") }, hourText, list, track), options.candle ?? null),
   );
 

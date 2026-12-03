@@ -8,6 +8,7 @@ import { h } from "../dom.ts";
 import { createAvatars, reactionForEnd, reactionForEvent } from "../components/avatars.ts";
 import { combinedAnnouncement, createGhostGuide, ghostLine, ghostOutcomeForEvent } from "../components/ghost-guide.ts";
 import { createCandle } from "../components/candle.ts";
+import { createSettingsPanel } from "../components/settings-panel.ts";
 import { createStage } from "../components/stage.ts";
 import type { TimelineEntry } from "../components/stage.ts";
 import { sourceLinks } from "../components/sources.ts";
@@ -80,7 +81,17 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
   const avatars = createAvatars();
   const guide = createGhostGuide();
   const candle = createCandle();
-  const stage = createStage({ title, controls, onAdvance: () => advance(), hint: t("night.started"), avatars: avatars.element, guide: guide.element, candle: candle.element });
+  const settings = createSettingsPanel({ store: ctx.store, update: (patch) => ctx.updateSettings(patch), idPrefix: "stage-settings", variant: "stage" });
+  const stage = createStage({
+    title,
+    controls,
+    onAdvance: () => advance(),
+    hint: t("night.started"),
+    avatars: avatars.element,
+    guide: guide.element,
+    candle: candle.element,
+    settings: settings.element,
+  });
   stage.element.append(ending);
 
   function timelineEntries(run: Run): TimelineEntry[] {

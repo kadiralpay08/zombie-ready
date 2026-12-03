@@ -519,3 +519,12 @@ ext-hour, skip-night, start-night, cards, see-result are kept. New 	ests/e2e/nig
 - **Kiro feature:** spec task execution from the game-feel spec and the post-save hook that runs related tests.
 - **Bug caught by a test:** layers.test.ts rejected the services to sim import until its allowed-layer table was updated.
 - npm test (480 passed), npm run build and npm run test:e2e (41 passed) are green. Not a UI task.
+
+## Game-feel task 9.3: settings panel
+- **Changed:** added src/ui/components/settings-panel.ts (Timer_Setting "No timer" and a Sound_Toggle slot), src/ui/styles/settings.css, strings in en.json, and ctx.updateSettings (keeps the run). A Settings button opens a panel in the masthead on every screen and in the Night_Stage top bar (away from the fixed Next bar and the sticky clock). Escape closes it and returns focus to the opener. State shows as text (On/Off). Helper countdownsOff(settings) is exported for the Decision and Go-bag tasks. Changes save through the store to Storage.
+- **Choices:** Requirements 7.12 ("already off") and 16.4 ("on and unchangeable") disagree; I followed 16.4 and the task text: under reduced motion the box shows checked, disabled, with an explanation, and the locked value is not written to Storage. The Sound_Toggle is a plain checkbox bound to settings.soundOn; the help text says no sound plays yet (no audio). No new colors, so contrast rows were added for the new usages only.
+- **Tests:** tests/e2e/settings.spec.ts (keyboard open/close, Escape focus return, persistence across reload, Night_Stage panel, reduced motion); contrast rows added.
+- **Review_Pass:** 1 refinement pass at 1280 and 390 px (closed and open, on a page and on the Night_Stage). Found: the open stage panel showed the card through it (the top bar stacked below the card); fixed with a higher z-index on the stage top bar. Re-shot, no differences left.
+- **Bug caught by a test:** my first reduced-motion e2e assertion expected saved settings but nothing is saved (correct behavior); fixed the test.
+- **Kiro feature:** spec task execution from the game-feel spec and the Playwright screenshots.
+- npm test (489 passed), npm run build and npm run test:e2e (45 passed) are green.

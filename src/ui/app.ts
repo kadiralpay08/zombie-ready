@@ -7,6 +7,7 @@ import { buildAutopsy } from "../sim/autopsy.ts";
 import { runSimulation } from "../sim/engine.ts";
 import { applyFixes, formatChange, summarize } from "../sim/fixes.ts";
 import { changeTemplates } from "./components/clock.ts";
+import { createSettingsPanel } from "./components/settings-panel.ts";
 import { storageControls } from "./components/storage-controls.ts";
 import { SCREEN_IDS } from "./context.ts";
 import type { Screen, ScreenContext, ScreenId, Session } from "./context.ts";
@@ -158,6 +159,9 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
     updateKeepingRun(change) {
       withRun(() => store.update((s) => ({ ...s, ...change(s.inventory, s.plan) })));
     },
+    updateSettings(patch) {
+      withRun(() => store.update((s) => ({ ...s, settings: { ...s.settings, ...patch } })));
+    },
   };
 
   const FACTORIES: Record<ScreenId, (c: ScreenContext) => Screen> = {
@@ -223,6 +227,7 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
         h("h1", { text: t("app.title") }),
         h("p", { class: "tagline", text: t("app.tagline") }),
         noticeEl,
+        createSettingsPanel({ store, update: (patch) => ctx.updateSettings(patch), idPrefix: "settings", variant: "page" }).element,
       ),
       nav,
       main,

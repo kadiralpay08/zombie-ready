@@ -548,5 +548,22 @@
   "decision.general-gas-restart.option.a": "Anyone with a wrench",
   "decision.general-gas-restart.option.b": "Only a qualified professional",
   "decision.general-gas-restart.option.c": "The braver kid",
-  "decision.general-gas-restart.explanation": "Only a qualified professional can turn the gas back on. Never attempt to turn it back on yourself."
+  "decision.general-gas-restart.explanation": "Only a qualified professional can turn the gas back on. Never attempt to turn it back on yourself.",
+  "settings.open": "Settings",
+  "settings.heading": "Settings",
+  "settings.hint": "Press Escape to close the settings.",
+  "settings.close": "Close settings",
+  "settings.timer.label": "No timer",
+  "settings.timer.help": "Turns off every countdown. Questions and games wait for you.",
+  "settings.timer.on": "On",
+  "settings.timer.off": "Off",
+  "settings.timer.reduced": "Reduced motion is set on your device, so countdowns are already off and this cannot be changed here.",
+  "settings.sound.label": "Sound",
+  "settings.sound.on": "On",
+  "settings.sound.off": "Off",
+  "settings.sound.help": "Sound effects are not ready yet, so nothing plays. Your choice is saved for later.",
+  "settings.announce.timerOn": "No timer is on. Countdowns are off.",
+  "settings.announce.timerOff": "No timer is off.",
+  "settings.announce.soundOn": "Sound is on. No sounds are available yet.",
+  "settings.announce.soundOff": "Sound is off."
 }

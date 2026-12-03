@@ -69,7 +69,17 @@ const PAIRS: Array<[string, string, number, string]> = [
   ["night-focus", "night-950", 3, "focus indicator on the step navigation"],
   ["ghost-purple-deep", "color-paper", 3, "fieldset boundaries on screen pages"],
   ["ghost-green-deep", "night-900", 3, "icon and control boundaries"],
-  ["ghost-purple", "night-800", 3, "control boundaries on cards"],];
+  ["ghost-purple", "night-800", 3, "control boundaries on cards"],
+  // Settings panel (game-feel task 9.3, requirements 16 and 17.3)
+  ["night-text", "night-800", 4.5, "Settings button text on the night page"],
+  ["night-text-muted", "night-950", 3, "Settings button boundary on the night page"],
+  ["night-text", "night-900", 4.5, "Settings panel and state text on the stage"],
+  ["night-text-muted", "night-900", 4.5, "Settings hints on the stage"],
+  ["ghost-green", "night-900", 3, "Settings checkbox accent on the stage"],
+  ["night-focus", "night-900", 3, "focus indicator in the stage Settings panel"],
+  ["color-focus", "color-paper", 3, "focus indicator in the page Settings panel"],
+  ["color-ink", "color-paper", 4.5, "Settings panel text and state pills on the page"],
+  ["color-paper", "color-ink", 4.5, "Close settings button"],];
 
 describe("color contrast", () => {
   it.each(PAIRS)("%s on %s is at least %d:1 (%s)", (fg, bg, min) => {

@@ -3,6 +3,7 @@ import type { Catalogs } from "../data/catalogs.ts";
 import type { Inventory } from "../model/inventory.ts";
 import type { Plan } from "../model/plan.ts";
 import type { AutopsyEntry } from "../sim/autopsy.ts";
+import type { Settings } from "../services/app-state.ts";
 import type { SimInput } from "../sim/scoring.ts";
 import type { SimulationResult } from "../sim/engine.ts";
 import type { DecisionAnswers } from "../sim/decisions.ts";
@@ -48,6 +49,8 @@ export interface ScreenContext {
   applyFixIds(ids: string[]): void;
   /** Update the state from a screen without discarding the current run. */
   updateKeepingRun(change: (inv: Inventory, plan: Plan) => { inventory: Inventory; plan: Plan }): void;
+  /** Change settings (sound, no timer) without discarding the current run. */
+  updateSettings(patch: Partial<Settings>): void;
 }
 
 export interface Screen {

@@ -1,0 +1,132 @@
+/* Settings panel (game-feel task 9.3). Tokens only. Opens from the masthead and from the Night_Stage top bar. */
+.settings {
+  margin: 0 0 var(--space-3);
+}
+
+.settings__open,
+.settings__close {
+  border-radius: var(--radius-pill);
+  padding: var(--space-2) var(--space-4);
+}
+
+.settings__open[aria-expanded="true"]::after {
+  content: " \2713";
+}
+
+.settings__panel {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-4);
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lift);
+}
+
+.settings__panel[hidden] {
+  display: none;
+}
+
+.settings__heading {
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-lg);
+}
+
+.settings__row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin: 0 0 var(--space-3);
+}
+
+.settings__row input[type="checkbox"] {
+  width: var(--space-5);
+  height: var(--space-5);
+  margin: 0;
+}
+
+.settings__label {
+  font-weight: var(--font-weight-bold);
+}
+
+.settings__state {
+  padding: 0 var(--space-3);
+  border: var(--border-width-thick) solid currentcolor;
+  border-radius: var(--radius-pill);
+  font-weight: var(--font-weight-bold);
+}
+
+.settings__help {
+  grid-column: 2 / -1;
+  margin: 0;
+}
+
+/* On the night page: a dark pill button and a paper panel with ink text. */
+.settings--page .settings__open {
+  border-color: var(--night-text-muted);
+  background: var(--night-800);
+  color: var(--night-text);
+}
+
+.settings--page .settings__open:focus-visible,
+.settings--page .settings__panel :focus-visible {
+  outline-color: var(--night-focus);
+}
+
+.settings--page .settings__panel {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.settings--page .settings__panel :focus-visible {
+  outline-color: var(--color-focus);
+}
+
+.settings--page .settings__close {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+/* On the stage: a solid dark panel that floats under the top bar, clear of the fixed Next bar. */
+.settings--stage {
+  margin: 0;
+}
+
+.settings--stage .settings__panel {
+  position: absolute;
+  top: 100%;
+  right: var(--space-3);
+  left: var(--space-3);
+  z-index: 3;
+  max-width: 28rem;
+  margin: var(--space-2) 0 0 auto;
+  background: var(--night-900);
+  color: var(--night-text);
+}
+
+.settings--stage .settings__heading {
+  color: var(--night-text);
+}
+
+.settings--stage .hint {
+  color: var(--night-text-muted);
+}
+
+.settings--stage .settings__open,
+.settings--stage .settings__close {
+  padding: var(--space-1) var(--space-4);
+}
+
+.settings--stage .settings__row input[type="checkbox"] {
+  accent-color: var(--ghost-green);
+}
+
+/* The top bar sits above the card so the open panel covers it instead of showing through. */
+.night-stage .stage__top {
+  z-index: 4;
+}
+
+@media print {
+  .settings {
+    display: none !important;
+  }
+}
