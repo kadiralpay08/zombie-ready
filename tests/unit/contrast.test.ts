@@ -101,6 +101,13 @@ const PAIRS: Array<[string, string, number, string]> = [
   ["color-ink-muted", "color-paper-shade", 4.5, "report hints"],
   ["color-paper", "night-800", 3, "item button boundary against the room"],
   ["night-focus", "night-800", 3, "focus indicator on item buttons"],
+  // Stars and Badge_Shelf (game-feel task 14.5)
+  ["color-ink", "color-paper-shade", 4.5, "rating, badge name, description and Earned text"],
+  ["color-ink-muted", "color-paper-shade", 4.5, "Locked text on a badge"],
+  ["color-ink", "candle-amber", 3, "star outline against a filled star"],
+  ["color-ink", "ghost-green", 3, "badge glyph on an earned badge"],
+  ["color-ink", "color-paper", 3, "badge glyph and star outline on an unearned one"],
+  ["night-text", "night-900", 4.5, "new-Badge notice text"],
 ];
 
 describe("color contrast", () => {

@@ -5,6 +5,8 @@
 
 import { STAGE_ROOM_IDS } from "../../data/loaders/room-map.loader.ts";
 import { PET_TYPES, SURVIVOR_TYPES } from "../../model/household.ts";
+import { BADGE_IDS } from "../../sim/badges.ts";
+import type { BadgeId } from "../../sim/badges.ts";
 import type { PetType, SurvivorType } from "../../model/household.ts";
 import type { StageRoomId } from "../../data/loaders/room-map.loader.ts";
 const svg = (viewBox: string, cls: string, body: string): string =>
@@ -390,6 +392,39 @@ export const hauntedSkyline = (): string =>
 <ellipse class="s-fog" cx="330" cy="132" rx="200" ry="12"/>
 </svg>`;
 
+/* ------------------------------------------------------------------------------------------
+ * Stars and Badges for the Result screen (game-feel Requirements 11 and 12). Round, soft shapes;
+ * the text beside each one says "N of 3 stars" or "Earned" / "Locked". Colors live in rewards.css.
+ * ---------------------------------------------------------------------------------------- */
+/** A chubby five-point star with rounded tips: filled for an earned star, outlined for an empty one. */
+export const starIcon = (filled: boolean): string =>
+  svg(
+    "0 0 48 48",
+    `star-icon star-icon--${filled ? "filled" : "empty"}`,
+    `<path class="star-body" d="M24 5c2 0 3 1 4 4l3 7 8 1c3 .5 4 2 2 5l-6 6 2 8c.5 3-1 4-4 3l-9-5-9 5c-3 1-4.500 0-4-3l2-8-6-6c-2-3-1-4.500 2-5l8-1 3-7c1-3 2-4 4-4z"/>${filled ? `<circle class="star-eye" cx="19" cy="25" r="1.800"/><circle class="star-eye" cx="29" cy="25" r="1.800"/><path class="star-smile" d="M20 30c2 2 6 2 8 0"/>` : ""}`,
+  );
+
+const BADGE_GLYPHS: Readonly<Record<BadgeId, string>> = {
+  // A rising sun over the horizon.
+  firstDawn: `<path class="badge-glyph" d="M13 31h22M17 31a7 7 0 0 1 14 0M24 17v3M14 21l2 2M34 21l-2 2"/>`,
+  // Three little stars in a row.
+  threeStars: `<circle class="badge-glyph-fill" cx="14" cy="26" r="3.500"/><circle class="badge-glyph-fill" cx="24" cy="21" r="4.500"/><circle class="badge-glyph-fill" cx="34" cy="26" r="3.500"/>`,
+  // A lightning-free thought bubble with a spark.
+  quickThinker: `<path class="badge-glyph" d="M15 27c-3-5 1-10 6-9 2-4 9-4 11 1 5 0 6 7 1 8-3 3-9 3-11 0-3 1-6 1-7 0zM20 36l-2 3M26 36l-1 4"/>`,
+  // A rounded backpack with a pocket.
+  fullGoBag: `<path class="badge-glyph" d="M16 21c0-6 16-6 16 0v14c0 2-2 3-4 3H20c-2 0-4-1-4-3zM20 28h8M21 17c0-4 6-4 6 0"/>`,
+  // A flashlight with a soft beam.
+  beamFinder: `<path class="badge-glyph" d="M13 20h8v8h-8zM21 21l6-3v12l-6-3zM30 20l6-3M30 24h7M30 28l6 3"/>`,
+};
+
+/** A round medal with a glyph for one Badge; `earned` fills it, locked is an outline. */
+export const badgeIcon = (id: BadgeId, earned: boolean): string =>
+  svg(
+    "0 0 48 48",
+    `badge-icon badge-icon--${earned ? "earned" : "locked"}`,
+    `<circle class="badge-disc" cx="24" cy="24" r="21"/>${BADGE_GLYPHS[id]}`,
+  );
+
 /** Every markup string exported here, for the accessibility tests. */
 export const ALL_ART: Readonly<Record<string, string>> = {
   ...Object.fromEntries(AVATAR_KINDS.flatMap((kind) => AVATAR_REACTIONS.map((reaction) => [`avatar.${kind}.${reaction}`, avatarSvg(kind, reaction)]))),
@@ -400,6 +435,9 @@ export const ALL_ART: Readonly<Record<string, string>> = {
   failIcon: failIcon(),
   questionIcon: questionIcon(),
   tapeStrip: tapeStrip(),
+  starFilled: starIcon(true),
+  starEmpty: starIcon(false),
+  ...Object.fromEntries(BADGE_IDS.flatMap((id) => [[`badge.${id}.earned`, badgeIcon(id, true)], [`badge.${id}.locked`, badgeIcon(id, false)]])),
   hauntedSkyline: hauntedSkyline(),
   ...Object.fromEntries(STAGE_ROOM_IDS.map((room) => [`stageRoom.${room}`, stageRoomArt(room)])),
 };

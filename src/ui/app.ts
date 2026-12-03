@@ -5,6 +5,7 @@ import { STRINGS, t } from "../i18n/index.ts";
 import type { StorageLike } from "../services/persistence.ts";
 import { buildAutopsy } from "../sim/autopsy.ts";
 import { runSimulation } from "../sim/engine.ts";
+import { BADGE_IDS } from "../sim/badges.ts";
 import { applyFixes, formatChange, summarize } from "../sim/fixes.ts";
 import { emptyMiniGames } from "../sim/minigames.ts";
 import { changeTemplates } from "./components/clock.ts";
@@ -180,6 +181,15 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
     },
     updateSettings(patch) {
       withRun(() => store.update((s) => ({ ...s, settings: { ...s.settings, ...patch } })));
+    },
+    earnBadges(ids) {
+      withRun(() =>
+        store.update((s) => {
+          const all = new Set([...s.badges, ...ids]);
+          return { ...s, badges: BADGE_IDS.filter((id) => all.has(id)) };
+        }),
+      );
+      store.flush();
     },
   };
 

@@ -2,11 +2,19 @@
 import { t } from "../../i18n/index.ts";
 import { buildAutopsy } from "../../sim/autopsy.ts";
 import type { AutopsyEntry } from "../../sim/autopsy.ts";
+import { BADGE_IDS, evaluateBadges } from "../../sim/badges.ts";
+import type { BadgeId } from "../../sim/badges.ts";
 import { quickThinkingGain } from "../../sim/decisions.ts";
 import { runSimulation } from "../../sim/engine.ts";
+import type { SimulationResult } from "../../sim/engine.ts";
 import { applyFixes } from "../../sim/fixes.ts";
-import type { ScreenContext, Screen } from "../context.ts";
-import { h, keepFocus } from "../dom.ts";
+import { starRating } from "../../sim/rating.ts";
+import type { StarRating } from "../../sim/rating.ts";
+import { decisionSlotsFor } from "../../sim/selection.ts";
+import type { Run, ScreenContext, Screen } from "../context.ts";
+import { fromMarkup, h, keepFocus } from "../dom.ts";
+import { announce } from "../live-region.ts";
+import { badgeIcon, starIcon } from "../svg/art.ts";
 import { createAvatars, reactionForEnd } from "../components/avatars.ts";
 import { sourceLinks } from "../components/sources.ts";
 import { missingText } from "../format.ts";
@@ -26,6 +34,15 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
   const finalMeter = h("p", { class: "gate", id: "final-meter", "data-testid": "final-meter" });
   const gain = h("p", { class: "gate gain", id: "quick-thinking-gain", "data-testid": "quick-thinking-gain" });
   const headline = h("p", { class: "outcome-line", id: "result-headline", "data-testid": "result" });
+  const starRow = h("div", { class: "rating__stars", "data-testid": "stars" });
+  const starText = h("p", { class: "rating__text", id: "star-text", "data-testid": "star-text" });
+  const encourage = h("p", { class: "hint", id: "star-encourage", "data-testid": "star-encourage" });
+  const rating = h("div", { class: "rating", "data-testid": "rating" }, h("div", { class: "rating__row" }, starRow, starText, gain), encourage);
+  const newBadges = h("p", { class: "badge-notice", id: "new-badge-notice", "data-testid": "new-badge-notice" });
+  const shelf = h("ul", { class: "badge-shelf", id: "badge-shelf", "data-testid": "badge-shelf", "aria-labelledby": "badge-shelf-title" });
+  // Badges earned on this screen. The persisted list is the source for "Earned"; this keeps the notice after saving.
+  const newlyEarned: BadgeId[] = [];
+  let shownStars: StarRating | null = null;
   const avatars = createAvatars();
   const headlineBox = h("div", { class: "result-box" }, headline);
   const delta = h("p", { class: "gate", id: "replay-delta", role: "status" });
@@ -79,12 +96,63 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
     return li;
   }
 
+  // Stars and Badges come from the Final_Run (Requirements 11.1, 12.7). Mini-game facts are session only.
+  function renderRewards(run: Run, result: SimulationResult): void {
+    const stars = starRating(result.finalMeter, result.outcome);
+    starRow.replaceChildren(...[0, 1, 2].map((i) => fromMarkup(starIcon(i < stars))));
+    starText.textContent = t("result.stars.text", { n: stars });
+    starRow.setAttribute("data-stars", String(stars));
+    encourage.hidden = stars !== 0;
+    encourage.textContent = stars === 0 ? t("result.stars.encourage") : "";
+    // One announcement for the rating change and any new Badge, so neither hides the other.
+    const spoken: string[] = [];
+    if (shownStars !== null && shownStars !== stars) spoken.push(t("result.stars.changed", { n: stars }));
+    shownStars = stars;
+
+    const slots = decisionSlotsFor(run.baseline.threat, ctx.catalogs.decisionSchedule);
+    const saved = new Set(store.getState().badges);
+    const fresh = evaluateBadges(result, stars, run.decisionAnswers, slots, run.minigames, saved);
+    const earned = new Set<BadgeId>([...saved, ...fresh]);
+    for (const id of fresh) if (!newlyEarned.includes(id)) newlyEarned.push(id);
+    const names = BADGE_IDS.filter((id) => newlyEarned.includes(id)).map((id) => t(`badge.${id}.name`));
+    newBadges.hidden = names.length === 0;
+    newBadges.textContent = names.length === 0 ? "" : t("badge.new.notice", { names: names.join(", ") });
+    shelf.replaceChildren(
+      ...BADGE_IDS.map((id) => {
+        const has = earned.has(id);
+        return h(
+          "li",
+          { class: "badge", "data-badge": id, "data-state": has ? "earned" : "locked" },
+          fromMarkup(badgeIcon(id, has)),
+          h(
+            "div",
+            { class: "badge__body" },
+            h("strong", { class: "badge__name", text: t(`badge.${id}.name`) }),
+            h("span", { class: "badge__description", text: t(`badge.${id}.description`) }),
+            h("span", { class: "badge__status", text: t(has ? "badge.status.earned" : "badge.status.locked") }),
+          ),
+        );
+      }),
+    );
+    if (fresh.length > 0) spoken.push(t("badge.new.announce", { names: fresh.map((id) => t(`badge.${id}.name`)).join(", ") }));
+    if (spoken.length === 0) return;
+    // Saving notifies the app, so it runs after this render has finished and the screen is mounted.
+    // The delay also lets the replay change (app.ts) be announced first.
+    setTimeout(() => {
+      if (fresh.length > 0) ctx.earnBadges(fresh);
+      announce(spoken.join(" "));
+    }, 100);
+  }
+
   function render(): void {
     const run = ctx.session.run;
     if (run === null) {
       headline.textContent = t("result.notRun");
       finalMeter.hidden = true;
       gain.hidden = true;
+      rating.hidden = true;
+      newBadges.hidden = true;
+      shelf.replaceChildren();
       list.replaceChildren();
       return;
     }
@@ -95,6 +163,7 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
       result.outcome === "dawn" ? t("result.dawn") : t("result.zombified", { hours: result.hoursSurvived });
     finalMeter.hidden = false;
     finalMeter.textContent = t("result.finalMeter", { meter: result.finalMeter });
+    renderRewards(run, result);
     // Quick_Thinking_Gain: the same inputs without and with the answers. Before any fix the "without"
     // side is the Baseline_Run; after a fix it is the fixed night with no answers, so a fix is never
     // counted as quick thinking (Requirement 8.22).
@@ -133,9 +202,12 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
     avatars.element,
     headlineBox,
     finalMeter,
-    gain,
+    rating,
+    newBadges,
     delta,
     failure,
+    h("h3", { id: "badge-shelf-title", text: t("badge.shelf.heading") }),
+    shelf,
     h("p", { text: t("result.intro") }),
     h("h3", { id: "autopsy-title", text: t("autopsy.cause") }),
     list,

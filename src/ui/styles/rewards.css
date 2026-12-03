@@ -1,0 +1,144 @@
+/* Stars and the Badge_Shelf on the Result screen (game-feel Requirements 11 and 12).
+   Tokens only. The text beside each icon carries the meaning; the icons are decorative. */
+.rating {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width-thick) solid var(--color-ink);
+  border-radius: var(--radius-xl);
+  background: var(--color-paper-shade);
+  color: var(--color-ink);
+}
+
+.rating__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.rating__stars {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.rating__text {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+}
+
+.rating .gain {
+  margin: 0;
+}
+
+.star-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.star-body {
+  stroke: var(--color-ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.star-icon--filled .star-body {
+  fill: var(--candle-amber);
+}
+
+.star-icon--empty .star-body {
+  fill: var(--color-paper);
+  stroke-dasharray: 5 4;
+}
+
+.star-eye {
+  fill: var(--color-ink);
+}
+
+.star-smile {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.badge-notice {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width-thick) solid var(--ghost-purple-deep);
+  border-radius: var(--radius-pill);
+  background: var(--night-900);
+  color: var(--night-text);
+  font-weight: var(--font-weight-bold);
+}
+
+.badge-shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.badge {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: var(--border-width-thick) solid var(--color-ink);
+  border-radius: var(--radius-lg);
+  background: var(--color-paper-shade);
+  color: var(--color-ink);
+}
+
+.badge[data-state="locked"] {
+  border-style: dashed;
+}
+
+.badge-icon {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+}
+
+.badge-disc {
+  stroke: var(--color-ink);
+  stroke-width: 3;
+}
+
+.badge-icon--earned .badge-disc {
+  fill: var(--ghost-green);
+}
+
+.badge-icon--locked .badge-disc {
+  fill: var(--color-paper);
+  stroke-dasharray: 5 4;
+}
+
+.badge-glyph {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.badge-glyph-fill {
+  fill: var(--color-ink);
+}
+
+.badge__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.badge__status {
+  font-weight: var(--font-weight-bold);
+}
+
+.badge[data-state="locked"] .badge__status {
+  color: var(--color-ink-muted);
+}

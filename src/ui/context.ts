@@ -7,6 +7,7 @@ import type { Settings } from "../services/app-state.ts";
 import type { SimInput } from "../sim/scoring.ts";
 import type { SimulationResult } from "../sim/engine.ts";
 import type { DecisionAnswers } from "../sim/decisions.ts";
+import type { BadgeId } from "../sim/badges.ts";
 import type { GoBagOutcome } from "../sim/go-bag.ts";
 import type { MiniGameRecord } from "../sim/minigames.ts";
 import type { Store } from "./store.ts";
@@ -66,6 +67,8 @@ export interface ScreenContext {
   updateKeepingRun(change: (inv: Inventory, plan: Plan) => { inventory: Inventory; plan: Plan }): void;
   /** Change settings (sound, no timer) without discarding the current run. */
   updateSettings(patch: Partial<Settings>): void;
+  /** Save newly earned Badges to the persisted state, keeping the current run. Only the Badge ids are saved. */
+  earnBadges(ids: readonly BadgeId[]): void;
 }
 
 export interface Screen {
