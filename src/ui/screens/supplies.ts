@@ -60,6 +60,17 @@ export function suppliesScreen(ctx: ScreenContext, decorateClock?: Parameters<ty
         announce(message);
       }
     };
+    // Select the value on focus, so typing "3" into a field showing "0" gives 3, not 30 or 03.
+    // The mouseup after a click would clear the selection, so skip that one mouseup.
+    let justFocused = false;
+    input.addEventListener("focus", () => {
+      justFocused = true;
+      input.select();
+    });
+    input.addEventListener("mouseup", (event) => {
+      if (justFocused) event.preventDefault();
+      justFocused = false;
+    });
     const message = (): string => t("error.count.invalid", { field: t(item.labelKey) });
     input.addEventListener("input", () => {
       if (input.value.trim() === "") return show(null);

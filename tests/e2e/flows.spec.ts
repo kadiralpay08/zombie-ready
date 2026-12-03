@@ -125,3 +125,19 @@ for (const size of [1, 3, 5]) {
     expect(colors).toEqual(["rgb(255, 255, 255)", "rgb(0, 0, 0)"]);
   });
 }
+// Found while using the app through Playwright MCP: typing into a count field that shows "0"
+// used to give "30" or "03". Clicking or tabbing in now selects the value, so typing replaces it.
+test("typing a count replaces the 0 that is shown", async ({ page }) => {
+  await page.goto("/");
+  await addSurvivor(page, "adult");
+  await chooseThreat(page, "powerOutage");
+  await page.click("#nav-supplies");
+  await page.click("#item-water");
+  await page.keyboard.type("3");
+  await expect(page.locator("#item-water")).toHaveValue("3");
+  await page.focus("#item-flashlights");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.type("1");
+  await expect(page.locator("#item-flashlights")).toHaveValue("1");
+});

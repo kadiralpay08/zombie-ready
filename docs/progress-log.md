@@ -318,3 +318,16 @@ Added `tests/unit/sim/balance.test.ts` for the three brief targets with the 2-ad
 **Kiro feature that helped:** None in particular.
 
 **Bugs caught:** The screenshots showed the floated stamp spilling into the real-life box; the numbers paragraph now contains it. My first version of the new e2e step expected a Start button on the night screen while a run was still active; the app was right, the test was wrong.
+## Playwright MCP run of four households, and a count-field fix (request outside the task list)
+
+**What happened:** I used the app through the Playwright MCP browser tools, as a user would, with four households. The threat was picked by hand, because the city lookup is Phase 2. Tampa was a hurricane, Denver a winter storm and Los Angeles an earthquake. Results: household 1 zombified at hour 14; household 2 saw dawn with no causes of death; household 3 zombified at hour 56; household 4 zombified at hour 24. No damage values needed changing.
+
+**Bug found and fixed:** Every count field starts at "0". Typing a number put it before that 0, so typing "3" into water gave "30" gallons, and "1" flashlight gave "10". Focusing a count field now selects its value, so typing replaces it. Added an e2e regression test in `tests/e2e/flows.spec.ts`. With the old code it fails (value "03"); with the fix it passes.
+
+**Other change:** `.playwright-mcp/` is now in `.gitignore`. The MCP tools write page snapshots there, including what was typed into the app.
+
+**Checks run:** `npm test`, `npm run build` and `npm run test:e2e` (13 tests) pass.
+
+**Kiro feature that helped:** The Playwright MCP server configured in `.kiro/settings/mcp.json`. Using the app step by step surfaced the count-field bug, which the scripted tests missed because Playwright's `fill()` replaces the whole value.
+
+**Not reproduced:** One navigation click seemed to do nothing during the MCP session. A scripted test repeated 5 times could not reproduce it. It most likely came from sending three MCP clicks in one batch.
