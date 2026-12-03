@@ -63,6 +63,11 @@ const PAIRS: Array<[string, string, number, string]> = [
   ["night-focus", "night-800", 3, "focus indicator on dark cards"],
   ["night-focus", "night-700", 3, "focus indicator on Timeline nodes"],
   ["candle-amber", "night-900", 3, "Courage_Candle flame against the stage"],
+  ["ghost-green", "night-950", 4.5, "masthead title on the night page"],
+  ["night-text-muted", "night-950", 4.5, "secondary text on the night page"],
+  ["night-text", "night-950", 4.5, "tagline and gate message on the night page"],
+  ["night-focus", "night-950", 3, "focus indicator on the step navigation"],
+  ["ghost-purple-deep", "color-paper", 3, "fieldset boundaries on screen pages"],
   ["ghost-green-deep", "night-900", 3, "icon and control boundaries"],
   ["ghost-purple", "night-800", 3, "control boundaries on cards"],];
 

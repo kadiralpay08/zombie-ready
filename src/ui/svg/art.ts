@@ -365,6 +365,27 @@ export function wickSvg(expression: WickExpression): string {
   return svg("0 0 110 120", `wick-svg wick-svg--${expression}`, body);
 }
 
+/** The haunted house on its hill under the moon, with soft fog: the banner behind the masthead. */
+export const hauntedSkyline = (): string =>
+  `<svg class="skyline" viewBox="0 0 800 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false" data-decorative>
+<circle class="s-moon-big" cx="110" cy="44" r="26"/>
+<ellipse class="s-fog" cx="140" cy="118" rx="180" ry="16"/>
+<path class="k-hill" d="M0 140V112q120-28 260-8t260 10 280-6v32z"/>
+<g class="k-house">
+<rect x="520" y="62" width="150" height="56" rx="8"/>
+<path class="k-roof" d="M508 66 595 26l87 40z"/>
+<rect x="640" y="36" width="22" height="34" rx="6"/>
+<rect x="676" y="78" width="60" height="40" rx="8"/>
+<path class="k-roof" d="M670 82l36-26 36 26z"/>
+</g>
+<rect class="s-warm" x="545" y="78" width="16" height="22" rx="8"/>
+<rect class="s-warm" x="585" y="78" width="16" height="22" rx="8"/>
+<rect class="s-warm" x="690" y="92" width="14" height="18" rx="7"/>
+<path class="k-door" d="M625 118v-22q10-14 20 0v22z"/>
+<ellipse class="s-fog" cx="560" cy="124" rx="220" ry="14"/>
+<ellipse class="s-fog" cx="330" cy="132" rx="200" ry="12"/>
+</svg>`;
+
 /** Every markup string exported here, for the accessibility tests. */
 export const ALL_ART: Readonly<Record<string, string>> = {
   ...Object.fromEntries(AVATAR_KINDS.flatMap((kind) => AVATAR_REACTIONS.map((reaction) => [`avatar.${kind}.${reaction}`, avatarSvg(kind, reaction)]))),
@@ -374,5 +395,6 @@ export const ALL_ART: Readonly<Record<string, string>> = {
   passIcon: passIcon(),
   failIcon: failIcon(),
   tapeStrip: tapeStrip(),
+  hauntedSkyline: hauntedSkyline(),
   ...Object.fromEntries(STAGE_ROOM_IDS.map((room) => [`stageRoom.${room}`, stageRoomArt(room)])),
 };

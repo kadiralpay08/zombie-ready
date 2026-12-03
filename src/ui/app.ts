@@ -10,7 +10,8 @@ import { changeTemplates } from "./components/clock.ts";
 import { storageControls } from "./components/storage-controls.ts";
 import { SCREEN_IDS } from "./context.ts";
 import type { Screen, ScreenContext, ScreenId, Session } from "./context.ts";
-import { h } from "./dom.ts";
+import { fromMarkup, h } from "./dom.ts";
+import { hauntedSkyline } from "./svg/art.ts";
 import { focusHeading } from "./focus.ts";
 import { decorateCard, decorateClock, decorateFix, tape } from "./identity.ts";
 import { createLiveRegion } from "./live-region.ts";
@@ -215,6 +216,7 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
       h(
         "header",
         { class: "masthead" },
+        h("div", { class: "masthead__scene", "aria-hidden": "true" }, fromMarkup(hauntedSkyline())),
         h("h1", { text: t("app.title") }),
         h("p", { class: "tagline", text: t("app.tagline") }),
         noticeEl,

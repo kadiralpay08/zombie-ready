@@ -1,0 +1,322 @@
+/*
+ * The haunted-house look for the whole app (game-feel task 6.1). Tokens only.
+ * The page is deep night blue. Every screen sits on a paper "page" panel with ink text, so the
+ * existing paper/ink contrast pairs keep covering all body text. Scene art is decorative.
+ */
+body {
+  background-color: var(--night-950);
+  background-image: linear-gradient(to bottom, var(--night-950), var(--night-900));
+  background-attachment: fixed;
+  color: var(--night-text);
+}
+
+.app {
+  padding-bottom: var(--space-6);
+}
+
+/* Masthead: the haunted house on its hill, then the title on night blue. */
+.masthead {
+  margin-bottom: var(--space-3);
+}
+
+.masthead__scene {
+  height: 6rem;
+  margin: 0 0 var(--space-3);
+  overflow: hidden;
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-xl);
+  background: var(--night-800);
+  box-shadow: var(--shadow-soft);
+}
+
+.skyline {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.k-hill {
+  fill: var(--night-950);
+}
+
+.k-house rect {
+  fill: var(--night-900);
+  stroke: var(--night-700);
+  stroke-width: 3;
+}
+
+.k-roof {
+  fill: var(--ghost-purple-deep);
+  stroke: var(--night-950);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.k-door {
+  fill: var(--night-950);
+}
+
+.masthead h1 {
+  color: var(--ghost-green);
+  font-size: var(--font-size-display-lg);
+  letter-spacing: 0.02em;
+}
+
+.tagline {
+  color: var(--night-text);
+}
+
+/* The Unofficial_Notice stays a paper note on the night page (ink on paper-shade). */
+.masthead .notice {
+  border-style: dashed;
+  border-radius: var(--radius-lg);
+}
+
+.masthead .notice {
+  color: var(--color-ink);
+}
+
+/* Step navigation: pill buttons. The current step is marked with text-weight and a ring, not color alone. */
+.steps ol {
+  margin-bottom: var(--space-2);
+}
+
+.steps button {
+  border-color: var(--night-text-muted);
+  border-radius: var(--radius-pill);
+  padding: var(--space-2) var(--space-4);
+  background: var(--night-800);
+  color: var(--night-text);
+}
+
+.steps button[aria-current="step"] {
+  border-color: var(--ghost-green);
+  background: var(--ghost-green);
+  color: var(--night-950);
+  font-weight: var(--font-weight-bold);
+}
+
+.steps button:disabled {
+  border-color: var(--night-700);
+  color: var(--night-text-muted);
+}
+
+.steps :focus-visible,
+.footer :focus-visible {
+  outline-color: var(--night-focus);
+}
+
+.app > .gate,
+#nav-gate {
+  color: var(--night-text);
+}
+
+/* Each screen is a paper page with a soft outline. */
+.screen {
+  padding: var(--space-5) var(--space-4);
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-xl);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-lift);
+}
+
+.app:has(.night-stage) .screen {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.screen > h2 {
+  margin-top: 0;
+  color: var(--color-ink);
+  font-size: var(--font-size-display-md);
+}
+
+.screen > h2::after {
+  content: "";
+  display: block;
+  width: 4rem;
+  height: var(--space-1);
+  margin-top: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--ghost-purple-deep);
+}
+
+/* Soft, rounded controls on paper. */
+.screen button,
+.screen .button {
+  border-radius: var(--radius-pill);
+  padding: var(--space-2) var(--space-5);
+}
+
+.screen fieldset {
+  border: var(--border-width-thick) solid var(--ghost-purple-deep);
+  border-radius: var(--radius-lg);
+}
+
+.screen legend {
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: var(--font-size-md);
+}
+
+.screen input[type="text"],
+.screen select {
+  border: var(--border-width-thick) solid var(--color-ink);
+  border-radius: var(--radius-lg);
+}
+
+.roster > li,
+.notice {
+  border-radius: var(--radius-lg);
+}
+
+.wallet-card {
+  border-radius: var(--radius-lg);
+}
+
+.result-box {
+  border-radius: var(--radius-xl);
+}
+
+/* Stamped_Labels: Griffy in uppercase, kept at a size that reads. */
+.stamp {
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-stamp);
+  letter-spacing: 0.06em;
+}
+
+.stamp--clock {
+  font-size: var(--font-size-md);
+}
+
+/* Footer (storage controls) on a paper panel. */
+.footer {
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-xl);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+@media (max-width: 30rem) {
+  .masthead__scene {
+    height: 3.5rem;
+    margin-bottom: var(--space-2);
+  }
+
+  .masthead h1 {
+    font-size: var(--font-size-display-md);
+  }
+
+  .tagline {
+    margin-bottom: var(--space-2);
+    font-size: var(--font-size-base);
+  }
+
+  .masthead .notice {
+    margin-bottom: var(--space-2);
+    padding: var(--space-2);
+  }
+
+  .screen {
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .steps button {
+    padding: var(--space-1) var(--space-3);
+  }
+
+  /* The last card at 390 px: Wick's art and the family row step aside (their words stay in the
+     bubble and the ending line) so the card and the ending line fit without squeezing. */
+  .night-stage:has(.stage__ending:not(:empty)) .avatars,
+  .night-stage:has(.stage__ending:not(:empty)) .ghost-guide__art {
+    display: none;
+  }
+
+  .night-stage:has(.stage__ending:not(:empty)) .stage__card {
+    flex-basis: 12rem;
+  }
+
+  .stage__ending {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding-bottom: var(--space-2);
+  }
+
+  .stage__ending .outcome-line {
+    margin: 0;
+    font-size: var(--font-size-md);
+  }
+
+  .stage__notice {
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-tight);
+  }
+}
+
+/* The Field Manual prints black on white: no scene art, avatars or Wick. */
+@media print {
+  body {
+    background: var(--color-white);
+    background-image: none;
+    color: var(--color-black);
+  }
+
+  .masthead__scene,
+  .skyline,
+  .ghost-guide,
+  .avatars,
+  .stage__scene {
+    display: none !important;
+  }
+
+  .screen,
+  .footer,
+  .result-box,
+  .roster > li,
+  .wallet-card,
+  .notice {
+    border-radius: 0;
+    background: var(--color-white);
+    box-shadow: none;
+  }
+
+  .screen {
+    padding: 0;
+    border: 0;
+    color: var(--color-black);
+  }
+
+  .footer {
+    color: var(--color-black);
+  }
+
+  .screen > h2::after {
+    display: none;
+  }
+
+  .screen legend,
+  .stamp,
+  .screen h2,
+  .screen h3,
+  .screen h4,
+  .masthead h1 {
+    background: none;
+    color: var(--color-black);
+  }
+
+  .stamp {
+    border-color: var(--color-black);
+  }
+}

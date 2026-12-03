@@ -458,3 +458,14 @@ ext-hour, skip-night, start-night, cards, see-result are kept. New 	ests/e2e/nig
 - Choices: the "Courage" words are hidden from the accessible name (the group label carries it) to avoid reading them twice; the first card compares against a full candle, so it shows "-N" when it deals damage.
 - Review_Pass: 1 pass at 1280 px and 390 px (.playwright-mcp/candle-high|mid|low|out-*.png). The candle sits in the top bar, shows text for every state, and nothing overflows. No refinement needed. Note: screenshots caught the card mid fade-in (from task 2.3), not a candle issue.
 - npm test (407 passed), npm run build and npm run test:e2e are green.
+
+## Game-feel task 6.1: haunted-house look on the remaining screens
+- Added src/ui/styles/haunted.css (imported in index.css, tokens only): night-blue page, masthead with the haunted-house skyline (hauntedSkyline in art.ts, mounted in app.ts, decorative), pill step navigation (current step marked with weight and the green fill), each screen as a paper page with a soft outline, rounded purple fieldsets, Display_Font legends, rounder stamps and inputs, footer on paper. The Survival_Clock, Stamped_Labels, torn-page cards and tape stay. Household, Threat, Supplies and Plan, Result with Autopsy and Field Manual all inherit it.
+- Print: the Field Manual prints black on white; the skyline, Wick, avatars and stage scene are hidden and panel styling is removed. The Unofficial_Notice shows on the manual and at the top of every screen (compact at 390 px, visible without scrolling).
+- Font: Griffy reads well in uppercase Stamped_Labels at 1rem (PASS, FAIL, 14 H, DONE), so no switch to Mystery Quest.
+- Blocker fixed: the 390 px zombified final card squeeze (see blockers.md, marked resolved).
+- Tests: ran the full e2e suite first (41 passed, candle.spec.ts included). Added 5 contrast pairs to tests/unit/contrast.test.ts. flows.spec.ts and accessibility.spec.ts unchanged; playtest.spec.ts unchanged.
+- Bug caught: the Review_Pass screenshot showed the Unofficial_Notice text almost invisible (it inherited the light night text on a paper note); fixed with ink color. An existing e2e test (print view colors) caught the screen panel ink color leaking into print; fixed with black in the print rules.
+- Kiro feature that helped: the art-direction steering file and spec requirements, and the existing contrast and print tests.
+- Review_Pass: 2 passes at 1280 px and 390 px for household, threat, supplies, ending, result, manual and print (.playwright-mcp/r61-p1-* and r61-p2-*). Pass 1 found the invisible notice and the squeezed last card; pass 2 fixed both. Remaining small difference: the last card at 390 px still scrolls inside its area.
+- npm test (414 passed), npm run build and npm run test:e2e (41 passed) are green.
