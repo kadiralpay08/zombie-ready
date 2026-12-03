@@ -41,6 +41,8 @@ export interface StageOptions {
   readonly avatars?: HTMLElement;
   /** The Ghost_Guide and its Speech_Bubble, shown between the card and the avatars. */
   readonly guide?: HTMLElement;
+  /** The Courage_Candle, shown next to the Timeline. */
+  readonly candle?: HTMLElement;
 }
 
 export interface Stage {
@@ -102,7 +104,7 @@ export function createStage(options: StageOptions): Stage {
     "header",
     { class: "stage__top" },
     h("div", { class: "stage__heading" }, options.title, roomText),
-    h("nav", { class: "timeline", "aria-label": t("timeline.label") }, hourText, list, track),
+    h("div", { class: "stage__row" }, h("nav", { class: "timeline", "aria-label": t("timeline.label") }, hourText, list, track), options.candle ?? null),
   );
 
   const mount = h("ol", { class: "cards", id: "cards", "data-testid": "card-mount" });

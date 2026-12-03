@@ -449,3 +449,12 @@ ext-hour, skip-night, start-night, cards, see-result are kept. New 	ests/e2e/nig
 - Bug caught by a test: none.
 - Review_Pass: 2 refinement passes at 1280 and 390 px (pass, fail, zombified). Pass 1 enlarged Wick and the lantern; pass 2 tried a smaller ending line at 390 px. One difference remains (see blockers.md).
 - Choice made: Wick winces on a zombified card and is neutral when a decision goes unanswered.
+## Game-feel tasks 5.1 and 5.2: Courage_Candle
+- Added src/ui/components/candle.ts: pure helpers (heightRatio, candleState, candleLabel, candleStatusText, changeText, candleMotion) plus createCandle(), whose update(meter, { silent }) shows "-N" or "+N" for 2.5 s when the value changes (the "+N" path is ready for the decision bonus in task 9). The candle is a labelled group named "Courage N of 100", with "Low" at 30 or below and above 0 and "Out" at 0. Flicker and the height transition are off under reduced motion. New candle.css and tokens (--candle-*, --motion-flicker, --motion-candle); en.json keys candle.*.
+- Mounted next to the Timeline (stage.ts takes a candle element in a new .stage__row). night.ts feeds it meterAfter of the card shown, read from the session run (Current_Run arrives in task 9). playtest.spec.ts is unchanged and passes.
+- Tests: tests/unit/ui/candle.test.ts (height at 0, 30, 31, 100, text forms, Low/Out, reduced motion) and tests/e2e/candle.spec.ts (candle matches each card's meter, -N appears then clears, no animation classes under reduced motion, no horizontal scroll).
+- Kiro feature that helped: the spec requirements and design, and the art-direction steering file; the existing contrast test already covered the candle colors.
+- Bug caught by a test: my first property test returned the expect result, so fast-check failed it; the first e2e assumed damage on card 1, but the warning passes with alerts on.
+- Choices: the "Courage" words are hidden from the accessible name (the group label carries it) to avoid reading them twice; the first card compares against a full candle, so it shows "-N" when it deals damage.
+- Review_Pass: 1 pass at 1280 px and 390 px (.playwright-mcp/candle-high|mid|low|out-*.png). The candle sits in the top bar, shows text for every state, and nothing overflows. No refinement needed. Note: screenshots caught the card mid fade-in (from task 2.3), not a candle issue.
+- npm test (407 passed), npm run build and npm run test:e2e are green.

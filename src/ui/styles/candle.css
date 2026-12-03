@@ -1,0 +1,143 @@
+/* Courage_Candle: the Survival_Meter as a candle. Tokens only. */
+.stage__row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.stage__row .timeline {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.candle {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2);
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-lg);
+  background: var(--night-900);
+  color: var(--night-text);
+}
+
+.candle__stick {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  justify-content: center;
+  width: var(--candle-wax-width);
+  /* Room above the wax for the flame. */
+  height: calc(var(--candle-wax-height) + var(--candle-flame-height));
+}
+
+.candle__wax {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: calc(var(--candle-wax-min) + (var(--candle-wax-height) - var(--candle-wax-min)) * var(--candle-level, 1));
+  border-radius: var(--radius-lg) var(--radius-lg) var(--border-radius-md) var(--border-radius-md);
+  background: var(--flashlight-yellow);
+  box-shadow: inset 0 0 0 var(--border-width-thick) var(--night-700);
+}
+
+.candle--animated .candle__wax {
+  transition: height var(--motion-candle) ease-out;
+}
+
+.candle__flame {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: var(--candle-flame-width);
+  height: var(--candle-flame-height);
+  margin-left: calc(var(--candle-flame-width) / -2);
+  border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+  background: var(--candle-amber);
+  box-shadow: var(--glow-candle);
+  transform-origin: 50% 100%;
+}
+
+/* Out: the flame is gone and the wax is an unlit stub. */
+.candle[data-state="out"] .candle__flame {
+  display: none;
+}
+
+.candle[data-state="out"] .candle__wax {
+  background: var(--night-text-muted);
+}
+
+.candle--flicker .candle__flame {
+  animation: candle-flicker var(--motion-flicker) ease-in-out infinite alternate;
+}
+
+@keyframes candle-flicker {
+  from {
+    transform: scale(1, 1);
+    opacity: 1;
+  }
+
+  to {
+    transform: scale(0.85, 1.12);
+    opacity: 0.8;
+  }
+}
+
+.candle__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-tight);
+}
+
+.candle__label {
+  font-weight: var(--font-weight-bold);
+}
+
+.candle__change:empty,
+.candle__status:empty {
+  display: none;
+}
+
+.candle__change {
+  font-weight: var(--font-weight-bold);
+}
+
+.candle__change[data-kind="lost"] {
+  color: var(--night-fail);
+}
+
+.candle__change[data-kind="gained"] {
+  color: var(--night-pass);
+}
+
+.candle__status {
+  color: var(--candle-amber);
+  font-weight: var(--font-weight-bold);
+}
+
+@media (max-width: 30rem) {
+  .stage__row {
+    gap: var(--space-2);
+  }
+
+  .candle {
+    padding-right: var(--space-2);
+  }
+
+  .candle__text {
+    max-width: 4.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .candle__wax,
+  .candle__flame {
+    transition: none;
+    animation: none;
+  }
+}
