@@ -4,6 +4,8 @@
 // hidden in print (data-decorative).
 
 import { STAGE_ROOM_IDS } from "../../data/loaders/room-map.loader.ts";
+import { PET_TYPES, SURVIVOR_TYPES } from "../../model/household.ts";
+import type { PetType, SurvivorType } from "../../model/household.ts";
 import type { StageRoomId } from "../../data/loaders/room-map.loader.ts";
 const svg = (viewBox: string, cls: string, body: string): string =>
   `<svg class="${cls}" viewBox="${viewBox}" aria-hidden="true" focusable="false" data-decorative>${body}</svg>`;
@@ -122,8 +124,217 @@ const ROOM_PROPS: Readonly<Record<StageRoomId, string>> = {
 /** One Stage_Room tile of the home cross-section. Decorative: no text, no color values. */
 export const stageRoomArt = (room: StageRoomId): string =>
   `<svg class="stage-room-art" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false" data-decorative>${ROOM_FRAME}${room === "yard" ? "" : ROOM_WINDOW}${ROOM_PROPS[room]}${ROOM_FOG}</svg>`;
+/* ------------------------------------------------------------------------------------------
+ * Family_Avatars: one original rounded cartoon per Survivor_Type and Pet type, in six
+ * reactions. Each kind has its own silhouette (a size, a prop or a tail) so the kinds stay
+ * apart in grayscale. Colors live in CSS classes (styles/avatars.css), never in the markup.
+ * ---------------------------------------------------------------------------------------- */
+export type AvatarKind = SurvivorType | PetType;
+export const AVATAR_KINDS: readonly AvatarKind[] = [...SURVIVOR_TYPES, ...PET_TYPES];
+export const AVATAR_REACTIONS = ["idle", "cheer", "wince", "shrug", "zombified", "celebrate"] as const;
+export type AvatarReaction = (typeof AVATAR_REACTIONS)[number];
+
+type ArmPose = "down" | "up" | "tuck" | "out" | "droop";
+const ARM_POSE: Readonly<Record<AvatarReaction, ArmPose>> = {
+  idle: "down",
+  cheer: "up",
+  wince: "tuck",
+  shrug: "out",
+  zombified: "droop",
+  celebrate: "up",
+};
+
+/** Round to one decimal so the markup stays short. */
+const n = (v: number): number => Math.round(v * 10) / 10;
+
+/** Eyes and mouth for a head with centre (cx, cy) and radius r. */
+function face(cx: number, cy: number, r: number, reaction: AvatarReaction): string {
+  const dx = r * 0.38;
+  const ey = cy - r * 0.08;
+  const my = cy + r * 0.42;
+  const eL = cx - dx;
+  const eR = cx + dx;
+  const d = r * 0.16;
+  const dot = (x: number, y: number, rad: number): string => `<circle class="av-eye" cx="${n(x)}" cy="${n(y)}" r="${n(rad)}"/>`;
+  const dotR = Math.max(1.6, r * 0.11);
+  switch (reaction) {
+    case "idle":
+      return `${dot(eL, ey, dotR)}${dot(eR, ey, dotR)}<path class="av-mark" d="M${n(cx - r * 0.2)} ${n(my)}Q${n(cx)} ${n(my + r * 0.22)} ${n(cx + r * 0.2)} ${n(my)}"/>`;
+    case "cheer":
+    case "celebrate":
+      return (
+        `<path class="av-mark" d="M${n(eL - d)} ${n(ey + d * 0.5)}Q${n(eL)} ${n(ey - d * 1.3)} ${n(eL + d)} ${n(ey + d * 0.5)}M${n(eR - d)} ${n(ey + d * 0.5)}Q${n(eR)} ${n(ey - d * 1.3)} ${n(eR + d)} ${n(ey + d * 0.5)}"/>` +
+        `<path class="av-mouth" d="M${n(cx - r * 0.3)} ${n(my - r * 0.05)}Q${n(cx)} ${n(my + r * 0.5)} ${n(cx + r * 0.3)} ${n(my - r * 0.05)}z"/>`
+      );
+    case "wince":
+      return (
+        `<path class="av-mark" d="M${n(eL - d)} ${n(ey - d)}L${n(eL + d)} ${n(ey)}L${n(eL - d)} ${n(ey + d)}M${n(eR + d)} ${n(ey - d)}L${n(eR - d)} ${n(ey)}L${n(eR + d)} ${n(ey + d)}"/>` +
+        `<path class="av-mark" d="M${n(cx - r * 0.25)} ${n(my)}Q${n(cx - r * 0.1)} ${n(my - r * 0.14)} ${n(cx)} ${n(my)}Q${n(cx + r * 0.1)} ${n(my + r * 0.14)} ${n(cx + r * 0.25)} ${n(my)}"/>` +
+        `<ellipse class="av-drop" cx="${n(cx + r * 0.95)}" cy="${n(cy - r * 0.45)}" rx="${n(r * 0.14)}" ry="${n(r * 0.2)}"/>`
+      );
+    case "shrug":
+      return (
+        `${dot(eL + r * 0.08, ey, dotR)}${dot(eR + r * 0.08, ey, dotR)}` +
+        `<path class="av-mark" d="M${n(eL - d)} ${n(ey - r * 0.3)}L${n(eL + d)} ${n(ey - r * 0.36)}M${n(eR - d)} ${n(ey - r * 0.22)}L${n(eR + d)} ${n(ey - r * 0.22)}"/>` +
+        `<path class="av-mark" d="M${n(cx - r * 0.2)} ${n(my + 1)}L${n(cx + r * 0.2)} ${n(my - 1)}"/>`
+      );
+    case "zombified":
+      return (
+        `<circle class="av-eye-white" cx="${n(eL)}" cy="${n(ey)}" r="${n(r * 0.22)}"/>${dot(eL + r * 0.06, ey + r * 0.04, r * 0.09)}` +
+        `<circle class="av-eye-white" cx="${n(eR)}" cy="${n(ey + r * 0.04)}" r="${n(r * 0.13)}"/>${dot(eR - r * 0.02, ey + r * 0.06, r * 0.06)}` +
+        `<path class="av-mouth" d="M${n(cx - r * 0.46)} ${n(my - r * 0.08)}Q${n(cx)} ${n(my + r * 0.6)} ${n(cx + r * 0.46)} ${n(my - r * 0.14)}z"/>` +
+        `<rect class="av-tooth" x="${n(cx - r * 0.12)}" y="${n(my - r * 0.02)}" width="${n(r * 0.2)}" height="${n(r * 0.2)}" rx="${n(r * 0.06)}"/>`
+      );
+  }
+}
+
+/** One arm from the shoulder, ending in a round hand. Poses are chosen by reaction. */
+function arm(sx: number, sy: number, side: 1 | -1, reach: number, pose: ArmPose): string {
+  const p = (x: number, y: number): string => `${n(x)} ${n(y)}`;
+  let d: string;
+  let hx: number;
+  let hy: number;
+  switch (pose) {
+    case "down":
+      hx = sx + side * reach * 0.15;
+      hy = sy + reach;
+      d = `M${p(sx, sy)}Q${p(sx + side * reach * 0.35, sy + reach * 0.5)} ${p(hx, hy)}`;
+      break;
+    case "up":
+      hx = sx + side * reach * 0.45;
+      hy = sy - reach * 0.95;
+      d = `M${p(sx, sy)}Q${p(sx + side * reach * 0.7, sy - reach * 0.3)} ${p(hx, hy)}`;
+      break;
+    case "tuck":
+      hx = sx - side * reach * 0.05;
+      hy = sy + reach * 0.8;
+      d = `M${p(sx, sy)}Q${p(sx + side * reach * 0.55, sy + reach * 0.5)} ${p(hx, hy)}`;
+      break;
+    case "out":
+      hx = sx + side * reach * 0.95;
+      hy = sy - reach * 0.1;
+      d = `M${p(sx, sy)}L${p(sx + side * reach * 0.75, sy + reach * 0.45)}L${p(hx, hy)}`;
+      break;
+    case "droop":
+      hx = sx + side * reach * 0.1;
+      hy = sy + reach * 1.15;
+      d = `M${p(sx, sy)}C${p(sx + side * reach * 0.6, sy + reach * 0.2)} ${p(sx + side * reach * 0.5, sy + reach * 0.9)} ${p(hx, hy)}`;
+      break;
+  }
+  return `<path class="av-limb-edge" d="${d}"/><path class="av-limb" d="${d}"/><circle class="av-hand av-ol" cx="${n(hx)}" cy="${n(hy)}" r="${n(reach * 0.18 + 1.2)}"/>`;
+}
+
+interface FigureSpec {
+  /** Drawn first: tails, ears, packs, pigtails. */
+  readonly back?: string;
+  readonly legs?: string;
+  readonly torso: string;
+  readonly head: { readonly cx: number; readonly cy: number; readonly r: number; readonly faceCy: number };
+  /** Between the head and the face: hair, a snout. */
+  readonly hair?: string;
+  /** After the face: glasses, a nose, whiskers. */
+  readonly extras?: string;
+  /** Shoulder points and arm length; pets have none. */
+  readonly arms?: { readonly left: readonly [number, number]; readonly right: readonly [number, number]; readonly reach: number };
+  /** Drawn last: a cane. */
+  readonly front?: string;
+  /** Tilt of the whole figure in degrees. */
+  readonly lean?: number;
+}
+
+const pill = (cls: string, x: number, y: number, w: number, h: number): string =>
+  `<rect class="${cls} av-ol" x="${x}" y="${y}" width="${w}" height="${h}" rx="${n(w / 2)}"/>`;
+
+const FIGURES: Readonly<Record<AvatarKind, FigureSpec>> = {
+  adult: {
+    legs: pill("av-pants", 36, 86, 12, 25) + pill("av-pants", 52, 86, 12, 25),
+    torso: `<rect class="av-cloth av-ol" x="31" y="46" width="38" height="46" rx="17"/>`,
+    head: { cx: 50, cy: 30, r: 17, faceCy: 32 },
+    hair: `<path class="av-hair av-ol" d="M33 29c-1-13 9-19 17-19s18 6 17 19c-6-7-27-7-34 0z"/>`,
+    arms: { left: [34, 56], right: [66, 56], reach: 28 },
+  },
+  teen: {
+    back: `<rect class="av-pack av-ol" x="60" y="52" width="17" height="30" rx="8.5"/>`,
+    legs: pill("av-pants", 38, 85, 10, 26) + pill("av-pants", 52, 85, 10, 26),
+    torso: `<rect class="av-cloth av-ol" x="35" y="48" width="30" height="42" rx="15"/>`,
+    head: { cx: 50, cy: 35, r: 15, faceCy: 37 },
+    hair: `<path class="av-hair av-ol" d="M35 34c-2-12 8-19 15-19 9 0 15 6 14 19-3-5-8-8-14-6-6 1-11 3-15 6z"/>`,
+    arms: { left: [37, 57], right: [63, 57], reach: 26 },
+  },
+  child: {
+    back: `<circle class="av-hair av-ol" cx="30" cy="50" r="7"/><circle class="av-hair av-ol" cx="70" cy="50" r="7"/>`,
+    legs: pill("av-pants", 40, 92, 9, 19) + pill("av-pants", 51, 92, 9, 19),
+    torso: `<rect class="av-cloth av-ol" x="37" y="70" width="26" height="28" rx="13"/>`,
+    head: { cx: 50, cy: 52, r: 19, faceCy: 55 },
+    hair: `<path class="av-hair av-ol" d="M32 50c0-14 8-20 18-20s18 6 18 20c-6-7-30-7-36 0z"/>`,
+    arms: { left: [39, 78], right: [61, 78], reach: 20 },
+  },
+  infant: {
+    back: `<ellipse class="av-pants av-ol" cx="40" cy="113" rx="6" ry="4"/><ellipse class="av-pants av-ol" cx="60" cy="113" rx="6" ry="4"/>`,
+    torso: `<ellipse class="av-cloth av-ol" cx="50" cy="100" rx="17" ry="14"/>`,
+    head: { cx: 50, cy: 64, r: 23, faceCy: 67 },
+    hair: `<path class="av-curl" d="M50 41c-4-8 6-9 6-4s-5 4-4 1"/>`,
+    arms: { left: [36, 98], right: [64, 98], reach: 14 },
+  },
+  olderAdult: {
+    legs: pill("av-pants", 36, 86, 12, 25) + pill("av-pants", 52, 86, 12, 25),
+    torso: `<rect class="av-cloth av-ol" x="30" y="48" width="38" height="44" rx="19"/>`,
+    head: { cx: 46, cy: 33, r: 16, faceCy: 35 },
+    hair: `<circle class="av-hair av-ol" cx="46" cy="14" r="8"/><path class="av-hair av-ol" d="M31 34c-1-10 4-14 8-15 0 6-3 9-8 15zM61 34c1-10-4-14-8-15 0 6 3 9 8 15z"/>`,
+    extras: `<circle class="av-glass" cx="39.9" cy="33.7" r="5.4"/><circle class="av-glass" cx="52.1" cy="33.7" r="5.4"/><path class="av-glass" d="M45.3 33.7h1.4"/>`,
+    arms: { left: [33, 58], right: [65, 58], reach: 26 },
+    front: `<path class="av-cane" d="M82 112V76c0-9-13-9-13 0"/>`,
+    lean: -4,
+  },
+  dog: {
+    back: `<path class="av-tail" d="M24 90c-12-4-14-18-6-24"/><ellipse class="av-ear av-ol" cx="33" cy="54" rx="8" ry="15" transform="rotate(14 33 54)"/><ellipse class="av-ear av-ol" cx="67" cy="54" rx="8" ry="15" transform="rotate(-14 67 54)"/>`,
+    legs: `<ellipse class="av-fur av-ol" cx="36" cy="109" rx="8" ry="5"/><ellipse class="av-fur av-ol" cx="64" cy="109" rx="8" ry="5"/>`,
+    torso: `<ellipse class="av-fur av-ol" cx="50" cy="92" rx="28" ry="16"/>`,
+    head: { cx: 50, cy: 52, r: 18, faceCy: 54 },
+    hair: `<ellipse class="av-fur-light av-ol" cx="50" cy="63" rx="11" ry="9"/>`,
+    extras: `<ellipse class="av-nose" cx="50" cy="58" rx="3.6" ry="2.4"/>`,
+  },
+  cat: {
+    back: `<path class="av-tail" d="M68 104c20 4 24-14 14-28"/>`,
+    legs: `<ellipse class="av-fur av-ol" cx="41" cy="111" rx="7" ry="4.5"/><ellipse class="av-fur av-ol" cx="59" cy="111" rx="7" ry="4.5"/>`,
+    torso: `<ellipse class="av-fur av-ol" cx="50" cy="90" rx="21" ry="22"/>`,
+    head: { cx: 50, cy: 50, r: 18, faceCy: 52 },
+    hair: `<path class="av-fur av-ol" d="M34 40c-2-12 0-22 4-24 6 2 11 7 13 12z"/><path class="av-fur av-ol" d="M66 40c2-12 0-22-4-24-6 2-11 7-13 12z"/>`,
+    extras: `<ellipse class="av-nose" cx="50" cy="56" rx="2.6" ry="1.8"/><path class="av-whisker" d="M31 54h-12M31 60l-11 4M69 54h12M69 60l11 4"/>`,
+  },
+  other: {
+    back: `<circle class="av-ear av-ol" cx="27" cy="46" r="9"/><circle class="av-ear av-ol" cx="73" cy="46" r="9"/>`,
+    legs: `<ellipse class="av-fur av-ol" cx="36" cy="108" rx="9" ry="5"/><ellipse class="av-fur av-ol" cx="64" cy="108" rx="9" ry="5"/>`,
+    torso: `<circle class="av-fur av-ol" cx="50" cy="72" r="32"/><ellipse class="av-fur-light" cx="50" cy="97" rx="15" ry="8"/>`,
+    head: { cx: 50, cy: 72, r: 0, faceCy: 70 },
+    hair: `<path class="av-curl" d="M50 40c-5-7 5-9 5-4"/>`,
+  },
+};
+
+const SUN = `<path class="av-sun av-ol" d="M6 112a44 44 0 0 1 88 0z"/><path class="av-ray" d="M12 52l7 4M88 52l-7 4M26 30l5 5M74 30l-5 5"/>`;
+
+/**
+ * One Family_Avatar. `kind` picks the silhouette, `reaction` the face, arms and extras.
+ * The "other" pet is a round critter whose body is its head, so its face sits on the body.
+ */
+export function avatarSvg(kind: AvatarKind, reaction: AvatarReaction): string {
+  const spec = FIGURES[kind];
+  const { cx, cy, r, faceCy } = spec.head;
+  const faceR = kind === "other" ? 24 : r;
+  const tilt = reaction === "zombified" ? ` transform="rotate(9 ${cx} ${cy})"` : "";
+  const headClass = kind === "dog" || kind === "cat" ? "av-fur" : "av-skin";
+  const headCircle = r > 0 ? `<circle class="${headClass} av-ol" cx="${cx}" cy="${cy}" r="${r}"/>` : "";
+  const head = `<g${tilt}>${headCircle}${spec.hair ?? ""}${face(cx, faceCy, faceR, reaction)}${spec.extras ?? ""}</g>`;
+  const pose = ARM_POSE[reaction];
+  const arms = spec.arms === undefined ? "" : arm(...spec.arms.left, -1, spec.arms.reach, pose) + arm(...spec.arms.right, 1, spec.arms.reach, pose);
+  const lean = spec.lean === undefined ? "" : ` transform="rotate(${spec.lean} 50 112)"`;
+  const body = `${reaction === "celebrate" ? SUN : ""}<g${lean}>${spec.back ?? ""}${spec.legs ?? ""}${spec.torso}${head}${arms}${spec.front ?? ""}</g>`;
+  return svg("0 0 100 120", `avatar-svg avatar-svg--${kind} avatar-svg--${reaction}`, body);
+}
+
 /** Every markup string exported here, for the accessibility tests. */
 export const ALL_ART: Readonly<Record<string, string>> = {
+  ...Object.fromEntries(AVATAR_KINDS.flatMap((kind) => AVATAR_REACTIONS.map((reaction) => [`avatar.${kind}.${reaction}`, avatarSvg(kind, reaction)]))),
   zombieLurking: zombieLurking(),
   zombieDawn: zombieDawn(),
   passIcon: passIcon(),

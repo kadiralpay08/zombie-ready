@@ -1,0 +1,374 @@
+/* Family_Avatars: rounded cartoons on a night-blue panel. Colors, sizes and times are tokens only. */
+.avatars {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--space-2) var(--space-3);
+  width: fit-content;
+  max-width: calc(100% - var(--space-4));
+  margin: 0 auto var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-xl);
+  background: var(--night-900);
+  color: var(--night-text);
+  list-style: none;
+  position: relative;
+  z-index: 1;
+  order: 1;
+}
+
+.screen > .avatars {
+  margin-bottom: var(--space-4);
+}
+
+.avatar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  width: var(--avatar-size);
+}
+
+.avatar__art {
+  display: block;
+  width: 100%;
+  height: calc(var(--avatar-size) * 1.2);
+  transform-origin: 50% 100%;
+}
+
+.avatar-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 50% 100%;
+}
+
+.avatar__label,
+.avatars__more {
+  max-width: calc(var(--avatar-size) + var(--space-3));
+  color: var(--night-text);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-tight);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.avatars__more {
+  align-self: center;
+  max-width: none;
+  padding: 0 var(--space-2);
+  border: var(--border-width-thin) solid var(--night-text-muted);
+  border-radius: var(--radius-pill);
+  font-weight: var(--font-weight-bold);
+}
+
+@media (max-width: 30rem) {
+  .avatar {
+    width: var(--avatar-size-sm);
+  }
+
+  .avatar__art {
+    height: calc(var(--avatar-size-sm) * 1.2);
+  }
+
+  .avatar__label {
+    max-width: calc(var(--avatar-size-sm) + var(--space-2));
+  }
+
+  .avatars {
+    gap: var(--space-1) var(--space-2);
+    padding: var(--space-1) var(--space-2);
+  }
+}
+
+/* Colors per kind: a skin or fur, clothes, hair and the shared outline. */
+.avatar-svg {
+  --av-skin: var(--night-text-muted);
+  --av-cloth: var(--ghost-purple-deep);
+  --av-pants: var(--night-700);
+  --av-hair: var(--night-700);
+  --av-fur: var(--ghost-purple);
+  --av-fur-light: var(--night-text);
+  --av-ear: var(--ghost-purple-deep);
+}
+
+.avatar-svg--teen {
+  --av-cloth: var(--ghost-green-deep);
+  --av-pack: var(--ghost-purple);
+}
+
+.avatar-svg--child {
+  --av-cloth: var(--ghost-purple);
+  --av-hair: var(--ghost-purple-deep);
+}
+
+.avatar-svg--infant {
+  --av-cloth: var(--ghost-green);
+  --av-pants: var(--ghost-green);
+}
+
+.avatar-svg--olderAdult {
+  --av-hair: var(--night-text);
+  --av-cloth: var(--night-700);
+}
+
+.avatar-svg--cat {
+  --av-fur: var(--ghost-green-deep);
+}
+
+.avatar-svg--other {
+  --av-fur: var(--ghost-purple-deep);
+  --av-ear: var(--ghost-purple);
+}
+
+/* The zombie variants are green, silly and harmless. */
+.avatar-svg--zombified {
+  --av-skin: var(--ghost-green);
+  --av-fur: var(--ghost-green);
+  --av-ear: var(--ghost-green-deep);
+}
+
+.av-ol {
+  stroke: var(--night-950);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+
+.av-skin,
+.av-hand {
+  fill: var(--av-skin);
+}
+
+.av-cloth {
+  fill: var(--av-cloth);
+}
+
+.av-pants {
+  fill: var(--av-pants);
+}
+
+.av-hair {
+  fill: var(--av-hair);
+}
+
+.av-pack {
+  fill: var(--av-pack, var(--ghost-purple));
+}
+
+.av-fur {
+  fill: var(--av-fur);
+}
+
+.av-fur-light {
+  fill: var(--av-fur-light);
+}
+
+.av-ear {
+  fill: var(--av-ear);
+}
+
+.av-limb-edge {
+  fill: none;
+  stroke: var(--night-950);
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+
+.av-limb {
+  fill: none;
+  stroke: var(--av-skin);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.av-tail {
+  fill: none;
+  stroke: var(--av-fur);
+  stroke-width: 8;
+  stroke-linecap: round;
+  paint-order: stroke;
+}
+
+.av-curl,
+.av-cane,
+.av-glass,
+.av-whisker,
+.av-mark {
+  fill: none;
+  stroke: var(--night-950);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.av-curl {
+  stroke-width: 3;
+}
+
+.av-cane {
+  stroke: var(--ghost-purple-deep);
+  stroke-width: 5;
+}
+
+.av-glass {
+  stroke-width: 2;
+}
+
+.av-whisker {
+  stroke-width: 2;
+}
+
+.av-mark {
+  stroke-width: 2.6;
+}
+
+.av-eye,
+.av-mouth,
+.av-nose {
+  fill: var(--night-950);
+}
+
+.av-eye-white {
+  fill: var(--night-text);
+  stroke: var(--night-950);
+  stroke-width: 2;
+}
+
+.av-tooth {
+  fill: var(--night-text);
+}
+
+.av-drop {
+  fill: var(--ghost-purple);
+  stroke: var(--night-950);
+  stroke-width: 1.5;
+}
+
+/* The rising sun behind a celebrating family: warm light, the dawn sun. */
+.av-sun {
+  fill: var(--candle-amber);
+}
+
+.av-ray {
+  fill: none;
+  stroke: var(--candle-amber);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+/* Motion. A reaction is one squash-and-stretch of 600 ms or less. Only the idle bob loops.
+   Under reduced motion no motion class is added, and base.css also zeroes every duration. */
+.avatar--bob .avatar-svg {
+  animation: avatar-bob var(--motion-bob) ease-in-out infinite;
+}
+
+.avatar__art.avatar--react-cheer,
+.avatar__art.avatar--react-celebrate {
+  animation: avatar-hop var(--motion-reaction) ease-out 1;
+}
+
+.avatar__art.avatar--react-wince {
+  animation: avatar-squash var(--motion-reaction) ease-out 1;
+}
+
+.avatar__art.avatar--react-shrug {
+  animation: avatar-shrug var(--motion-reaction) ease-out 1;
+}
+
+.avatar__art.avatar--react-zombified {
+  animation: avatar-wobble var(--motion-reaction) ease-in-out 1;
+}
+
+@keyframes avatar-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(calc(var(--avatar-bob) * -1));
+  }
+}
+
+/* Squash on landing, stretch on take-off, then settle. */
+@keyframes avatar-hop {
+  0% {
+    transform: scale(1.12, 0.86);
+  }
+
+  35% {
+    transform: translateY(calc(var(--avatar-lift) * -1)) scale(0.92, 1.12);
+  }
+
+  65% {
+    transform: scale(1.1, 0.88);
+  }
+
+  85% {
+    transform: scale(0.97, 1.04);
+  }
+
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+@keyframes avatar-squash {
+  0% {
+    transform: scale(1, 1);
+  }
+
+  30% {
+    transform: scale(1.14, 0.84);
+  }
+
+  60% {
+    transform: scale(0.96, 1.05);
+  }
+
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+@keyframes avatar-shrug {
+  0% {
+    transform: scale(1, 1);
+  }
+
+  35% {
+    transform: translateY(calc(var(--avatar-lift) * -0.4)) scale(0.95, 1.06);
+  }
+
+  70% {
+    transform: scale(1.05, 0.95);
+  }
+
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+@keyframes avatar-wobble {
+  0% {
+    transform: rotate(0deg) scale(1.1, 0.9);
+  }
+
+  25% {
+    transform: rotate(-8deg);
+  }
+
+  50% {
+    transform: rotate(7deg);
+  }
+
+  75% {
+    transform: rotate(-4deg);
+  }
+
+  100% {
+    transform: rotate(0deg);
+  }
+}

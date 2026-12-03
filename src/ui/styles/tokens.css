@@ -72,6 +72,10 @@
   --aside-width: 20rem;
   --clock-bar-space: 7.5rem;
   --night-bar-space: 5rem;
+  --avatar-size: 4.5rem;
+  --avatar-size-sm: 2.75rem;
+  --avatar-lift: 0.5rem;
+  --avatar-bob: 0.2rem;
 
   /* Borders */
   --border-width-thin: 1px;
@@ -90,6 +94,7 @@
   --motion-fast: 150ms;
   --motion-reaction: 600ms;
   --motion-slide: 600ms;
+  --motion-bob: 2400ms;
 
   /* Shadows and glows */
   --shadow-soft: 0 0.25rem 0.75rem rgb(11 16 38 / 45%);

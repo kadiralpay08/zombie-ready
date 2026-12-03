@@ -5,6 +5,7 @@ import type { EventOutcome } from "../../sim/engine.ts";
 import type { StageRoomId } from "../../data/loaders/room-map.loader.ts";
 import type { Run, ScreenContext, Screen } from "../context.ts";
 import { h } from "../dom.ts";
+import { createAvatars, reactionForEnd, reactionForEvent } from "../components/avatars.ts";
 import { createStage } from "../components/stage.ts";
 import type { TimelineEntry } from "../components/stage.ts";
 import { sourceLinks } from "../components/sources.ts";
@@ -74,7 +75,8 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
 
   const reduced = (): boolean => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const stage = createStage({ title, controls, onAdvance: () => advance(), hint: t("night.started") });
+  const avatars = createAvatars();
+  const stage = createStage({ title, controls, onAdvance: () => advance(), hint: t("night.started"), avatars: avatars.element });
   stage.element.append(ending);
 
   function timelineEntries(run: Run): TimelineEntry[] {
@@ -94,6 +96,10 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
     stage.focusRoom(ctx.catalogs.roomMap[outcome.eventId] as StageRoomId);
     stage.showCard(card);
     stage.setTimeline(timelineEntries(run));
+    // The family reacts to this card (Requirements 3.4, 3.6, 3.7). The last card of a night that ends in dawn is a celebration.
+    const lastCard = run.revealed >= run.result.cardEvents.length;
+    const reaction = lastCard && run.result.outcome === "dawn" ? reactionForEnd(run.result) : reactionForEvent(outcome);
+    avatars.update(run.baseline.household, reaction, { replay: animate });
     if (animate && !reduced()) requestAnimationFrame(() => requestAnimationFrame(() => card.classList.remove("card--enter")));
     else card.classList.remove("card--enter");
     if (animate) {

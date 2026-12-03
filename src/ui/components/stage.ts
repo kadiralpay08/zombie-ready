@@ -37,6 +37,8 @@ export interface StageOptions {
   readonly onAdvance: () => void;
   /** Screen-reader hint, visually hidden. */
   readonly hint: string;
+  /** The Family_Avatars row, shown under the card. */
+  readonly avatars?: HTMLElement;
 }
 
 export interface Stage {
@@ -112,6 +114,7 @@ export function createStage(options: StageOptions): Stage {
     scene,
     top,
     cardArea,
+    options.avatars ?? null,
     notice,
     hint,
     options.controls,

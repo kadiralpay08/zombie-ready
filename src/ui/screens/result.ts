@@ -3,6 +3,7 @@ import { t } from "../../i18n/index.ts";
 import type { AutopsyEntry } from "../../sim/autopsy.ts";
 import type { ScreenContext, Screen } from "../context.ts";
 import { h, keepFocus } from "../dom.ts";
+import { createAvatars, reactionForEnd } from "../components/avatars.ts";
 import { sourceLinks } from "../components/sources.ts";
 import { missingText } from "../format.ts";
 import { tape } from "../identity.ts";
@@ -13,6 +14,7 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
   const { store } = ctx;
   if (ctx.session.run === null) ctx.startNight();
   const headline = h("p", { class: "outcome-line", id: "result-headline", "data-testid": "result" });
+  const avatars = createAvatars();
   const headlineBox = h("div", { class: "result-box" }, headline);
   const delta = h("p", { class: "gate", id: "replay-delta", role: "status" });
   const failure = h("div", { id: "replay-failure" });
@@ -73,6 +75,7 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
       list.replaceChildren();
       return;
     }
+    avatars.update(run.baseline.household, reactionForEnd(result));
     headline.textContent =
       result.outcome === "dawn" ? t("result.dawn") : t("result.zombified", { hours: result.hoursSurvived });
     delta.textContent = run.delta === null ? "" : t("result.delta", { delta: run.delta });
@@ -96,6 +99,7 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
     "section",
     { class: "screen", "aria-labelledby": "result-title" },
     h("h2", { id: "result-title", text: t("result.heading") }),
+    avatars.element,
     headlineBox,
     delta,
     failure,

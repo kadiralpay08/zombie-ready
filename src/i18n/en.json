@@ -365,5 +365,13 @@
   "timeline.node": "Hour {hour}, {title}: {outcome}",
   "timeline.nodeZombified": "Hour {hour}, {title}: {outcome}. Zombified.",
   "timeline.zombified": "Zombified",
-  "timeline.now": "Now"
+  "timeline.now": "Now",
+  "avatars.label": "Your household",
+  "avatars.more": "+{n} more",
+  "avatar.state.idle": "waiting",
+  "avatar.state.cheer": "cheering",
+  "avatar.state.wince": "wincing",
+  "avatar.state.shrug": "shrugging",
+  "avatar.state.zombified": "zombified, with a goofy grin",
+  "avatar.state.celebrate": "celebrating the sunrise"
 }
