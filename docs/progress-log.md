@@ -625,3 +625,20 @@ pm run build copies Griffy, Atkinson and both OFL files to dist/fonts/. Added tw
 - **Bugs caught by tests:** none new; the earlier candle timeout was a load-related flake, now hardened.
 
 - **Game-feel task 18 (final checkpoint):** no code changes. npm run build ok, npm test 606 passed (52 files), npm run test:e2e 118 passed. Working tree clean apart from .kiro/specs/. docs/blockers.md checked and still accurate.
+
+## Netlify deploy (game-feel build)
+
+**Live URL:** https://zombie-ready-72h.netlify.app (site `zombie-ready-72h`, admin: https://app.netlify.com/projects/zombie-ready-72h)
+
+**What I did:**
+- Committed `.kiro/specs/game-feel/` (requirements, design, tasks, task metadata) so the whole `.kiro` folder is in the repo.
+- Logged in with the Netlify CLI (browser login), created the site with `netlify sites:create --name zombie-ready-72h`, and deployed with `netlify deploy --prod --build`. `netlify.toml` already had build command `npm run build`, publish directory `dist` and `NODE_VERSION = "26"`. No code or config change was needed.
+- The CLI ran `npm run build` locally (Node 26.13.1) and uploaded `dist/` (11 files). The CLI added `.netlify` to `.gitignore`.
+
+**Deploy fix:** the first deploy returned HTTP 401 and redirected visitors to a Netlify login page. The team had "Netlify login required" (`sso_login`, context "all") turned on for every site. With the owner's approval I turned it off for this site only (`updateSite` with `sso_login: false`). Other sites are untouched. The site now returns HTTP 200 to anonymous visitors.
+
+**Live check** (Playwright, Chromium, 1280 px, against the live URL): the page loads (status 200, title "Zombie-Ready"). A one-adult hurricane household played the night by pressing Next 10 times, then reached the ending ("zombified at hour 30") and the Result screen ("survived 30 of 72 hours"). Console errors and warnings: none. Failed requests and HTTP 4xx or 5xx responses: none. Requests to other origins: none. The check script is `.playwright-mcp/live-check.mjs` (git-ignored).
+
+**Kiro feature that helped:** the Netlify power's CLI-first steps (status, link or create, deploy) set the order of the commands.
+
+**Bugs caught by tests:** none in the app. The live check caught the 401 login wall before any visitor did.
