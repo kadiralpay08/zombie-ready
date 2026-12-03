@@ -500,3 +500,10 @@ ext-hour, skip-night, start-night, cards, see-result are kept. New 	ests/e2e/nig
 - Bug caught: none; the loaders accepted the content on the first run.
 - Kiro feature that helped: the game-feel spec requirements and the post-save hook that runs related tests.
 - npm test (459 passed), npm run build and npm run test:e2e (41 passed) are green.
+
+## Game-feel tasks 8.4 and 8.8-8.14: engine takes Decision_Answers
+- **Changed:** `runSimulation(input, catalogs, seed?, decisionAnswers?)` now walks the Threat's Decision_Slots (from `catalogs.decisionSchedule`) between Events, applies `decisionBonus` after the Events of earlier hours and before later ones, never at meter 0, and returns `decisionOutcomes`. Slots after the zombify hour produce no outcome. Callers that pass no schedule or answers behave as before. `scoring.ts` never sees the answers. The store's derived result is the Baseline_Run, so the Supplies Survival_Clock is unchanged.
+- **Choice:** `DecisionSlotOutcome.questionId` is optional and never set by the engine, because it receives no question list. The UI pairs slots with questions through `chooseDecisionQuestions`.
+- **Tests:** `tests/property/decision-engine.test.ts` holds Properties 1-7 (200 cases each).
+- **Kiro feature:** spec task execution from the game-feel spec (requirements and design properties).
+- **Bugs caught by tests:** none. npm test, build and e2e pass.

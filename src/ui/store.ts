@@ -36,6 +36,7 @@ export interface Store {
 export function derive(state: AppState, catalogs: Catalogs, seed?: number | string): Derived {
   if (state.threat === null || state.household.survivors.length === 0) return { result: null, autopsy: [] };
   const input = { household: state.household, inventory: state.inventory, plan: state.plan, threat: state.threat };
+  // No Decision_Answers: this is the Baseline_Run (every slot unanswered) that feeds the Survival_Clock.
   const result = runSimulation(input, catalogs, seed);
   return { result, autopsy: buildAutopsy(result, input, catalogs.events) };
 }

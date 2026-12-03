@@ -1,10 +1,13 @@
 // The 72-hour simulation (Requirement 8). Pure and deterministic: the outcome depends only
 // on the household, inventory, plan and threat. The seed only picks story variants.
 import type { Catalogs } from "../data/catalogs.ts";
+import { decisionBonus } from "./decisions.ts";
+import type { DecisionAnswers, DecisionOutcome } from "./decisions.ts";
 import type { ThreatCatalogEntry } from "../data/loaders/threats.loader.ts";
 import type { ThreatId } from "../model/threat.ts";
 import { APPLIES_WHEN, REQUIREMENTS, eventDamage } from "./scoring.ts";
 import type { SimInput } from "./scoring.ts";
+import { decisionSlotsFor } from "./selection.ts";
 import { variantIndex } from "./seed.ts";
 import type { Seed } from "./seed.ts";
 
@@ -34,6 +37,21 @@ export interface SimulationResult {
   readonly cardEvents: readonly EventOutcome[];
   /** Every applicable event, including Post_Death_Events, for the Autopsy. */
   readonly allEvents: readonly EventOutcome[];
+  /**
+   * Every Decision_Slot of the Threat up to the zombify hour, in hour order. Empty when the caller
+   * passes no decisionSchedule. Slots after the zombify hour are not presented and have no entry.
+   */
+  readonly decisionOutcomes: readonly DecisionSlotOutcome[];
+}
+
+export interface DecisionSlotOutcome {
+  readonly hour: number;
+  /** Never set by the engine: it does not receive the question list. The UI pairs slots with questions. */
+  readonly questionId?: string;
+  readonly outcome: DecisionOutcome;
+  /** Meter points restored at this slot: 0 or up to DECISION_BONUS. */
+  readonly bonusApplied: number;
+  readonly meterAfter: number;
 }
 
 export function threatEntry(catalogs: Pick<Catalogs, "threats">, threat: ThreatId): ThreatCatalogEntry {
@@ -44,8 +62,9 @@ export function threatEntry(catalogs: Pick<Catalogs, "threats">, threat: ThreatI
 
 export function runSimulation(
   input: SimInput,
-  catalogs: Pick<Catalogs, "events" | "threats">,
+  catalogs: Pick<Catalogs, "events" | "threats"> & Partial<Pick<Catalogs, "decisionSchedule">>,
   seed?: Seed,
+  decisionAnswers?: DecisionAnswers,
 ): SimulationResult {
   const threat = threatEntry(catalogs, input.threat);
   let meter = START_METER;
@@ -53,8 +72,24 @@ export function runSimulation(
   let dead = false;
   const allEvents: EventOutcome[] = [];
   const cardEvents: EventOutcome[] = [];
+  const decisionOutcomes: DecisionSlotOutcome[] = [];
+  const slots = decisionSlotsFor(input.threat, catalogs.decisionSchedule ?? []);
+  let nextSlot = 0;
+  // Slot hours never equal an Event hour (loader-enforced), so a slot runs after every Event of
+  // earlier hours and before any later Event. Slots after the meter reached 0 are not presented.
+  const runSlotsBefore = (hour: number): void => {
+    while (nextSlot < slots.length && (slots[nextSlot] as number) < hour) {
+      const slotHour = slots[nextSlot++] as number;
+      if (dead) continue;
+      const answer = decisionAnswers?.[slotHour] ?? "unanswered";
+      const bonusApplied = decisionBonus(answer, meter);
+      meter += bonusApplied;
+      decisionOutcomes.push({ hour: slotHour, outcome: answer, bonusApplied, meterAfter: meter });
+    }
+  };
   // The Event_Catalog loader guarantees ascending hour order, with catalog order for ties.
   for (const event of catalogs.events) {
+    runSlotsBefore(event.hour);
     if (!APPLIES_WHEN[event.appliesWhen](input, event.id, threat)) continue;
     const passed = REQUIREMENTS[event.requirement](input);
     const roundedDamage = eventDamage(event, input, threat, passed);
@@ -80,7 +115,8 @@ export function runSimulation(
     allEvents.push(outcome);
     if (!isPostDeath) cardEvents.push(outcome);
   }
-  return { finalMeter: meter, hoursSurvived, outcome: dead ? "zombified" : "dawn", cardEvents, allEvents };
+  runSlotsBefore(Number.POSITIVE_INFINITY);
+  return { finalMeter: meter, hoursSurvived, outcome: dead ? "zombified" : "dawn", cardEvents, allEvents, decisionOutcomes };
 }
 
 /** Total damage over every evaluated event, including Post_Death_Events. */
