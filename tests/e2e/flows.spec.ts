@@ -79,7 +79,7 @@ test("an unprepared family is zombified, and later events appear only in the aut
     expect(shown).not.toContain(event);
   }
   await expect(page.locator('#autopsy li[data-event="the-taps-run-dry"] .later')).toHaveCount(0);
-  await expect(page.locator('#autopsy li[data-event="the-taps-run-dry"]')).toContainText("You need: 12 gallons");
+  await expect(page.locator('#autopsy li[data-event="the-taps-run-dry"]')).toContainText("Water: 12 gallons, 1 gallon per person per day for 3 days");
 });
 
 // 11.3 (Requirements 13.14, 5.2, 6.3)

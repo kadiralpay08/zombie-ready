@@ -5,7 +5,8 @@ import { STRINGS, t } from "../i18n/index.ts";
 import type { StorageLike } from "../services/persistence.ts";
 import { buildAutopsy } from "../sim/autopsy.ts";
 import { runSimulation } from "../sim/engine.ts";
-import { applyFixes, formatDelta } from "../sim/fixes.ts";
+import { applyFixes, formatChange, summarize } from "../sim/fixes.ts";
+import { changeTemplates } from "./components/clock.ts";
 import { storageControls } from "./components/storage-controls.ts";
 import { SCREEN_IDS } from "./context.ts";
 import type { Screen, ScreenContext, ScreenId, Session } from "./context.ts";
@@ -114,7 +115,7 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
       session.run = {
         result,
         baseline,
-        autopsy: buildAutopsy(result, state.household, catalogs.events),
+        autopsy: buildAutopsy(result, baseline, catalogs.events),
         applied: [],
         revealed: 0,
         delta: null,
@@ -128,7 +129,7 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
     applyFixIds(ids) {
       const run = session.run;
       if (run === null) return;
-      const before = store.getDerived().result?.hoursSurvived ?? run.result.hoursSurvived;
+      const before = summarize(store.getDerived().result ?? run.result);
       run.applied = ids;
       try {
         const fixed = applyFixes(run.baseline, ids, catalogs.events);
@@ -137,7 +138,8 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
         withRun(() =>
           store.update((s) => ({ ...s, inventory: fixed.inventory, plan: fixed.plan, lastResult: { hoursSurvived: replay.hoursSurvived } })),
         );
-        run.delta = formatDelta(before, replay.hoursSurvived, t("replay.delta"));
+        // Hours, plus the meter at dawn or the night's total damage when the hours do not move.
+        run.delta = formatChange(before, summarize(replay), changeTemplates());
         run.replayFailed = false;
       } catch (error) {
         console.error(error);

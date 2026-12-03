@@ -25,12 +25,12 @@ The app has one language, English. All user-facing strings live in `src/i18n/en.
 - **Survivor_Flag**: One of wears glasses or contacts, takes daily prescription medication, medication needs refrigeration, or uses a powered medical device.
 - **Pet**: An animal in the Household with a type of dog, cat or other.
 - **Inventory**: The supplies the Household has, as counts or yes/no values, defined by the items in `src/data/items.json`.
-- **Plan**: The Household's plan items: family meeting place, out-of-area contact, emergency alerts turned on, knowing where the gas and water shut-offs are, car kept at least half full, pet-friendly destination, and carbon monoxide detectors on every level.
+- **Plan**: The Household's plan items: family meeting place, an out-of-state contact in the communication plan, emergency alerts turned on, having found and tagged the main water shut-off valve and knowing how to turn off the gas at the outside main valve, car kept at least half full, pet-friendly destination, and carbon monoxide detectors on every level.
 - **Item_Catalog**: The data in `src/data/items.json`, built from `docs/official-guidance.md`.
 - **Event_Catalog**: The data in `src/data/events.json`, built from `docs/scenario-brief.md`.
 - **Threat**: The scenario hazard, one of hurricane, tornado, flood, wildfire, earthquake, winter storm, heat wave or power outage.
 - **Threat_Catalog**: The data in `src/data/threats.json`, holding threat modifiers from `docs/scenario-brief.md`.
-- **Event**: One entry of the Event_Catalog, with hour, applies-when conditions, requirement, damage rule, threat modifiers, story variants, real-life line, fix and source URL.
+- **Event**: One entry of the Event_Catalog, with hour, applies-when conditions, requirement, damage rule, threat modifiers, story variants for a passed hour and for a failed hour, real-life line, fix and the source URLs of every Guidance_Doc section the real-life line and fix draw on.
 - **Simulation_Engine**: The pure, deterministic code in `src/sim` that evaluates Events against the Household, Inventory, Plan and Threat.
 - **Survival_Meter**: The value that starts at 100 and decreases by the rounded damage of each failed Event, and that never goes below 0.
 - **Hours_Survived**: The hour of the first Event at which the Survival_Meter reaches 0, or 72 when the Survival_Meter stays above 0 through hour 72. Events evaluated after the Survival_Meter reached 0 do not change Hours_Survived.
@@ -39,7 +39,8 @@ The app has one language, English. All user-facing strings live in `src/i18n/en.
 - **Post_Death_Event**: An applicable Event that the Simulation_Engine evaluates after the Event at which the Survival_Meter reached 0. A Post_Death_Event never changes the Survival_Meter, Hours_Survived or the Event_Cards presented.
 - **Survival_Clock**: The live display of the Hours_Survived the Household would currently achieve.
 - **Event_Card**: The UI card that presents one applicable Event with story line, outcome and "In real life:" line. Event_Cards are presented only for Events up to and including the Event at which the Survival_Meter reaches 0.
-- **Autopsy**: The list of every failed Event across all 72 hours, including Post_Death_Events, each shown with its fix, tailored quantity and source link, sorted by damage.
+- **Autopsy**: The list of every failed Event across all 72 hours, including Post_Death_Events, each shown with its fix, the Missing_Parts with their tailored quantities and the source links, sorted by damage.
+- **Missing_Part**: One part of a Fix that the Household does not have yet, such as a manual can opener, extra batteries, or a quantity of water, food, flashlights or blankets computed from the Household size and the 3-day scenario.
 - **Fix**: The action that satisfies a failed Event's requirement, taken only from `docs/official-guidance.md`.
 - **Replay**: A new run of the Simulation_Engine after the Inventory or Plan has changed.
 - **Field_Manual**: The printable one-page plan, shopping list and wallet cards.
@@ -95,6 +96,7 @@ The app has one language, English. All user-facing strings live in `src/i18n/en.
 8. WHEN the user sets "medication needs refrigeration" on a Survivor, THE App SHALL also set "takes daily prescription medication" on that Survivor. IF the user then tries to clear "takes daily prescription medication" while "medication needs refrigeration" is set, THEN THE App SHALL keep both flags set and display a text message explaining that refrigerated medication requires daily prescription medication.
 9. IF the user submits the add-Survivor or add-Pet form with no Survivor_Type or Pet type selected, or with a name longer than 50 characters, THEN THE App SHALL not add the entry, SHALL keep the values the user entered, and SHALL display a text message next to the invalid field identifying the problem.
 10. THE App SHALL give every form control in the Survivor and Pet forms a programmatically associated text label that a screen reader announces when the control receives focus.
+11. WHEN a generated label starts a sentence, a list or a heading (a story line, the Household list, a Wallet_Card or the plan page), THE App SHALL capitalize its first letter (for example "Adult 1"), and SHALL leave it lowercase in the middle of a sentence.
 
 ### Requirement 2: Record supplies and plan items
 
@@ -102,9 +104,9 @@ The app has one language, English. All user-facing strings live in `src/i18n/en.
 
 #### Acceptance Criteria
 
-1. WHEN the supplies screen is displayed, THE App SHALL generate the supplies checklist from the Item_Catalog, with exactly one input per Item_Catalog entry and no input for any item absent from the Item_Catalog.
+1. WHEN the supplies screen is displayed, THE App SHALL generate the supplies checklist from the Item_Catalog, with exactly one input per Item_Catalog entry that applies to the Household and no input for any item absent from the Item_Catalog. An item applies unless it concerns pets with no Pet in the Household, infant supplies with no infant, glasses or contacts when no Survivor wears them, the prescription-supply confirmation when no Survivor takes daily prescription medication, the refrigerated-medicine plan when no Survivor's medication needs refrigeration, or the powered-device plan when no Survivor uses a powered medical device. Hiding an item SHALL NOT change its saved value.
 2. WHEN the supplies screen is displayed, THE App SHALL show a numeric count input for each of the items flashlights, water, days of food and blankets, and a yes/no control for every other item, including the single yes/no item "pet food and extra water for your pet", with each count input defaulting to 0 and each yes/no control defaulting to unchecked.
-3. WHEN the plan screen is displayed, THE App SHALL show a yes/no control, defaulting to unchecked, for each Plan item: family meeting place, out-of-area contact, emergency alerts turned on, knows where the gas and water shut-offs are, car kept at least half full, pet-friendly destination, and carbon monoxide detectors on every level.
+3. WHEN the plan screen is displayed, THE App SHALL show a yes/no control, defaulting to unchecked, for each Plan item that applies to the Household (see criterion 1): family meeting place, out-of-state contact in your communication plan, emergency alerts turned on, has found and tagged the main water shut-off valve and knows how to turn off the gas at the outside main valve, car kept at least half full, pet-friendly destination, and carbon monoxide detectors on every level.
 4. WHEN the user chooses a Unit_System, THE App SHALL display water amounts in that Unit_System by converting the stored water value for display only, and SHALL show the converted amount rounded to the nearest 0.1 of that unit. THE App SHALL store the water amount in US gallons at full numeric precision, SHALL NOT round the stored value, and SHALL leave the stored value exactly unchanged after any number of Unit_System switches.
 5. IF the user enters a count that is negative, non-numeric, a decimal, or greater than 9999, THEN THE App SHALL reject the value, retain the last valid value, and display a text message adjacent to the field that names the field and states the accepted range of whole numbers from 0 to 9999. This rule applies to values the user types and not to converted water amounts shown after a Unit_System switch.
 6. THE Item_Catalog SHALL give each item an identifier, a label key in the I18n_Catalog, a source URL that appears in the Guidance_Doc, and the guidance section it comes from.
@@ -112,6 +114,9 @@ The app has one language, English. All user-facing strings live in `src/i18n/en.
 8. WHEN the user changes any Inventory or Plan value, THE App SHALL update the Survival_Clock within 100 milliseconds.
 9. WHEN the Survival_Clock value changes, THE App SHALL display the current Hours_Survived as text, expose an accessible name on the Survival_Clock, and announce the new value through a polite live region exactly once per change.
 10. WHEN a saved state that contains no Threat is restored, THE App SHALL open on the Household screen with the Supplies_Screen navigation item disabled and a text message stating that a Threat is required (see Requirement 3 criterion 3).
+11. WHILE the Supplies_Screen is displayed, THE App SHALL keep the Survival_Clock visible while the user scrolls: as a sticky panel beside the list WHERE the viewport is at least 64rem wide, and as a fixed bar at the bottom of the viewport otherwise. THE App SHALL keep every focused control fully above that bar.
+12. WHEN an Inventory or Plan change alters the result, THE Survival_Clock SHALL show the change for about 2.5 seconds in the same form as a Replay change (Requirement 6 criteria 3 to 5, for example "+6 hours") and SHALL announce it in a polite live region.
+13. WHEN a saved state or State_Export lacks a yes/no item that a later App version added, THE App SHALL treat that item as unchecked and SHALL NOT report the saved data as unreadable.
 
 ### Requirement 3: Choose the threat manually
 
@@ -141,10 +146,12 @@ The app has one language, English. All user-facing strings live in `src/i18n/en.
 6. WHEN the Survival_Meter reaches 0 at an Event, THE App SHALL stop presenting further Event_Cards and, within 1 second, show that the family is Zombified at that Event's hour. THE App SHALL present no Event_Card for any Post_Death_Event, and Post_Death_Events SHALL NOT change the Hours_Survived or the Event_Cards already presented. Post_Death_Events appear only in the Autopsy.
 7. WHILE the Reduced_Motion_Preference is set, THE App SHALL present Event_Cards with no animation or transition.
 8. WHILE Event_Cards are being presented, THE App SHALL provide a skip control that is reachable and operable by keyboard alone and that, when activated, goes directly to the result without presenting the remaining Event_Cards. The result SHALL be identical to the result of playing all Event_Cards.
-9. THE "In real life:" line of each Event_Card SHALL trace to a statement in the Guidance_Doc (see Requirement 10 criterion 1) and SHALL include a link to its source URL.
+9. THE "In real life:" line of each Event_Card SHALL trace to a statement in the Guidance_Doc (see Requirement 10 criterion 1) and SHALL include a link to the source URL of every Guidance_Doc section it draws on.
 10. WHEN the Threat is flood, THE evacuation Event_Card's "In real life:" line SHALL mention not driving into flooded areas.
 11. THE story lines SHALL be cartoon-spooky and SHALL NOT contain depictions of gore, graphic injury or graphic death.
-12. WHEN a Seed is supplied, THE App SHALL choose among story variants using that Seed. Given the same Seed, Household and Threat, THE App SHALL choose the same story variants every time. The pass or fail outcomes, damage and Survival_Meter values SHALL be identical with or without a Seed.
+12. WHEN a Seed is supplied, THE App SHALL choose among the story variants for the Event_Card's outcome (passed or failed) using that Seed. Given the same Seed, Household and Threat, THE App SHALL choose the same story variants every time. The pass or fail outcomes, damage and Survival_Meter values SHALL be identical with or without a Seed.
+13. THE Event_Card SHALL use a story variant written for its outcome, so that an Event_Card with a pass outcome never describes a failure.
+14. WHEN the user reveals the next Event_Card, THE App SHALL scroll it into view, instantly WHILE the Reduced_Motion_Preference is set and smoothly otherwise, SHALL move keyboard focus to its heading, and SHALL keep the next and skip controls in a fixed position on screen until the night ends.
 
 ### Requirement 5: Show the result and autopsy
 
@@ -155,13 +162,14 @@ The app has one language, English. All user-facing strings live in `src/i18n/en.
 1. WHEN the Household is Zombified, THE App SHALL display the text "Your family survived N of 72 hours", where N is the Hours_Survived shown as a whole number from 0 to 72.
 2. WHEN the Household reaches Dawn, THE App SHALL display the text "You saw dawn on day 3".
 3. WHEN a run finishes, THE Autopsy SHALL list every failed Event across all 72 hours, including every failed Post_Death_Event, sorted by damage in descending order, with no failed Event omitted and none listed more than once.
-4. WHEN the Autopsy lists a failed Event, THE Autopsy SHALL show for that Event the rounded damage (the damage applied, or for a Post_Death_Event the damage that would have applied), the Fix, the tailored quantity and the source link, and the source link SHALL be a selectable link that points to the Guidance_Doc source for that Fix.
-5. WHERE the tailored quantity is for water, THE Autopsy SHALL compute it as the Water_Need (the number of Survivors times 1 gallon times 3 days, with no extra amount for Pets), shown in the chosen Unit_System and rounded up to the nearest 0.1 of that unit.
+4. WHEN the Autopsy lists a failed Event, THE Autopsy SHALL show for that Event the rounded damage (the damage applied, or for a Post_Death_Event the damage that would have applied), the Fix, the Missing_Parts with their tailored quantities, and a selectable link to the source URL of every Guidance_Doc section the Fix draws on.
+5. WHERE a Missing_Part is water, THE Autopsy SHALL compute its quantity as the Water_Need (the number of Survivors times 1 gallon times 3 days, with no extra amount for Pets), shown in the chosen Unit_System and rounded up to the nearest 0.1 of that unit.
 6. IF the failed Event concerns prescription medication or a powered medical device, THEN THE Autopsy SHALL state that the Fix is to talk to a doctor, pharmacist or medical provider.
 7. IF two failed Events have equal damage, THEN THE Autopsy SHALL order them by ascending hour, with the earlier hour listed first, and SHALL order failed Events with equal damage and equal hour by Event_Catalog order.
 8. WHEN a run has zero failed Events across all 72 hours, THE Autopsy SHALL display a text message stating that no causes of death were found and SHALL display no failed Event entries.
 9. THE Autopsy SHALL present every Fix as a checklist item that can be reached with the Tab key, toggled between checked and unchecked with the Space key, and shows a visible focus indicator while focused.
 10. WHEN the Autopsy lists a Post_Death_Event, THE Autopsy SHALL label that entry with the text "would have got you later", and THE Autopsy SHALL NOT show that label on any Event that was presented as an Event_Card.
+11. THE Autopsy SHALL list for each failed Event only the Missing_Parts of its Fix, and SHALL NOT list a part the Household already has (for example only "Manual can opener" when 3 days of food are present, or only "Extra batteries" when every Survivor has a flashlight).
 
 ### Requirement 6: Fix and replay
 
@@ -173,7 +181,7 @@ The app has one language, English. All user-facing strings live in `src/i18n/en.
 2. WHEN the user activates the mark-as-done control of a Fix, THE App SHALL run a Replay using the updated Inventory or Plan and display the Replay result within 2 seconds.
 3. WHEN a Replay finishes and a previous run exists, THE App SHALL display the change in Hours_Survived against the previous run as a whole number of hours in the form "+N hours" for N greater than 0, where N is the new Hours_Survived minus the previous Hours_Survived.
 4. IF a Replay yields fewer Hours_Survived than the previous run, THEN THE App SHALL display the change in the form "-N hours", where N is the previous Hours_Survived minus the new Hours_Survived.
-5. WHEN a Replay yields the same Hours_Survived as the previous run, THE App SHALL display "+0 hours".
+5. WHEN a Replay yields the same Hours_Survived as the previous run, THE App SHALL display "+0 hours" followed, when both runs reach Dawn and the final Survival_Meter changed, by the meter change in the form "+N meter at dawn" or "-N meter at dawn", or otherwise, when the total damage over all evaluated Events including Post_Death_Events changed, by "N less damage overall" or "N more damage overall" (for example "+0 hours, +15 meter at dawn"), so that every Fix visibly changes the result.
 6. WHEN the user marks a Fix as done for a medication or medical device Event, THE App SHALL record only that the user confirmed a plan with a doctor, pharmacist or medical provider, and THE App SHALL NOT change any medical quantity, dosage or schedule in the Inventory or Plan.
 7. WHEN a Replay finishes, THE App SHALL announce the change in Hours_Survived (the same text as displayed in criterion 3, 4 or 5) in a polite live region (aria-live="polite").
 8. IF a Replay fails to complete, THEN THE App SHALL keep the Fix marked as done, retain the previous Hours_Survived result, and display an error message indicating that the Replay failed and can be retried.
@@ -184,10 +192,10 @@ The app has one language, English. All user-facing strings live in `src/i18n/en.
 
 #### Acceptance Criteria
 
-1. THE Field_Manual SHALL contain a one-page plan that shows each Household member's name or generated label, the meeting place, the out-of-area contact, the medical notes of each Household member, and the Threat, and that fits on a single printed page of A4 or US Letter paper at 100% scale.
+1. THE Field_Manual SHALL contain a one-page plan that shows each Household member's name or generated label, the meeting place, the out-of-state contact, the medical notes of each Household member, and the Threat, and that fits on a single printed page of A4 or US Letter paper at 100% scale.
 2. THE Field_Manual SHALL contain a Shopping_List that lists only Inventory items whose status is missing, each with a quantity calculated from the Household size and the 3-day scenario only. THE Shopping_List SHALL show a water quantity in the chosen Unit_System rounded up to the nearest 0.1 of that unit, and SHALL show every other quantity as a whole number from 1 to 999.
 3. THE Field_Manual SHALL contain exactly one Wallet_Card for each Survivor, with no Wallet_Card for any other Household member.
-4. THE Wallet_Card SHALL show the Survivor's name or generated label, the meeting place, the out-of-area contact and the Survivor's medical notes, and SHALL show "None recorded" in place of any of these values that is empty.
+4. THE Wallet_Card SHALL show the Survivor's name or generated label, the meeting place, the out-of-state contact and the Survivor's medical notes, and SHALL show "None recorded" in place of any of these values that is empty.
 5. WHEN the user prints, THE App SHALL apply print CSS that renders all Field_Manual text in black on a white background, with a minimum body text size of 10 pt, and with no information conveyed by color alone.
 6. WHEN the user prints, THE App SHALL exclude all interactive controls (buttons, inputs, links used for navigation) and all decorative art from the printed output.
 7. THE Field_Manual SHALL show the Unofficial_Notice on the printed plan page.
@@ -202,7 +210,7 @@ The app has one language, English. All user-facing strings live in `src/i18n/en.
 #### Acceptance Criteria
 
 1. THE Simulation_Engine SHALL read Event definitions from the Event_Catalog.
-2. THE Event_Catalog SHALL hold, for each Event, the hour (integer 0 to 72), applies-when conditions, requirement, damage rule, threat modifiers, story variants, real-life line, Fix and source URL.
+2. THE Event_Catalog SHALL hold, for each Event, the hour (integer 0 to 72), applies-when conditions, requirement, damage rule, threat modifiers, story variants for a passed hour (every Event) and for a failed hour (every Event that can fail), real-life line, Fix, and a non-empty list of distinct source URLs for the real-life line and for the Fix, one per Guidance_Doc section each draws on.
 3. THE Event_Catalog SHALL reproduce every hour, applies-when condition, requirement, damage value and threat modifier of the Scenario_Brief, so that a comparison of each of these fields against the Scenario_Brief table finds zero differences.
 4. THE Simulation_Engine SHALL compute the outcome from the Household, Inventory, Plan and Threat only.
 5. THE Simulation_Engine SHALL return an identical outcome (Hours_Survived, final Survival_Meter, per-Event damage and the ordered list of failed Events including Post_Death_Events) for identical Household, Inventory, Plan and Threat inputs, for any two Seed values.
@@ -218,7 +226,7 @@ The app has one language, English. All user-facing strings live in `src/i18n/en.
 15. WHEN the Household applies every Fix in its Autopsy, including the Fix of every Post_Death_Event, THE Simulation_Engine SHALL report Dawn with zero failed Events.
 16. IF the Event_Catalog, Item_Catalog or Threat_Catalog fails validation at load time, THEN THE loader SHALL reject the whole catalog, SHALL load no partial data, and SHALL fail with an error that names the invalid catalog and entry.
 17. THE Simulation_Engine SHALL contain no DOM access and no network calls.
-18. THE Event_Catalog SHALL give every Event a Fix whose source URL appears in the Guidance_Doc.
+18. THE Event_Catalog SHALL give every Event a Fix whose source URLs all appear in the Guidance_Doc.
 19. THE Simulation_Engine SHALL keep the Survival_Meter at a whole number from 0 to 100 and SHALL NOT let the Survival_Meter fall below 0, so that a subtraction larger than the remaining Survival_Meter leaves the Survival_Meter at 0.
 
 ### Requirement 9: Persist state in the browser
@@ -246,7 +254,7 @@ The app has one language, English. All user-facing strings live in `src/i18n/en.
 #### Acceptance Criteria
 
 1. THE App SHALL display advice only if the advice traces to a statement in the Guidance_Doc, meaning that its data entry names the Guidance_Doc section it comes from and carries that section's source URL. The advice text need not be a verbatim copy of the Guidance_Doc, and THE App SHALL display zero advice items that trace to no statement in the Guidance_Doc.
-2. WHEN the App displays a piece of advice, THE App SHALL display, within the same card or list item as that advice, a link to the source URL listed for that advice in the Guidance_Doc.
+2. WHEN the App displays a piece of advice, THE App SHALL display, within the same card or list item as that advice, a link to the source URL of every Guidance_Doc section that advice draws on.
 3. IF a piece of advice has no source URL in the Guidance_Doc or traces to no statement in the Guidance_Doc, THEN THE App SHALL omit that advice from every screen.
 4. THE App SHALL compute displayed quantities using only values from the Guidance_Doc and the 3-day scenario, and THE App SHALL apply no other multiplier, buffer or rounding-up factor. Rounding SHALL occur only on the final displayed value: water rounded up to the nearest 0.1 of the chosen unit, and every other quantity as a whole number.
 5. WHERE advice concerns medication or medical devices, THE App SHALL display, in the same card or list item as that advice, a statement that the user should talk to a doctor, pharmacist or medical provider.
@@ -290,6 +298,7 @@ The app has one language, English. All user-facing strings live in `src/i18n/en.
 7. THE Autopsy SHALL render each Fix as a checklist entry in the field manual style, and WHEN the user marks a Fix as done, THE Autopsy SHALL show a Stamped_Label with the text "DONE" on that entry.
 8. THE App SHALL place every Zombie_Illustration, Stamped_Label and Duct_Tape_Element on or attached to a functional component (the Survival_Clock, an Event_Card, the result screen, an Autopsy entry, the Unofficial_Notice or a form section), and THE App SHALL render zero free-standing ornamental elements that convey no App state and fasten no component.
 9. THE App SHALL bundle every font with the build and load fonts only from the App's own origin, with zero requests to Google Fonts or any CDN, and THE README SHALL credit each font with its name and license.
+10. THE App SHALL use an original hand-drawn cartoon ghost SVG as its favicon (`public/favicon.svg`), with no third-party logo.
 
 ### Requirement 13: Phase 1 quality gates
 
@@ -304,7 +313,7 @@ The app has one language, English. All user-facing strings live in `src/i18n/en.
 5. THE test suite SHALL include a fast-check property, run for at least 100 generated cases, that Hours_Survived is a whole number from 0 to 72 inclusive for any valid input.
 6. THE test suite SHALL include a fast-check property, run for at least 100 generated cases, that two simulation runs with identical inputs and any two Seeds produce identical outcomes, including Hours_Survived, the ordered list of Events, the ordered list of failed Events including Post_Death_Events and the Zombified or Dawn result.
 7. THE test suite SHALL include a fast-check property, run for at least 100 generated cases, that applying every Autopsy Fix, including the Fix of every Post_Death_Event, to any outcome gives Hours_Survived equal to 72 and Dawn.
-8. THE test suite SHALL include a fast-check property, run for at least 100 generated cases, that every failed Event in an Autopsy, including every Post_Death_Event, has at least one Fix whose source URL appears verbatim in the Guidance_Doc.
+8. THE test suite SHALL include a fast-check property, run for at least 100 generated cases, that every failed Event in an Autopsy, including every Post_Death_Event, has a Fix with at least one source URL, every one of which appears verbatim in the Guidance_Doc, and lists at least one Missing_Part that the Household does not already have.
 9. THE test suite SHALL include a fast-check property, run for at least 100 generated cases with Survivors from 1 to 20 and any number of Pets, that the Water_Need equals Survivors × 1 gallon × 3 days with no change when Pets are added, and that switching the Unit_System between US and metric any number of times leaves the stored water value exactly equal to the original.
 10. THE test suite SHALL include a fast-check property, run for at least 100 generated cases, that every Event's damage after threat modifiers is a whole number rounded to nearest with halves rounding up, that the Survival_Meter is always a whole number from 0 to 100, and that Post_Death_Events leave Hours_Survived unchanged.
 11. THE test suite SHALL include a fast-check property, run for at least 100 generated cases, that importing the export of any valid state yields a state deeply equal to the original.

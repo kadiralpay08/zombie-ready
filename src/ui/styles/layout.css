@@ -273,3 +273,146 @@ input[type="radio"] {
   outline: var(--focus-ring-width) solid var(--color-focus);
   outline-offset: var(--focus-ring-offset);
 }
+/* Supplies & Plan: the Survival_Clock stays visible while scrolling (playtest fix 1). */
+.supplies-layout {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.supplies-aside .clock {
+  margin: 0;
+}
+
+.clock__delta {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+  opacity: 0;
+  transition: opacity var(--motion-duration) ease-out;
+}
+
+.clock__delta--show {
+  opacity: 1;
+}
+
+@media (min-width: 64rem) {
+  .app:has(.supplies-layout) {
+    max-width: var(--content-wide-width);
+  }
+
+  .supplies-layout {
+    grid-template-columns: minmax(0, 1fr) var(--aside-width);
+    grid-template-areas: "main aside";
+    align-items: start;
+  }
+
+  .supplies-main {
+    grid-area: main;
+  }
+
+  .supplies-aside {
+    grid-area: aside;
+    position: sticky;
+    top: var(--space-4);
+  }
+
+  .supplies-aside .clock {
+    position: static;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 63.99rem) {
+  .app:has(.supplies-layout) {
+    padding-bottom: var(--clock-bar-space);
+  }
+
+  /* Focused or scrolled-to controls stop above the bar instead of hiding behind it. */
+  html:has(.supplies-layout) {
+    scroll-padding-bottom: var(--clock-bar-space);
+  }
+
+  .supplies-aside .clock {
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 3;
+    padding: var(--space-2) var(--space-4);
+    border-width: var(--border-width-thick) 0 0;
+    flex-wrap: wrap;
+  }
+
+  .supplies-aside .clock.taped {
+    margin-top: 0;
+    padding-top: var(--space-3);
+  }
+
+  /* A compact bar: the text and the change only; the art lives in the wide panel. */
+  .supplies-aside .clock > .tape,
+  .supplies-aside .clock__art {
+    display: none;
+  }
+
+  .supplies-aside .clock__delta {
+    font-size: var(--font-size-sm);
+  }
+
+  .supplies-aside .clock__value {
+    font-size: var(--font-size-md);
+  }
+}
+
+/* The night: the Next button stays in the same place while cards scroll by (playtest fix 2). */
+.night-controls {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  margin: 0;
+  padding: var(--space-3) max(var(--space-4), calc((100% - var(--content-max-width)) / 2 + var(--space-4)));
+  border-top: var(--border-width-thick) solid var(--color-ink);
+  background: var(--color-paper);
+}
+
+.night-controls[hidden] {
+  display: none;
+}
+
+.app:has(.night-controls:not([hidden])) {
+  padding-bottom: var(--night-bar-space);
+}
+
+html:has(.night-controls:not([hidden])) {
+  scroll-padding-bottom: var(--night-bar-space);
+}
+
+.card {
+  scroll-margin-top: var(--space-4);
+}
+
+.card h3:focus {
+  outline: none;
+}
+
+.card h3:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Autopsy: only what is still missing (playtest fix 6). */
+.missing__heading {
+  margin: var(--space-2) 0 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.missing__list {
+  margin: var(--space-1) 0 var(--space-2);
+  padding-left: var(--space-5);
+}
+
+.sources .source + .source {
+  margin-left: var(--space-1);
+}

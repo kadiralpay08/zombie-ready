@@ -71,7 +71,11 @@ export const REQUIREMENTS: Readonly<Record<RequirementId, (input: SimInput) => b
   water: (i) => i.inventory.waterGallons >= waterNeedGallons(people(i)),
   firstAidKit: (i) => i.inventory.has.firstAidKit,
   spareGlasses: (i) => i.inventory.has.spareGlasses,
-  medicationPlan: (i) => i.inventory.has.medicationPlanConfirmed,
+  // Talked to a doctor or pharmacist about the prescription supply, plus, with refrigerated
+  // medication, a power outage plan for it from the medical provider.
+  medicationPlan: (i) =>
+    i.inventory.has.medicationPlanConfirmed &&
+    (!hasFlag(i.household, "medicationNeedsRefrigeration") || i.inventory.has.refrigeratedMedicinePlanConfirmed),
   devicePlan: (i) => i.inventory.has.devicePowerPlanConfirmed,
   shutoffsAndWrench: (i) => i.plan.items.knowsShutoffs && i.inventory.has.wrenchOrPliers,
   evacuationItems: (i) => evacuationMissing(i) === 0,

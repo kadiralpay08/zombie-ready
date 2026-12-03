@@ -119,7 +119,10 @@ function inventory(raw: unknown): Inventory {
     flashlights: wholeNumber(i.flashlights, "inventory.flashlights", MAX_COUNT),
     daysOfFood: wholeNumber(i.daysOfFood, "inventory.daysOfFood", MAX_COUNT),
     blankets: wholeNumber(i.blankets, "inventory.blankets", MAX_COUNT),
-    has: Object.fromEntries(BOOLEAN_ITEM_IDS.map((k) => [k, bool(has[k], `inventory.has.${k}`)])) as Inventory["has"],
+    // A yes/no item added in a later version is missing from older saves; it starts unchecked.
+    has: Object.fromEntries(
+      BOOLEAN_ITEM_IDS.map((k) => [k, has[k] === undefined ? false : bool(has[k], `inventory.has.${k}`)]),
+    ) as Inventory["has"],
   };
 }
 

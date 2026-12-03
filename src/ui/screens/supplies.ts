@@ -6,13 +6,14 @@ import { PLAN_NOTE_MAX_LENGTH, isPlanItemId, setPlanItem, setPlanNote } from "..
 import { displayWater, displayWaterNeeded, unitToGallons, waterNeedGallons } from "../../model/units.ts";
 import type { UnitSystem } from "../../model/units.ts";
 import { checkCount } from "../../model/validation.ts";
+import { itemApplies } from "../../model/applicability.ts";
 import { createClock } from "../components/clock.ts";
 import type { ScreenContext, Screen } from "../context.ts";
 import { h } from "../dom.ts";
 import { sourceText, unitWord } from "../format.ts";
 import { announce } from "../live-region.ts";
 
-const MEDICAL_ITEMS = new Set(["medicationPlanConfirmed", "devicePowerPlanConfirmed"]);
+const MEDICAL_ITEMS = new Set(["medicationPlanConfirmed", "refrigeratedMedicinePlanConfirmed", "devicePowerPlanConfirmed"]);
 
 export function suppliesScreen(ctx: ScreenContext, decorateClock?: Parameters<typeof createClock>[0]): Screen {
   const { store, catalogs } = ctx;
@@ -143,8 +144,10 @@ export function suppliesScreen(ctx: ScreenContext, decorateClock?: Parameters<ty
     return h("div", { class: "check" }, input, h("label", { for: input.id, text: t(`supplies.units.${u}`) }));
   });
 
-  const supplyItems = catalogs.items.filter((i) => i.group === "supply");
-  const planItems = catalogs.items.filter((i) => i.group === "plan");
+  // Items that cannot apply to this household are hidden; their saved values are untouched.
+  const household = store.getState().household;
+  const supplyItems = catalogs.items.filter((i) => i.group === "supply" && itemApplies(i.id, household));
+  const planItems = catalogs.items.filter((i) => i.group === "plan" && itemApplies(i.id, household));
   const note = (key: "meetingPlace" | "outOfAreaContact"): HTMLElement => {
     const id = `note-${key}`;
     return h(
@@ -178,13 +181,23 @@ export function suppliesScreen(ctx: ScreenContext, decorateClock?: Parameters<ty
     "section",
     { class: "screen", "aria-labelledby": "supplies-title" },
     h("h2", { id: "supplies-title", text: t("supplies.heading") }),
-    clock.element,
-    h("p", { text: t("supplies.intro") }),
-    h("fieldset", {}, h("legend", { text: t("supplies.units") }), ...unitRadios),
-    h("fieldset", {}, h("legend", { text: t("supplies.supplies") }), ...supplyItems.map((i) => (i.kind === "count" ? countRow(i) : checkRow(i)))),
-    h("fieldset", {}, h("legend", { text: t("supplies.plan") }), ...planItems.map(checkRow), h("h3", { text: t("supplies.notes") }), note("meetingPlace"), note("outOfAreaContact")),
-    gate,
-    start,
+    // The clock stays visible while scrolling: a sticky panel beside the list on wide
+    // screens, a sticky bar at the bottom on narrow ones (styles/layout.css).
+    h(
+      "div",
+      { class: "supplies-layout" },
+      h("aside", { class: "supplies-aside" }, clock.element),
+      h(
+        "div",
+        { class: "supplies-main" },
+        h("p", { text: t("supplies.intro") }),
+        h("fieldset", {}, h("legend", { text: t("supplies.units") }), ...unitRadios),
+        h("fieldset", {}, h("legend", { text: t("supplies.supplies") }), ...supplyItems.map((i) => (i.kind === "count" ? countRow(i) : checkRow(i)))),
+        h("fieldset", {}, h("legend", { text: t("supplies.plan") }), ...planItems.map(checkRow), h("h3", { text: t("supplies.notes") }), note("meetingPlace"), note("outOfAreaContact")),
+        gate,
+        start,
+      ),
+    ),
   );
 
   const update = (): void => {

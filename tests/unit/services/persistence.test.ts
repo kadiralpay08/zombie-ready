@@ -52,6 +52,15 @@ describe("persistence", () => {
     });
   });
 
+  it("reads a save from before a yes/no item existed, with that item unchecked", () => {
+    const old = sample() as unknown as { inventory: { has: Record<string, boolean> } };
+    const { refrigeratedMedicinePlanConfirmed: _gone, ...has } = old.inventory.has;
+    const text = JSON.stringify({ ...old, inventory: { ...old.inventory, has } });
+    const restored = restoreState(fakeStorage({ [STORAGE_KEY]: text }));
+    expect(restored.kind).toBe("restored");
+    if (restored.kind === "restored") expect(restored.state.inventory.has.refrigeratedMedicinePlanConfirmed).toBe(false);
+  });
+
   it("reports a failed write instead of throwing", () => {
     expect(saveState(fakeStorage({}, true), sample())).toBe(false);
   });

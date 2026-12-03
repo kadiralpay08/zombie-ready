@@ -73,7 +73,8 @@ export function runSimulation(
       roundedDamage,
       meterAfter: meter,
       isPostDeath,
-      storyVariantIndex: variantIndex(seed, event.id, event.storyKeys.length),
+      // Pass and fail stories are separate lists, so a PASS card never describes a failure.
+      storyVariantIndex: variantIndex(seed, event.id, (passed ? event.passStoryKeys : event.storyKeys).length),
       extraRealLifeLineKey: threat.extraRealLifeLineKeys[event.id] ?? null,
     };
     allEvents.push(outcome);

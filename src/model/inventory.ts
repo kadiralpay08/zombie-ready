@@ -13,6 +13,7 @@ export const BOOLEAN_ITEM_IDS = [
   "firstAidKit",
   "spareGlasses",
   "medicationPlanConfirmed",
+  "refrigeratedMedicinePlanConfirmed",
   "devicePowerPlanConfirmed",
   "wrenchOrPliers",
   "goBag",

@@ -1,7 +1,7 @@
 // Screen 6: the printable field manual (Requirement 7).
 import type { ItemCatalogEntry } from "../../data/loaders/items.loader.ts";
 import { t } from "../../i18n/index.ts";
-import { hasFlag, hasType } from "../../model/household.ts";
+import { itemApplies } from "../../model/applicability.ts";
 import { isBooleanItemId } from "../../model/inventory.ts";
 import { displayWaterNeeded, waterNeedGallons } from "../../model/units.ts";
 import type { AppState } from "../../services/app-state.ts";
@@ -11,19 +11,13 @@ import { labelOf, medicalNotes, threatLabel, unitWord } from "../format.ts";
 
 const MAX_QUANTITY = 999;
 /** Confirmations with a provider are not things to buy; they appear in the medical notes. */
-const NOT_SHOPPING = new Set(["medicationPlanConfirmed", "devicePowerPlanConfirmed"]);
+const NOT_SHOPPING = new Set(["medicationPlanConfirmed", "refrigeratedMedicinePlanConfirmed", "devicePowerPlanConfirmed"]);
 
 /** Missing supplies with quantities from household size and the 3-day scenario only (Requirement 7.2). */
 export function shoppingList(state: AppState, items: readonly ItemCatalogEntry[]): Array<{ item: ItemCatalogEntry; quantity: string | null }> {
   const people = state.household.survivors.length;
   const inv = state.inventory;
-  const relevant = (id: string): boolean => {
-    if (NOT_SHOPPING.has(id)) return false;
-    if (id === "infantSupplies") return hasType(state.household, "infant");
-    if (id === "spareGlasses") return hasFlag(state.household, "wearsGlassesOrContacts");
-    if (id === "petFoodAndWater") return state.household.pets.length > 0;
-    return true;
-  };
+  const relevant = (id: string): boolean => !NOT_SHOPPING.has(id) && itemApplies(id, state.household);
   const out: Array<{ item: ItemCatalogEntry; quantity: string | null }> = [];
   for (const item of items) {
     if (item.group !== "supply" || !relevant(item.id)) continue;
@@ -55,12 +49,12 @@ export function manualScreen(ctx: ScreenContext): Screen {
     const meeting = state.plan.notes.meetingPlace.trim() || none;
     const contact = state.plan.notes.outOfAreaContact.trim() || none;
     const members = [
-      ...hh.survivors.map((s) => labelOf(hh, s)),
+      ...hh.survivors.map((s, i) => labelOf(hh, s, i === 0)),
       ...hh.pets.map((p) => t(`pet.type.${p.type}`)),
     ];
     const medical = hh.survivors
       .filter((s) => medicalNotes(s) !== "")
-      .map((s) => h("li", {}, labelOf(hh, s), ": ", medicalNotes(s)));
+      .map((s) => h("li", {}, labelOf(hh, s, true), ": ", medicalNotes(s)));
     const rowOf = (label: string, value: Node | string): HTMLTableRowElement =>
       h("tr", {}, h("th", { scope: "row", text: label }), h("td", {}, value));
     const shopping = shoppingList(state, catalogs.items);
@@ -115,7 +109,7 @@ export function manualScreen(ctx: ScreenContext): Screen {
               "div",
               { class: "wallet-cards" },
               ...hh.survivors.map((s) => {
-                const label = labelOf(hh, s);
+                const label = labelOf(hh, s, true);
                 const notes = medicalNotes(s) || none;
                 return h(
                   "article",

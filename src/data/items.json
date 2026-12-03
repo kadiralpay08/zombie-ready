@@ -96,6 +96,14 @@
     "guidanceSection": "Power outages"
   },
   {
+    "id": "refrigeratedMedicinePlanConfirmed",
+    "group": "supply",
+    "kind": "boolean",
+    "labelKey": "item.refrigeratedMedicinePlanConfirmed.label",
+    "sourceUrl": "https://www.ready.gov/power-outages",
+    "guidanceSection": "Power outages"
+  },
+  {
     "id": "devicePowerPlanConfirmed",
     "group": "supply",
     "kind": "boolean",

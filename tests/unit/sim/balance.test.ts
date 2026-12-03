@@ -19,7 +19,7 @@ describe("balance targets", () => {
 
   it("the same family with every fix applied survives 72 hours", () => {
     const i = input(balanceFamily(), "hurricane");
-    const ids = buildAutopsy(runSimulation(i, catalogs), i.household, catalogs.events).map((a) => a.eventId);
+    const ids = buildAutopsy(runSimulation(i, catalogs), i, catalogs.events).map((a) => a.eventId);
     const r = runSimulation(applyFixes(i, ids, catalogs.events), catalogs);
     expect(r.outcome).toBe("dawn");
     expect(r.hoursSurvived).toBe(72);

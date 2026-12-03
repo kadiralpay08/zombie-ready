@@ -2,17 +2,20 @@
 import type { Household, Pet, Survivor, SurvivorType } from "../model/household.ts";
 import { survivorLabel } from "../model/household.ts";
 import type { ThreatId } from "../model/threat.ts";
-import { displayWaterNeeded } from "../model/units.ts";
+import { displayWater, displayWaterNeeded } from "../model/units.ts";
 import type { UnitSystem } from "../model/units.ts";
-import type { TailoredQuantity } from "../sim/autopsy.ts";
+import type { ItemCatalogEntry } from "../data/loaders/items.loader.ts";
+import type { MissingPart } from "../sim/fixes.ts";
 import { t } from "../i18n/index.ts";
 
 export const survivorTypeLabel = (type: SurvivorType): string => t(`survivor.type.${type}`);
 export const threatLabel = (id: ThreatId): string => t(`threat.${id}.label`);
 export const unitWord = (unit: UnitSystem): string => t(`item.water.unit.${unit}`);
 
-export function labelOf(household: Household, survivor: Survivor): string {
-  return survivorLabel(household, survivor, survivorTypeLabel);
+/** A survivor's name, or a generated label such as "adult 1" ("Adult 1" at the start of a sentence). */
+export function labelOf(household: Household, survivor: Survivor, sentenceStart = false): string {
+  const label = survivorLabel(household, survivor, survivorTypeLabel);
+  return sentenceStart ? capitalizeFirst(label) : label;
 }
 
 /** "dog 1", "cat 1", "dog 2": pets are numbered per type. */
@@ -40,19 +43,44 @@ export function medicalNotes(survivor: Survivor): string {
   return notes.join("; ");
 }
 
-export function quantityText(q: TailoredQuantity, unit: UnitSystem): string | null {
-  switch (q.kind) {
-    case "none":
-      return null;
+/** Text for one missing part of a fix, using the catalog's guidance-worded labels. */
+export function missingText(part: MissingPart, unit: UnitSystem, items: readonly ItemCatalogEntry[]): string {
+  const label = (id: string): string => {
+    const item = items.find((i) => i.id === id);
+    return item === undefined ? id : t(item.labelKey);
+  };
+  switch (part.kind) {
+    case "item":
+    case "plan":
+      return label(part.id);
+    case "perSurvivor":
+      return t(`missing.perSurvivor.${part.id}`, { n: part.amount, have: part.have });
+    case "daysOfFood":
+      return t("missing.daysOfFood", { n: part.amount, have: part.have });
     case "water":
-      return t("quantity.amount", { n: displayWaterNeeded(q.gallons, unit), unit: unitWord(unit) });
-    case "count":
-      return t(`quantity.${q.itemId}`, { n: q.amount });
-    case "fixed":
-      return t("quantity.amount", { n: q.amount, unit: t(q.unitKey) });
+      return t("missing.water", {
+        amount: displayWaterNeeded(part.gallons, unit),
+        unit: unitWord(unit),
+        have: displayWater(part.haveGallons, unit),
+      });
   }
 }
 
+/** Upper-case the first letter, for a generated label at the start of a sentence ("Adult 1"). */
+export function capitalizeFirst(text: string): string {
+  return text.length === 0 ? text : text[0]!.toUpperCase() + text.slice(1);
+}
+
+/**
+ * Put a survivor's name or label into a story template. Where "{name}" starts a sentence,
+ * a generated label is capitalized ("Adult 1 looks around"); elsewhere it is left as is.
+ */
+export function fillStory(template: string, name: string): string {
+  // Not an optional group: JavaScript treats an optional group that matches "" as unmatched.
+  return template.replace(/(^|[.!?]["”]?\s+)\{name\}|\{name\}/g, (_m, start: string | undefined) =>
+    start === undefined ? name : start + capitalizeFirst(name),
+  );
+}
 /** A source URL shown as readable text, for example "www.ready.gov/kit". */
 export function sourceText(url: string): string {
   return url.replace(/^https?:\/\//, "");

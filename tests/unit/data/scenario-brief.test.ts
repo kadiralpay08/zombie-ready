@@ -40,8 +40,8 @@ const APPLIES: Record<string, string> = {
 };
 
 const PASSES: Record<string, string> = {
-  "battery-powered or hand crank radio / NOAA Weather Radio, OR emergency alerts turned on": "radioOrAlerts",
-  "a family meeting place AND an out-of-area contact": "meetingPlaceAndContact",
+  "a battery-powered or hand crank radio and a NOAA Weather Radio with tone alert, OR emergency alerts turned on": "radioOrAlerts",
+  "a family meeting place AND an out-of-state contact in your communication plan": "meetingPlaceAndContact",
   "a flashlight for every person AND extra batteries": "flashlightsAndBatteries",
   "a backup battery / power bank": "powerBank",
   "infant formula, bottles, diapers, wipes": "infantSupplies",
@@ -49,13 +49,13 @@ const PASSES: Record<string, string> = {
   "water: 1 gallon (3.8 L) per person per day × 3 days": "water",
   "first aid kit": "firstAidKit",
   "spare glasses / contact lens solution": "spareGlasses",
-  "a spare supply for the scenario (3+ days); if refrigerated, a power-outage plan agreed with their doctor or pharmacist": "medicationPlan",
+  "has talked to a doctor or pharmacist about their prescription supply; if the medication needs refrigeration, has a power outage plan for refrigerated medicine from their medical provider": "medicationPlan",
   "a power-outage plan agreed with their medical provider": "devicePlan",
-  "knows where the gas and water shut-offs are AND has a wrench or pliers": "shutoffsAndWrench",
+  "has found and tagged the main water shut-off valve and knows how to turn off the gas at the outside main valve, AND has a wrench or pliers": "shutoffsAndWrench",
   "packed go-bag, local maps, cash, important documents (saved electronically or waterproof), car kept at least half full; if pets: a pet-friendly destination and pet food and extra water for your pet": "evacuationItems",
   "dust masks AND plastic sheeting, scissors, duct tape": "masksAndSheeting",
   "a sleeping bag or warm blanket per person AND a change of clothes and sturdy shoes": "blanketsAndClothes",
-  "moist towelettes, garbage bags, plastic ties, soap or hand sanitizer": "sanitation",
+  "moist towelettes, garbage bags, plastic ties, and soap, hand sanitizer and disinfecting wipes": "sanitation",
   "carbon monoxide detectors on every level": "coDetectors",
   "a whistle": "whistle",
   "meter above 0": "none",

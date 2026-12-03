@@ -137,6 +137,7 @@ export function householdScreen(ctx: ScreenContext): Screen {
   function survivorRow(s: Survivor): HTMLLIElement {
     const household = store.getState().household;
     const label = labelOf(household, s);
+    const heading = labelOf(household, s, true);
     if (editingId === s.id) {
       const nameId = `edit-name-${s.id}`;
       const typeId = `edit-type-${s.id}`;
@@ -204,7 +205,7 @@ export function householdScreen(ctx: ScreenContext): Screen {
     return h(
       "li",
       { "data-survivor": s.id },
-      h("p", { class: "label", text: label }),
+      h("p", { class: "label", text: heading }),
       h("fieldset", {}, h("legend", { text: t("form.needs") }), ...flags),
       h(
         "div",

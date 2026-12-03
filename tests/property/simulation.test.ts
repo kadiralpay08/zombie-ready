@@ -58,7 +58,7 @@ describe("simulation properties", () => {
   it("applying every autopsy fix reaches dawn with zero failed events", () => {
     fc.assert(
       fc.property(simInputArb, (input) => {
-        const ids = buildAutopsy(run(input), input.household, catalogs.events).map((a) => a.eventId);
+        const ids = buildAutopsy(run(input), input, catalogs.events).map((a) => a.eventId);
         const r = run(applyFixes(input, ids, catalogs.events));
         return r.outcome === "dawn" && r.hoursSurvived === 72 && r.allEvents.every((e) => e.passed);
       }),
@@ -71,9 +71,38 @@ describe("simulation properties", () => {
     fc.assert(
       fc.property(simInputArb, (input) => {
         const result = run(input);
-        const autopsy = buildAutopsy(result, input.household, catalogs.events);
+        const autopsy = buildAutopsy(result, input, catalogs.events);
         const failed = result.allEvents.filter((e) => !e.passed).length;
-        return autopsy.length === failed && autopsy.every((a) => a.fixSourceUrl !== "" && GUIDANCE.includes(a.fixSourceUrl));
+        return autopsy.length === failed && autopsy.every((a) => a.fixSourceUrls.length > 0 && a.fixSourceUrls.every((u) => GUIDANCE.includes(u)));
+      }),
+      RUNS,
+    );
+  });
+
+  // Playtest fix 6: every cause of death names at least one thing that is actually missing,
+  // and none of the listed parts is something the household already has.
+  it("every autopsy entry lists only missing parts, and at least one", () => {
+    fc.assert(
+      fc.property(simInputArb, (input) => {
+        const autopsy = buildAutopsy(run(input), input, catalogs.events);
+        return autopsy.every(
+          (a) =>
+            a.missing.length > 0 &&
+            a.missing.every((p) => {
+              switch (p.kind) {
+                case "item":
+                  return !input.inventory.has[p.id];
+                case "plan":
+                  return !input.plan.items[p.id];
+                case "perSurvivor":
+                  return p.have < p.amount;
+                case "daysOfFood":
+                  return p.have < p.amount;
+                case "water":
+                  return p.haveGallons < p.gallons;
+              }
+            }),
+        );
       }),
       RUNS,
     );

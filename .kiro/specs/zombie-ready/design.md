@@ -125,7 +125,7 @@ sequenceDiagram
 
 - `engine.ts`: `runSimulation(household, inventory, plan, threat, seed?) -> SimulationResult`. Pure function, no I/O.
 - `scoring.ts`: per-event damage computation (tiered rules, proportional water rule, evacuation per-item rule), rounding (`roundHalfUp`).
-- `autopsy.ts`: builds `AutopsyEntry[]` from `SimulationResult.allEvents`, sorts by damage desc / hour asc / catalog-order asc, computes tailored quantities (water via `Water_Need`, others from item catalog's per-person-per-day or flat guidance quantity).
+- `autopsy.ts`: builds `AutopsyEntry[]` from `SimulationResult.allEvents`, sorts by damage desc / hour asc / catalog-order asc, and for each entry lists only the Missing_Parts of its fix (`missingParts` in `fixes.ts`) with tailored quantities from household size and the 3-day scenario (water via `Water_Need`, flashlights and blankets one per survivor, food 3 days).
 - `seed.ts`: deterministic PRNG (xorshift32 seeded from a string/number) used only to index into each event's `storyVariants` array; never read by `scoring.ts`.
 
 #### Evaluation order and rules
@@ -139,7 +139,7 @@ sequenceDiagram
    - If the meter was already 0 before this event (i.e., we are past the death hour): this is a `Post_Death_Event`. Its pass/fail and rounded damage are still computed and recorded (for the Autopsy), but `Survival_Meter`, `Hours_Survived`, and the `Event_Cards` list are **not** touched.
 4. If the meter is still above 0 after the hour-72 event, result is `Dawn`, `Hours_Survived = 72`.
 5. `SimulationResult.cardEvents` = the ordered sub-list of applicable events up to and including the death event (or all applicable events, if Dawn). `SimulationResult.allEvents` = every applicable event with its computed outcome, used for the Autopsy (includes Post_Death_Events).
-6. `Seed` only selects `event.storyVariants[seed % variants.length]` for the story line text; it is never consulted by `scoring.ts`, so outcomes are seed-invariant (Requirement 8.5, 4.12).
+6. `Seed` only selects a story variant from `event.passStoryKeys` (passed hour) or `event.storyKeys` (failed hour); it is never consulted by `scoring.ts`, so outcomes are seed-invariant (Requirement 8.5, 4.12).
 
 #### Tiered and proportional damage
 
@@ -159,7 +159,7 @@ Every event's `passes()` predicate is monotonic in the inputs the matching Fix c
 Each catalog is a JSON file plus a loader that validates shape and cross-references at load time (Requirement 8.16, 8.18):
 
 - `items.json` → `ItemCatalogEntry[]`: `{ id, labelKey, kind: "count" | "boolean", sourceUrl, guidanceSection }`. Loader checks: `id` unique, `labelKey` exists in `en.json`, `sourceUrl` is one of the source URLs extracted from `docs/official-guidance.md`'s section headers (`## Kit (url)`, `## Plan (url)`, etc. — the loader parses these headers from the guidance file at build/test time via a small guidance-index generator script, or, to avoid a runtime dependency on markdown parsing, the index is hand-maintained as `src/data/guidance-index.json` and checked by a Vitest test that re-derives it from the `.md` file and diffs). The chosen mechanism is the hand-maintained index plus the diff test (Resolved decisions, item 3).
-- `events.json` → `EventDefinition[]`: `{ id, hour, appliesWhen, requirement, damageRule, threatModifiers, storyVariants: string[], realLifeLine, realLifeSourceUrl, fix: { textKey, sourceUrl, quantityKind }, }`. `appliesWhen` and `requirement`/`damageRule` are not raw code in JSON; they are tagged union discriminants (e.g. `{ "kind": "flat", "amount": 10 }`, `{ "kind": "tiered", "tiers": [...] }`, `{ "kind": "proportionalWater" }`, `{ "kind": "evacuationItems" }`) that `scoring.ts` interprets, keeping `data` declarative and `sim` the only place with evaluation logic.
+- `events.json` → `EventDefinition[]`: `{ id, hour, appliesWhen, requirement, damageRule, threatModifiers, storyKeys: string[] /* failed hour */, passStoryKeys: string[] /* passed hour */, realLifeLineKey, realLifeSourceUrls: string[], fix: { textKey, sourceUrls: string[], actions } }`. `appliesWhen` and `requirement`/`damageRule` are not raw code in JSON; they are tagged union discriminants (e.g. `{ "kind": "flat", "amount": 10 }`, `{ "kind": "tiered", "tiers": [...] }`, `{ "kind": "proportionalWater" }`, `{ "kind": "evacuationItems" }`) that `scoring.ts` interprets, keeping `data` declarative and `sim` the only place with evaluation logic.
 - `threats.json` → `ThreatCatalogEntry[]`: per-threat list of `{ eventId, multiplier }` or `{ eventId, fixedDamage }` overrides, plus the two threat-specific applicability flags (earthquake/hurricane/tornado/flood/power-outage enable "Hiss in the kitchen"; wildfire/earthquake/power-outage enable "Bad air") and the flood-specific extra real-life sentence appended to the evacuation card.
 - `us-cities.json` (Phase 2) → compact city file, built only from the 2020 Census Gazetteer national places file. It holds every incorporated place and CDP of the 50 states and DC (about 31,000 rows). There is no population field and no ranking. It is generated once by `scripts/build-us-cities.ts` and the output is committed; the script itself is not shipped. No loader validation beyond a Vitest schema check, since it is build-time data, not user input.
   - **Source (verified live):** `2020_Gaz_place_national.zip` (about 1.2 MB) at `https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2020_Gazetteer/`. It holds one tab-delimited text file with columns `USPS, GEOID, ANSICODE, NAME, LSAD, FUNCSTAT, ALAND, AWATER, ALAND_SQMI, AWATER_SQMI, INTPTLAT, INTPTLONG` and lists incorporated places and CDPs alike (for example `Ahuimanu CDP`, `LSAD 57`). The Gazetteer is the only source: the P.L. 94-171 state files (about 2 GB in total) and the Census Data API (it needs a key) are not used, because the list is no longer ranked by population.
@@ -250,7 +250,7 @@ graph LR
 
 **Autopsy**: a checklist (`<ul role="list">` of `<li>` each containing a native checkbox) sorted per 5.7; entries whose source event is after the death hour get the literal label text "would have got you later" (5.10) with no such label on cards that were presented. Checking a Fix toggles the Inventory/Plan field it maps to and triggers Replay (6.1, 6.2); a "DONE" Stamped_Label appears once checked (12.7).
 
-**Replay delta**: computed as `new.hoursSurvived - previous.hoursSurvived`, formatted `"+N hours"`/`"-N hours"`/`"+0 hours"` per 6.3–6.5, announced via live region (6.7); a failed replay (engine throw — should not happen given pure/validated catalogs, but guarded) keeps the prior result and shows a retry-capable error (6.8).
+**Replay delta**: `formatChange(previous, next)` on a `RunSummary` (`hoursSurvived`, `outcome`, `finalMeter`, `totalDamage`): always `"+N hours"`/`"-N hours"`/`"+0 hours"`, and when the hours are unchanged also `"+N meter at dawn"` (both runs at Dawn) or `"N less damage overall"` (still zombified), per 6.3–6.5; the Survival_Clock shows the same text for about 2.5 s on every item change, announced via live region (6.7); a failed replay (engine throw — should not happen given pure/validated catalogs, but guarded) keeps the prior result and shows a retry-capable error (6.8).
 
 **Field manual / print**: a dedicated print stylesheet (`print.css`, loaded via `media="print"` or toggled print-only class) hides all interactive controls and decorative SVG (`display: none` in print media) per 7.6, forces black-on-white with ≥10pt body text (7.5), and renders Shopping_List URLs as visible text nodes, not just `href` (7.8).
 
@@ -303,9 +303,9 @@ interface Inventory {
 // src/model/plan.ts
 interface Plan {
   familyMeetingPlace: boolean;
-  outOfAreaContact: boolean;
+  outOfAreaContact: boolean;   // "out-of-state contact in your communication plan"
   emergencyAlertsOn: boolean;
-  knowsShutoffs: boolean;
+  knowsShutoffs: boolean;      // found and tagged the main water shut-off valve, knows how to turn off the gas at the outside main valve
   carHalfFull: boolean;
   petFriendlyDestination: boolean;
   coDetectorsEveryLevel: boolean;
@@ -329,10 +329,11 @@ interface EventDefinition {
   appliesWhenId: string; // resolved by a small predicate registry in sim/engine.ts
   requirementId: string; // resolved by a predicate registry in sim/engine.ts
   damageRule: DamageRule;
-  storyVariants: string[]; // 1..n, 1..280 chars each
-  realLifeLineKey: string; // i18n key
-  realLifeSourceUrl: string;
-  fix: { textKey: string; sourceUrl: string; quantityKind: "water" | "count" | "none" };
+  storyKeys: string[];      // failed-hour variants, 1..280 chars each; empty only for Dawn
+  passStoryKeys: string[];  // passed-hour variants, so a PASS card never describes a failure
+  realLifeLineKey: string;  // i18n key
+  realLifeSourceUrls: string[]; // one per Guidance_Doc section the line draws on, distinct
+  fix: { textKey: string; sourceUrls: string[]; actions: FixAction[] }; // actions may carry onlyIf: "pets" | "refrigeratedMedication"
 }
 
 interface ThreatModifier {
@@ -379,10 +380,8 @@ interface AutopsyEntry {
   hour: number;
   roundedDamage: number;
   fixTextKey: string;
-  fixSourceUrl: string;
-  tailoredQuantity: { kind: "water"; gallons: number; displayUnit: "us" | "metric" } 
-                   | { kind: "count"; amount: number } 
-                   | { kind: "none" };
+  fixSourceUrls: string[];
+  missing: MissingPart[]; // only what the household lacks: an item, a plan item, flashlights/blankets per survivor, food days, or Water_Need
   wouldHaveGotYouLater: boolean; // true for Post_Death_Events
   doneViaConfirmation: boolean;  // true for medication/device fixes
 }
@@ -541,6 +540,23 @@ For any set of rated/unrated fields, the chosen highest-rated threat is determin
 - **Phase 3** (Requirements 21–23): axe-clean accessibility pass on every screen, responsive scroll-width check across 320–1920px, print contrast verification, SVG-failure resilience, and the optional Outbreak Drill as the final feature, implemented only after Phase 1 and 2 are complete/tested/deployable and with zero Phase 1/2 requirement depending on it. Its own test suite (e2e drill flow, axe scans) layers on top of Phases 1–2 without weakening them.
 
 Each phase keeps `npm run build`, `npm test`, and `npm run test:e2e` green and Netlify-deployable on its own, per Requirement 13.17/20.7/23.3.
+
+## Playtest fixes (after the Phase 1 checkpoint)
+
+These changes came from using the app through Playwright MCP with four households. No damage value changed.
+
+- **Survival_Clock always visible:** `supplies.ts` places the clock in an `aside` inside a grid. At 64rem and wider it is a sticky panel beside the list; below that it is a fixed compact bar at the bottom (tape and art hidden), with `scroll-padding-bottom` so a focused control is never hidden behind it. `components/clock.ts` shows the change ("Change: +6 hours") for 2.5 s using `formatChange` and announces it.
+- **The night:** each revealed card is scrolled into view (smooth, or instant under reduced motion) and its heading receives focus. Next and Skip sit in a fixed bottom bar that is hidden when the night ends.
+- **Items that cannot apply are hidden:** `src/model/applicability.ts` (`itemApplies`) hides pet items with no pets, infant supplies with no infant, glasses items when nobody wears them, the prescription-supply confirmation with no daily medication, the refrigerated-medicine plan with no refrigerated medication, and the device plan with no powered device. Saved values are untouched. The shopping list uses the same function.
+- **Passing stories:** every event has `passStoryKeys`; Dawn has only those. The engine picks the variant from the list that matches the outcome.
+- **Capitalized labels:** `fillStory` capitalizes a generated label where `{name}` starts a sentence; `labelOf(..., sentenceStart)` does the same for the household list, wallet cards and the plan page.
+- **Only what is missing:** `missingParts(input, event)` returns the fix actions that are not yet satisfied; the autopsy shows them under "Still missing:".
+- **Replay change:** see `formatChange` above.
+- **Favicon:** `public/favicon.svg`, an original cartoon ghost.
+- **Several source links:** real-life lines and fixes carry `sourceUrls` lists; the loader rejects an empty list, a non-guidance URL or a duplicate. Pairs: the warning (Kit, Plan), scattered (Plan, Evacuation), lights out (Power outages, Kit), hiss in the kitchen fix (Safety skills, Kit), evacuation order fix (Evacuation, Kit), medicine check (Kit, Power outages).
+- **Wording from the guidance:** "out-of-state contact in your communication plan"; no "spare supply" (the medicine check passes with `medicationPlanConfirmed`, plus `refrigeratedMedicinePlanConfirmed` when medication needs refrigeration, and its fix follows the Power outages medication steps); the shut-off plan item follows Safety skills, and the hiss fix includes that only a qualified professional can turn the gas back on; staying clean asks for soap, hand sanitizer and disinfecting wipes.
+- **Older saves:** a yes/no item missing from a saved state is read as unchecked.
+- **Tests:** `tests/e2e/playtest.spec.ts` (one test per fix, including that a focused control stays above the narrow clock bar and that Next does not move), `tests/unit/model/applicability.test.ts`, `tests/unit/ui/format.test.ts`, a property that every autopsy entry lists at least one part the household truly lacks, and multiple-source checks in `tests/unit/data/events.test.ts`.
 
 ## Resolved decisions
 

@@ -29,8 +29,8 @@ describe("events catalog", () => {
 
   it("every fix and real-life line links a guidance URL", () => {
     for (const e of events) {
-      expect(e.realLifeSourceUrl).toMatch(/^https:\/\/www\.ready\.gov\//);
-      if (e.id !== "dawn") expect(e.fix?.sourceUrl, e.id).toMatch(/^https:\/\/www\.ready\.gov\//);
+      for (const url of e.realLifeSourceUrls) expect(url).toMatch(/^https:\/\/www\.ready\.gov\//);
+      if (e.id !== "dawn") for (const url of e.fix!.sourceUrls) expect(url, e.id).toMatch(/^https:\/\/www\.ready\.gov\//);
     }
   });
 
@@ -40,9 +40,33 @@ describe("events catalog", () => {
     for (const e of medical) expect(strings[e.fix!.textKey]).toMatch(/doctor|pharmacist|medical provider/i);
   });
 
+  it("every event has passing stories, and every event that can fail has failure stories", () => {
+    for (const e of events) {
+      expect(e.passStoryKeys.length, e.id).toBeGreaterThan(0);
+      expect(e.storyKeys.length > 0, e.id).toBe(e.id !== "dawn");
+    }
+  });
+
+  // Playtest fix 9: lines that draw on two guidance sections link both.
+  it.each([
+    ["the-warning", ["kit", "plan"]],
+    ["scattered", ["plan", "evacuation"]],
+    ["lights-out", ["power-outages", "kit"]],
+    ["hiss-in-the-kitchen", ["safety-skills", "kit"]],
+    ["evacuation-order", ["evacuation", "kit"]],
+    ["medicine-check", ["kit", "power-outages"]],
+  ])("the %s fix links %j", (id, sections) => {
+    const e = events.find((x) => x.id === id)!;
+    expect(e.fix!.sourceUrls).toEqual(sections.map((s) => `https://www.ready.gov/${s}`));
+  });
+
+  it("no string uses wording the guidance does not", () => {
+    for (const [k, v] of Object.entries(strings)) expect(v, k).not.toMatch(/out-of-area|spare supply/i);
+  });
+
   it("story lines are 1 to 280 characters and free of gore words", () => {
     for (const e of events) {
-      for (const key of e.storyKeys) {
+      for (const key of [...e.storyKeys, ...e.passStoryKeys]) {
         const text = strings[key]!;
         expect(text.length, key).toBeGreaterThan(0);
         expect(text.length, key).toBeLessThanOrEqual(280);
@@ -54,7 +78,9 @@ describe("events catalog", () => {
   it.each([
     ["an hour above 72", (c: Raw) => { c[0]!.hour = 73; }, "hour"],
     ["an unknown requirement", (c: Raw) => { c[0]!.requirement = "magic"; }, "unknown requirement"],
-    ["a non-guidance fix URL", (c: Raw) => { c[0]!.fix.sourceUrl = "https://example.com"; }, "fix.sourceUrl"],
+    ["a non-guidance fix URL", (c: Raw) => { c[0]!.fix.sourceUrls = ["https://example.com"]; }, "fix.sourceUrls"],
+    ["a duplicated source URL", (c: Raw) => { c[0]!.realLifeSourceUrls = ["https://www.ready.gov/kit", "https://www.ready.gov/kit"]; }, "twice"],
+    ["no passing story", (c: Raw) => { c[0]!.passStoryKeys = []; }, "passed hour"],
     ["an unknown fix item", (c: Raw) => { c[0]!.fix.actions = [{ set: "item", id: "jetpack" }]; }, "unknown item"],
     ["tiers in the wrong order", (c: Raw) => { c[2]!.damageRule.tiers.reverse(); }, "highest damage first"],
     ["a missing fix", (c: Raw) => { c[0]!.fix = null; }, "needs a fix"],

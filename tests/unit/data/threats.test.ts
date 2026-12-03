@@ -37,6 +37,6 @@ describe("threats catalog", () => {
 
   it("the bundled catalogs load together", () => {
     const c = bundledCatalogs(strings);
-    expect([c.items.length, c.events.length, c.threats.length]).toEqual([32, 19, 8]);
+    expect([c.items.length, c.events.length, c.threats.length]).toEqual([33, 19, 8]);
   });
 });

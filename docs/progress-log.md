@@ -331,3 +331,36 @@ Added `tests/unit/sim/balance.test.ts` for the three brief targets with the 2-ad
 **Kiro feature that helped:** The Playwright MCP server configured in `.kiro/settings/mcp.json`. Using the app step by step surfaced the count-field bug, which the scripted tests missed because Playwright's `fill()` replaces the whole value.
 
 **Not reproduced:** One navigation click seemed to do nothing during the MCP session. A scripted test repeated 5 times could not reproduce it. It most likely came from sending three MCP clicks in one batch.
+## Playtest fixes (request outside the task list)
+
+**What changed (UX):**
+1. **Supplies & Plan:** the Survival_Clock stays visible. It is a sticky panel beside the list at 64rem and wider, and a compact fixed bar at the bottom on narrower screens. Bottom scroll padding keeps any focused control above the bar. Each change briefly shows "Change: +6 hours" (2.5 s) and is announced.
+2. **The Night:** each new card scrolls into view (instantly under reduced motion) and its heading takes focus. Next and Skip sit in a fixed bottom bar, so Next never moves.
+3. **Hidden items:** items that cannot apply are hidden: pet items with no pets, infant supplies with no infant, glasses items when nobody wears them, the device plan with no powered device, and the two medication confirmations when nobody needs them. Saved values are kept (`src/model/applicability.ts`, also used by the shopping list).
+4. **Passing stories:** every event has two passing story variants (`passStoryKeys`), so a PASS card no longer describes a failure.
+5. **Labels:** generated survivor labels are capitalized at the start of a sentence, a list or a heading ("Adult 1").
+6. **Autopsy:** each cause of death now shows only what is still missing, for example just "Manual can opener" when the food is there.
+7. **Replay change:** replays show the hours, plus "+N meter at dawn" or "N less damage overall" when the hours do not move.
+8. **Favicon:** an original cartoon ghost at `public/favicon.svg`.
+
+**What changed (content):**
+9. **Multiple sources:** real-life lines and fixes carry several source links. The loader rejects empty, duplicated or non-guidance URLs. Pairs: the warning (Kit, Plan), scattered (Plan, Evacuation), lights out (Power outages, Kit), hiss in the kitchen fix (Safety skills, Kit), evacuation order fix (Evacuation, Kit), medicine check (Kit, Power outages).
+10. **Rewording to match `docs/official-guidance.md`:**
+    - **The warning:** the radio item now says "and a NOAA Weather Radio", and the fix adds receiving emergency alerts. It still passes with a radio or with alerts turned on.
+    - **Contact:** "out-of-state contact in your communication plan" everywhere.
+    - **Medicine check:** "spare supply" is removed everywhere. The check now needs a talk with a doctor or pharmacist about the prescription supply. With refrigerated medication it also needs a new item, `refrigeratedMedicinePlanConfirmed`: a power outage plan from the medical provider. The fix follows the guidance's medication steps.
+    - **Hiss in the kitchen:** the plan item follows Safety skills. The fix gives the gas steps, including that only a qualified professional can turn the gas back on.
+    - **Staying clean:** now "soap, hand sanitizer and disinfecting wipes".
+- **Docs:** updated `docs/scenario-brief.md` (five "Passes if" cells and two writing rules), `requirements.md` (glossary, 2.1, 2.3, 4.9, 4.12, 5.4, 5.5, 6.5, 7.1, 7.4, 8.2, 8.18, 10.2, 13.8, plus new 1.11, 2.11 to 2.13, 4.13, 4.14, 5.11 and 12.10), `design.md` (data models, autopsy, replay, and a new "Playtest fixes" section) and one word in `tasks.md`. No damage value changed. The scenario-brief test still compares every number.
+- **Older saves:** a saved state without the new yes/no item is read with that item unchecked instead of being rejected.
+
+**Checks run:** `npm test` (32 files, 221 tests), `npm run build`, and `npm run test:e2e` (21 tests, including the new `tests/e2e/playtest.spec.ts` with one test per fix). Screenshots at 1280, 900 and 390 px wide.
+
+**Kiro feature that helped:** The Playwright MCP session behind this list. The steering rule "every piece of advice must link its source" drove the multiple-source change.
+
+**Bugs caught by tests:**
+- `fillStory` did not capitalize a label at the very start of a story. In JavaScript, an optional group that matches an empty string counts as unmatched. Caught by the new unit test.
+- On narrow screens the fixed clock bar filled the whole viewport. An older `top: 0` rule plus the new `bottom: 0` stretched it, so it blocked every click. Caught by the new e2e tests.
+- A tab-focused control could sit behind the bar. It is now kept clear with `scroll-padding-bottom`, and the e2e test checks this.
+- The Next button moved until the page was long enough to scroll, because a sticky bar only pins once the page scrolls. It is now a fixed bar.
+- Two of my own test expectations were wrong (+22 instead of +6 hours, and the overlap check run on the wide layout). The app was right.

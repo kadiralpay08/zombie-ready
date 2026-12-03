@@ -202,7 +202,7 @@ The screen order is Household, Threat, Supplies & Plan, The Night, Result + Auto
     - For medication and device fixes, record only the confirmation. If the replay throws, keep the Fix marked done and the previous result, and show a retryable error.
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8_
   - [x] 8.8 Build the Field_Manual and print stylesheet (screen 6)
-    - Build the one-page plan (names or labels, meeting place, out-of-area contact, medical notes, threat, Unofficial_Notice), the Shopping_List (missing items only, whole-number quantities from 1 to 999, water rounded up to 0.1 in the chosen unit, full source URL as visible text, "nothing missing" message) and exactly one Wallet_Card per Survivor with "None recorded" for empty values.
+    - Build the one-page plan (names or labels, meeting place, out-of-state contact, medical notes, threat, Unofficial_Notice), the Shopping_List (missing items only, whole-number quantities from 1 to 999, water rounded up to 0.1 in the chosen unit, full source URL as visible text, "nothing missing" message) and exactly one Wallet_Card per Survivor with "None recorded" for empty values.
     - With no Survivors, show a "no wallet cards were generated" message.
     - Add `print.css`: black on white, body text at least 10 pt, controls and decorative art hidden, no information by color alone, one page at A4 or Letter at 100%.
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 7.10, 10.7_

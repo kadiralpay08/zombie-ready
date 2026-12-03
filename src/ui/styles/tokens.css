@@ -47,6 +47,10 @@
   --space-6: 2rem;
   --space-7: 3rem;
   --content-max-width: 48rem;
+  --content-wide-width: 74rem;
+  --aside-width: 20rem;
+  --clock-bar-space: 7.5rem;
+  --night-bar-space: 5rem;
 
   /* Borders */
   --border-width-thin: 1px;

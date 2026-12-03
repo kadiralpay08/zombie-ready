@@ -37,7 +37,7 @@ export function derive(state: AppState, catalogs: Catalogs, seed?: number | stri
   if (state.threat === null || state.household.survivors.length === 0) return { result: null, autopsy: [] };
   const input = { household: state.household, inventory: state.inventory, plan: state.plan, threat: state.threat };
   const result = runSimulation(input, catalogs, seed);
-  return { result, autopsy: buildAutopsy(result, state.household, catalogs.events) };
+  return { result, autopsy: buildAutopsy(result, input, catalogs.events) };
 }
 
 export function createStore(options: {

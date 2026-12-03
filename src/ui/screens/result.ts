@@ -3,7 +3,8 @@ import { t } from "../../i18n/index.ts";
 import type { AutopsyEntry } from "../../sim/autopsy.ts";
 import type { ScreenContext, Screen } from "../context.ts";
 import { h, keepFocus } from "../dom.ts";
-import { quantityText, sourceText } from "../format.ts";
+import { sourceLinks } from "../components/sources.ts";
+import { missingText } from "../format.ts";
 import { tape } from "../identity.ts";
 
 export type FixDecorator = (row: HTMLElement, entry: AutopsyEntry, done: boolean) => void;
@@ -21,7 +22,7 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
     const unit = store.getState().unitSystem;
     const id = `fix-${entry.eventId}`;
     const title = t(entry.titleKey);
-    const quantity = quantityText(entry.quantity, unit);
+    const missing = entry.missing.map((part) => missingText(part, unit, ctx.catalogs.items));
     const li = h(
       "li",
       { "data-event": entry.eventId, "data-done": done ? "true" : "false" },
@@ -47,9 +48,16 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
           h("label", { for: id }, h("strong", { text: title }), ` (${t("result.damage", { damage: entry.roundedDamage })})`),
           h("span", { class: "visually-hidden", text: t("result.markDone", { title }) }),
           h("p", { text: t(entry.fixTextKey) }),
-          quantity === null ? null : h("p", { text: t("result.quantity", { quantity }) }),
+          missing.length === 0
+            ? null
+            : h(
+                "div",
+                { class: "missing" },
+                h("p", { class: "missing__heading", text: t("missing.heading") }),
+                h("ul", { class: "missing__list" }, ...missing.map((text) => h("li", { text }))),
+              ),
           entry.medical ? h("p", { class: "hint", text: t("supplies.medicalNote") }) : null,
-          h("a", { class: "source", href: entry.fixSourceUrl, target: "_blank", rel: "noopener" }, `${t("supplies.source")}: ${sourceText(entry.fixSourceUrl)}`),
+          sourceLinks(entry.fixSourceUrls),
         ),
       ),
     );

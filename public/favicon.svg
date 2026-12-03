@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Zombie-Ready ghost</title>
+  <path d="M12 58V28C12 15 21 6 32 6s20 9 20 22v30l-6.5-5-6.5 5-6.5-5-6.5 5-6.5-5z" fill="#f3ecd8" stroke="#1f2a21" stroke-width="3.5" stroke-linejoin="round"/>
+  <ellipse cx="24.5" cy="27" rx="4.5" ry="6" fill="#1f2a21"/>
+  <ellipse cx="40" cy="28.5" rx="3.2" ry="4.4" fill="#1f2a21"/>
+  <circle cx="25.8" cy="25" r="1.4" fill="#f3ecd8"/>
+  <path d="M25 41c3 3.5 9.5 3.5 13-0.5" fill="none" stroke="#1f2a21" stroke-width="3" stroke-linecap="round"/>
+  <path d="M19 17c2-3 5-4.5 8-4.5" fill="none" stroke="#2d6a3e" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

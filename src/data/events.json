@@ -15,20 +15,31 @@
       "event.the-warning.story.2"
     ],
     "realLifeLineKey": "event.the-warning.realLife",
-    "realLifeSourceUrl": "https://www.ready.gov/kit",
     "fix": {
       "textKey": "event.the-warning.fix",
-      "sourceUrl": "https://www.ready.gov/kit",
-      "quantity": {
-        "kind": "none"
-      },
+      "sourceUrls": [
+        "https://www.ready.gov/kit",
+        "https://www.ready.gov/plan"
+      ],
       "actions": [
         {
           "set": "item",
           "id": "radio"
+        },
+        {
+          "set": "plan",
+          "id": "emergencyAlertsOn"
         }
       ]
-    }
+    },
+    "passStoryKeys": [
+      "event.the-warning.pass.1",
+      "event.the-warning.pass.2"
+    ],
+    "realLifeSourceUrls": [
+      "https://www.ready.gov/kit",
+      "https://www.ready.gov/plan"
+    ]
   },
   {
     "id": "scattered",
@@ -46,13 +57,12 @@
       "event.scattered.story.2"
     ],
     "realLifeLineKey": "event.scattered.realLife",
-    "realLifeSourceUrl": "https://www.ready.gov/plan",
     "fix": {
       "textKey": "event.scattered.fix",
-      "sourceUrl": "https://www.ready.gov/plan",
-      "quantity": {
-        "kind": "none"
-      },
+      "sourceUrls": [
+        "https://www.ready.gov/plan",
+        "https://www.ready.gov/evacuation"
+      ],
       "actions": [
         {
           "set": "plan",
@@ -63,7 +73,15 @@
           "id": "outOfAreaContact"
         }
       ]
-    }
+    },
+    "passStoryKeys": [
+      "event.scattered.pass.1",
+      "event.scattered.pass.2"
+    ],
+    "realLifeSourceUrls": [
+      "https://www.ready.gov/plan",
+      "https://www.ready.gov/evacuation"
+    ]
   },
   {
     "id": "lights-out",
@@ -90,14 +108,12 @@
       "event.lights-out.story.2"
     ],
     "realLifeLineKey": "event.lights-out.realLife",
-    "realLifeSourceUrl": "https://www.ready.gov/power-outages",
     "fix": {
       "textKey": "event.lights-out.fix",
-      "sourceUrl": "https://www.ready.gov/power-outages",
-      "quantity": {
-        "kind": "perSurvivor",
-        "id": "flashlights"
-      },
+      "sourceUrls": [
+        "https://www.ready.gov/power-outages",
+        "https://www.ready.gov/kit"
+      ],
       "actions": [
         {
           "set": "perSurvivor",
@@ -108,7 +124,15 @@
           "id": "extraBatteries"
         }
       ]
-    }
+    },
+    "passStoryKeys": [
+      "event.lights-out.pass.1",
+      "event.lights-out.pass.2"
+    ],
+    "realLifeSourceUrls": [
+      "https://www.ready.gov/power-outages",
+      "https://www.ready.gov/kit"
+    ]
   },
   {
     "id": "phone-at-4",
@@ -126,20 +150,25 @@
       "event.phone-at-4.story.2"
     ],
     "realLifeLineKey": "event.phone-at-4.realLife",
-    "realLifeSourceUrl": "https://www.ready.gov/power-outages",
     "fix": {
       "textKey": "event.phone-at-4.fix",
-      "sourceUrl": "https://www.ready.gov/power-outages",
-      "quantity": {
-        "kind": "none"
-      },
+      "sourceUrls": [
+        "https://www.ready.gov/power-outages"
+      ],
       "actions": [
         {
           "set": "item",
           "id": "powerBank"
         }
       ]
-    }
+    },
+    "passStoryKeys": [
+      "event.phone-at-4.pass.1",
+      "event.phone-at-4.pass.2"
+    ],
+    "realLifeSourceUrls": [
+      "https://www.ready.gov/power-outages"
+    ]
   },
   {
     "id": "the-hungry-baby",
@@ -157,20 +186,25 @@
       "event.the-hungry-baby.story.2"
     ],
     "realLifeLineKey": "event.the-hungry-baby.realLife",
-    "realLifeSourceUrl": "https://www.ready.gov/kit",
     "fix": {
       "textKey": "event.the-hungry-baby.fix",
-      "sourceUrl": "https://www.ready.gov/kit",
-      "quantity": {
-        "kind": "none"
-      },
+      "sourceUrls": [
+        "https://www.ready.gov/kit"
+      ],
       "actions": [
         {
           "set": "item",
           "id": "infantSupplies"
         }
       ]
-    }
+    },
+    "passStoryKeys": [
+      "event.the-hungry-baby.pass.1",
+      "event.the-hungry-baby.pass.2"
+    ],
+    "realLifeSourceUrls": [
+      "https://www.ready.gov/kit"
+    ]
   },
   {
     "id": "dinner-in-the-dark",
@@ -197,15 +231,11 @@
       "event.dinner-in-the-dark.story.2"
     ],
     "realLifeLineKey": "event.dinner-in-the-dark.realLife",
-    "realLifeSourceUrl": "https://www.ready.gov/kit",
     "fix": {
       "textKey": "event.dinner-in-the-dark.fix",
-      "sourceUrl": "https://www.ready.gov/kit",
-      "quantity": {
-        "kind": "fixed",
-        "amount": 3,
-        "unitKey": "item.daysOfFood.unit"
-      },
+      "sourceUrls": [
+        "https://www.ready.gov/kit"
+      ],
       "actions": [
         {
           "set": "atLeast",
@@ -217,7 +247,14 @@
           "id": "canOpener"
         }
       ]
-    }
+    },
+    "passStoryKeys": [
+      "event.dinner-in-the-dark.pass.1",
+      "event.dinner-in-the-dark.pass.2"
+    ],
+    "realLifeSourceUrls": [
+      "https://www.ready.gov/kit"
+    ]
   },
   {
     "id": "the-taps-run-dry",
@@ -235,19 +272,24 @@
       "event.the-taps-run-dry.story.2"
     ],
     "realLifeLineKey": "event.the-taps-run-dry.realLife",
-    "realLifeSourceUrl": "https://www.ready.gov/kit",
     "fix": {
       "textKey": "event.the-taps-run-dry.fix",
-      "sourceUrl": "https://www.ready.gov/kit",
-      "quantity": {
-        "kind": "water"
-      },
+      "sourceUrls": [
+        "https://www.ready.gov/kit"
+      ],
       "actions": [
         {
           "set": "waterNeed"
         }
       ]
-    }
+    },
+    "passStoryKeys": [
+      "event.the-taps-run-dry.pass.1",
+      "event.the-taps-run-dry.pass.2"
+    ],
+    "realLifeSourceUrls": [
+      "https://www.ready.gov/kit"
+    ]
   },
   {
     "id": "a-cut-while-barricading",
@@ -265,20 +307,25 @@
       "event.a-cut-while-barricading.story.2"
     ],
     "realLifeLineKey": "event.a-cut-while-barricading.realLife",
-    "realLifeSourceUrl": "https://www.ready.gov/kit",
     "fix": {
       "textKey": "event.a-cut-while-barricading.fix",
-      "sourceUrl": "https://www.ready.gov/kit",
-      "quantity": {
-        "kind": "none"
-      },
+      "sourceUrls": [
+        "https://www.ready.gov/kit"
+      ],
       "actions": [
         {
           "set": "item",
           "id": "firstAidKit"
         }
       ]
-    }
+    },
+    "passStoryKeys": [
+      "event.a-cut-while-barricading.pass.1",
+      "event.a-cut-while-barricading.pass.2"
+    ],
+    "realLifeSourceUrls": [
+      "https://www.ready.gov/kit"
+    ]
   },
   {
     "id": "lost-glasses",
@@ -296,20 +343,25 @@
       "event.lost-glasses.story.2"
     ],
     "realLifeLineKey": "event.lost-glasses.realLife",
-    "realLifeSourceUrl": "https://www.ready.gov/kit",
     "fix": {
       "textKey": "event.lost-glasses.fix",
-      "sourceUrl": "https://www.ready.gov/kit",
-      "quantity": {
-        "kind": "none"
-      },
+      "sourceUrls": [
+        "https://www.ready.gov/kit"
+      ],
       "actions": [
         {
           "set": "item",
           "id": "spareGlasses"
         }
       ]
-    }
+    },
+    "passStoryKeys": [
+      "event.lost-glasses.pass.1",
+      "event.lost-glasses.pass.2"
+    ],
+    "realLifeSourceUrls": [
+      "https://www.ready.gov/kit"
+    ]
   },
   {
     "id": "medicine-check",
@@ -327,20 +379,32 @@
       "event.medicine-check.story.2"
     ],
     "realLifeLineKey": "event.medicine-check.realLife",
-    "realLifeSourceUrl": "https://www.ready.gov/power-outages",
     "fix": {
       "textKey": "event.medicine-check.fix",
-      "sourceUrl": "https://www.ready.gov/power-outages",
-      "quantity": {
-        "kind": "none"
-      },
+      "sourceUrls": [
+        "https://www.ready.gov/kit",
+        "https://www.ready.gov/power-outages"
+      ],
       "actions": [
         {
           "set": "item",
           "id": "medicationPlanConfirmed"
+        },
+        {
+          "set": "item",
+          "id": "refrigeratedMedicinePlanConfirmed",
+          "onlyIf": "refrigeratedMedication"
         }
       ]
-    }
+    },
+    "passStoryKeys": [
+      "event.medicine-check.pass.1",
+      "event.medicine-check.pass.2"
+    ],
+    "realLifeSourceUrls": [
+      "https://www.ready.gov/kit",
+      "https://www.ready.gov/power-outages"
+    ]
   },
   {
     "id": "device-down",
@@ -358,20 +422,25 @@
       "event.device-down.story.2"
     ],
     "realLifeLineKey": "event.device-down.realLife",
-    "realLifeSourceUrl": "https://www.ready.gov/power-outages",
     "fix": {
       "textKey": "event.device-down.fix",
-      "sourceUrl": "https://www.ready.gov/power-outages",
-      "quantity": {
-        "kind": "none"
-      },
+      "sourceUrls": [
+        "https://www.ready.gov/power-outages"
+      ],
       "actions": [
         {
           "set": "item",
           "id": "devicePowerPlanConfirmed"
         }
       ]
-    }
+    },
+    "passStoryKeys": [
+      "event.device-down.pass.1",
+      "event.device-down.pass.2"
+    ],
+    "realLifeSourceUrls": [
+      "https://www.ready.gov/power-outages"
+    ]
   },
   {
     "id": "hiss-in-the-kitchen",
@@ -389,13 +458,12 @@
       "event.hiss-in-the-kitchen.story.2"
     ],
     "realLifeLineKey": "event.hiss-in-the-kitchen.realLife",
-    "realLifeSourceUrl": "https://www.ready.gov/safety-skills",
     "fix": {
       "textKey": "event.hiss-in-the-kitchen.fix",
-      "sourceUrl": "https://www.ready.gov/safety-skills",
-      "quantity": {
-        "kind": "none"
-      },
+      "sourceUrls": [
+        "https://www.ready.gov/safety-skills",
+        "https://www.ready.gov/kit"
+      ],
       "actions": [
         {
           "set": "plan",
@@ -406,7 +474,14 @@
           "id": "wrenchOrPliers"
         }
       ]
-    }
+    },
+    "passStoryKeys": [
+      "event.hiss-in-the-kitchen.pass.1",
+      "event.hiss-in-the-kitchen.pass.2"
+    ],
+    "realLifeSourceUrls": [
+      "https://www.ready.gov/safety-skills"
+    ]
   },
   {
     "id": "evacuation-order",
@@ -425,13 +500,12 @@
       "event.evacuation-order.story.2"
     ],
     "realLifeLineKey": "event.evacuation-order.realLife",
-    "realLifeSourceUrl": "https://www.ready.gov/evacuation",
     "fix": {
       "textKey": "event.evacuation-order.fix",
-      "sourceUrl": "https://www.ready.gov/evacuation",
-      "quantity": {
-        "kind": "none"
-      },
+      "sourceUrls": [
+        "https://www.ready.gov/evacuation",
+        "https://www.ready.gov/kit"
+      ],
       "actions": [
         {
           "set": "item",
@@ -456,15 +530,22 @@
         {
           "set": "plan",
           "id": "petFriendlyDestination",
-          "petsOnly": true
+          "onlyIf": "pets"
         },
         {
           "set": "item",
           "id": "petFoodAndWater",
-          "petsOnly": true
+          "onlyIf": "pets"
         }
       ]
-    }
+    },
+    "passStoryKeys": [
+      "event.evacuation-order.pass.1",
+      "event.evacuation-order.pass.2"
+    ],
+    "realLifeSourceUrls": [
+      "https://www.ready.gov/evacuation"
+    ]
   },
   {
     "id": "bad-air",
@@ -482,13 +563,11 @@
       "event.bad-air.story.2"
     ],
     "realLifeLineKey": "event.bad-air.realLife",
-    "realLifeSourceUrl": "https://www.ready.gov/kit",
     "fix": {
       "textKey": "event.bad-air.fix",
-      "sourceUrl": "https://www.ready.gov/kit",
-      "quantity": {
-        "kind": "none"
-      },
+      "sourceUrls": [
+        "https://www.ready.gov/kit"
+      ],
       "actions": [
         {
           "set": "item",
@@ -499,7 +578,14 @@
           "id": "shelterInPlaceKit"
         }
       ]
-    }
+    },
+    "passStoryKeys": [
+      "event.bad-air.pass.1",
+      "event.bad-air.pass.2"
+    ],
+    "realLifeSourceUrls": [
+      "https://www.ready.gov/kit"
+    ]
   },
   {
     "id": "the-cold-night",
@@ -517,14 +603,11 @@
       "event.the-cold-night.story.2"
     ],
     "realLifeLineKey": "event.the-cold-night.realLife",
-    "realLifeSourceUrl": "https://www.ready.gov/kit",
     "fix": {
       "textKey": "event.the-cold-night.fix",
-      "sourceUrl": "https://www.ready.gov/kit",
-      "quantity": {
-        "kind": "perSurvivor",
-        "id": "blankets"
-      },
+      "sourceUrls": [
+        "https://www.ready.gov/kit"
+      ],
       "actions": [
         {
           "set": "perSurvivor",
@@ -535,7 +618,14 @@
           "id": "changeOfClothes"
         }
       ]
-    }
+    },
+    "passStoryKeys": [
+      "event.the-cold-night.pass.1",
+      "event.the-cold-night.pass.2"
+    ],
+    "realLifeSourceUrls": [
+      "https://www.ready.gov/kit"
+    ]
   },
   {
     "id": "staying-clean",
@@ -553,13 +643,11 @@
       "event.staying-clean.story.2"
     ],
     "realLifeLineKey": "event.staying-clean.realLife",
-    "realLifeSourceUrl": "https://www.ready.gov/kit",
     "fix": {
       "textKey": "event.staying-clean.fix",
-      "sourceUrl": "https://www.ready.gov/kit",
-      "quantity": {
-        "kind": "none"
-      },
+      "sourceUrls": [
+        "https://www.ready.gov/kit"
+      ],
       "actions": [
         {
           "set": "item",
@@ -570,7 +658,14 @@
           "id": "soapOrSanitizer"
         }
       ]
-    }
+    },
+    "passStoryKeys": [
+      "event.staying-clean.pass.1",
+      "event.staying-clean.pass.2"
+    ],
+    "realLifeSourceUrls": [
+      "https://www.ready.gov/kit"
+    ]
   },
   {
     "id": "the-generator-in-the-garage",
@@ -588,20 +683,25 @@
       "event.the-generator-in-the-garage.story.2"
     ],
     "realLifeLineKey": "event.the-generator-in-the-garage.realLife",
-    "realLifeSourceUrl": "https://www.ready.gov/power-outages",
     "fix": {
       "textKey": "event.the-generator-in-the-garage.fix",
-      "sourceUrl": "https://www.ready.gov/power-outages",
-      "quantity": {
-        "kind": "none"
-      },
+      "sourceUrls": [
+        "https://www.ready.gov/power-outages"
+      ],
       "actions": [
         {
           "set": "plan",
           "id": "coDetectorsEveryLevel"
         }
       ]
-    }
+    },
+    "passStoryKeys": [
+      "event.the-generator-in-the-garage.pass.1",
+      "event.the-generator-in-the-garage.pass.2"
+    ],
+    "realLifeSourceUrls": [
+      "https://www.ready.gov/power-outages"
+    ]
   },
   {
     "id": "signal-the-rescuers",
@@ -619,20 +719,25 @@
       "event.signal-the-rescuers.story.2"
     ],
     "realLifeLineKey": "event.signal-the-rescuers.realLife",
-    "realLifeSourceUrl": "https://www.ready.gov/kit",
     "fix": {
       "textKey": "event.signal-the-rescuers.fix",
-      "sourceUrl": "https://www.ready.gov/kit",
-      "quantity": {
-        "kind": "none"
-      },
+      "sourceUrls": [
+        "https://www.ready.gov/kit"
+      ],
       "actions": [
         {
           "set": "item",
           "id": "whistle"
         }
       ]
-    }
+    },
+    "passStoryKeys": [
+      "event.signal-the-rescuers.pass.1",
+      "event.signal-the-rescuers.pass.2"
+    ],
+    "realLifeSourceUrls": [
+      "https://www.ready.gov/kit"
+    ]
   },
   {
     "id": "dawn",
@@ -644,12 +749,15 @@
       "kind": "none"
     },
     "medical": false,
-    "storyKeys": [
+    "storyKeys": [],
+    "realLifeLineKey": "event.dawn.realLife",
+    "fix": null,
+    "passStoryKeys": [
       "event.dawn.story.1",
       "event.dawn.story.2"
     ],
-    "realLifeLineKey": "event.dawn.realLife",
-    "realLifeSourceUrl": "https://www.ready.gov/plan",
-    "fix": null
+    "realLifeSourceUrls": [
+      "https://www.ready.gov/plan"
+    ]
   }
 ]

@@ -1,16 +1,10 @@
 // The Autopsy: every failed event across all 72 hours, including Post_Death_Events, as a
-// cause of death with its fix, tailored quantity and source link (Requirement 5). Pure.
-import type { EventDefinition, FixQuantity } from "../data/loaders/events.loader.ts";
-import type { Household } from "../model/household.ts";
-import { waterNeedGallons } from "../model/units.ts";
+// cause of death with its fix, the parts still missing and the source links (Requirement 5). Pure.
+import type { EventDefinition } from "../data/loaders/events.loader.ts";
 import type { SimulationResult } from "./engine.ts";
-
-export type TailoredQuantity =
-  | { readonly kind: "none" }
-  /** Water_Need in US gallons. The UI shows it in the chosen unit, rounded up to 0.1. */
-  | { readonly kind: "water"; readonly gallons: number }
-  | { readonly kind: "count"; readonly itemId: "flashlights" | "blankets"; readonly amount: number }
-  | { readonly kind: "fixed"; readonly amount: number; readonly unitKey: string };
+import { missingParts } from "./fixes.ts";
+import type { MissingPart } from "./fixes.ts";
+import type { SimInput } from "./scoring.ts";
 
 export interface AutopsyEntry {
   readonly eventId: string;
@@ -18,35 +12,18 @@ export interface AutopsyEntry {
   readonly titleKey: string;
   readonly roundedDamage: number;
   readonly fixTextKey: string;
-  readonly fixSourceUrl: string;
-  readonly quantity: TailoredQuantity;
+  /** Every guidance section the fix draws on. */
+  readonly fixSourceUrls: readonly string[];
+  /** Only the parts of the fix the household does not have yet, with tailored quantities. */
+  readonly missing: readonly MissingPart[];
   /** True for a Post_Death_Event, labelled "would have got you later". */
   readonly wouldHaveGotYouLater: boolean;
   /** Medication or device event: the fix is to talk to a doctor, pharmacist or medical provider. */
   readonly medical: boolean;
 }
 
-/** Quantities come only from the household size and the 3-day scenario (Requirement 7.2, 10.4). */
-export function tailoredQuantity(quantity: FixQuantity, household: Household): TailoredQuantity {
-  const people = household.survivors.length;
-  switch (quantity.kind) {
-    case "none":
-      return { kind: "none" };
-    case "water":
-      return { kind: "water", gallons: waterNeedGallons(people) };
-    case "perSurvivor":
-      return { kind: "count", itemId: quantity.id, amount: people };
-    case "fixed":
-      return { kind: "fixed", amount: quantity.amount, unitKey: quantity.unitKey };
-  }
-}
-
 /** Failed events sorted by damage (highest first), then hour, then catalog order. */
-export function buildAutopsy(
-  result: SimulationResult,
-  household: Household,
-  events: readonly EventDefinition[],
-): AutopsyEntry[] {
+export function buildAutopsy(result: SimulationResult, input: SimInput, events: readonly EventDefinition[]): AutopsyEntry[] {
   const order = new Map(events.map((e, i) => [e.id, i]));
   const byId = new Map(events.map((e) => [e.id, e]));
   const entries: Array<AutopsyEntry & { readonly position: number }> = [];
@@ -60,8 +37,8 @@ export function buildAutopsy(
       titleKey: event.titleKey,
       roundedDamage: outcome.roundedDamage,
       fixTextKey: event.fix.textKey,
-      fixSourceUrl: event.fix.sourceUrl,
-      quantity: tailoredQuantity(event.fix.quantity, household),
+      fixSourceUrls: event.fix.sourceUrls,
+      missing: missingParts(input, event),
       wouldHaveGotYouLater: outcome.isPostDeath,
       medical: event.medical,
       position: order.get(event.id) ?? 0,
