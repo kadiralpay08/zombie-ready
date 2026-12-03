@@ -538,3 +538,12 @@ esult is the same object as currentRun.
 - **Bug caught by a test:** my scrollIntoView on reveal failed playtest "each new card comes into view with focus on its heading"; removed it.
 - **Kiro feature:** spec task execution from the game-feel spec, Playwright screenshots for the Review_Pass.
 - npm test (499 passed), npm run build and npm run test:e2e (59 passed) are green.
+
+## Game-feel tasks 9.5, 9.6 and 9.7: Quick_Thinking_Gain, Replay with answers, decision and live re-run e2e
+
+- **9.5.** The Result screen now reads the Final_Run (`run.currentRun`): headline, final meter (new line "Survival meter at the end"), the "would have got you later" labels (autopsy rebuilt from the Final_Run while no fix is applied, then stable), and a Quick_Thinking_Gain line ("+N hours", "+N meter at dawn" or "+0 hours", text plus a glyph) using `quickThinkingGain`. The Supplies Survival_Clock stays on the Baseline_Run. Replay (`applyFixIds`) now runs with the night's Decision_Answers and the Replay change compares Final_Run before and after (Requirement 8.13). Answers are still never persisted.
+- **Choice noted:** after a fix is applied, the "without answers" side of the gain is the fixed night with no answers, not the original `baselineRun`, so a fix is never counted as quick thinking. With no fix applied it is `baselineRun`.
+- **9.6 / 9.7.** New `tests/e2e/decisions-flow.spec.ts`, `tests/e2e/live-rerun.spec.ts` and `tests/e2e/decision-helpers.ts`. Fixture for 9.7 (found by a throwaway search over every Threat with 1 to 4 adults, unprepared): 2 adults, hurricane. Baseline is zombified at hour 14; one right answer at the hour-4 slot moves the end to hour 18. 1-adult hurricane and heat-wave households do not benefit from slot 4.
+- **Review_Pass:** 1 pass, 1280 px and 390 px, Result with "+4 hours" and "+0 hours". No overflow, gain readable as text. No refinement needed.
+- **Kiro features:** the spec requirements and design pointed to the exact replay and Final_Run rules; the property test in `night-rerun.test.ts` already pinned the re-run behavior the e2e tests mirror.
+- **Bug caught by tests:** the Replay e2e (check a fix, then uncheck it) fails on the old code, which replayed without answers and fell back to 14 hours instead of 18. Also fixed my own wrong first-draft assertions (the night ending text is "zombified at hour N").

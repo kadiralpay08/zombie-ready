@@ -589,5 +589,9 @@
   "decision.announce.reveal": "Hour {hour}, quick thinking: {outcome}. The right move: {action}. Survival meter {meter} of 100.",
   "decision.announce.revealRestored": "Hour {hour}, quick thinking: {outcome}. The right move: {action}. Courage restored +{n}. Survival meter {meter} of 100.",
   "timeline.decisionNode": "Hour {hour}, {title}: {outcome}",
-  "timeline.decisionPending": "Question"
+  "timeline.decisionPending": "Question",
+  "result.finalMeter": "Survival meter at the end: {meter} of 100",
+  "result.gain.hours": "Quick thinking gain: +{n} hours",
+  "result.gain.meter": "Quick thinking gain: +{n} meter at dawn",
+  "result.gain.none": "Quick thinking gain: +0 hours"
 }

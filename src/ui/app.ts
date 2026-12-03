@@ -136,15 +136,18 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
     applyFixIds(ids) {
       const run = session.run;
       if (run === null) return;
-      const before = summarize(store.getDerived().result ?? run.result);
+      // Both sides include tonight's Decision_Answers (Requirement 8.13): the Final_Run before and after.
+      const before = summarize(run.currentRun);
       run.applied = ids;
       try {
         const fixed = applyFixes(run.baseline, ids, catalogs.events);
-        // Replay: run the night again on the fixed inputs.
-        const replay = runSimulation(fixed, catalogs);
+        // Replay: run the night again on the fixed inputs with the answers recorded for this night.
+        const replay = runSimulation(fixed, catalogs, seed, run.decisionAnswers);
         withRun(() =>
           store.update((s) => ({ ...s, inventory: fixed.inventory, plan: fixed.plan, lastResult: { hoursSurvived: replay.hoursSurvived } })),
         );
+        run.currentRun = replay;
+        run.result = replay;
         // Hours, plus the meter at dawn or the night's total damage when the hours do not move.
         run.delta = formatChange(before, summarize(replay), changeTemplates());
         run.replayFailed = false;

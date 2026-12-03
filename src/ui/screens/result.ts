@@ -1,6 +1,10 @@
 // Screen 5: result and autopsy, with fix and replay (Requirements 5 and 6).
 import { t } from "../../i18n/index.ts";
+import { buildAutopsy } from "../../sim/autopsy.ts";
 import type { AutopsyEntry } from "../../sim/autopsy.ts";
+import { quickThinkingGain } from "../../sim/decisions.ts";
+import { runSimulation } from "../../sim/engine.ts";
+import { applyFixes } from "../../sim/fixes.ts";
 import type { ScreenContext, Screen } from "../context.ts";
 import { h, keepFocus } from "../dom.ts";
 import { createAvatars, reactionForEnd } from "../components/avatars.ts";
@@ -13,6 +17,14 @@ export type FixDecorator = (row: HTMLElement, entry: AutopsyEntry, done: boolean
 export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Screen {
   const { store } = ctx;
   if (ctx.session.run === null) ctx.startNight();
+  const opened = ctx.session.run;
+  // The "would have got you later" labels come from the Final_Run (Requirement 8.21). Once a fix is
+  // applied the checklist stays as it was, so the boxes do not jump while the user checks them.
+  if (opened !== null && opened.applied.length === 0) {
+    opened.autopsy = buildAutopsy(opened.currentRun, opened.baseline, ctx.catalogs.events);
+  }
+  const finalMeter = h("p", { class: "gate", id: "final-meter", "data-testid": "final-meter" });
+  const gain = h("p", { class: "gate gain", id: "quick-thinking-gain", "data-testid": "quick-thinking-gain" });
   const headline = h("p", { class: "outcome-line", id: "result-headline", "data-testid": "result" });
   const avatars = createAvatars();
   const headlineBox = h("div", { class: "result-box" }, headline);
@@ -69,15 +81,34 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
 
   function render(): void {
     const run = ctx.session.run;
-    const result = store.getDerived().result;
-    if (run === null || result === null) {
+    if (run === null) {
       headline.textContent = t("result.notRun");
+      finalMeter.hidden = true;
+      gain.hidden = true;
       list.replaceChildren();
       return;
     }
+    // The Final_Run: the night's last Current_Run, with Decision_Answers and any applied fixes (Requirement 8.21).
+    const result = run.currentRun;
     avatars.update(run.baseline.household, reactionForEnd(result));
     headline.textContent =
       result.outcome === "dawn" ? t("result.dawn") : t("result.zombified", { hours: result.hoursSurvived });
+    finalMeter.hidden = false;
+    finalMeter.textContent = t("result.finalMeter", { meter: result.finalMeter });
+    // Quick_Thinking_Gain: the same inputs without and with the answers. Before any fix the "without"
+    // side is the Baseline_Run; after a fix it is the fixed night with no answers, so a fix is never
+    // counted as quick thinking (Requirement 8.22).
+    const without =
+      run.applied.length === 0
+        ? run.baselineRun
+        : runSimulation(applyFixes(run.baseline, run.applied, ctx.catalogs.events), ctx.catalogs, ctx.seed);
+    const found = quickThinkingGain(without, result);
+    gain.hidden = false;
+    gain.dataset["gain"] = found.kind;
+    gain.replaceChildren(
+      h("span", { class: "gain__icon", "aria-hidden": "true", text: found.kind === "none" ? "–" : "★" }),
+      h("span", { text: t(`result.gain.${found.kind}`, { n: found.amount }) }),
+    );
     delta.textContent = run.delta === null ? "" : t("result.delta", { delta: run.delta });
     delta.hidden = run.delta === null;
     failure.replaceChildren(
@@ -101,6 +132,8 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
     h("h2", { id: "result-title", text: t("result.heading") }),
     avatars.element,
     headlineBox,
+    finalMeter,
+    gain,
     delta,
     failure,
     h("p", { text: t("result.intro") }),

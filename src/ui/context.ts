@@ -24,8 +24,11 @@ export interface Run {
   currentRun: SimulationResult;
   /** Inputs at the start of the night. Fixes are applied on top of these. */
   readonly baseline: SimInput;
-  /** The autopsy of the baseline run: the checklist stays stable while fixes are checked. */
-  readonly autopsy: readonly AutopsyEntry[];
+  /**
+   * The autopsy checklist. Built from the Final_Run when the Result screen opens with no fix applied,
+   * then stable while fixes are checked.
+   */
+  autopsy: readonly AutopsyEntry[];
   applied: string[];
   revealed: number;
   delta: string | null;
