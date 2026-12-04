@@ -905,3 +905,76 @@
   margin: 0;
   white-space: nowrap;
 }
+
+/* ----- game feel: objective card, room banner ----- */
+.hunt-objective {
+  position: fixed;
+  z-index: 11;
+  top: calc(var(--hunt-stack-top) + var(--space-3));
+  right: var(--space-4);
+  display: grid;
+  gap: var(--space-1);
+  max-width: 16rem;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width-thin) solid var(--ghost-green);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--night-900) 94%, transparent);
+  box-shadow: var(--shadow-lift);
+}
+
+.hunt-objective p {
+  margin: 0;
+}
+
+.hunt-objective__title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-base);
+}
+
+.hunt-objective__line {
+  color: var(--night-text);
+  font-size: var(--font-size-sm);
+}
+
+@media (max-width: 899px) {
+  /* The phone's top row already shows the same counts; the card would cover Wick's bubble. */
+  .hunt-objective {
+    display: none;
+  }
+}
+
+.hunt-banner {
+  position: fixed;
+  z-index: 39;
+  top: calc(var(--hunt-stack-top) + var(--space-3));
+  left: 50%;
+  max-width: min(24rem, calc(100vw - 1.5rem));
+  padding: var(--space-2) var(--space-5);
+  border: var(--border-width-thin) solid var(--candle-amber);
+  border-radius: var(--radius-pill);
+  background: var(--night-900);
+  box-shadow: var(--glow-candle);
+  color: var(--night-text);
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+  text-align: center;
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: hunt-banner-out 1500ms ease-in both;
+}
+
+@keyframes hunt-banner-out {
+  0%, 70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hunt-banner {
+    animation: none;
+  }
+}

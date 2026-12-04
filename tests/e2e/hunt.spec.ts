@@ -113,4 +113,18 @@ test.describe("supplies hunt", () => {
     await page.click("#nav-hunt");
     await expect(page.locator("#hunt-progress-items")).toContainText("0 of");
   });
+
+  test("objective card, room banner and pickup flight", async ({ page }) => {
+    await startHunt(page, "real");
+    await expect(page.locator("#hunt-objective")).toContainText("Objective: search the house");
+    await expect(page.locator("#hunt-objective-line")).toHaveText(/^0 of 8 rooms searched .+ 0 items found$/);
+    await openSpot(page, "pantry", "kitchen");
+    await answerItem(page, "daysOfFood", "found", "3");
+    await expect(page.locator("#hunt-objective-line")).toContainText("1 items found");
+    await page.screenshot({ path: ".playwright-mcp/lane-d/game-feel-hunt.png" });
+    await page.keyboard.press("Escape");
+    await page.click("#hunt-room-bedroom");
+    await expect(page.locator("[data-testid=hunt-banner]")).toContainText(/Bedroom .+ 0 of \d+ spots/);
+    await expect(page.locator("[data-testid=hunt-banner]")).toHaveCount(0, { timeout: 3000 });
+  });
 });

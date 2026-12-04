@@ -102,6 +102,7 @@ export function createBag(): Bag {
         if (from) {
           chip.classList.add("hunt-bag__chip--arriving");
           flyChip(from, element, entry.label);
+          bounce(element);
         }
       }
       empty.hidden = entries.length > 0;
@@ -198,6 +199,38 @@ export function createToaster(host: HTMLElement): Toaster {
       timer = setTimeout(clear, TOAST_MS);
     },
   };
+}
+
+/** A room banner, top center, gone after BANNER_MS. aria-hidden: the caller announces the room. */
+export const BANNER_MS = 1500;
+export interface Banner {
+  show(text: string): void;
+  clear(): void;
+}
+export function createBanner(host: HTMLElement): Banner {
+  let element: HTMLElement | null = null;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const clear = (): void => {
+    if (timer !== null) clearTimeout(timer);
+    timer = null;
+    element?.remove();
+    element = null;
+  };
+  return {
+    clear,
+    show(text) {
+      clear();
+      element = h("div", { class: "hunt-banner", "aria-hidden": "true", "data-testid": "hunt-banner", text });
+      host.append(element);
+      timer = setTimeout(clear, BANNER_MS);
+    },
+  };
+}
+
+/** A small bounce of the go-bag when something lands in it. Transform only; none under reduced motion. */
+export function bounce(element: HTMLElement): void {
+  if (reducedMotion() || typeof element.animate !== "function") return;
+  element.animate([{ transform: "scale(1)" }, { transform: "scale(1.06, 0.94)", offset: 0.5 }, { transform: "scale(1)" }], { duration: 300, delay: FLY_MS - 120, easing: "ease-out" });
 }
 
 export interface KeyPrompt {
