@@ -449,7 +449,7 @@ Rules that apply to every task:
     - **Property 38: The warm-up sampler only measures rendered, running, visible frames**
     - **Validates: Requirements 56.6, 56.7, 56.16**
 
-  - [ ] 3.37 Write property test for the quality settings (required)
+  - [x] 3.37 Write property test for the quality settings (required)
     - Lane B, on `lane-b`
     - **Property 39: Lower Quality_Levels never raise rendering cost**
     - **Validates: Requirements 46.7, 47.3, 56.4**

@@ -43,6 +43,10 @@
     "3.36 Write property test for the warm-up sampler (required)": {
       "status": "passed",
       "lastRunTimestamp": 1796354684188
+    },
+    "3.37 Write property test for the quality settings (required)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796354721871
     }
   },
   "executionHistory": {
