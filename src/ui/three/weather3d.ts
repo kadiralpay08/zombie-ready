@@ -1,10 +1,12 @@
 // House_3D weather: hurricane rain as one InstancedMesh whose drawn count stays within the
 // Particle_Budget_3D (Requirements 11.11, 44.10, 47.5), and the Lightning_Flash driven by the pure lightning
-// scheduler of src/sim/weather.ts (Requirements 13.6, 13.7, 44.11, 44.12). Nothing flashes and no
+// scheduler of src/sim/lightning.ts (Requirements 13.6, 13.7, 13.14, 44.11, 44.12). Nothing flashes and no
 // rain is drawn under reduced motion.
 import { CapsuleGeometry, InstancedMesh, Matrix4, Quaternion, Vector3, Euler } from "three";
-import { createLightning, lightningTick, LIGHTNING_FLASH_MS, particleBudget } from "../../sim/weather.ts";
-import type { BudgetQuality, LightningState } from "../../sim/weather.ts";
+import { createLightning, lightningTick, LIGHTNING_FLASH_MS, LIGHTNING_MIN_GAP_MS } from "../../sim/lightning.ts";
+import type { LightningState } from "../../sim/lightning.ts";
+import { particleBudget } from "../../sim/weather.ts";
+import type { BudgetQuality } from "../../sim/weather.ts";
 import type { Vec3 } from "../../sim/house-layout.ts";
 import { GROUND_Y, LIGHTNING_PROOF_DELAY_MS, RAIN_DROP_LENGTH, RAIN_DROP_RADIUS, RAIN_SPEED, RAIN_TILT, RAIN_VOLUME } from "./constants.ts";
 import { rainDropHeight, rainDropSeed } from "./kit-math.ts";
@@ -98,6 +100,7 @@ export function createLightningFlash(seed: number): LightningFlash {
   let flashes = 0;
   let lastFlashAt = -Infinity;
   let runs = 0;
+  let lastEventAt = -Infinity;
   return {
     get active() {
       return state !== null;
@@ -106,14 +109,22 @@ export function createLightningFlash(seed: number): LightningFlash {
       return flashes;
     },
     trigger(now, reduced) {
-      flashes = 0;
-      lastFlashAt = -Infinity;
       if (reduced) {
+        flashes = 0;
+        lastFlashAt = -Infinity;
         state = null;
         return;
       }
+      // A trigger while an event is still running keeps that event.
+      if (state !== null) return;
+      flashes = 0;
+      lastFlashAt = -Infinity;
+      // Each trigger is the next event of the same seeded storm, so its flash count is
+      // lightningFlashCount(seed, index) (Requirement 13.14), and it waits until 8 s after the
+      // previous event started, so even quick clicks give at most one event in any 8 s (13.6).
+      const firstDelayMs = Math.max(LIGHTNING_PROOF_DELAY_MS, lastEventAt + LIGHTNING_MIN_GAP_MS - now);
+      state = createLightning({ seed, now, firstDelayMs, maxEvents: 1, firstEventIndex: runs });
       runs++;
-      state = createLightning({ seed: (seed + runs * 7919) >>> 0, now, firstDelayMs: LIGHTNING_PROOF_DELAY_MS, maxEvents: 1 });
     },
     tick(now, reduced) {
       if (state === null) return 0;
@@ -121,6 +132,7 @@ export function createLightningFlash(seed: number): LightningFlash {
       state = t.state;
       flashes += t.flashes.length;
       for (const f of t.flashes) lastFlashAt = Math.max(lastFlashAt, f.at);
+      if (state.lastEventAt !== null) lastEventAt = state.lastEventAt;
       if (reduced || (state.events >= 1 && state.pending.length === 0 && now >= lastFlashAt + LIGHTNING_FLASH_MS && t.level === 0)) {
         state = null;
         return 0;

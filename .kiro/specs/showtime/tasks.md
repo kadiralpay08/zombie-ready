@@ -409,7 +409,7 @@ Rules that apply to every task:
     - **Property 34: Particle budget by renderer and Quality_Level**
     - **Validates: Requirements 11.11, 15.3, 44.10, 47.5, 56.4, 29.11, 55.1**
 
-  - [ ] 3.31 Checkpoint_Fix 4: Lightning_Events of 1 or 2 flashes that light the whole scene (required)
+  - [x] 3.31 Checkpoint_Fix 4: Lightning_Events of 1 or 2 flashes that light the whole scene (required)
     - Create `src/sim/lightning.ts` (move the scheduler of task 1.5 there, re-exported from `weather.ts` so existing imports keep working): the flash count of each Lightning_Event is 1 or 2, a pure function of the Seed and the event index, with both counts in every 20 consecutive events. Keep at most one event in any 8 s, never more than 3 flashes in any one second and no flash under reduced motion
     - Lane C, on `lane-c`. Lane A creates `src/sim/lighting.ts` in task 3.27 in parallel, so Lane C does not edit it: put the whole-scene lightning math below (lightning level to sky mix, ambient gain, flash light intensity, identity at 0) as pure exported functions and constants in `src/sim/lightning.ts`, and drive the 3D lights from them. Lane A folds them into `lightingState` after the merge in task 3.41
     - The lightning input `lightning` in [0, 1] (forced to 0 under reduced motion), which Lane A later adds to `lightingState`: the sky mixes toward a new `--scene-sky-flash` token by `l`, the ambient is multiplied by `1 + (LIGHTNING_AMBIENT_GAIN − 1) × l` with `LIGHTNING_AMBIENT_GAIN = 2.5` (must be ≤ 3), and one flash directional light gets `LIGHTNING_FLASH_INTENSITY × l`. At `l = 0` the result equals the state without lightning

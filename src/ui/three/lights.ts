@@ -5,6 +5,7 @@
 // has to be rebuilt.
 import { DirectionalLight, Fog, HemisphereLight, Object3D, PointLight, SpotLight, Vector3 } from "three";
 import type { Scene } from "three";
+import { lightningLook } from "../../sim/lightning.ts";
 import {
   FLASHLIGHT_ANGLE,
   FLASHLIGHT_DECAY,
@@ -14,7 +15,6 @@ import {
   FOG_FAR,
   FOG_NEAR,
   HEMISPHERE_INTENSITY,
-  LIGHTNING_HEMISPHERE_BOOST,
   MAX_POINT_LIGHTS,
   MOONLIGHT_INTENSITY,
   MOONLIGHT_OFFSET,
@@ -37,16 +37,24 @@ export interface HouseLights {
   readonly hemisphere: HemisphereLight;
   readonly warm: readonly PointLight[];
   readonly flashlight: SpotLight;
+  /** The one Lightning_Flash directional light: intensity 0 unless a flash is lit, never a shadow caster. */
+  readonly flash: DirectionalLight;
   readonly fog: Fog;
   setWarmLightsOn(on: boolean): void;
   /** Aim the flashlight from `from` into `to`, and switch it on or off (Requirement 44.5). */
   setFlashlight(on: boolean, from: Vector3, to: Vector3): void;
-  /** 1 while a Lightning_Flash is lit: the hemisphere light rises (Requirement 13.6, 44.11). */
-  setLightning(level: number): void;
+  /**
+   * Lightning level in [0, 1]: the hemisphere light and the flash light rise together by the pure
+   * `lightningLook` of src/sim/lightning.ts (Requirements 13.7, 13.15, 44.11); 0 restores both exactly.
+   */
+  setLightning(level: number, reduced?: boolean): void;
   setFogColor(token: string): void;
   /** Shadow-map size for the viewport width (Requirement 47.3). */
   setShadowSize(viewportWidth: number): void;
 }
+
+/** Where the Lightning_Flash light shines from, relative to the moonlight target: high, in front and to the left. */
+const LIGHTNING_FLASH_OFFSET = { x: -8, y: 22, z: 18 } as const;
 
 export function createLights(scene: Scene, palette: Palette, warmAnchors: readonly Vector3[], viewportWidth: number, extraPointLights: number): HouseLights {
   if (warmAnchors.length + extraPointLights > MAX_POINT_LIGHTS) {
@@ -91,15 +99,24 @@ export function createLights(scene: Scene, palette: Palette, warmAnchors: readon
   const flashTarget = new Object3D();
   flashlight.target = flashTarget;
 
+  // The Lightning_Flash light: cool white from high above the street, so the sky, the front of the
+  // house and the ground brighten together. Kept in the scene at intensity 0, so no shader is rebuilt.
+  const flash = new DirectionalLight(color("scene-lightning"), 0);
+  flash.name = "lightning-flash";
+  flash.castShadow = false;
+  flash.target = target;
+  flash.position.set(MOONLIGHT_TARGET.x + LIGHTNING_FLASH_OFFSET.x, MOONLIGHT_TARGET.y + LIGHTNING_FLASH_OFFSET.y, MOONLIGHT_TARGET.z + LIGHTNING_FLASH_OFFSET.z);
+
   const fog = new Fog(color("scene-fog-night"), FOG_NEAR, FOG_FAR);
   scene.fog = fog;
-  scene.add(moon, target, hemisphere, flashlight, flashTarget, ...warm);
+  scene.add(moon, target, hemisphere, flashlight, flashTarget, flash, ...warm);
 
   return {
     moon,
     hemisphere,
     warm,
     flashlight,
+    flash,
     fog,
     setWarmLightsOn(on) {
       for (const l of warm) l.intensity = on ? WARM_LIGHT_INTENSITY : 0;
@@ -110,8 +127,10 @@ export function createLights(scene: Scene, palette: Palette, warmAnchors: readon
       flashTarget.updateMatrixWorld();
       flashlight.intensity = on ? FLASHLIGHT_INTENSITY : 0;
     },
-    setLightning(level) {
-      hemisphere.intensity = HEMISPHERE_INTENSITY * (level > 0 ? LIGHTNING_HEMISPHERE_BOOST : 1);
+    setLightning(level, reduced = false) {
+      const look = lightningLook(HEMISPHERE_INTENSITY, level, reduced);
+      hemisphere.intensity = look.ambient;
+      flash.intensity = look.flashLight;
     },
     setFogColor(token) {
       fog.color.copy(palette.color(token));

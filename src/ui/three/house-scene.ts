@@ -23,6 +23,7 @@ import type { LightningFlash, Rain } from "./weather3d.ts";
 import { buildWick } from "./wick3d.ts";
 import type { WickFigure } from "./wick3d.ts";
 import { skyToken, stageMark } from "./kit-math.ts";
+import { lightningLook } from "../../sim/lightning.ts";
 
 export interface HouseScene {
   readonly scene: Scene;
@@ -48,7 +49,7 @@ export interface HouseScene {
   readonly liftedRooms: readonly StageRoomId[];
   /** The still stormy sky and fog while it rains, the night sky otherwise. */
   setStormy(stormy: boolean): void;
-  /** 1 while a Lightning_Flash is lit: sky color and the hemisphere light rise. */
+  /** Lightning level in [0, 1]: the sky, the hemisphere light and the flash light rise together; 0 restores them. */
   setLightning(level: number): void;
   describe(): SceneDescription;
   dispose(): void;
@@ -102,12 +103,15 @@ export function createHouseScene(options: HouseSceneOptions): HouseScene {
   };
   setCutaway([options.room]);
   const background = new Color();
+  // The sky of the current state (night or stormy), mixed toward --scene-sky-flash by the lightning
+  // level; at level 0 it is exactly the current sky again (Requirements 13.7, 13.15).
   const applySky = (): void => {
-    const token = skyToken(stormy, level);
-    background.copy(palette.color(token));
+    const { skyMix } = lightningLook(0, level, false);
+    background.copy(palette.color(skyToken(stormy, 0)));
+    if (skyMix > 0) background.lerp(palette.color("scene-sky-flash"), skyMix);
     scene.background = background;
     const skyMat = house.sky.material;
-    if (skyMat instanceof MeshBasicMaterial) skyMat.color.copy(palette.color(token));
+    if (skyMat instanceof MeshBasicMaterial) skyMat.color.copy(background);
   };
   applySky();
 

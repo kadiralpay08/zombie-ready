@@ -125,10 +125,10 @@
    */
   --scene-outline: #0a0e24;
   --scene-sky-night: #141c44;
-  --scene-sky-storm: #1c2236;
+  --scene-sky-storm: #15171d;
   --scene-sky-dawn: #f0a98a;
   --scene-fog-night: #1a2350;
-  --scene-fog-storm: #232a40;
+  --scene-fog-storm: #1b1e27;
   --scene-fog-dawn: #c79bb0;
   --scene-moonlight: #c4d0ff;
   --scene-moonlight-dawn: #ffd6b8;
@@ -225,4 +225,9 @@
   --coat-gray: #8a8d99;
   --coat-orange: #d9843f;
   --coat-white: #f2f2f5;
+
+  /* Lane C: Checkpoint_Fixes 3.31 and 3.33 (lightning and the Stormy_Sky). */
+  /* Sky color at the peak of a Lightning_Flash: a cool slate whose relative luminance stays less
+     than 0.1 above the stormy sky, below the WCAG 2.3.1 general-flash step (Requirement 13.7). */
+  --scene-sky-flash: #4b5375;
 }

@@ -1,11 +1,12 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { DirectionalLight, InstancedMesh, Light, Mesh, MeshBasicMaterial, MeshLambertMaterial, PointLight, SpotLight } from "three";
+import { Color, DirectionalLight, InstancedMesh, Light, Mesh, MeshBasicMaterial, MeshLambertMaterial, PointLight, SpotLight } from "three";
 import type { BufferGeometry, Material, Object3D } from "three";
 import { describe, expect, it } from "vitest";
 import { STAGE_ROOM_IDS } from "../../../src/data/loaders/room-map.loader.ts";
 import { ACCESSORIES, HAIR_STYLES, MOBILITY_AIDS } from "../../../src/model/look.ts";
 import type { SurvivorLook } from "../../../src/model/look.ts";
+import { LIGHTNING_AMBIENT_GAIN_LIMIT } from "../../../src/sim/lightning.ts";
 import { ROOM_PROPS } from "../../../src/sim/room-props.ts";
 import { PARTICLE_BUDGET, particleBudget } from "../../../src/sim/weather.ts";
 import { buildSurvivor } from "../../../src/ui/three/avatar3d.ts";
@@ -109,7 +110,10 @@ describe("House_3D scene graph", () => {
       expect((casters[0] as DirectionalLight).shadow.mapSize.x).toBe(size);
       expect(lights.filter((l) => l instanceof PointLight).length).toBeLessThanOrEqual(MAX_POINT_LIGHTS);
       expect(lights.filter((l) => l instanceof SpotLight)).toHaveLength(1);
-      expect(lights.filter((l) => l instanceof DirectionalLight)).toHaveLength(1);
+      // The moonlight and the one Lightning_Flash light (Requirement 13.7); only the moonlight casts shadows.
+      expect(lights.filter((l) => l instanceof DirectionalLight)).toHaveLength(2);
+      expect(view.lights.flash.castShadow).toBe(false);
+      expect(view.lights.flash.intensity).toBe(0);
       expect(view.lights.flashlight.intensity).toBe(0);
       expect(view.scene.fog).not.toBeNull();
       view.dispose();
@@ -183,6 +187,30 @@ describe("House_3D scene graph", () => {
     expect(view.lightning.flashes).toBeLessThanOrEqual(2);
     expect(lit).toBeGreaterThan(0);
     view.dispose();
+  });
+
+  it("lights the sky, the house and the ground together and returns exactly (Requirements 13.7, 13.15, 44.11)", () => {
+    for (const stormy of [true, false]) {
+      const view = makeScene();
+      view.setStormy(stormy);
+      const sky = (view.scene.background as Color).clone();
+      const hemi = view.lights.hemisphere.intensity;
+      const moon = view.lights.moon.intensity;
+      view.setLightning(1);
+      expect(view.lights.hemisphere.intensity).toBeGreaterThan(hemi);
+      expect(view.lights.hemisphere.intensity).toBeLessThanOrEqual(hemi * LIGHTNING_AMBIENT_GAIN_LIMIT);
+      expect(view.lights.flash.intensity).toBeGreaterThan(0);
+      const flashSky = view.scene.background as Color;
+      expect(flashSky.getHexString()).toBe(createPalette(tokens).color("scene-sky-flash").getHexString());
+      expect(view.lights.moon.intensity).toBe(moon);
+      view.setLightning(0.5);
+      expect(view.lights.hemisphere.intensity).toBeGreaterThan(hemi);
+      view.setLightning(0);
+      expect((view.scene.background as Color).equals(sky)).toBe(true);
+      expect(view.lights.hemisphere.intensity).toBe(hemi);
+      expect(view.lights.flash.intensity).toBe(0);
+      view.dispose();
+    }
   });
 });
 
