@@ -11,7 +11,86 @@ import {
   PET_LOOK_OPTIONS,
   SKIN_TONES,
   SURVIVOR_LOOK_OPTIONS,
+  defaultPetLook,
+  defaultSurvivorLook,
+  isValidPetLook,
+  isValidSurvivorLook,
 } from "../../../src/model/look.ts";
+import { PET_TYPES, SURVIVOR_TYPES } from "../../../src/model/household.ts";
+
+const ids = (prefix: string, n: number): string[] => Array.from({ length: n }, (_, i) => `${prefix}${i + 1}`);
+
+describe("Default_Look (Requirements 34.4, 34.6)", () => {
+  it("is deterministic and valid for every type", () => {
+    for (const id of ids("s", 50)) {
+      for (const type of SURVIVOR_TYPES) {
+        const look = defaultSurvivorLook(id, type);
+        expect(defaultSurvivorLook(id, type)).toEqual(look);
+        expect(isValidSurvivorLook(look, type)).toBe(true);
+      }
+    }
+    for (const id of ids("p", 50)) {
+      for (const type of PET_TYPES) {
+        const look = defaultPetLook(id, type);
+        expect(defaultPetLook(id, type)).toEqual(look);
+        expect(isValidPetLook(look)).toBe(true);
+      }
+    }
+  });
+
+  it("gives an infant no mobility aid and keeps the other fields of the id", () => {
+    for (const id of ids("s", 100)) {
+      const infant = defaultSurvivorLook(id, "infant");
+      expect(infant.mobilityAid).toBe("none");
+      expect({ ...defaultSurvivorLook(id, "adult"), mobilityAid: "none" }).toEqual(infant);
+    }
+  });
+
+  it("spreads over every option list", () => {
+    const survivors = ids("s", 300).map((id) => defaultSurvivorLook(id, "adult"));
+    for (const [field, list] of Object.entries(SURVIVOR_LOOK_OPTIONS)) {
+      const seen = new Set(survivors.map((l) => l[field as keyof typeof l]));
+      expect(seen.size, field).toBe(list.length);
+    }
+    const pets = ids("p", 300).map((id) => defaultPetLook(id, "dog"));
+    for (const [field, list] of Object.entries(PET_LOOK_OPTIONS)) {
+      const seen = new Set(pets.map((l) => l[field as keyof typeof l]));
+      expect(seen.size, field).toBe(list.length);
+    }
+  });
+
+  it("gives the first members of a household different looks", () => {
+    const looks = ids("s", 6).map((id) => JSON.stringify(defaultSurvivorLook(id, "adult")));
+    expect(new Set(looks).size).toBe(6);
+    const pets = ids("p", 4).map((id) => JSON.stringify(defaultPetLook(id, "cat")));
+    expect(new Set(pets).size).toBe(4);
+  });
+});
+
+describe("look validation", () => {
+  const survivor = defaultSurvivorLook("s1", "adult");
+  const pet = defaultPetLook("p1", "dog");
+
+  it("rejects non-objects, missing fields and values outside the lists", () => {
+    for (const bad of [null, undefined, 3, "look", [], {}]) {
+      expect(isValidSurvivorLook(bad)).toBe(false);
+      expect(isValidPetLook(bad)).toBe(false);
+    }
+    const { hairStyle: _h, ...noHair } = survivor;
+    expect(isValidSurvivorLook(noHair)).toBe(false);
+    expect(isValidSurvivorLook({ ...survivor, hairStyle: "mohawk" })).toBe(false);
+    expect(isValidSurvivorLook({ ...survivor, skinTone: "#ffffff" })).toBe(false);
+    expect(isValidPetLook({ ...pet, coatPattern: "plaid" })).toBe(false);
+    expect(isValidPetLook({ ...pet, collarColor: 1 })).toBe(false);
+  });
+
+  it("rejects a mobility aid on an infant only when the type is given", () => {
+    const withCane = { ...survivor, mobilityAid: "cane" };
+    expect(isValidSurvivorLook(withCane)).toBe(true);
+    expect(isValidSurvivorLook(withCane, "olderAdult")).toBe(true);
+    expect(isValidSurvivorLook(withCane, "infant")).toBe(false);
+  });
+});
 
 describe("look option lists (Requirements 34.1, 34.2)", () => {
   it("have the exact options of the requirement", () => {
