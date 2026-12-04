@@ -164,6 +164,13 @@
   --scene-water: #6f9fe0;
   --scene-rain: #a9b8ff;
   --scene-blush: #f0a0c0;
+  /* Third-person characters (lane E): clothes, faces, pets and the ghost. Decorative 3D colors. */
+  --scene-pants: #3d4a80;
+  --scene-shoe: #2b2740;
+  --scene-cuff: #e6e2f0;
+  --scene-mouth: #5c2446;
+  --scene-pet-nose: #2a2232;
+  --scene-ghost-glow: #b8ffd4;
 
   /* Stage_Room floor, wall and trim colors: neighboring rooms differ (Requirement 2.11). */
   --room-living-room-floor: #5a4a6e;
