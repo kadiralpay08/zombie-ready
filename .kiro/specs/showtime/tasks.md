@@ -128,7 +128,7 @@ Rules that apply to every task:
 
 
 - [ ] 2. Delivery Group 1b (Lane B): Checkpoint decision, Art_Addendum and decision fixes
-  - [ ] 2.1 Apply the Checkpoint decision
+  - [x] 2.1 Apply the Checkpoint decision
     - Lane B, first task. The owner kept the 3D_Track at the Checkpoint (task 1.16 entry in `docs/progress-log.md`). Keep three.js, `@types/three`, the size check, the `chromium-3d` project and the proof (Lane A removes the proof in task 3.11)
     - Record "3D_Track kept" with the date in `docs/progress-log/lane-b.md`. The Isometric_Track branch of this task is not taken, so Requirement 31 and Properties 29.28 and 29.29 stay unused
     - _Requirements: 29.28, 29.29, 31.1, 31.2, 31.3, 31.4, 31.5, 31.6, 31.7, 31.8, 31.9, 31.10, 31.11, 31.12, 31.13, 31.14, 51.10, 51.11, 52.10, 52.11_
