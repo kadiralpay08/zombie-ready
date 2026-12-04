@@ -280,7 +280,7 @@ const PROP_BUILDERS: Readonly<Record<PropId, PropBuilder>> = {
   car(p) {
     // Polish: nose toward the garage door (the back wall, -z) with room to drive out. The car is built
     // in (u, v) = (length toward the nose, across), then placed at x = CX + v, z = CZ - u.
-    const CX = 13.55;
+    const CX = 13.0;
     const CZ = -3.15;
     const s = 0.85;
     const at = (u: number, v: number, y: number): [number, number, number] => [CX + v * s, y, CZ - u * s];
