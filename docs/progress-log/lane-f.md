@@ -35,3 +35,24 @@ None.
 **Review_Pass.** Screenshots in `.playwright-mcp/lane-f/` (night popup and End_Screen dawn and dark, 1280x800 and 390x844). One refinement pass: link color on paper cards, nav bar overlap, popup edge width.
 **Preparedness check.** Real-life lines and sources unchanged inside the popup; End_Screen links the Ready.gov kit and plan pages; no new advice text.
 **Not done / notes.** End_Screen shows the 3D house only when Lane B's app shell mounts a `.game-scene` behind it; until then the backdrop is the gradient. The "Hazard warning" badge uses no flashing.
+
+## Game mode round 2: merge main and the End_Screen over the 3D house (Dec 4, 12:45)
+
+**Step 1, merge main.** `git merge main` gave one conflict, at the end of `src/i18n/en.json`. Kept main's `title.back`, `loading.status` and `loading.tipLabel` and every `end.*` key, with commas. JSON parses, `tsc --noEmit` is clean, and `npm run build` passes. Unit tests pass. One run had a single timeout in `tests/unit/check-three-chunk.test.ts` under load; it passes alone and on the next full run. Commit: `lane-f: game merge main (loading screen, hunt HUD) and resolve en.json`.
+
+**Step 2, the 3D house behind the End_Screen.** Before this change the house did not show there. `app.ts` only mounts its backdrop for threat, supplies and manual, and it removes the backdrop on any other screen. The End_Screen now mounts the shared HouseView itself, the way the Night does: `src/ui/components/end-scene.ts` (new file, lane F's component area) moves `view.scenePanel` into a `.game-scene.end-scene` with `aria-hidden="true"`, sets the hero view, and sets the scene from the run's outcome (dawn sun, or the house at the Fall_Hour). `update()` runs on every render, so a live re-run after a fix keeps the picture in step.
+- The tint moved onto the scene (`.end-scene::after`), because an end-screen background paints under its own children. Dawn: sky tint at 30 percent over the night, so the house shows. Zombified: night-950 at 62 percent (it was 94 percent, which hid the house).
+- Text layers (`.end-screen > :not(.end-scene)`) paint above the scene. Headline, subline, note and panels all sit on solid plates, so the text contrast does not depend on the house behind it.
+- Choice: the scene's own status box (Room, Lights, Windows, Weather) is hidden on the End_Screen. On a 390 px phone it sat on the headline. The End_Screen states the outcome in text, but the "Weather:" line of the House_View is no longer shown on this screen. This departs from the showtime rule that the weather is always stated in text. Owner or coordinator may want it back in another place.
+
+**Step 3, fewer repeated headlines.** `#result-headline` keeps its text and id, and is now a small subline (`end-subline`, solid plate, small font) under the big `#end-headline`. The old `.result-box` card and its `tape()` decoration are gone. The "The autopsy" kicker stays as a small eyebrow; no spec reads it.
+
+**Fixed while testing: the HUD bar was hidden on the End_Screen.** My rule `.app:has(.end-screen) > .masthead { display: none }` now also hid lane B's HUD bar (lane B gave the bar the `masthead` class), so `#nav-supplies` was not visible and seven specs failed. The rule now keeps the bar fixed above the End_Screen (`z-index: 50`) and hides only the footer. Content starts below the bar (`padding-top: var(--hud-bar-space)`). The bar is 161 px tall at 1280 px wide, so the End_Screen content starts lower than before. Dead `.steps` rules from the old bar were removed.
+
+**Tests.** `tsc --noEmit` clean; `npm run build` OK; `npx vitest run` exit 0. E2E, `E2E_PORT=5178`, `--workers=2`: night-stage, decision-card, result-rewards, live-rerun, share-card, night-fallback and game-shell, 49 passed. Four workers reported "did not exit within 300000 ms" during teardown after the tests passed; that is a worker shutdown hang, not a test failure. No spec was edited.
+
+**Review_Pass.** Screenshots in `.playwright-mcp/lane-f/` (git-ignored): `end-zombified-1280x800.png`, `end-zombified-390x844.png`, `end-dawn-390x844.png`, and the `-v2` shot at 1280x800 after the HUD bar fix. Pass 1: status box hidden. Pass 2: HUD bar visibility fixed, checked at 1280x800. Two passes used. Palette, rounded plates, no horizontal overflow and text contrast look right in every shot. Preparedness check: no advice text changed; the fix and fact lines are the same Ready.gov wording.
+
+**Temporary files.** Two temporary Playwright specs (`tests/e2e/zz-lane-f-endshots.spec.ts`, `zz-lane-f-probe.spec.ts`) were used for screenshots and a DOM probe, then deleted.
+
+**Blockers.** None open. Teardown hang above is recorded here: if the coordinator's full run shows the same four "did not exit" messages, that is the cause.

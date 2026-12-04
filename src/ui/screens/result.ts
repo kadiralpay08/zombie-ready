@@ -18,9 +18,9 @@ import { announce } from "../live-region.ts";
 import { badgeIcon, starIcon } from "../svg/art.ts";
 import { createAvatars, reactionForEnd } from "../components/avatars.ts";
 import { createShareControl } from "../components/share-card.ts";
+import { mountEndScene } from "../components/end-scene.ts";
 import { sourceLinks } from "../components/sources.ts";
 import { missingText } from "../format.ts";
-import { tape } from "../identity.ts";
 
 export type FixDecorator = (row: HTMLElement, entry: AutopsyEntry, done: boolean) => void;
 
@@ -35,7 +35,8 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
   }
   const finalMeter = h("p", { class: "gate", id: "final-meter", "data-testid": "final-meter" });
   const gain = h("p", { class: "gate gain", id: "quick-thinking-gain", "data-testid": "quick-thinking-gain" });
-  const headline = h("p", { class: "outcome-line", id: "result-headline", "data-testid": "result" });
+  // The plain status line, now a small subline under the End_Screen's big headline (not a second card).
+  const headline = h("p", { class: "outcome-line end-subline", id: "result-headline", "data-testid": "result" });
   const starRow = h("div", { class: "rating__stars", "data-testid": "stars" });
   const starText = h("p", { class: "rating__text", id: "star-text", "data-testid": "star-text" });
   const encourage = h("p", { class: "hint", id: "star-encourage", "data-testid": "star-encourage" });
@@ -46,10 +47,11 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
   const newlyEarned: BadgeId[] = [];
   let shownStars: StarRating | null = null;
   const avatars = createAvatars();
-  const headlineBox = h("div", { class: "result-box" }, headline);
   // The big game-style headline of the End_Screen; #result-headline stays under it as the plain status line.
   const endHeadline = h("p", { class: "end-headline", id: "end-headline", "data-testid": "end-headline" });
   const endNote = h("p", { class: "end-note", id: "end-note" });
+  // The shared 3D house behind the End_Screen (a dawn or a dark night, lit by the run's outcome).
+  const endScene = mountEndScene(ctx);
   const fixAll = h("button", { type: "button", class: "primary", id: "end-fix-replay", text: t("end.fixReplay"), onclick: () => fixEverything() });
   const delta = h("p", { class: "gate", id: "replay-delta", role: "status" });
   const failure = h("div", { id: "replay-failure" });
@@ -192,6 +194,7 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
     element.dataset["outcome"] = result.outcome;
     endHeadline.textContent = result.outcome === "dawn" ? t("end.madeIt") : t("end.lasted", { hours: result.hoursSurvived });
     endNote.textContent = t(result.outcome === "dawn" ? "end.dawnNote" : "end.darkNote");
+    endScene.update(result.outcome, result.hoursSurvived);
     fixAll.disabled = run.autopsy.length === 0 || run.autopsy.every((entry) => run.applied.includes(entry.eventId));
     finalMeter.hidden = false;
     finalMeter.textContent = t("result.finalMeter", { meter: result.finalMeter });
@@ -247,11 +250,13 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
   const element = h(
     "section",
     { class: "screen end-screen", "aria-labelledby": "result-title" },
+    endScene.element,
     h(
       "div",
       { class: "end-hero" },
       h("h2", { id: "result-title", class: "end-kicker", text: t("result.heading") }),
       endHeadline,
+      headline,
       endNote,
       avatars.element,
     ),
@@ -266,7 +271,6 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
         h("button", { type: "button", id: "end-play-again", text: t("end.playAgain"), onclick: () => playAgain() }),
         h("button", { type: "button", id: "end-back-title", text: t("end.backTitle"), onclick: () => backToTitle() }),
       ),
-      headlineBox,
       finalMeter,
       rating,
       delta,
@@ -288,7 +292,6 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
       share.element,
     ),
   );
-  tape(headlineBox);
   render();
   return { element, update: () => keepFocus(render) };
 }
