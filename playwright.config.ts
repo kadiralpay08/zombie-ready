@@ -1,5 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
-const PORT = 5173;
+// Each parallel lane runs its own Vite server: E2E_PORT picks the port (default 5173).
+const PORT = Number(process.env["E2E_PORT"] ?? 5173);
 // Specs under tests/e2e/3d/ need WebGL and run only in the chromium-3d project (Requirement 55.3).
 const THREE_D_DIR = "**/e2e/3d/**";
 const THREE_D_SPECS = "**/e2e/3d/**/*.spec.ts";
