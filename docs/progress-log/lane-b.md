@@ -246,3 +246,8 @@ pm test 903 passed (82 files). Full e2e through the lock script: 131 passed, 0 f
 - Tests: tsc, Vitest, pause-menu, game-shell, title, smoke, flows, settings specs pass. Review_Pass: pause and controls at 1280 and 390; fixed dim layer under the bar and a one-column key list on phones (1 refinement).
 - Choice: the dim layer covers the bar; the 3D keeps rendering behind it.
 
+
+## r3: corner-safe HUD and title under Simple
+- Corner: --corner-safe-w/h and --hud-bottom in game.css; bottom-docked HUD parts, hunt Finish row, creator bar and footer padding keep out of the 200x68 px corner. corner-safe.spec.ts (both sizes), hunt.spec.ts, game-shell.spec.ts pass.
+- Title: .title__fallback is hidden under Simple so the Simple house shows behind the card (1280x800 and 390x844 checked, one pass). title.spec.ts passes.
+- Preparedness check: no text changed.
