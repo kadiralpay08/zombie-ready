@@ -492,6 +492,7 @@ export function householdScreen(ctx: ScreenContext): Screen {
     const pet = household.pets.find((p) => p.id === id);
     const label = survivor !== undefined ? labelOf(household, survivor) : pet !== undefined ? petLabel(household, pet) : "";
     if (label !== "") announce(t("creator.selected", { label }));
+    placeTags();
   }
 
   /** Push the household into the shared 3D house: one figure per member, standing on the lawn. */
@@ -580,6 +581,15 @@ export function householdScreen(ctx: ScreenContext): Screen {
     setTimeout(() => burst.remove(), 600);
   }
 
+  /** A small dust puff at a figure's feet when it pops in or poofs away, once; none under reduced motion. */
+  function dust(at: { x: number; y: number }): void {
+    if (reducedMotion()) return;
+    const box = tagLayer.getBoundingClientRect();
+    const cloud = h("span", { class: "creator__dust", style: `left:${at.x - box.left}px;top:${at.y - box.top}px` }, ...[0, 1, 2, 3, 4, 5].map((i) => h("i", { style: `--i:${i}` })));
+    tagLayer.append(cloud);
+    setTimeout(() => cloud.remove(), 600);
+  }
+
   /** Next: the family turns to the camera and cheers for about 0.8 s, then the hunt opens. */
   let leaving = false;
   function goNext(): void {
@@ -616,7 +626,7 @@ export function householdScreen(ctx: ScreenContext): Screen {
       stageLoading = false;
       const current = view.walkHost();
       if (leftScreen || stage !== null || current === null || current !== host || host.cameraClaimed) return;
-      stage = createCreatorStage(current, { onSelect: (id) => select(id), insets: measureInset, onPositions: placeTags });
+      stage = createCreatorStage(current, { onSelect: (id) => select(id), insets: measureInset, onPositions: placeTags, onPuff: dust });
       stageHost = stage === null ? null : current;
       if (stage !== null) {
         root.dataset.creatorStage = "on";

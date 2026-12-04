@@ -1,4 +1,4 @@
-﻿import { expect, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { addPet, addSurvivor, skipTitle } from "../helpers.ts";
 
 // The Creator_Stage (game mode, lane C): the character-select screen inside the 3D house. Runs in the
@@ -65,6 +65,28 @@ test.describe("Creator_Stage", () => {
     const remove = page.locator("li.creator-card:visible button[id^='remove-']");
     await remove.click();
     await remove.click();
+    await expect(page.locator(".member-chip")).toHaveCount(1, { timeout: 10_000 });
+  });
+
+  test("a new member pops in with a dust puff and a removed one poofs away", async ({ page }) => {
+    await openCreator(page);
+    await page.evaluate(() => {
+      const w = window as unknown as { __dust: number };
+      w.__dust = 0;
+      new MutationObserver((list) => {
+        for (const m of list) m.addedNodes.forEach((n) => { if (n instanceof HTMLElement && n.classList.contains("creator__dust")) w.__dust += 1; });
+      }).observe(document.body, { childList: true, subtree: true });
+    });
+    const dust = (): Promise<number> => page.evaluate(() => (window as unknown as { __dust: number }).__dust);
+    await addSurvivor(page, "adult", "Mia");
+    await addSurvivor(page, "teen", "Zed");
+    await expect.poll(dust, { timeout: 8_000 }).toBeGreaterThan(0);
+    const before = await dust();
+    await page.locator(".member-chip").nth(1).click();
+    const remove = page.locator("li.creator-card:visible button[id^='remove-']");
+    await remove.click();
+    await remove.click();
+    await expect.poll(dust, { timeout: 5_000 }).toBeGreaterThan(before);
     await expect(page.locator(".member-chip")).toHaveCount(1, { timeout: 10_000 });
   });
 
