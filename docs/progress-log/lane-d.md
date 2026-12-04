@@ -172,3 +172,8 @@ Commits `lane-d: polish 1` to `polish 4`, then a merge of `main`. Screenshots ar
 ### Blockers
 
 - Full e2e (`chromium`, `chromium-3d`, `webkit-3d` smoke) after the polish round was not run to the end, for the reasons above. Unit tests (1,211), build and the targeted gallery spec pass.
+## Game hunt steps 1-4 (Dec 4)
+- Hunt is a full-screen .game-scene with a top hud-bar (title, Quick list, progress, bag, practice timer), a collapsible 'Rooms & spots' hud-panel (open >= 900 px, closed on phones; all ids kept), Finish at bottom right, mode choice as two large cards, meeting/result/shopping as hud-panels with their own scroll (shopping still prints plain).
+- Spot card is a hud-popup dialog with focus trap; Escape/Close returns focus to the opener; hud-prompt 'Space: search X' reads data-near-spot on the walk mirror; silent hud-toast after each answer (the live region already announces).
+- Tests: hunt, room-list, go-bag, flows, e2e/3d: 61 passed; tsc clean. Review_Pass: 1280x800 and 390x844 shots in .playwright-mcp/lane-d, one refinement. Open: stage-status text (Lane B) overlaps the top-left under the bar; Wick bubble overlaps the popup on phones.
+- Preparedness: why-it-matters lines, sources, shortfall counts and shopping list unchanged in content.

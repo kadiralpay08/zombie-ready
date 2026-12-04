@@ -2,15 +2,12 @@
    time is a token. Text always sits on a solid night surface; the house picture never carries text.
    Only transform and opacity animate, and every animation stops under reduced motion. */
 .hunt {
-  container-type: inline-size;
-  display: grid;
-  gap: var(--space-4);
-  padding: var(--space-4);
-  border: var(--border-width-thick) solid var(--night-700);
-  border-radius: var(--radius-xl);
-  background: var(--night-900);
+  /* Game mode: the screen is only a holder. The world is the fixed .game-scene and every part is a HUD piece.
+     No container-type, transform or filter here: they would break position: fixed on the HUD. */
+  --hud-bar-space: 4.5rem;
+  display: block;
+  margin: 0;
   color: var(--night-text);
-  box-shadow: var(--shadow-lift);
 }
 
 .hunt a,
@@ -93,54 +90,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
-}
-
-/* ----- the stage: the house, Wick, and the panel ----- */
-.hunt__stage {
-  display: grid;
-  gap: var(--space-4);
-}
-
-.hunt__scene {
-  display: grid;
-  gap: var(--space-3);
-  align-content: start;
-  min-width: 0;
-}
-
-.hunt__scene .scene-panel {
-  height: var(--hunt-scene-height-narrow);
-  min-height: var(--night-scene-min-height);
-  border: var(--border-width-thick) solid var(--night-700);
-  border-radius: var(--radius-xl);
-}
-
-.hunt__stage > .hunt__scene .scene-panel {
-  min-height: var(--hunt-scene-height-narrow);
-}
-
-@container (min-width: 30rem) {
-  .hunt__scene .scene-panel {
-    height: var(--hunt-scene-height-wide);
-  }
-}
-
-.hunt__panel {
-  display: grid;
-  gap: var(--space-4);
-  align-content: start;
-  min-width: 0;
-}
-
-@container (min-width: 56rem) {
-  .hunt__stage {
-    grid-template-columns: minmax(0, 1fr) var(--hunt-panel-width);
-    align-items: start;
-  }
-
-  .hunt__scene .scene-panel {
-    height: var(--hunt-scene-height-wide);
-  }
 }
 
 /* ----- Wick ----- */
@@ -617,4 +566,277 @@
   border: var(--border-width-thick) solid var(--color-ink);
   border-radius: var(--radius-xl);
   background: var(--color-paper-shade);
+}
+
+/* ===== Game HUD (game mode): the 3D world is the whole screen, everything else is a small HUD piece ===== */
+.hunt__scene {
+  /* .game-scene (game.css) is the fixed full-screen layer; Wick's bubble floats over its corner. */
+  z-index: 0;
+}
+
+.hunt__top {
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding-block: var(--space-1);
+}
+
+.hunt__top .hunt__head {
+  flex: none;
+  gap: var(--space-3);
+}
+
+.hunt__top h2 {
+  font-size: var(--font-size-md);
+}
+
+.hunt__top .hunt-hud {
+  display: flex;
+  flex: 1 1 20rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.hunt__top .hunt-hud__text {
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--font-size-base);
+}
+
+.hunt__top .hunt-meter {
+  flex: 0 1 8rem;
+  min-width: 5rem;
+  width: 8rem;
+}
+
+.hunt__top .hunt-bag {
+  flex: 1 1 10rem;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.hunt__top .hunt-bag__list {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.hunt__top .hunt-bag__chip {
+  flex: none;
+  white-space: nowrap;
+}
+
+.hunt__top .hunt-clock {
+  align-self: center;
+  padding-block: 0;
+}
+
+/* The rooms and spots panel: small, on the left, collapsible. */
+.hunt-rooms-panel {
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+}
+
+.hunt-rooms-panel__title {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap-target-min);
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+  cursor: pointer;
+}
+
+.hunt-rooms-panel[open] .hunt-rooms-panel__title {
+  margin-bottom: var(--space-2);
+}
+
+.hunt-rooms-panel .hunt__intro {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-base);
+}
+
+.hunt-rooms-panel .hunt-rooms {
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+}
+
+@media (min-width: 900px) {
+  .hud-panel.hunt-rooms-panel {
+    bottom: auto;
+    width: 22rem;
+    max-height: calc(100dvh - var(--hud-bar-space) - var(--space-4));
+  }
+}
+
+/* Finish: bottom right. */
+.hunt__finish-row {
+  position: fixed;
+  z-index: 12;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+  max-width: min(20rem, calc(100vw - 1rem));
+}
+
+.hunt__finish-row .hint {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--night-950) 90%, transparent);
+  font-size: var(--font-size-sm);
+}
+
+@media (min-width: 900px) {
+  .hunt__finish-row {
+    right: var(--space-4);
+    bottom: var(--space-4);
+  }
+}
+
+/* On a phone the rooms sheet sits at the bottom; Finish rides above it. */
+@media (max-width: 899px) {
+  .hunt__finish-row {
+    bottom: calc(var(--tap-target-min) + var(--space-6));
+  }
+
+  .hunt-rooms-panel[open] ~ .hunt__finish-row {
+    bottom: calc(45dvh + var(--space-3));
+  }
+}
+
+/* The search popup: wide on desktop, items side by side. */
+.hunt-card.hud-popup {
+  max-height: 78dvh;
+}
+
+@media (min-width: 900px) {
+  .hunt-card.hud-popup {
+    --hud-popup-width: min(54rem, calc(100vw - 2rem));
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  }
+
+  .hunt-card.hud-popup > .hunt-card__head,
+  .hunt-card.hud-popup > .hunt-card__check,
+  .hunt-card.hud-popup > .hunt-card__empty {
+    grid-column: 1 / -1;
+  }
+}
+
+.hunt-card.hud-popup > .hunt-card__check {
+  font-size: var(--font-size-base);
+}
+
+/* The key hint and the toast. */
+.hunt-prompt {
+  bottom: var(--space-5);
+}
+
+@media (max-width: 899px) {
+  .hunt-prompt {
+    bottom: calc(var(--tap-target-min) + var(--space-6));
+  }
+}
+
+/* Wick: a small speech bubble over a corner of the world. */
+.hunt__scene .hunt-wick {
+  position: absolute;
+  z-index: 2;
+  left: var(--space-3);
+  bottom: var(--space-3);
+  max-width: min(26rem, calc(100vw - 1.5rem));
+  pointer-events: none;
+}
+
+@media (max-width: 899px) {
+  .hunt__scene .hunt-wick {
+    bottom: auto;
+    top: calc(var(--hud-bar-space) + var(--space-6));
+    max-width: min(20rem, 70vw);
+  }
+}
+
+/* The step panels (mode, result, meeting, shopping) are .hud-panel: their own scroll, docked right. */
+.hunt__panel {
+  gap: var(--space-4);
+}
+
+.hunt--shopping .hunt__panel {
+  width: min(36rem, 48vw);
+}
+
+@media (max-width: 899px) {
+  .hunt--shopping .hunt__panel {
+    width: auto;
+  }
+}
+
+/* The mode choice: two big game cards over the house. */
+.hunt--mode .hunt__panel {
+  top: auto;
+  right: 0;
+  bottom: var(--space-5);
+  left: 0;
+  width: min(54rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - var(--hud-bar-space) - var(--space-5));
+  margin-inline: auto;
+  padding: var(--space-3);
+  border: 0;
+  background: none;
+  box-shadow: none;
+  overflow-y: auto;
+}
+
+.hunt--mode .hunt__intro {
+  justify-self: center;
+  padding: var(--space-2) var(--space-5);
+  border: var(--border-width-thick) solid var(--ghost-purple-deep);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--night-950) 92%, transparent);
+  text-align: center;
+}
+
+.hunt .hunt-mode {
+  align-content: start;
+  min-height: 9rem;
+  padding: var(--space-5);
+  background: color-mix(in srgb, var(--night-900) 94%, transparent);
+  box-shadow: var(--glow-ghost), var(--shadow-lift);
+}
+
+.hunt-mode__title {
+  font-size: var(--font-size-xl);
+}
+
+.hunt--mode .gate {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--night-900);
+}
+
+@media print {
+  .hunt--shopping .hunt__panel {
+    width: auto;
+  }
+
+  .hunt__finish-row,
+  .hunt-prompt {
+    display: none;
+  }
+}
+
+.hunt__top .hunt-bag__title {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  white-space: nowrap;
+}
+
+.hunt .hunt-bag__empty {
+  margin: 0;
+  white-space: nowrap;
 }

@@ -226,6 +226,13 @@ export function huntScreen(ctx: ScreenContext): Screen {
     target?.focus();
   }
 
+  /** "Rooms & spots": the DOM equivalent of walking. Open on desktop, closed on phones; every button keeps its id. */
+  function roomsPanel(nav: HTMLElement, lead: readonly Node[] = []): HTMLElement {
+    const panel = h("details", { class: "hud-panel hud-panel--left hunt-rooms-panel", id: "hunt-rooms-panel" }, h("summary", { class: "hunt-rooms-panel__title", text: t("hunt.rooms.panel") }), ...lead, nav);
+    panel.open = typeof matchMedia === "function" && matchMedia("(min-width: 900px)").matches;
+    return panel;
+  }
+
   function shell(title: string, hud: readonly Node[], panel: readonly Node[], withScene = true): HTMLElement {
     stopClock();
     wick = createWick();
@@ -511,7 +518,7 @@ export function huntScreen(ctx: ScreenContext): Screen {
         if (done.markedUnsure.length > 0) root.querySelector(".hunt-meeting__note")?.replaceChildren(t("hunt.finish.marked", { n: done.markedUnsure.length }));
       },
     });
-    shell(t("hunt.mode.real"), bar.nodes, [nav.element, cardBox, h("div", { class: "hunt__finish-row" }, finishNote, finish)]);
+    shell(t("hunt.mode.real"), bar.nodes, [roomsPanel(nav.element), cardBox, h("div", { class: "hunt__finish-row" }, finishNote, finish)]);
     say("hunt.intro", 3);
     syncWalk();
 
@@ -742,7 +749,7 @@ export function huntScreen(ctx: ScreenContext): Screen {
       onSpot: (spot) => openWickSpot(spot),
     });
     const finish = h("button", { type: "button", class: "primary hunt__finish", id: "hunt-finish", text: t("wicksHouse.finish"), onclick: () => open("result") });
-    shell(t("wicksHouse.heading"), bar.nodes, [h("p", { class: "hunt__intro", text: `${t("wicksHouse.practice", { round: hs.round })} ${t("wicksHouse.intro")}` }), clock, nav.element, cardBox, h("div", { class: "hunt__finish-row" }, finish)]);
+    shell(t("wicksHouse.heading"), [...bar.nodes, clock], [roomsPanel(nav.element, [h("p", { class: "hunt__intro", text: `${t("wicksHouse.practice", { round: hs.round })} ${t("wicksHouse.intro")}` })]), cardBox, h("div", { class: "hunt__finish-row" }, finish)]);
     say("hunt.intro", 3);
     syncWalk();
 
@@ -1051,7 +1058,6 @@ export function huntScreen(ctx: ScreenContext): Screen {
           h("button", { type: "button", class: "primary", id: "shopping-next", text: t("shopping.next"), onclick: () => ctx.go("threat") }),
         ),
       ],
-      false,
     );
     if (entries.length > 0) sound.play("stamp");
   }
