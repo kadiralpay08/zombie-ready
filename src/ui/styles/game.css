@@ -127,10 +127,10 @@ body {
 
 @media (min-width: 900px) {
   .hud-popup {
-    left: 50%;
-    right: auto;
-    width: min(38rem, calc(100vw - 2rem));
-    margin-left: calc(min(38rem, calc(100vw - 2rem)) / -2);
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    width: var(--hud-popup-width);
     bottom: var(--space-5);
   }
 }
