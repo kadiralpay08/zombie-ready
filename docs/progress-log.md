@@ -843,3 +843,13 @@ pm run build copies Griffy, Atkinson and both OFL files to dist/fonts/. Added tw
 - **Bugs caught by tests:** the first version of `format.ts` used `export { … } from`, which creates no local binding, so `fillStory` threw `capitalizeFirst is not defined`. `tests/unit/ui/format.test.ts` caught it; the fix imports the function and exports it.
 - **Kiro feature that helped:** the PostFileSave hook on `src/sim` ran the tests related to the new files and `format.ts`, which caught the missing binding at once.
 - **Results:** `npm test` 797 passed (76 files). `npm run build` passed.
+
+## Showtime task 3.4: the look defaults (2026-12-03, Lane A)
+
+- **Task:** 3.4, add the look defaults (Requirements 34.4, 34.6, 27.7). These are Lane A's last edits to `src/model/look.ts`; Lane B owns it from the merge in task 3.41.
+- **What changed:** `src/model/look.ts` (pure) gains `defaultSurvivorLook(id, type)`, `defaultPetLook(id, type)`, `isValidSurvivorLook(v, type?)` and `isValidPetLook(v)`. Each look field is picked from its option list by a hash of `${id}:${field}`, so the fields vary independently. An infant always gets the mobility aid `none`.
+- **Tests:** `tests/unit/model/look.test.ts` now checks that defaults are deterministic and valid for every Survivor_Type and Pet type, that an infant gets `none` and otherwise matches the adult default of the same id, that 300 ids reach every option of every list, that the first 6 survivors and 4 pets of a household all look different, and that the validators reject non-objects, missing fields, unknown values, hex colors, and a mobility aid on an infant.
+- **Choices made:** `src/model` may import nothing from `src/sim`, so `look.ts` keeps its own FNV-1a hash (the same as `src/sim/seed.ts`) with a final avalanche step, because plain FNV-1a spreads short sequential ids such as `s1`, `s2` poorly under a small modulus. The default hashes the id only and uses the type only for the infant rule, so changing a member's type keeps its look (in line with Requirement 34.8). `defaultPetLook` accepts the type for the design's signature but does not use it. Defaults spread over the whole mobility aid list, as Requirement 34.6 asks, so some default non-infant members get a cane or wheelchair. `isValidSurvivorLook` takes an optional type so the state validator can apply the infant rule; without a type it checks only the option lists. Extra keys are not rejected; reporting field paths stays with the validator in `src/services/app-state.ts` (Requirement 34.11).
+- **Bugs caught by tests:** none.
+- **Kiro feature that helped:** the PostFileSave hook ran the 4 test files related to `look.ts`, including the layers test, right after the edit.
+- **Results:** `npm test` 803 passed (76 files). `npm run build` passed.
