@@ -86,7 +86,10 @@ export const WICK_OFFSET_X = 0.6;
 export const WICK_FLOAT_Y = 0.75;
 
 // ---- Lights (Requirement 44) ----
-export const MOONLIGHT_INTENSITY = 1.3;
+// The lights-out numbers live in the pure Lighting_State (src/sim/lighting.ts, task 3.27).
+export { AMBIENT_ON, BEAM_OPACITY, LIGHTS_OUT_AMBIENT_FACTOR, MOONLIGHT_ON, WARM_ON } from "../../sim/lighting.ts";
+import { AMBIENT_ON, MOONLIGHT_ON, WARM_ON } from "../../sim/lighting.ts";
+export const MOONLIGHT_INTENSITY = MOONLIGHT_ON;
 export const MOONLIGHT_OFFSET = { x: 13, y: 16, z: 14 } as const;
 export const MOONLIGHT_TARGET = { x: 11, y: 0, z: -3 } as const;
 export const SHADOW_MAP_WIDE = 2048;
@@ -97,19 +100,33 @@ export const SHADOW_CAMERA_FAR = 60;
 export const SHADOW_RADIUS = 3;
 export const SHADOW_BIAS = -0.0005;
 export const SHADOW_NORMAL_BIAS = 0.03;
-export const HEMISPHERE_INTENSITY = 1.1;
+export const HEMISPHERE_INTENSITY = AMBIENT_ON;
 /** Warm point lights of the house lamps and candles. */
-export const WARM_LIGHT_INTENSITY = 4;
+export const WARM_LIGHT_INTENSITY = WARM_ON;
 export const WARM_LIGHT_DISTANCE = 6;
 export const WARM_LIGHT_DECAY = 2;
 export const LANTERN_LIGHT_INTENSITY = 1.6;
 export const LANTERN_LIGHT_DISTANCE = 3;
 export const FLASHLIGHT_INTENSITY = 30;
 export const FLASHLIGHT_DISTANCE = 14;
+/** SpotLight half-angle in radians; the Flashlight_Beam cone uses the same half-angle. */
 export const FLASHLIGHT_ANGLE = 0.42;
-export const FLASHLIGHT_PENUMBRA = 0.55;
+export const FLASHLIGHT_PENUMBRA = 0.5;
 export const FLASHLIGHT_DECAY = 1.5;
+/** The family's hand height above the floor: the apex of the Flashlight_Beam. */
 export const FLASHLIGHT_HEIGHT = 1.1;
+/** How far in front of the family the beam starts, toward the room. */
+export const FLASHLIGHT_FORWARD = 0.3;
+/** The beam target sits on the room floor this far in front of the back wall. */
+export const FLASHLIGHT_TARGET_BACK = 1.6;
+/** Rooms whose floor target is hidden by a Prop (the garage car): the beam aims at the back wall instead. */
+export const FLASHLIGHT_WALL_ROOMS: readonly string[] = ["garage"];
+/** Height above the floor of the back-wall target. */
+export const FLASHLIGHT_WALL_HEIGHT = 1.5;
+/** Radial segments of the open-ended Flashlight_Beam cone. */
+export const BEAM_RADIAL_SEGMENTS = 20;
+/** The cone runs this much past its target, so the depth test trims it exactly at the floor or wall. */
+export const BEAM_OVERSHOOT = 1.25;
 /** Emissive strength of lit windows, lamp shades and Wick's glow. */
 export const WINDOW_EMISSIVE = 1;
 export const WARM_EMISSIVE = 0.9;

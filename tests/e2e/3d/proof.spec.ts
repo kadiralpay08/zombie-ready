@@ -101,6 +101,7 @@ test.describe("3D_Proof", () => {
     await expect(mirror).toHaveAttribute("data-lights", "on");
     await expect(mirror).toHaveAttribute("data-windows", "lit");
     await expect(mirror).toHaveAttribute("data-flashlight", "off");
+    await expect(mirror).toHaveAttribute("data-flashlight-beam", "off");
     await expect(lights).toHaveText("Lights out");
 
     await lights.click();
@@ -113,8 +114,33 @@ test.describe("3D_Proof", () => {
     await expect(mirror).toHaveAttribute("data-lights", "on");
     await expect(mirror).toHaveAttribute("data-windows", "lit");
     await expect(mirror).toHaveAttribute("data-flashlight", "off");
+    await expect(mirror).toHaveAttribute("data-flashlight-beam", "off");
     await expect(lights).toHaveText("Lights out");
   });
+
+  // Requirements 44.15 to 44.18, 55.16: lights out with a flashlight shows the Flashlight_Beam
+  // within the draw-call budget, in the kitchen and in the garage.
+  for (const [width, height] of [[1280, 800], [390, 844]] as const) {
+    test(`lights out with a flashlight shows the Flashlight_Beam within 150 draw calls at ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      const mirror = await openProof(page);
+      await page.locator("#proof-lights").click();
+      await expect(mirror).toHaveAttribute("data-flashlight-beam", "on");
+      await expect(mirror).toHaveAttribute("data-lights", "off");
+      await expect(mirror).toHaveAttribute("data-windows", "dark");
+      const drawCalls = async (): Promise<number> => Number(await mirror.getAttribute("data-draw-calls"));
+      await expect.poll(drawCalls).toBeGreaterThan(0);
+      expect(await drawCalls()).toBeLessThanOrEqual(150);
+
+      await page.locator("#proof-garage").click();
+      await expect(mirror).toHaveAttribute("data-room", "garage");
+      await expect(mirror).toHaveAttribute("data-flashlight-beam", "on");
+      // Let the Camera_Pan settle so the counters describe the garage view.
+      await page.waitForTimeout(1_000);
+      expect(await drawCalls()).toBeGreaterThan(0);
+      expect(await drawCalls()).toBeLessThanOrEqual(150);
+    });
+  }
 
   for (const width of [1280, 390]) {
     test(`rain and lightning at ${width} px`, async ({ page }) => {

@@ -7,6 +7,7 @@ import type { StageRoomId } from "../../data/loaders/room-map.loader.ts";
 import type { SurvivorLook } from "../../model/look.ts";
 import { INITIAL_SCHEDULER, step } from "../../sim/render-scheduler.ts";
 import type { SchedulerInput, SchedulerState } from "../../sim/render-scheduler.ts";
+import { lightingState } from "../../sim/lighting.ts";
 import { PARTICLE_BUDGET } from "../../sim/weather.ts";
 import { DECOR_IDLE_MS } from "./art/art-constants.ts";
 import { dressScene } from "./art/dress.ts";
@@ -41,6 +42,8 @@ export interface House3DCounters {
   readonly quality: QualityLevel;
   /** The Lifted_Walls of the last frame: sorted Liftable_Wall ids (Requirement 42.16). */
   readonly liftedWalls: readonly string[];
+  /** True while the Flashlight_Beam is shown (Requirement 44.18). */
+  readonly flashlightBeam: boolean;
 }
 
 /**
@@ -78,8 +81,9 @@ export interface House3D {
   readonly raining: boolean;
   /** Focus a room: a Camera_Pan of 600 ms or less, or an instant cut under reduced motion. */
   setRoom(room: StageRoomId, animate?: boolean): void;
-  /** Lights out: warm point lights off and windows dark (Requirement 44.4); false turns them back on. */
+  /** Lights out: the Lighting_State after "Lights out" (Requirements 44.4, 44.14, 44.15); false turns the lights back on. */
   setLightsOut(on: boolean): void;
+  /** Whether the Inventory holds a flashlight; it and the Flashlight_Beam shine only after lights out (Requirements 44.5, 44.16). */
   setFlashlight(on: boolean): void;
   /** Hurricane rain and the stormy sky; under reduced motion only the still stormy sky (0 drops). */
   startRain(): void;
@@ -232,7 +236,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   }
 
   function counters(): House3DCounters {
-    return { frames, ...last, dpr: renderer.getPixelRatio(), lightningFlashes: view.lightning.flashes, view: viewMode, quality, liftedWalls: view.liftedWalls };
+    return { frames, ...last, dpr: renderer.getPixelRatio(), lightningFlashes: view.lightning.flashes, view: viewMode, quality, liftedWalls: view.liftedWalls, flashlightBeam: view.lights.beam.visible };
   }
 
   function draw(): void {
@@ -250,7 +254,12 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     // The hero and exterior views show the whole house, so they lift nothing.
     view.setCutaway(viewMode !== "room" ? [] : rig.moving ? [rig.fromRoom, rig.room] : [rig.room], rig.camera.aspect);
     view.setFamilyPosition(familyPosition(rig.fromRoom, rig.room, rig.progress));
-    view.aimFlashlight(flashlightOn, rig.room);
+    view.aimFlashlight(rig.room);
+  }
+
+  /** The proof has no night clock: hour 0, hurricane, and a flashlight count of 1 while it is on. */
+  function relight(): void {
+    view.applyLighting(lightingState({ hour: 0, lightsOutPresented: lightsOut, flashlights: flashlightOn ? 1 : 0, threat: "hurricane", fallHour: null, reduced, lightning: 0, warmLightCount: view.lights.warm.length }));
   }
 
   function onFrame(now: number): void {
@@ -335,7 +344,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     feed("invalidate");
   }
 
-  view.setLightsOut(false);
+  relight();
   placeFamily();
   applyViewFog();
   applyViewCamera(performance.now());
@@ -397,12 +406,12 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     },
     setLightsOut(on) {
       lightsOut = on;
-      view.setLightsOut(on);
+      relight();
       feed("invalidate");
     },
     setFlashlight(on) {
       flashlightOn = on;
-      view.aimFlashlight(on, rig.room);
+      relight();
       feed("invalidate");
     },
     startRain() {

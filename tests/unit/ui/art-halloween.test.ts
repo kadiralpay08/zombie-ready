@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { dressScene } from "../../../src/ui/three/art/dress.ts";
+import { lightingState } from "../../../src/sim/lighting.ts";
 import { batPose } from "../../../src/ui/three/art/art-math.ts";
 import { familyClearZone, rectsOverlap } from "../../../src/ui/three/art/footprints.ts";
 import { BAT_COUNT, LANTERNS, PUMPKIN_PATCH, batMatrix, paperBats, poseBats } from "../../../src/ui/three/art/halloween.ts";
@@ -81,7 +82,7 @@ describe("art-pass Halloween_Dressing", () => {
     const dark = view.kit.palette.color("art-ember-off").getHex();
     expect((faces.material as MeshBasicMaterial).color.getHex()).not.toBe(dark);
     expect((pools.material as MeshBasicMaterial).visible).toBe(true);
-    view.setLightsOut(true);
+    view.applyLighting(lightingState({ hour: 0, lightsOutPresented: true, flashlights: 0, threat: "hurricane", fallHour: null, reduced: false, lightning: 0, warmLightCount: view.lights.warm.length }));
     expect((faces.material as MeshBasicMaterial).color.getHex()).toBe(dark);
     expect((porchBulbs.material as MeshBasicMaterial).color.r).toBeLessThan(0.3);
     expect((upperBulbs.material as MeshBasicMaterial).color.r).toBeLessThan(0.3);
