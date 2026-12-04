@@ -739,12 +739,13 @@
   "gallery.quality.low": "low",
   "gallery.status.view.room": "View: {room} close-up.",
   "gallery.status.view.exterior": "View: the outside of the house from the street.",
-  "gallery.status.view.hero": "View: the title shot, a slow drift around the house.",
+  "gallery.status.view.hero": "View: the title shot, a slow sway in front of the house.",
   "gallery.status.viewStill": "View: the title shot, held still because reduced motion is on.",
   "gallery.status.quality": "Quality level: {level}.",
   "gallery.status.lightsOn": "The house lights are on.",
   "gallery.status.lightsOut": "Lights out: the lamps, candles, string lights and jack-o'-lanterns are dark.",
   "gallery.status.ambientOn": "Candle flicker, clouds, fog and bats move.",
   "gallery.status.ambientOff": "The decorations hold still.",
+  "gallery.status.ambientStill": "Candle glow, clouds, fog and bats are shown as one still picture because reduced motion is on.",
   "gallery.status.counters": "{drawCalls} draw calls, {triangles} triangles."
 }

@@ -48,3 +48,12 @@ export const GARAGE_LIGHT = { x: 13.7, z: -3.2, y: 2.55 } as const;
 export const HEMI_SKY_LIFT = 1.5;
 export const HEMI_GROUND_LIFT = 1.4;
 export const MOONLIGHT_LIFT = 1.3;
+
+// ---- Ambient_Decor (art-pass Requirement 10) ----
+/** The clouds turn around the plot this fast (radians per second): a full turn takes about 40 minutes. */
+export const CLOUD_TURN_RATE = 0.0026;
+/** The ground fog slides this far (world units) to each side, one cycle in FOG_DRIFT_MS. */
+export const FOG_DRIFT = 0.9;
+export const FOG_DRIFT_MS = 22000;
+/** With no input for this long, the Ambient_Decor loop pauses alone (showtime Requirement 46.5). */
+export const DECOR_IDLE_MS = 8000;

@@ -84,18 +84,18 @@ Rules for every task:
     - _Requirements: 4.2, 4.3, 4.4, 4.5, 4.6_
   - [x] 4.3 Moonlight aim, emissive tuning and lights-out coverage
     - _Requirements: 7.1, 7.2, 7.3, 7.4_
-  - [ ] 4.4 Ambient_Decor in House_3D with the idle pause and reduced motion
+  - [x] 4.4 Ambient_Decor in House_3D with the idle pause and reduced motion
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5_
   - [ ] 4.5 Group 4 gate and Review_Pass with lights on and out
     - _Requirements: 14.4, 14.5_
 
 - [ ] 5. Group 5: post-processing, quality, hero view and performance
-  - [ ] 5.1 Post_Pipeline and the Quality_Level in House_3D
+  - [x] 5.1 Post_Pipeline and the Quality_Level in House_3D
     - `post.ts`; `house3d.ts` draws through it, counts every pass, applies `setQuality` level changes (no frame sampling); `renderer.ts` info reset
     - _Requirements: 8.1 to 8.7, 9.4, 9.5, 12.2_
-  - [ ] 5.2 Hero_View in House_3D and the gallery Title shot
+  - [x] 5.2 Hero_View in House_3D and the gallery Title shot
     - _Requirements: 11.4, 11.5_
-  - [ ] 5.3 Art_Gallery end-to-end tests
+  - [x] 5.3 Art_Gallery end-to-end tests
     - `tests/e2e/3d/art-gallery.spec.ts` (chromium-3d) and the default-project fallback check
     - _Requirements: 13.3, 13.5, 14.4_
   - [ ] 5.4 Measure performance on the Radeon 780M and the RTX 4060 and tune

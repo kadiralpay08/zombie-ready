@@ -8,8 +8,12 @@ import type { SurvivorLook } from "../../model/look.ts";
 import { INITIAL_SCHEDULER, step } from "../../sim/render-scheduler.ts";
 import type { SchedulerInput, SchedulerState } from "../../sim/render-scheduler.ts";
 import { PARTICLE_BUDGET } from "../../sim/weather.ts";
+import { DECOR_IDLE_MS } from "./art/art-constants.ts";
 import { dressScene } from "./art/dress.ts";
 import { EXTERIOR_VIEW, heroCameraAt, heroDistance } from "./art/hero-camera.ts";
+import { createPostPipeline, rendererName } from "./art/post.ts";
+import { defaultQuality } from "./art/quality.ts";
+import type { QualityLevel } from "./art/quality.ts";
 import type { CameraTarget } from "../../sim/camera.ts";
 import { createCameraRig } from "./camera-rig.ts";
 import { FOG_FAR, FOG_NEAR } from "./constants.ts";
@@ -33,6 +37,8 @@ export interface House3DCounters {
   readonly lightningFlashes: number;
   /** The current view (art pass). */
   readonly view: House3DView;
+  /** The Quality_Level the Post_Pipeline follows (art pass, Requirement 9.5). */
+  readonly quality: QualityLevel;
   /** The Lifted_Walls of the last frame: sorted Liftable_Wall ids (Requirement 42.16). */
   readonly liftedWalls: readonly string[];
 }
@@ -57,6 +63,10 @@ export interface House3DOptions {
   readonly onFrame?: (counters: House3DCounters) => void;
   /** Start in this view (default `room`). */
   readonly view?: House3DView;
+  /** Ambient_Decor (candle flicker, drifting clouds and fog, paper bats) on at start; off by default (Requirement 10.2). */
+  readonly ambientDecor?: boolean;
+  /** Start at this Quality_Level; by default high, or low on a software GPU (the Quality_Controller sets it later). */
+  readonly quality?: QualityLevel;
 }
 
 export interface House3D {
@@ -79,6 +89,12 @@ export interface House3D {
   readonly view: House3DView;
   /** Switch the view (art pass). Back to `room` restores the room camera and its Cutaway. */
   setView(view: House3DView): void;
+  /** Ambient_Decor wanted (art pass, Requirement 10); it pauses alone after 8 seconds without input. */
+  readonly ambientDecor: boolean;
+  setAmbientDecor(on: boolean): void;
+  /** The Quality_Level: it sets how much of the Post_Pipeline runs and applies within one frame (Requirement 9.4). */
+  readonly quality: QualityLevel;
+  setQuality(level: QualityLevel): void;
   counters(): House3DCounters;
   sceneDescription(): SceneDescription;
   dispose(): void;
@@ -106,6 +122,10 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   let heroStart = performance.now();
   /** Why an Ambient_Loop runs: rain, the Hero_View drift, the Ambient_Decor (art pass). */
   const ambient = new Set<string>();
+  /** Ambient_Decor: wanted by the caller, and paused alone after DECOR_IDLE_MS without input. */
+  let decorWanted = options.ambientDecor ?? false;
+  let decorIdle = false;
+  let idleTimer: ReturnType<typeof setTimeout> | null = null;
 
   const startRoom = options.room ?? "kitchen";
   const view = createHouseScene({ tokens: cssTokenSource(), look: options.look, room: startRoom, viewportWidth: window.innerWidth, seed: options.seed ?? DEFAULT_SEED });
@@ -122,6 +142,10 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   const { renderer } = handle;
   const first = handle.fit();
   const rig = createCameraRig(startRoom, first.width / first.height);
+  // Art pass: the Post_Pipeline at the caller's Quality_Level (no frame sampling here, lanes.md rule 10).
+  let quality: QualityLevel = options.quality ?? defaultQuality(rendererName(renderer));
+  const post = createPostPipeline(renderer, view.scene, rig.camera, view.kit.palette, quality, window.innerWidth);
+  post.setSize(first.width, first.height, renderer.getPixelRatio(), window.innerWidth);
 
   const visible = (): boolean => !disposed && !lost && document.visibilityState !== "hidden";
   const ctx = () => ({ reduced, visible: visible() });
@@ -147,6 +171,39 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     const after = ambient.size > 0;
     if (before !== after) feed(after ? "ambientOn" : "ambientOff");
   }
+
+  /**
+   * Ambient_Decor: a loop while it is wanted, awake and motion is allowed (Requirements 10.1 to 10.3);
+   * otherwise a still picture (steady glow, fixed places), except while paused for idleness, which
+   * keeps the last pose.
+   */
+  function applyDecor(): void {
+    setAmbient("decor", decorWanted && !decorIdle && !reduced);
+    if (!decorWanted || reduced) art.update(0, true);
+  }
+  function armIdle(): void {
+    if (idleTimer !== null) clearTimeout(idleTimer);
+    idleTimer = null;
+    if (decorWanted && !reduced) {
+      idleTimer = setTimeout(() => {
+        idleTimer = null;
+        decorIdle = true;
+        applyDecor();
+      }, DECOR_IDLE_MS);
+    }
+  }
+  const onInput = (): void => {
+    if (!decorWanted || disposed) return;
+    const wasIdle = decorIdle;
+    decorIdle = false;
+    armIdle();
+    if (wasIdle) {
+      applyDecor();
+      feed("invalidate");
+    }
+  };
+  const INPUT_EVENTS = ["pointerdown", "pointermove", "keydown", "wheel"] as const;
+  for (const name of INPUT_EVENTS) window.addEventListener(name, onInput, { passive: true });
 
   const placeCamera = (t: CameraTarget): void => {
     rig.camera.position.set(t.position.x, t.position.y, t.position.z);
@@ -175,11 +232,13 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   }
 
   function counters(): House3DCounters {
-    return { frames, ...last, dpr: renderer.getPixelRatio(), lightningFlashes: view.lightning.flashes, view: viewMode, liftedWalls: view.liftedWalls };
+    return { frames, ...last, dpr: renderer.getPixelRatio(), lightningFlashes: view.lightning.flashes, view: viewMode, quality, liftedWalls: view.liftedWalls };
   }
 
   function draw(): void {
-    renderer.render(view.scene, rig.camera);
+    // The info counters add up over every pass of the Post_Pipeline (Requirement 8.7), so reset them per frame.
+    renderer.info.reset();
+    post.render();
     frames++;
     last = { drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles, particles: view.rain.mesh.visible ? view.rain.count : 0 };
     options.onFrame?.(counters());
@@ -201,6 +260,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       placeFamily();
     }
     if (viewMode !== "room") applyViewCamera(now);
+    if (ambient.has("decor")) art.update(now, reduced);
     if (flashing) view.setLightning(view.lightning.tick(now, reduced));
     if (raining && view.rain.count > 0) view.rain.update(now, view.family.position);
     const r = step(sched, "frame", ctx());
@@ -222,6 +282,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   function applySize(): void {
     if (disposed || lost) return;
     const { width, height } = handle.fit();
+    post.setSize(width, height, renderer.getPixelRatio(), window.innerWidth);
     rig.setAspect(width / height);
     if (!rig.moving) placeFamily();
     applyViewFog();
@@ -252,6 +313,8 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     }
     if (raining) view.rain.setCount(reduced ? 0 : PARTICLE_BUDGET(window.innerWidth), window.innerWidth);
     applyViewCamera(performance.now());
+    armIdle();
+    applyDecor();
     feed(reduced ? "reducedMotionOn" : "reducedMotionOff");
   }
 
@@ -277,6 +340,8 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   applyViewFog();
   applyViewCamera(performance.now());
   if (viewMode === "hero") setAmbient("hero", true);
+  armIdle();
+  applyDecor();
   feed("invalidate");
 
   return {
@@ -300,7 +365,25 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       return viewMode;
     },
     setView,
-    setRoom(room, animate = true) {
+    get quality() {
+      return quality;
+    },
+    setQuality(level) {
+      if (level === quality || disposed || lost) return;
+      quality = level;
+      post.setLevel(level, window.innerWidth);
+      if (visible()) draw();
+    },
+    get ambientDecor() {
+      return decorWanted;
+    },
+    setAmbientDecor(on) {
+      decorWanted = on;
+      decorIdle = false;
+      armIdle();
+      applyDecor();
+      feed("invalidate");
+    },    setRoom(room, animate = true) {
       if (room === rig.room && !rig.moving) return;
       const glide = animate && !reduced;
       rig.focus(room, glide, performance.now());
@@ -354,6 +437,9 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       window.removeEventListener("resize", onWindowResize);
       document.removeEventListener("visibilitychange", onVisibility);
       media?.removeEventListener("change", onMotion);
+      if (idleTimer !== null) clearTimeout(idleTimer);
+      for (const name of INPUT_EVENTS) window.removeEventListener(name, onInput);
+      post.dispose();
       art.dispose();
       view.dispose();
       handle.dispose();

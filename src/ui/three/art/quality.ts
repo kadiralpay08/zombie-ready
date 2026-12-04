@@ -41,9 +41,9 @@ export function postSettings(level: QualityLevel, viewportWidth: number): PostSe
   const narrow = viewportWidth <= NARROW_MAX_WIDTH;
   switch (level) {
     case "high":
-      return { post: true, bloomScale: narrow ? 0.35 : 0.5, bloomStrength: 0.75, fxaa: true };
+      return { post: true, bloomScale: narrow ? 0.35 : 0.5, bloomStrength: 0.55, fxaa: true };
     case "medium":
-      return { post: true, bloomScale: 0.25, bloomStrength: 0.6, fxaa: true };
+      return { post: true, bloomScale: 0.25, bloomStrength: 0.42, fxaa: true };
     case "low":
     case "simple":
       return OFF;

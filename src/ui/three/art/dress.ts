@@ -2,12 +2,15 @@
 // Blob_Shadow under the family, the moonlight aim, and the Ambient_Decor update. house3d.ts calls
 // dressScene() once after createHouseScene(); everything here touches only objects the showtime
 // scene already exposes, so lights.ts and house-scene.ts stay unchanged.
-import type { Mesh } from "three";
+import { InstancedMesh } from "three";
+import type { Mesh, Object3D } from "three";
 import { AVATAR_OFFSET_X, MOONLIGHT_OFFSET, WICK_OFFSET_X } from "../constants.ts";
 import type { HouseLights } from "../lights.ts";
 import type { HouseScene } from "../house-scene.ts";
 import type { Kit } from "../primitives.ts";
-import { BLOB_ALPHA, HEMI_GROUND_LIFT, HEMI_SKY_LIFT, MOONLIGHT_LIFT } from "./art-constants.ts";
+import { BLOB_ALPHA, CLOUD_TURN_RATE, FOG_DRIFT, FOG_DRIFT_MS, HEMI_GROUND_LIFT, HEMI_SKY_LIFT, MOONLIGHT_LIFT } from "./art-constants.ts";
+import { flicker } from "./art-math.ts";
+import { poseBats } from "./halloween.ts";
 import { softMesh } from "./soft.ts";
 import { moonAzimuth } from "./sky.ts";
 
@@ -51,6 +54,12 @@ export function createFamilyShadow(kit: Kit): Mesh {
 export interface ArtDressing {
   /** The Hero_View looks past the row of neighbor houses across the street (they would stand in front of the lawn). */
   setHero(on: boolean): void;
+  /**
+   * Pose the Ambient_Decor at a time (Requirement 10.1): candle flicker of the jack-o'-lantern faces
+   * and Light_Pools, the clouds and the ground fog drifting, the paper bats in their loops. Under
+   * reduced motion it poses the still picture (Requirement 10.4): steady glow, fixed places.
+   */
+  update(timeMs: number, reduced: boolean): void;
   dispose(): void;
 }
 
@@ -61,9 +70,21 @@ export function dressScene(view: HouseScene): ArtDressing {
   aimMoonlight(view.lights);
   liftLights(view.lights);
   const row = view.scene.getObjectByName("far-houses");
+  const bats = view.scene.getObjectByName("art:bats");
+  const clouds = view.scene.getObjectByName("sky:clouds");
+  const fogs = ["art:fog:back", "art:fog:front"].map((n) => view.scene.getObjectByName(n)).filter((o): o is Object3D => o !== undefined);
   return {
     setHero(on) {
       if (row) row.visible = !on;
+    },
+    update(timeMs, reduced) {
+      const t = reduced ? 0 : timeMs;
+      view.kit.materials.setEmberLevel(reduced ? 1 : flicker(t));
+      if (bats instanceof InstancedMesh) poseBats(bats, t);
+      if (clouds) clouds.rotation.y = (t / 1000) * CLOUD_TURN_RATE;
+      fogs.forEach((fog, i) => {
+        fog.position.x = reduced ? 0 : Math.sin((2 * Math.PI * t) / FOG_DRIFT_MS + i * 2) * FOG_DRIFT;
+      });
     },
     dispose() {
       blob.geometry.dispose();

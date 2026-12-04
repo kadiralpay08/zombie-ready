@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { Matrix4, Mesh, MeshBasicMaterial, Vector3 } from "three";
+import { InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
+import { dressScene } from "../../../src/ui/three/art/dress.ts";
 import { batPose } from "../../../src/ui/three/art/art-math.ts";
 import { familyClearZone, rectsOverlap } from "../../../src/ui/three/art/footprints.ts";
 import { BAT_COUNT, LANTERNS, PUMPKIN_PATCH, batMatrix, paperBats, poseBats } from "../../../src/ui/three/art/halloween.ts";
@@ -79,12 +80,31 @@ describe("art-pass Halloween_Dressing", () => {
     expect(view.scene.getObjectByName("floor:garage:warm")).toBeInstanceOf(Mesh);
     const dark = view.kit.palette.color("art-ember-off").getHex();
     expect((faces.material as MeshBasicMaterial).color.getHex()).not.toBe(dark);
-    expect(pools.material.visible).toBe(true);
+    expect((pools.material as MeshBasicMaterial).visible).toBe(true);
     view.setLightsOut(true);
     expect((faces.material as MeshBasicMaterial).color.getHex()).toBe(dark);
     expect((porchBulbs.material as MeshBasicMaterial).color.r).toBeLessThan(0.3);
     expect((upperBulbs.material as MeshBasicMaterial).color.r).toBeLessThan(0.3);
-    expect(pools.material.visible).toBe(false);
+    expect((pools.material as MeshBasicMaterial).visible).toBe(false);
+    view.dispose();
+  });
+
+  it("poses the Ambient_Decor over time, and as one still picture under reduced motion (Requirements 10.1, 10.4)", () => {
+    const view = createHouseScene({ tokens, look: { skinTone: "skin-6", hairStyle: "curly", hairColor: "black", outfitColor: "outfit-3", accessory: "glasses", mobilityAid: "wheelchair" }, room: "kitchen", viewportWidth: 1280, seed: 7 });
+    const art = dressScene(view);
+    const bats = view.scene.getObjectByName("art:bats") as InstancedMesh;
+    const clouds = view.scene.getObjectByName("sky:clouds");
+    const ember = view.kit.materials.get("ember") as MeshBasicMaterial;
+    const snapshot = (): string => `${ember.color.getHex()}|${bats.instanceMatrix.array.join(",")}|${clouds?.rotation.y}`;
+    art.update(0, true);
+    const still = snapshot();
+    art.update(7000, false);
+    const moving = snapshot();
+    expect(moving).not.toBe(still);
+    expect(ember.color.r).toBeLessThanOrEqual(view.kit.palette.color("candle-amber").r * 1.25 + 1e-9);
+    art.update(91_000, true);
+    expect(snapshot()).toBe(still);
+    art.dispose();
     view.dispose();
   });
 });

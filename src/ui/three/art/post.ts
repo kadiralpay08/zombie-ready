@@ -18,7 +18,7 @@ import type { PostSettings, QualityLevel } from "./quality.ts";
 
 // ---- Pipeline constants (exempt from the token rule, like ../constants.ts) ----
 /** Linear luminance above which a pixel blooms: above every moonlit or lamp-lit surface, below the lights. */
-export const BLOOM_THRESHOLD = 0.42;
+export const BLOOM_THRESHOLD = 0.7;
 export const BLOOM_RADIUS = 0.5;
 /** Shadow lift toward the night-blue grade token, and the slight contrast. */
 export const GRADE_LIFT = 0.16;
@@ -148,4 +148,12 @@ export function createPostPipeline(renderer: WebGLRenderer, scene: Scene, camera
       parts = null;
     },
   };
+}
+
+/** The GPU name the browser reports (unmasked when the debug extension exists), or "" when unknown. */
+export function rendererName(renderer: WebGLRenderer): string {
+  const gl = renderer.getContext();
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  const raw: unknown = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  return typeof raw === "string" ? raw : "";
 }

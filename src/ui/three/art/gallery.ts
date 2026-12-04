@@ -11,6 +11,7 @@ import { h } from "../../dom.ts";
 import type { GalleryShell } from "../../gallery-entry.ts";
 import { createHouse3D } from "../house3d.ts";
 import type { House3D, House3DCounters, House3DView } from "../house3d.ts";
+import type { QualityLevel } from "./quality.ts";
 
 /** The sample look shown in the gallery (any valid look; the art does not depend on it). */
 const GALLERY_LOOK: SurvivorLook = { skinTone: "skin-4", hairStyle: "curly", hairColor: "dark-brown", outfitColor: "outfit-2", accessory: "none", mobilityAid: "none" };
@@ -26,6 +27,8 @@ const ROOM_KEYS: Readonly<Record<StageRoomId, string>> = {
   yard: "stage.room.yard",
 };
 const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
+/** The levels the reviewer can force: the Post_Pipeline is off at low, and the Simple_Stage has no House_3D. */
+const QUALITY_BUTTONS: readonly QualityLevel[] = ["high", "medium", "low"];
 
 export interface GalleryOptions {
   readonly onUnavailable?: () => void;
@@ -56,6 +59,8 @@ export function mountGallery(shell: GalleryShell, options: GalleryOptions = {}):
     look: GALLERY_LOOK,
     room: startRoom,
     view: startView,
+    ambientDecor: params.get("ambient") === "on",
+    ...(QUALITY_BUTTONS.find((q) => q === params.get("quality")) ? { quality: QUALITY_BUTTONS.find((q) => q === params.get("quality")) } : {}),
     onFrame: (c) => {
       if (alive) writeCounters(c);
     },
@@ -72,14 +77,19 @@ export function mountGallery(shell: GalleryShell, options: GalleryOptions = {}):
   const hero = button("gallery-hero", t("gallery.hero"), () => goView("hero"));
   const lights = button("gallery-lights", t("gallery.lightsOut"), () => toggleLights());
   lights.removeAttribute("aria-pressed");
+  const ambient = button("gallery-ambient", t("gallery.ambientOff"), () => toggleAmbient());
+  ambient.removeAttribute("aria-pressed");
+  const ambientLine = h("p", { id: "gallery-ambient-state" });
+  const qualityLine = h("p", { id: "gallery-quality-state" });
+  const qualityButtons = QUALITY_BUTTONS.map((q) => button(`gallery-quality-${q}`, t("gallery.quality", { level: t(`gallery.quality.${q}`) }), () => goQuality(q)));
   const viewLine = h("p", { id: "gallery-view" });
   const lightsLine = h("p", { id: "gallery-lights-state" });
   controls.replaceChildren(
     h("h2", { id: "gallery-views-heading", text: t("gallery.views") }),
     h("div", { class: "gallery__buttons", role: "group", "aria-labelledby": "gallery-views-heading" }, ...roomButtons, exterior, hero),
     h("h2", { id: "gallery-settings-heading", text: t("gallery.settings") }),
-    h("div", { class: "gallery__buttons", role: "group", "aria-labelledby": "gallery-settings-heading" }, lights),
-    h("div", { class: "gallery__status", role: "status" }, viewLine, lightsLine, counterLine),
+    h("div", { class: "gallery__buttons", role: "group", "aria-labelledby": "gallery-settings-heading" }, lights, ambient, ...qualityButtons),
+    h("div", { class: "gallery__status", role: "status" }, viewLine, lightsLine, ambientLine, qualityLine, counterLine),
   );
   controls.hidden = false;
 
@@ -92,6 +102,8 @@ export function mountGallery(shell: GalleryShell, options: GalleryOptions = {}):
     viewLine.textContent = v === "room" ? t("gallery.status.view.room", { room: roomName(house.room) }) : v === "exterior" ? t("gallery.status.view.exterior") : reduced ? t("gallery.status.viewStill") : t("gallery.status.view.hero");
     lightsLine.textContent = t(house.lightsOut ? "gallery.status.lightsOut" : "gallery.status.lightsOn");
     lights.textContent = t(house.lightsOut ? "gallery.lightsOn" : "gallery.lightsOut");
+    ambient.textContent = t(house.ambientDecor ? "gallery.ambientOn" : "gallery.ambientOff");
+    ambientLine.textContent = t(house.ambientDecor ? (reduced ? "gallery.status.ambientStill" : "gallery.status.ambientOn") : "gallery.status.ambientOff");
     STAGE_ROOM_IDS.forEach((room, i) => roomButtons[i]?.setAttribute("aria-pressed", String(v === "room" && house.room === room)));
     exterior.setAttribute("aria-pressed", String(v === "exterior"));
     hero.setAttribute("aria-pressed", String(v === "hero"));
@@ -100,6 +112,10 @@ export function mountGallery(shell: GalleryShell, options: GalleryOptions = {}):
     mirror.dataset["view"] = v;
     mirror.dataset["lights"] = house.lightsOut ? "off" : "on";
     mirror.dataset["motion"] = reduced ? "reduced" : "full";
+    mirror.dataset["ambient"] = house.ambientDecor ? "on" : "off";
+    mirror.dataset["quality"] = house.quality;
+    qualityLine.textContent = t("gallery.status.quality", { level: t(`gallery.quality.${house.quality}`) });
+    QUALITY_BUTTONS.forEach((q, i) => qualityButtons[i]?.setAttribute("aria-pressed", String(house.quality === q)));
     writeCounters(house.counters());
   }
 
@@ -111,6 +127,16 @@ export function mountGallery(shell: GalleryShell, options: GalleryOptions = {}):
 
   function goView(v: House3DView): void {
     house.setView(v);
+    update();
+  }
+
+  function goQuality(q: QualityLevel): void {
+    house.setQuality(q);
+    update();
+  }
+
+  function toggleAmbient(): void {
+    house.setAmbientDecor(!house.ambientDecor);
     update();
   }
 
