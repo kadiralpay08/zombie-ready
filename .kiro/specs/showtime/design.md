@@ -4,7 +4,9 @@
 
 Showtime is the visual and game-feel overhaul of Zombie-Ready. It keeps the Simulation_Engine, the damage numbers of `docs/scenario-brief.md`, every safety string, and the existing screen flow working, and layers a polished, cozy-spooky animated game on top: a real 3D dollhouse (`House_3D`) with a 2D SVG fallback (`Simple_Stage`), a Title_Screen, a Character_Creator with saved looks, a room-by-room Supplies_Hunt, a full-screen Finale, a proportional Timeline_Track, threat weather, cinematic lighting, and the decision-content fixes (plausible wrong options, balanced lengths, a seeded option order, a rewritten winter-storm question, shortened correct options).
 
-The active track is the **3D_Track** (Requirements 42 to 55): `House_3D` built with three.js from primitives, with `Simple_Stage` as both the fallback (no WebGL, context loss, chunk-load failure) and a player choice (the Graphics_Setting). The **Isometric_Track** (Requirement 31) is the alternative, used only if the owner chooses it at the Checkpoint. Group 1a ships a 3D proof as a Netlify draft and then stops for the owner's decision (Requirement 51); this design assumes the 3D_Track for every "chosen track" section and calls out where the Isometric_Track diverges.
+The active track is the **3D_Track** (Requirements 42 to 55): `House_3D` built with three.js from primitives, with `Simple_Stage` as both the fallback (no WebGL, context loss, chunk-load failure, adaptive quality step-down) and a player choice (the Graphics_Setting). The **Isometric_Track** (Requirement 31) is the alternative, used only if the owner chooses it at the Checkpoint. Group 1a shipped a 3D proof as a Netlify draft and stopped for the owner's decision (Requirement 51).
+
+**Checkpoint outcome (2026-12-03):** the owner kept the 3D_Track. The owner's review notes are the **Checkpoint_Fixes**, which Lane A delivers first in Group 2: a garage Cutaway that lifts the garage's outside right wall (Requirement 42.12 to 42.16), a dramatic lights out with a visible Flashlight_Beam (Requirement 44.14 to 44.19), the Particle_Budget_3D of 600 / 250 instances (Requirements 11, 15, 44, 47), Lightning_Events of 1 or 2 flashes that light the whole scene (Requirements 13.6, 13.7, 13.14, 13.15), a darker and greyer Stormy_Sky token (Requirement 44.20), adaptive quality (Requirement 56), the AMD Radeon 780M Baseline_GPU in the Perf_Test (Requirement 15.16 to 15.20), and the `webkit-3d` end-to-end project (Requirement 55.11 to 55.13). Requirement 57 adds E2E_PORT and Requirement 58 runs the rest in three Lanes. The Isometric_Track sections below stay for the record only.
 
 The design preserves the established architecture: pure, deterministic, DOM-free logic in `src/model`, `src/sim`, `src/data` and `src/services`; all DOM, SVG, canvas, animation and three.js code in `src/ui`, with `three` imported only under `src/ui/three/`. The core new idea is a single pure **Scene_State** builder in `src/sim` that both renderers draw from and that the hidden **Scene_Mirror** serializes to the DOM, so the 3D house is fully testable without a GPU.
 
@@ -97,7 +99,10 @@ src/
     hunt.ts                 NEW: Hunt_Answer reducer, hunt progress, Shopping_List, Need_Quantity
     wicks-house.ts          NEW: Wicks_House_Layout (seeded), Practice_Inventory reducer
     label.ts                NEW: capitalizeLabel() (pure, shared by every screen)
-    renderer-choice.ts      NEW: activeRenderer(choice, webgl, contextLost)
+    renderer-choice.ts      NEW: activeRenderer(choice, webgl, contextLost, quality)
+    quality.ts              NEW (Checkpoint_Fixes): Quality_Level, nextQualityLevel(), qualitySettings(), WarmUp sampler, parseQualityHold()
+    lightning.ts            NEW (Checkpoint_Fixes): seeded Lightning_Event scheduler (flash counts, timings)
+    house-layout.ts         EXTENDED (exists since task 1.13): Liftable_Wall list, cutawayFor(room, aspect) -> Lifted_Walls, segment/box helpers
   data/
     search-spots.json       NEW: Search_Spot_Map (16 spots)
     loaders/
@@ -133,7 +138,8 @@ src/
       tokens.ts             NEW: read Design_Token colors from computed CSS custom properties
       avatar3d.ts           NEW: chibi Survivor/Pet builder from Survivor_Look/Pet_Look
       wick3d.ts             NEW: Wick model
-      lights.ts             NEW: apply Lighting_State to three.js lights
+      lights.ts             NEW: apply Lighting_State to three.js lights, incl. the Flashlight_Beam cone mesh + spotlight
+      quality-controller.ts NEW (Checkpoint_Fixes): feeds rendered Frame_Samples to src/sim/quality.ts, applies qualitySettings()
       weather3d.ts          NEW: one InstancedMesh per Weather_Effect, lightning scheduler
       camera-rig.ts         NEW: Camera_Rig, tween, View_Drag, picking (raycast)
       creator-preview.ts    NEW: turntable viewport sharing the one renderer
@@ -147,8 +153,11 @@ tests/
                renderer-choice, decision content (length ratio, giveaway, shortened excerpts), pinning,
                layers (extended), size-check
   property/    see Correctness Properties
-  e2e/         3d/** (chromium-3d), plus adapted existing specs
-  e2e/perf/    frame-time Perf_Test (own config, never in test:e2e)
+  e2e/         3d/** (chromium-3d; the @webkit-smoke subset also in webkit-3d), plus adapted existing specs
+  perf/        frame-time Perf_Test (own config playwright.perf.config.ts, never in test:e2e)
+e2e-port.ts    NEW (repo root, imported by both Playwright configs): readE2EPort(env) -> number
+docs/progress-log/
+  lane-b.md, lane-c.md   NEW: Lane_Logs, folded into docs/progress-log.md by Lane A on merge
 ```
 
 ### Renderer boundary enforced by the layers test
@@ -166,16 +175,18 @@ tests/
 // src/sim/renderer-choice.ts  (pure)
 export type RendererChoice = "3d" | "simple";
 export type ActiveRenderer = "3d" | "simple";
-/** Requirement 48.4, 48.7, 49.1: Simple whenever WebGL is unavailable or a context was lost. */
-export function activeRenderer(choice: RendererChoice | undefined, webgl2: boolean, contextLost: boolean): ActiveRenderer {
-  if (!webgl2 || contextLost) return "simple";
+/** Requirement 48.4, 48.7, 49.1, 56.8: Simple whenever WebGL is unavailable, a context was lost, or adaptive quality reached "simple". */
+export function activeRenderer(
+  choice: RendererChoice | undefined, webgl2: boolean, contextLost: boolean, quality: QualityLevel = "high",
+): ActiveRenderer {
+  if (!webgl2 || contextLost || quality === "simple") return "simple";
   if (choice === "simple") return "simple";
   if (choice === "3d") return "3d";
   return webgl2 ? "3d" : "simple"; // no saved choice: 3D when WebGL2 is present
 }
 ```
 
-`WebGL_Support` is probed once in `src/ui` by creating a throwaway canvas and asking for a `webgl2` context (Requirement 48.4 / the Glossary's `WebGL_Support`). `settings.graphics` is written only when the user picks an option (Requirement 48.2, 48.4): the default is derived, never persisted. A `webglcontextlost` event sets a session-only `contextLost` flag that is never saved (Requirement 49.3).
+`WebGL_Support` is probed once in `src/ui` by creating a throwaway canvas and asking for a `webgl2` context (Requirement 48.4 / the Glossary's `WebGL_Support`). `settings.graphics` is written only when the user picks an option (Requirement 48.2, 48.4): the default is derived, never persisted. A `webglcontextlost` event sets a session-only `contextLost` flag that is never saved (Requirement 49.3). The session-only Quality_Level (Requirement 56.12) is the fourth input; neither it nor `contextLost` ever changes `settings.graphics`.
 
 ### App flow and navigation
 
@@ -202,17 +213,43 @@ Screen ids stay `household`, `hunt` (new), `threat`, `supplies` (the Quick_List)
 
 ### Delivery groups and gates
 
-Tasks deliver six groups in order (Requirement 28.1). Each non-1a group ends with `npm run build`, `npm test`, `npm run test:e2e` all green (0 failed, 0 skipped — Perf_Test excluded, Requirement 29.17), then `npm run test:perf` recorded, the Three_Chunk gzip size recorded, a Netlify prod redeploy (`netlify deploy --prod --build`), and a `docs/progress-log.md` entry with date, URL and a 200 check (Requirements 28.3, 28.7). Group 1a ends with a **draft** deploy only and a STOP for the Checkpoint (Requirement 51).
+Group 1a is done: it ended with a **draft** deploy and the Checkpoint (Requirement 51). The rest runs in three Lanes (Requirement 58, see "Lanes and worktrees" below). Each Lane runs its groups in order (Requirement 28.1). When a Lane A group is complete, Lane A merges `lane-b` and `lane-c` into `main`, runs `npm run build`, `npm test`, `npm run test:e2e` all green (0 failed, 0 skipped, all three e2e projects — Perf_Test excluded, Requirement 29.17), records the Three_Chunk gzip size, redeploys with `netlify deploy --prod --build`, and writes a `docs/progress-log.md` entry with date, URL and a 200 check (Requirements 28.3, 28.7). Lanes B and C never deploy (Requirement 28.13). `npm run test:perf` runs only at the final gate on Lane A, alone on the machine (Requirements 15.14, 58.10, 58.11).
 
-| Group | Content (3D_Track) |
-|---|---|
-| 1a | Pinning tests (Req 20); 3D_Proof + Three_Chunk + size script; Draft_Deploy; **STOP** |
-| 1b | Art_Addendum (Req 24); decision fixes (Req 17, 18, 19, 21) |
-| 2 | HouseView + House_3D + Simple_Stage + Scene_Mirror + Graphics_Setting + Context_Loss + 3D a11y + three.js dep + card/room/verdict/label/Wick fixes (Req 1–6, 32, 42, 43, 45–50, 53, 54); first Perf_Test |
-| 3 | Title_Screen, Character_Creator, saved looks, migration (Req 7, 8, 33, 34) |
-| 4 | Search_Spot_Map, Supplies_Hunt (both modes), Family_Meeting, Shopping_List, Quick_List, flow, found items (Req 35–41) |
-| 5 | Finale, Timeline_Track (Req 9, 10) |
-| 6 | Weather, lighting, earthquake shake, motion polish, performance, reduced motion (Req 11–16, 44); Particle_Budget + weather Perf_Test cases |
+| Lane | Group | Content (3D_Track) |
+|---|---|---|
+| — | 1a (done) | Pinning tests (Req 20); 3D_Proof + Three_Chunk + size script; Draft_Deploy; Checkpoint: 3D_Track kept |
+| A | — | E2E_PORT in both Playwright configs (Req 57), before Lanes B and C run e2e |
+| A | 2 | **Checkpoint_Fixes first** (Cutaway 42.12–42.16, lights out 44.14–44.19, Stormy_Sky 44.20, Particle_Budget_3D, lightning 13.14/13.15, adaptive quality Req 56, Baseline_GPU Perf_Test 15.16–15.20, `webkit-3d` 55.11–55.13); then HouseView + House_3D + Simple_Stage + Scene_Mirror + Graphics_Setting + Context_Loss + 3D a11y + card/room/verdict/label/Wick fixes (Req 1–6, 32, 42, 43, 45–50, 53, 54); first Perf_Test (delivered, not run until the final gate) |
+| B | 1b | Art_Addendum (Req 24); decision fixes (Req 17, 18, 19, 21) |
+| B | 3 | Title_Screen, Character_Creator, saved looks, migration (Req 7, 8, 33, 34) |
+| B | 5 (part) | Finale (Req 9) |
+| C | 4 (pure) + 5 (part) | Search_Spot_Map + loader, hunt reducer, progress, Shopping_List, Wicks_House_Layout, Practice_Inventory, stage item props; Timeline_Track (Req 10) |
+| C | 4 (screens) | after Lane A's House_View is merged into `lane-c`: Supplies_Hunt (both modes), Family_Meeting, Shopping_List, Quick_List, flow, found items (Req 35–41) |
+| A | 6 | Weather, lighting, earthquake shake, motion polish, performance, reduced motion (Req 11–16, 44); weather Perf_Test cases |
+| A | final gate | merge all, full gate, `npm run test:perf` alone (both GPUs), prod deploy |
+
+### Lanes and worktrees (Requirement 58)
+
+`.kiro/specs/showtime/lanes.md` is the authority on which files each Lane owns; this section fixes the mechanics.
+
+```mermaid
+flowchart LR
+  A0["main (Lane A): E2E_PORT"] --> WT["git worktree add ../zombie-ready-lane-b -b lane-b<br/>git worktree add ../zombie-ready-lane-c -b lane-c"]
+  WT --> A2["Lane A: Checkpoint_Fixes, Group 2"]
+  WT --> B["Lane B (5174): 1b, 3, Finale"]
+  WT --> C1["Lane C (5175): Group 4 pure, Timeline_Track"]
+  A2 -->|merge lane-b, lane-c; full gate; prod deploy| M2["main after Group 2"]
+  M2 -->|git merge main into lane-c| C2["Lane C: Supplies_Hunt screens"]
+  M2 --> A6["Lane A: Group 6"]
+  A6 -->|merge all; full gate; test:perf alone; prod deploy| F["final gate"]
+```
+
+- **Setup.** Lane A lands Requirement 57 on `main` first, then creates both worktrees from that commit. Each worktree runs its own `npm install` (no shared `node_modules`, `dist`, `test-results`, `.playwright-mcp`) (Requirement 58.14).
+- **Ownership.** A Lane edits only its own files. Shared_Files (`src/i18n/en.json`, `src/ui/app.ts` / `src/ui/context.ts` router, `src/ui/styles/tokens.css`, the credits of `README.md`) take additions only: new keys, new screen ids, new tokens, new credit rows. To keep merges mechanical, each Lane adds its i18n keys under its own top-level prefixes (for example Lane B `title.*`, `creator.*`, `finale.*`; Lane C `hunt.*`, `meeting.*`, `shopping.*`, `timeline.*`; Lane A `quality.*`, `graphics.*`, `stage.*`) and its tokens in its own commented block of `tokens.css`. A needed change to another Lane's file goes into the Lane_Log as a request (Requirement 58.6).
+- **Logs.** Lanes B and C write `docs/progress-log/lane-b.md` / `lane-c.md`, same entry format as `docs/progress-log.md`. Lane A folds new entries into `docs/progress-log.md` in date order, naming the Lane, as part of each merge commit (Requirement 58.8, 58.9). Additions to `docs/blockers.md` are append-only from every Lane.
+- **Rhythm.** Every Lane commits after every task with the task number in the message. After each of its groups, Lane B or C merges `main` into its branch and runs `npm test` and `npm run test:e2e` with its own E2E_PORT (Requirement 28.14). After each of its own groups, Lane A merges `lane-b` and `lane-c`, resolves conflicts (keeping both sides' additions in Shared_Files), runs the full gate, and only then deploys to production (Requirement 28.3, 58.13).
+- **Deploys and perf.** Only Lane A deploys. `npm run test:perf` runs only at the final gate on Lane A with no other Lane's suite running, because parallel suites would distort frame times (Requirement 58.10, 58.11).
+- **Optional tasks.** Tasks marked `*` are skipped in every Lane (Requirement 28.15).
 
 ## Components and Interfaces
 
@@ -233,6 +270,9 @@ export interface SceneState {
   readonly farWindows: "lit" | "dark";
   readonly lights: "on" | "off";
   readonly flashlight: "on" | "off";
+  readonly flashlightBeam: "on" | "off";          // Requirement 44.16, 44.18 ("off" under Simple)
+  readonly liftedWalls: readonly LiftableWallId[]; // sorted; Requirement 42.16 (empty under Simple)
+  readonly quality: QualityLevel;                  // Requirement 56.10 ("simple" under Simple)
   readonly dawnMix: number;   // 0..1, two decimals in the mirror
   readonly waterLevel: number; // 0..1
   readonly camera: "moving" | "still";
@@ -252,7 +292,7 @@ export interface ScenePreview { readonly memberId: string; readonly renderer: "3
 
 ### Scene_Mirror (`src/sim/scene-mirror.ts` + `house-view.ts`)
 
-`serializeScene(scene)` returns the attribute set; `parseScene(dataset)` rebuilds a `SceneState`; the two are a round-trip pair (Requirement 50.6, Property below). `house-view.ts` applies the attributes to the single `#scene-mirror` element (`hidden`, `aria-hidden="true"`, `data-testid="scene-mirror"`, out of the tab order, hidden in print — Requirement 50.3, 50.10). Root attributes: `data-renderer`, `data-room`, `data-weather`, `data-windows`, `data-far-windows`, `data-lights`, `data-flashlight`, `data-dawn-mix`, `data-water-level`, `data-camera`, `data-motion`, `data-particles`, `data-shake-count`, `data-frames`, `data-draw-calls`, `data-triangles`, `data-dpr`, `data-context-lost` (Requirement 50.4). One child per room (`data-room` + `data-prop` children), one per Item_Prop/Missing_Outline (`data-item`, `data-spot`, `data-held`), one per avatar (`data-member`, `data-reaction`, `data-look-*`), one for Wick (`data-expression`), and a `data-preview` element only while a Creator_Card is open (Requirement 50.5, 50.11). Under Simple, `data-frames`/`data-draw-calls`/`data-triangles` are `0` (Requirement 50.7). Counters update after each rendered frame; everything else updates in the same animation frame as the House_View (Requirement 50.8).
+`serializeScene(scene)` returns the attribute set; `parseScene(dataset)` rebuilds a `SceneState`; the two are a round-trip pair (Requirement 50.6, Property below). `house-view.ts` applies the attributes to the single `#scene-mirror` element (`hidden`, `aria-hidden="true"`, `data-testid="scene-mirror"`, out of the tab order, hidden in print — Requirement 50.3, 50.10). Root attributes: `data-renderer`, `data-room`, `data-weather`, `data-windows`, `data-far-windows`, `data-lights`, `data-flashlight`, `data-dawn-mix`, `data-water-level`, `data-camera`, `data-motion`, `data-particles`, `data-shake-count`, `data-frames`, `data-draw-calls`, `data-triangles`, `data-dpr`, `data-context-lost` (Requirement 50.4), plus `data-lifted-walls`, `data-flashlight-beam` and `data-quality` (Requirement 50.12), which the serializer and parser round-trip like the rest. One child per room (`data-room` + `data-prop` children), one per Item_Prop/Missing_Outline (`data-item`, `data-spot`, `data-held`), one per avatar (`data-member`, `data-reaction`, `data-look-*`), one for Wick (`data-expression`), and a `data-preview` element only while a Creator_Card is open (Requirement 50.5, 50.11). Under Simple, `data-frames`/`data-draw-calls`/`data-triangles` are `0` (Requirement 50.7). Counters update after each rendered frame; everything else updates in the same animation frame as the House_View (Requirement 50.8).
 
 ### HouseView controller (`src/ui/components/house-view.ts`)
 
@@ -284,8 +324,10 @@ The existing flat cross-section (today's `stage.ts` + `svg/art.ts` room art) bec
 - **`materials.ts`**: a material cache keyed by `(tokenColor, kind)` so repeated props share one material and instancing is possible — part of meeting ≤150 draw calls / ≤150k triangles (Requirement 47.1, 47.2). Props that repeat (e.g. fence posts, far houses) use `InstancedMesh`; merged static geometry is used for walls/floors.
 - **`scene-graph.ts`**: builds the dollhouse from `SceneState.rooms`: main floor (kitchen, living room, front door hall, garage), upper floor (bedroom, bathroom), basement below, yard beside, roof cut away (Requirement 42.2). Room coordinates are named constants in `constants.ts`.
 - **`avatar3d.ts` / `wick3d.ts`**: chibi figures (≤16 meshes each; Wick ≤12 — Requirement 43.8) built from capsule body, sphere head, capsule limbs, with skin tone on head/hands, 8 hair shapes, outfit color, accessory shapes, cane/wheelchair shapes, and the harmless zombified pose (Requirement 43). A look change rebuilds only that member's figure within one frame/100 ms (Requirement 43.7).
-- **`lights.ts`**: applies `Lighting_State` (below) — one directional moonlight (the only shadow caster, shadow map 2048² / 1024² by width — Requirement 44.6, 47.3), one hemisphere/ambient, warm point lights for lamps/candles (≤8), one flashlight spotlight, distance fog, Lightning_Flash by raising one light + sky color (Requirement 44).
-- **`weather3d.ts`**: one `InstancedMesh` per Weather_Effect, instance count within the Particle_Budget (Requirement 44.10, 11.11); a lightning scheduler that fires ≤1 event per 8 s, ≤2 flashes per event, never >3 flashes/s (Requirement 13.6, 13.7).
+- **`lights.ts`**: applies `Lighting_State` (below) — one directional moonlight (the only shadow caster, shadow map by Quality_Level and width — Requirement 44.6, 47.3, 56.4), one hemisphere/ambient, warm point lights for lamps/candles (≤8), one flashlight spotlight plus the Flashlight_Beam cone mesh (below), distance fog, and the whole-scene Lightning_Flash: sky color, hemisphere/ambient intensity and one flash directional light rise together (Requirement 13.7, 44.11).
+- **Flashlight_Beam** (in `lights.ts`, Requirement 44.16, 44.17): one open-ended `ConeGeometry` (radial segments from `constants.ts`) with a `MeshBasicMaterial` in the flashlight token color, `transparent: true`, `opacity` = `BEAM_OPACITY` (0.25; must stay in (0, 0.5]), `depthWrite: false`, `castShadow: false`, built once and toggled by `visible`. Its apex sits at the Family_Avatars' hand height in the focused room and its axis points at a target on the room's floor (or the back wall where the floor point is hidden), the same target as the `SpotLight`, so the spotlight's lit circle lands where the cone ends. One mesh, one material: exactly one extra draw call, counted inside the 150 budget. The spotlight `angle` matches the cone half-angle and `penumbra` ≈ 0.5 for a soft edge.
+- **`weather3d.ts`**: one `InstancedMesh` per Weather_Effect, instance count from `particleCount(threat, "3d", width, quality, reduced)` within the Particle_Budget_3D (Requirement 44.10, 11.11); Lightning_Events come from the pure seeded scheduler `src/sim/lightning.ts` (≤1 event per 8 s, 1 or 2 flashes per event, never >3 flashes/s — Requirement 13.6, 13.7, 13.14).
+- **`quality-controller.ts`**: the UI side of adaptive quality (see "Adaptive quality" below).
 - **`camera-rig.ts`**: the Camera_Rig and picking (below).
 - **`creator-preview.ts`**: draws the Creator_Preview as a second viewport in the same frame (Resolved decision 2).
 - **`proof.ts`**: the `/?proof=3d` screen (Group 1a; removed in Group 2).
@@ -305,6 +347,20 @@ export function dprCap(dpr: number, width: number): number;
 ```
 
 `camera-rig.ts` tweens the Camera_Rig to the target in ≤600 ms ease-in-out (instant under reduced motion — Requirement 45.3, 45.4), applies the `View_Drag` within `clampDrag` (mouse/pen drag > 8 px; touch yaw-only with `touch-action: pan-y`; spring-back ≤600 ms — Requirement 45.5–45.8), adds the Screen_Shake offset to the camera position without moving the target (Requirement 45.12, 12.3), and does picking: a raycast on a tap that moves ≤8 px and lands on a room or Search_Spot runs the same action as the matching DOM button (Requirement 45.10, 53.6). All room/spot clicks also exist as real DOM buttons in a room list and a spot list outside the canvas (Requirement 53.2).
+
+### Cutaway and lifted walls (`src/sim/house-layout.ts` pure, Checkpoint_Fixes)
+
+Task 1.13 added `cutawayFor(focus)`, which lifts the rooms above the focused room, the inside partition on its right and the roof. It never lifted outside walls, so in the garage view the garage's outside right wall (with its window) hid the car's front-right corner (`docs/blockers.md`). The rule becomes geometric and testable:
+
+```ts
+export type LiftableWallId = string; // e.g. "partition:kitchen|hall", "outer:garage:right", "floor:bathroom", "roof"
+export interface LiftableWall { readonly id: LiftableWallId; readonly box: Box3; readonly ownerRoom: StageRoomId | null; readonly kind: "partition" | "outer" | "floor" | "roof"; }
+export const LIFTABLE_WALLS: readonly LiftableWall[]; // every wall, slab and roof piece House_3D builds as its own group
+/** Requirement 42.12-42.15. Pure; sorted ids. */
+export function cutawayFor(room: StageRoomId, aspect: number): readonly LiftableWallId[];
+```
+
+`cutawayFor` takes the camera position from `cameraTargetFor(room, aspect)`, and for every Prop of the room (boxes from `src/sim/room-props.ts`) casts segments from the camera to the eight corners of the Prop's box. A Liftable_Wall is lifted when any segment intersects its box (slab test), except the focused room's own floor slab and back walls, which are never in the list. The old structural lifts (rooms above, roof) stay as a union so the house reads the same as in the proof. For the garage this lists `outer:garage:right`; its window panes are children of that group, so they lift with it, and the window lit/dark state stays in the status text (Requirement 42.15, 13.4). Property 36 checks that (a) every intersecting Liftable_Wall is listed and (b) every Prop corner projects inside the camera frustum, for every room and aspect from 0.4 to 3. If (b) fails for a room, the fix is in `cameraTargetFor` (target or distance), not in the Cutaway. `house3d.ts` applies the union of both ends of a Camera_Pan during the pan, then the new room's set, as today. The Scene_Mirror writes the set as `data-lifted-walls`.
 
 ### Render_Scheduler (`src/sim/render-scheduler.ts` pure)
 
@@ -328,6 +384,58 @@ export function step(state: SchedulerState, input: SchedulerInput, ctx: { reduce
 
 The Turntable_Turn is an Ambient_Loop the scheduler runs only while a 3D Creator_Preview is visible, the document is visible and reduced motion is off, ≤1 full turn / 10 s, paused after 8 s idle, stopped when the card closes or the screen/document hides (Requirement 46.10). A look change renders the preview within one frame/100 ms even while paused or under reduced motion (Requirement 46.11, 43.7).
 
+### Adaptive quality (`src/sim/quality.ts` pure + `src/ui/three/quality-controller.ts`, Requirement 56)
+
+```ts
+// src/sim/quality.ts (pure, no DOM, no three)
+export type QualityLevel = "high" | "medium" | "low" | "simple";
+export const QUALITY_ORDER: readonly QualityLevel[] = ["high", "medium", "low", "simple"];
+export const STEP_P95_MS = 25;      // high->medium, medium->low
+export const SIMPLE_P95_MS = 40;    // low->simple
+export const WARM_UP_MS = 3000;     // summed sample time to close a window
+export const MIN_SAMPLES = 20;
+
+export function p95(samples: readonly number[]): number; // nearest-rank 95th percentile
+/** Requirement 56.3. Never steps up; deterministic. */
+export function nextQualityLevel(samples: readonly number[], level: QualityLevel): QualityLevel {
+  if (level === "simple" || samples.length < MIN_SAMPLES) return level;
+  const p = p95(samples);
+  if (level === "low") return p > SIMPLE_P95_MS ? "simple" : "low";
+  return p > STEP_P95_MS ? (level === "high" ? "medium" : "low") : level;
+}
+
+export interface QualitySettings {
+  readonly dpr: number; readonly shadowMap: 0 | 1024 | 2048; readonly shadows: boolean;
+  readonly particleBudget: number; readonly pointLightShadows: false;
+}
+/** Requirement 56.4. high = DPR_Cap + 47.3 map + full budget; medium = dpr<=1, 1024, half budget; low = medium + shadows off. */
+export function qualitySettings(level: Exclude<QualityLevel, "simple">, width: number, devicePixelRatio: number): QualitySettings;
+
+/** Warm-up sampler: a pure reducer over rendered-frame events (Requirement 56.6, 56.7, 56.16). */
+export interface WarmUp { readonly samples: readonly number[]; readonly lastT: number | null; readonly totalMs: number; }
+export type FrameEvent =
+  | { kind: "rendered"; t: number; running: boolean; visible: boolean }
+  | { kind: "gap" };  // idle, hidden, or a "once" render after idle: breaks the interval chain
+export function addFrame(w: WarmUp, e: FrameEvent): WarmUp;  // only running+visible consecutive frames add an interval
+export function windowReady(w: WarmUp): boolean;             // totalMs >= WARM_UP_MS && samples.length >= MIN_SAMPLES
+
+/** Requirement 56.13: test-only switch from sessionStorage "zr-quality-test"; invalid -> null. */
+export interface QualityHold { readonly hold?: Exclude<QualityLevel, "simple">; readonly frameMs?: number; }
+export function parseQualityHold(raw: string | null): QualityHold | null;
+```
+
+**Controller (`src/ui/three/quality-controller.ts`).** It lives in the one rAF loop of `house-view.ts`. After every frame House_3D renders, it calls `addFrame` with `performance.now()`, the Render_Scheduler state (`running`) and `document.visibilityState`; scheduler transitions to `idle`/`once` and visibility changes push a `gap`, so no interval spans an idle gap. It never asks the scheduler for a frame, so under reduced motion (no Ambient_Loop) a window may never fill and the level stays `high` (Requirement 56.16). When `windowReady`, it calls `nextQualityLevel`:
+
+- same level → stop measuring for the page session;
+- `medium` / `low` → apply `qualitySettings` within the frame (`renderer.setPixelRatio`, `light.shadow.mapSize` + `shadow.map.dispose()`, `renderer.shadowMap.enabled`, weather `InstancedMesh.count`), invalidate once, and open a new window (re-measure);
+- `simple` → `HouseView` switches the Active_Renderer to Simple through `activeRenderer(..., quality)` within 1 s, keeps every Requirement 48.3 value and focus, announces `quality.switchedSimple` once for this switch, and shows the "Try 3D again" button (`quality.tryAgain`) beside the Graphics_Setting and in the Scene_Panel status area, with the status line `quality.runningSimple` (Requirement 56.8, 56.9).
+
+**Try 3D again / Graphics_Setting.** "Try 3D again" sets the level to `high`, re-creates House_3D if it was disposed (a fresh mount on the one canvas, or a new canvas after a Context_Loss as Requirement 49.5 says), opens a new window, hides the button and moves focus to the current screen's heading. Picking "3D" in the Graphics_Setting while the Active_Renderer is Simple does the same. While the controller is the reason for Simple, the radio keeps showing the saved choice (usually "3D"), so re-selecting it is not a change event; the button is the path back, and the status text says why Simple is running. `settings.graphics` is never written by the controller (Requirement 56.11).
+
+**Quality_Hold.** If `parseQualityHold(sessionStorage["zr-quality-test"])` gives `hold`, the controller applies that level and never closes a window; `frameMs` replaces each sample's value before `addFrame`. The `chromium-3d` and `webkit-3d` projects set `{"hold":"high"}` by `addInitScript` in every test except the adaptive-quality spec, which sets `{"frameMs":30}` / `{"frameMs":45}` / `{"frameMs":10}` (Requirement 55.14, 55.15). The Perf_Test sets `{"hold":"high"}` so it measures the full scene (Requirement 15.6). No UI control exists for it.
+
+Context_Loss sets `data-quality="simple"` and opens no window until the user acts (Requirement 56.14). Every level keeps the Requirement 47.1–47.5 budgets; lower levels only reduce cost.
+
 ### Lighting_State (`src/sim/lighting.ts` pure)
 
 ```ts
@@ -345,9 +453,23 @@ export interface LightingState {
 export function dawnMix(hour: number): number; // 0 up to hour 40, 1 at 72, nondecreasing (Req 13.9)
 export function lightingState(ctx: {
   hour: number; lightsOutPresented: boolean; flashlights: number; threat: ThreatId;
-  fallHour: number | null; reduced: boolean;
+  fallHour: number | null; reduced: boolean; lightning: number; // 0..1, forced to 0 when reduced
 }): LightingState;
 ```
+
+Lights-out numbers (Requirement 44.14–44.17, Checkpoint_Fixes). `lightingState` returns intensities as plain numbers (light intensities are exempt from tokens, Requirement 53.4), from named constants in `src/sim/lighting.ts` that `src/ui/three/constants.ts` re-exports:
+
+| Field | Lights on | Lights out |
+|---|---|---|
+| `ambient.intensity` (hemisphere) | `AMBIENT_ON` (by Dawn_Mix) | `AMBIENT_ON × LIGHTS_OUT_AMBIENT_FACTOR`, factor `0.3` (must be ≤ 0.35) |
+| each warm point light (`warmLights[i].intensity`) | `WARM_ON` | `0` |
+| `windows` | `lit` | `dark` (pane material switched to `--scene-window-dark`) |
+| `moonlight.intensity` | by Dawn_Mix | unchanged, so the yard and silhouettes still read |
+| `flashlightBeam` / `flashlightOn` | `off` | `on` iff `flashlights >= 1` |
+
+The interface gains `readonly warmLights: readonly number[]` and `readonly flashlightBeam: boolean`; `warmLightsOn` stays as the derived boolean. Text contrast is unaffected because every text sits on a DOM panel (Requirement 44.19).
+
+Whole-scene lightning (Requirement 13.7, 13.15): `lightingState` takes `lightning: number` in [0, 1] from the Lightning_Event scheduler. At level `l` the sky color mixes toward `--scene-sky-flash` by `l`, `ambient.intensity` is multiplied by `1 + (LIGHTNING_AMBIENT_GAIN − 1) × l` with `LIGHTNING_AMBIENT_GAIN = 2.5` (must be ≤ 3), and the flash directional light gets `LIGHTNING_FLASH_INTENSITY × l`. At `l = 0` the result equals the state without lightning, so an ended event returns exactly to the current Lighting_State. Under reduced motion `lightning` is forced to 0. The sky-luminance cap of Requirement 13.7 is checked on `--scene-sky-flash` by the contrast/flash unit test.
 
 Rules (Requirement 44.1–44.13, 13): warm lights on iff "Lights out" not presented; flashlight on iff "Lights out" presented **and** `flashlights >= 1`; windows lit before "Lights out", dark after, for every threat; far windows dark from hour 0 under a power outage; sky/fog/moonlight interpolate by `dawnMix`; the state is held at the Fall_Hour value when zombified; no Lightning_Flash and no flicker under reduced motion. Warm colors appear only for lamps, candles, lit windows, flashlight, Wick's lantern and the sunrise/wildfire scene colors the Art_Addendum allows (Requirement 44.13).
 
@@ -359,9 +481,22 @@ export type WeatherEffectId =
   | "snow" | "frost" | "heatShimmer" | "blazingSun" | "darkFarWindows";
 export function weatherPlan(threat: ThreatId): readonly WeatherEffectId[]; // total, pairwise distinct sets (Req 11.18)
 export function waterLevel(hour: number): number; // 0 at hour 0, nondecreasing, <= 0.25 (Req 11.10)
-export const PARTICLE_BUDGET = (width: number): number => (width > 480 ? 60 : 30);
-export function particleCount(threat: ThreatId, width: number, reduced: boolean): number; // 0 under reduced; <= budget
+export type BudgetRenderer = "3d" | "simple" | "iso";
+/** Requirement 11.11 / glossary: Particle_Budget_3D 600/250, Particle_Budget_Simple 60/30 (Simple and Iso). */
+export function particleBudget(renderer: BudgetRenderer, width: number, quality: QualityLevel = "high"): number {
+  if (renderer !== "3d") return width > 480 ? 60 : 30;
+  const full = width > 480 ? 600 : 250;
+  return quality === "high" ? full : Math.floor(full / 2); // medium/low: half (Requirement 56.4)
+}
+/** Kept for the 3D_Proof e2e test and old callers until Group 2 removes the proof: the Simple budget. */
+export const PARTICLE_BUDGET = (width: number): number => particleBudget("simple", width);
+export function particleCount(threat: ThreatId, renderer: BudgetRenderer, width: number, quality: QualityLevel, reduced: boolean): number;
+// 0 under reduced motion; 0 for "simple" (the Simple_Stage draws no Particles); otherwise <= particleBudget(...)
 ```
+
+The 3D_Proof e2e test (`tests/e2e/3d/proof.spec.ts`) switches from `PARTICLE_BUDGET(width)` to `particleBudget("3d", width)` in the same task that raises the rain count, and `tests/unit/sim/weather.test.ts` gains rows for both renderers, both widths and every Quality_Level. Rain uses most of the 3D budget (for example 480 of 600 drops at 1280 px); two-effect threats split it so the sum stays within budget.
+
+**Stormy_Sky token (Requirement 44.20, 29.34).** Today `--scene-sky-storm: #1c2236` is *lighter* than `--scene-sky-night: #141c44` (relative luminance ≈ 0.0166 vs ≈ 0.0140). It is replaced by a darker, greyer value such as `#15171d` (luminance ≈ 0.0086, ratio ≈ 1.62; HSL saturation ≈ 0.16 against ≈ 0.55 for the night sky). The rule uses the plain luminance ratio `L_night / L_storm ≥ 1.3`, not the WCAG contrast formula `(L1 + 0.05) / (L2 + 0.05)`, because with both colors this dark the +0.05 term makes a 1.3 contrast ratio unreachable. `--scene-fog-storm` is darkened to match. The unit test `tests/unit/storm-sky.test.ts` parses `tokens.css`, computes both values and fails with the measured numbers.
 
 The eight threats map (Requirement 11.2–11.9): hurricane → rain + windTrees (+ darkFarWindows never; power outage only); tornado → funnel + debris; flood → flood + (flood evac line handled in data); wildfire → smokySky + embers; earthquake → cracks (still) + screen shake; winterStorm → snow + frost; heatWave → heatShimmer + blazingSun; powerOutage → darkFarWindows. Each set is non-empty and pairwise different (Requirement 11.18, verified by a unit test).
 
@@ -510,6 +645,8 @@ These cover the pure logic of this spec only. House_3D rendering, camera tweens,
 
 **Property reflection.** Before writing, the testable criteria were reviewed for redundancy. The monotonic-and-bounded criteria for `hourPosition`, `waterLevel` and `dawnMix` were kept as three properties (Properties 4, 6, 7) because each has a distinct domain and distinct boundary values (0 at 72 vs. ≤0.25 vs. flat until 40). The "deterministic per seed" clauses of `Default_Look`, `Look_Roll`, `seededOptionOrder` and `Wicks_House_Layout` were **not** folded into one property because their shapes differ (a look vs. a permutation vs. a hidden-object layout). The Hunt-reducer equivalence (Property 15) and the Shopping_List contents (Property 16) are separate: one is about per-item Inventory writes, the other about which items are listed. The Scene_State round trip (Property 22) and "items held/missing equal the stage item props" (part of Property 22) are stated together because both are facts about one `SceneState` value. Giveaway (Property 13) is not implied by the Length_Ratio property (Property 11) or the verbatim property (Property 12). No two properties test the same fact.
 
+**Reflection for the Checkpoint_Fixes (Properties 33 to 39).** The new criteria were reviewed against the existing properties. Property 9 was reworded in place to take the renderer and Quality_Level, so the count property and the new budget-function property (Property 34) stay distinct: one bounds what the weather asks for, the other pins the budget values. The lights-out numbers (Property 35) are separate from Property 30, which keeps the on/off switching, dawn and Fall_Hour facts; Property 35 only adds the 35 percent ambient bound, zero warm intensities and the beam. The frustum half of the Cutaway criteria is not a new property, because Property 25 already frames the room box and Props sit inside it; Property 36 covers only the sightline rule. Lightning flash limits stay in Property 31; Property 37 adds the seeded 1-or-2 counts and the whole-scene gain and reversal. The Quality_Controller (Property 33), the warm-up sampler (Property 38) and the level settings (Property 39) are three functions with different inputs, so they stay three properties. The Stormy_Sky rule, the E2E_PORT parser, the Quality_Hold parser, the `webkit-3d` dual path and the Baseline_GPU run are fixed examples or process checks, tested by unit or e2e examples, not properties.
+
 ### Property 1: Verdict totality and the zombified rule
 *For all* event outcomes `(passed, meterAfter)` with `meterAfter` in `[0, 100]`, `verdict` returns exactly one of `"pass"`, `"fail"`, `"zombified"`; it returns `"zombified"` exactly when `meterAfter === 0`, and `"pass"` exactly when `passed` is true and `meterAfter > 0`.
 **Validates: Requirements 4.10, 29.8**
@@ -542,9 +679,9 @@ These cover the pure logic of this spec only. House_3D rendering, camera tweens,
 *For all* eight Threats, `weatherPlan(threat)` is non-empty, and the eight threats have pairwise different sets of Weather_Effects.
 **Validates: Requirements 11.18, 29.11**
 
-### Property 9: Particle count stays within budget
-*For all* threats, viewport widths and reduced-motion flags, `particleCount` is 0 when reduced motion is set and otherwise at most `PARTICLE_BUDGET(width)` (60 above 480 px, 30 at or below).
-**Validates: Requirements 11.11, 29.11**
+### Property 9: Particle count stays within the renderer's budget
+*For all* threats, renderers, viewport widths, Quality_Levels and reduced-motion flags, `particleCount(threat, renderer, width, quality, reduced)` is 0 when reduced motion is set, 0 for the Simple renderer, and otherwise at most `particleBudget(renderer, width, quality)`.
+**Validates: Requirements 11.11, 15.3, 44.10, 47.5, 29.11, 55.1**
 
 ### Property 10: Seeded option order is a deterministic permutation that preserves the correct text
 *For all* seeds and Decision_Questions, `seededOptionOrder` returns a permutation of the three options (no option lost or repeated), the same order for the same seed and question id, and leaves the final correct option text unchanged.
@@ -595,8 +732,8 @@ These cover the pure logic of this spec only. House_3D rendering, camera tweens,
 **Validates: Requirements 34.6, 34.7, 29.30**
 
 ### Property 22: Scene_State is deterministic, round-trips, and its items match the stage props
-*For all* game states, `buildSceneState` returns the same `SceneState` for the same inputs, `parseScene(serializeScene(scene))` equals `scene`, and the scene's held and missing items equal the result of `stageItemProps` for the same household and inventory.
-**Validates: Requirements 50.6, 55.1, 29.32**
+*For all* game states, `buildSceneState` returns the same `SceneState` for the same inputs, `parseScene(serializeScene(scene))` equals `scene` (including `liftedWalls`, `flashlightBeam` and `quality`), and the scene's held and missing items equal the result of `stageItemProps` for the same household and inventory.
+**Validates: Requirements 50.6, 50.12, 55.1, 29.32**
 
 ### Property 23: Stage item props cover exactly the applicable physical items
 *For all* households and inventories, the stage item props hold exactly the Applicable Physical_Items the inventory holds, the Missing_Outlines are exactly the other Applicable Physical_Items, no item appears twice, and the total is at most 23.
@@ -608,7 +745,7 @@ These cover the pure logic of this spec only. House_3D rendering, camera tweens,
 
 ### Property 25: Camera target frames every room for every aspect
 *For all* Stage_Rooms and aspect ratios from 0.4 to 3, `cameraTargetFor` returns the same target for the same input and frames the room's bounding box completely inside the view.
-**Validates: Requirements 45.1, 45.2, 55.1**
+**Validates: Requirements 45.1, 45.2, 42.14, 55.1, 55.19**
 
 ### Property 26: Drag clamp is bounded and idempotent
 *For all* drags, `clampDrag` keeps yaw within 15 degrees and pitch within 8 degrees of the base angle, returns the base angle for a zero drag, and is idempotent.
@@ -631,12 +768,40 @@ These cover the pure logic of this spec only. House_3D rendering, camera tweens,
 **Validates: Requirements 44.3, 44.4, 44.5, 44.8, 44.9, 44.12, 55.1**
 
 ### Property 31: Lightning scheduler respects the flash limits
-*For all* time sequences, the lightning scheduler produces at most 2 flashes per event, never more than 3 flashes in any one second, and no flash while reduced motion is set.
-**Validates: Requirements 13.6, 13.7, 16.3**
+*For all* seeds and time sequences, the lightning scheduler produces at most one Lightning_Event in any 8 seconds, 1 or 2 flashes per event, never more than 3 flashes in any one second, and no flash while reduced motion is set.
+**Validates: Requirements 13.6, 16.3**
 
 ### Property 32: Active_Renderer falls back to Simple when it must
-*For all* inputs, `activeRenderer` returns Simple whenever WebGL2 support is false or a Context_Loss occurred, returns Simple for the Renderer_Choice `"simple"`, and returns 3D for a missing Renderer_Choice exactly when WebGL2 support is true.
-**Validates: Requirements 48.4, 49.1, 55.1**
+*For all* inputs, `activeRenderer` returns Simple whenever WebGL2 support is false, a Context_Loss occurred or the Quality_Level is `simple`, returns Simple for the Renderer_Choice `"simple"`, and returns 3D for a missing Renderer_Choice exactly when WebGL2 support is true, no Context_Loss occurred and the Quality_Level is not `simple`.
+**Validates: Requirements 48.4, 49.1, 56.8, 55.1**
+
+### Property 33: Quality step-down is monotonic, bounded and deterministic
+*For all* Frame_Sample arrays and Quality_Levels, `nextQualityLevel(samples, level)` never returns a level higher than `level`; returns `level` when fewer than 20 samples are given or their 95th percentile is at most 25 ms; returns `medium` from `high` and `low` from `medium` when the 95th percentile is above 25 ms; returns `simple` from `low` exactly when the 95th percentile is above 40 ms; returns `simple` from `simple`; never returns anything outside the four levels; and returns the same level for the same inputs. Applying it repeatedly to the same samples reaches a fixed point within three steps.
+**Validates: Requirements 56.2, 56.3, 55.17**
+
+### Property 34: Particle budget by renderer and Quality_Level
+*For all* widths and Quality_Levels, `particleBudget("3d", width, "high")` is 600 above 480 px and 250 at or below, `particleBudget("3d", width, q)` for `q` in {`medium`, `low`} is half of the `high` value (rounded down), `particleBudget("simple", width, q)` and `particleBudget("iso", width, q)` are 60 above 480 px and 30 at or below for every `q`, the Simple budget is never above the 3D budget, and every budget is nondecreasing as the width class goes from narrow to wide.
+**Validates: Requirements 11.11, 15.3, 44.10, 47.5, 56.4, 29.11, 55.1**
+
+### Property 35: Lights-out Lighting_State numbers
+*For all* hours, Dawn_Mix values, Threats, flashlight counts and reduced-motion flags, comparing `lightingState` with "Lights out" presented against the same input without it: the hemisphere/ambient intensity after is at most 35 percent of before, every entry of `warmLights` after is 0, `windows` after is `dark`, and `flashlightBeam` after is true exactly when the flashlight count is at least 1 and is false before. (The on/off switching of the warm lights and `flashlightOn` stays in Property 30.)
+**Validates: Requirements 44.3, 44.4, 44.5, 44.14, 44.15, 44.16, 55.18**
+
+### Property 36: The Cutaway clears every Prop sightline and the camera frames every Prop
+*For all* Stage_Rooms and aspect ratios from 0.4 to 3, every Liftable_Wall whose box intersects a segment from the camera position of `cameraTargetFor(room, aspect)` to a corner of a Prop box of the room is in `cutawayFor(room, aspect)`; no listed wall is the focused room's own floor slab or back wall; and the list is sorted and the same for the same input. (The frustum half of Requirement 42.14 follows from Property 25, because a unit check in `tests/unit/sim/room-props.test.ts` keeps every Prop box inside its room box.)
+**Validates: Requirements 42.12, 42.13, 55.19**
+
+### Property 37: Lightning is seeded, lights the whole scene within bounds, and reverses
+*For all* seeds, the flash count of each Lightning_Event is a deterministic function of the seed and event index with value 1 or 2, and both values occur in every 20 consecutive events; *for all* Lighting_State inputs and lightning levels `l` in [0, 1], the hemisphere/ambient intensity at `l` is at least its value at `l = 0` and at most 3 times it, the result at `l = 0` equals the result without lightning, and under reduced motion the result is the same for every `l`.
+**Validates: Requirements 13.6, 13.7, 13.14, 13.15, 44.11, 29.35, 55.20**
+
+### Property 38: The warm-up sampler only measures rendered, running, visible frames
+*For all* sequences of frame events, every sample that `addFrame` records is the interval between two consecutive `rendered` events that are both `running` and `visible` with no `gap` between them; no sample is recorded otherwise; `totalMs` equals the sum of the samples; and `windowReady` is true exactly when `totalMs` is at least 3000 and at least 20 samples are held.
+**Validates: Requirements 56.6, 56.7, 56.16**
+
+### Property 39: Lower Quality_Levels never raise rendering cost
+*For all* widths and device pixel ratios, along `high`, `medium`, `low` the `qualitySettings` pixel ratio, shadow map size and Particle budget are each nonincreasing; at `medium` and `low` the pixel ratio is at most 1 and the shadow map at most 1024; at `low` shadows are off; at `high` the pixel ratio equals `dprCap(dpr, width)`; and point-light shadows are off at every level.
+**Validates: Requirements 46.7, 47.3, 56.4**
 
 ## Error Handling
 
@@ -654,6 +819,14 @@ These cover the pure logic of this spec only. House_3D rendering, camera tweens,
 | Perf_Test over budget | 95th-percentile frame interval exceeds the limit after reductions | Record in `docs/blockers.md` and continue; the Perf_Test never blocks delivery and is outside the 0-failed gate (Requirement 15.15, 28.9). |
 | Software GPU in Perf_Test | renderer string names SwiftShader/llvmpipe | Perf_Test fails with "no GPU was used"; handled as Requirement 15.15 (Requirement 47.14). |
 | Three in main chunk | build output puts three.js in the entry chunk | `scripts/check-three-chunk.mjs` fails the build naming the entry chunk (Requirement 47.8); a Three_Chunk over 300 kB gzip only warns and passes (Requirement 47.16). |
+| 3D too slow | Warm_Up_Window p95 > 25 ms, then > 40 ms at `low` | Step down silently to `medium`, then `low`; at `simple` switch to Simple, announce once, show "Try 3D again"; game state, focus and `settings.graphics` unchanged (Requirement 56). |
+| Too few frames to judge | reduced motion or a mostly idle scene | The window stays open; the level stays where it is. The controller never forces frames (Requirement 56.16). |
+| Bad Quality_Hold | `zr-quality-test` missing, not JSON, or out of range | `parseQualityHold` returns `null`; normal adaptive behavior (Requirement 56.13). |
+| Bad E2E_PORT | not a whole number 1024–65535 | `readE2EPort` throws `E2E_PORT must be a whole number from 1024 to 65535 (got "<value>")` when the config loads (Requirement 57.3). |
+| Port busy | another worktree's Vite on the same port | Vite `--strictPort` exits with its error; the run fails instead of testing another worktree's server (Requirement 57.4). |
+| WebKit without WebGL2 | `webkit-3d` on Windows reports no `webgl2` | The `@webkit-smoke` tests take the Simple path, annotate `renderer-path=simple`, and still pass; nothing is skipped (Requirement 55.12). |
+| Wrong GPU in Perf_Test | Renderer_String does not name the Radeon 780M (low-power run) or the NVIDIA GPU (high-performance run) | That run fails naming the expected GPU and the string read; handled as Requirement 15.15 (Requirement 15.17). |
+| Merge conflict between Lanes | two Lanes added to a Shared_File | Lane A keeps both additions, runs the full gate, then deploys (Requirement 58.13). |
 
 ## Testing Strategy
 
@@ -661,20 +834,27 @@ These cover the pure logic of this spec only. House_3D rendering, camera tweens,
 
 **Property-based library.** `fast-check` (already a devDependency). Each property test is tagged `// Feature: showtime, Property {n}: {text}` and run with at least 100 cases.
 
-**Unit tests (`tests/unit`)**: `verdict`, `timeline` (positions + lanes), `weather`, `lighting`, `camera`, `render-scheduler`, `scene-mirror` round trip, `hunt`, `wicks-house`, `stage-items`, `look` (default/roll/describe/migration), `search-spots.loader`, `renderer-choice`; decision content (Length_Ratio counts 18.2/18.3 over the fixed catalog — Requirement 29.2; 300-seed position spread — Requirement 29.4; joke deny-list and absent-number — Requirement 29.5; the named Mistake_Options present — Requirement 29.6; Shortened_Correct_Option excerpts and progress-log entries — Requirement 29.20); pinning tests (hashes of `events.json`/`threats.json`/`items.json`; literal `correctOptionId`/explanation/`sourceUrls`/`threat`/`room`/schedule/prompt; engine-output fixture — Requirement 20); the size-check script (fails on three in the main chunk, logs gzip size, warns over 300 kB — Requirement 55.2); the extended `layers.test.ts` (three imported only under `src/ui/three/` — Requirement 27.6, 55.2); the extended `contrast.test.ts` with a row per new text/background pair; the extended `readme.test.ts` crediting `three` and `@types/three`.
+**Unit tests (`tests/unit`)**: Checkpoint_Fixes: `quality` (examples for each step, `parseQualityHold` valid/invalid), `lightning` (seeded counts), `house-layout` cutaway (garage lifts `outer:garage:right`), `storm-sky` (Requirement 29.34), `weather` (both renderers × widths × levels), `e2e-port` (Requirement 57.3, 57.5), the scene-graph test (the Flashlight_Beam is one mesh with opacity in (0, 0.5], `depthWrite` false, no shadow); and `verdict`, `timeline` (positions + lanes), `weather`, `lighting`, `camera`, `render-scheduler`, `scene-mirror` round trip, `hunt`, `wicks-house`, `stage-items`, `look` (default/roll/describe/migration), `search-spots.loader`, `renderer-choice`; decision content (Length_Ratio counts 18.2/18.3 over the fixed catalog — Requirement 29.2; 300-seed position spread — Requirement 29.4; joke deny-list and absent-number — Requirement 29.5; the named Mistake_Options present — Requirement 29.6; Shortened_Correct_Option excerpts and progress-log entries — Requirement 29.20); pinning tests (hashes of `events.json`/`threats.json`/`items.json`; literal `correctOptionId`/explanation/`sourceUrls`/`threat`/`room`/schedule/prompt; engine-output fixture — Requirement 20); the size-check script (fails on three in the main chunk, logs gzip size, warns over 300 kB — Requirement 55.2); the extended `layers.test.ts` (three imported only under `src/ui/three/` — Requirement 27.6, 55.2); the extended `contrast.test.ts` with a row per new text/background pair; the extended `readme.test.ts` crediting `three` and `@types/three`.
 
 **Property tests (`tests/property`)**: one file per property above.
 
-**Two Playwright projects (`playwright.config.ts`)** — Requirement 55.3:
-- `chromium` (default): launches with `--disable-webgl --disable-3d-apis`, so every existing spec runs on the Simple_Stage with the fallback active in headless CI. This is why existing specs keep passing unchanged for the renderer change (Requirement 55.6).
-- `chromium-3d`: runs only `tests/e2e/3d/**` with SwiftShader (`--enable-unsafe-swiftshader`), reads only the Scene_Mirror and DOM, makes no pixel comparison.
-Both run in `npm run test:e2e` and the 0-failed gate.
+**Three Playwright projects (`playwright.config.ts`)** — Requirement 55.3, 55.11:
+- `chromium` (default): launches with `--disable-webgl --disable-3d-apis`, so every existing spec runs on the Simple_Stage with the fallback active in headless CI. This is why existing specs keep passing unchanged for the renderer change (Requirement 55.6). 4 workers (task 1.15).
+- `chromium-3d`: runs only `tests/e2e/3d/**` with SwiftShader (`--use-angle=swiftshader --enable-unsafe-swiftshader`), reads only the Scene_Mirror and DOM, makes no pixel comparison. 1 worker.
+- `webkit-3d`: `devices["Desktop Safari"]` engine, 1 worker, `testDir` `tests/e2e/3d`, `grep: /@webkit-smoke/`. The tagged subset covers rooms and Props, lights out with `data-flashlight-beam`, weather Particles within `particleBudget`, the reduced-motion still state, and own-origin requests. Each tagged test uses a shared helper `rendererPath(page)` that waits for the Scene_Mirror and reads `data-renderer`: on `3d` it runs the 3D assertions, on `simple` it asserts the fallback (the Requirement 48.7 text, `data-quality="simple"`, no Three_Chunk request), and in both cases it adds `testInfo.annotations.push({ type: "renderer-path", description })`. No test calls `test.skip` (Requirement 55.12). Playwright's WebKit build on Windows may lack WebGL2; that case is the fallback path, recorded in `docs/progress-log.md` the first time (Requirement 55.13). `npx playwright install webkit` is added to the setup notes in `README.md`.
+All three run in `npm run test:e2e` and the 0-failed gate. The `chromium-3d` and `webkit-3d` projects add the Quality_Hold `{"hold":"high"}` init script through a shared fixture, except in `tests/e2e/3d/adaptive-quality.spec.ts` (Requirement 55.14, 55.15).
+
+**E2E_PORT (Requirement 57).** A small module `e2e-port.ts` at the repo root exports `readE2EPort(env = process.env): number` (default 5173; throws on anything that is not a whole number from 1024 to 65535). Both `playwright.config.ts` and `playwright.perf.config.ts` call it and set `use.baseURL = http://localhost:${port}`, `webServer.command = npm run dev -- --port ${port} --strictPort`, and `webServer.url` to the same origin, with `reuseExistingServer: !process.env.CI` kept as today. `--strictPort` makes a busy port fail instead of silently testing another worktree's server. `tests/unit/e2e-port.test.ts` covers the default, valid ports and the error message, and scans `tests/e2e/**` for the literals `localhost:5173` and `127.0.0.1:5173`. Lane ports: A 5173, B 5174, C 5175, run as `$env:E2E_PORT=5174; npm run test:e2e` in PowerShell.
+
+**Checkpoint_Fixes e2e (`chromium-3d`, Requirement 55.15, 55.16):** `adaptive-quality.spec.ts` (synthetic 30 ms → `medium` → `low`; 45 ms → `simple` with one announcement, same card and meter, "Try 3D again" → `high`/`3d`; 10 ms keeps `high`); garage focus gives `data-lifted-walls` containing `outer:garage:right`; lights out with a flashlight gives `data-flashlight-beam="on"`, `data-lights="off"`, `data-windows="dark"` and `data-draw-calls` ≤ 150; rain `data-particles` above the old 60 and within `particleBudget("3d", width)`; a MutationObserver on the lightning count sees 1 or 2 flashes per event.
 
 **`chromium-3d` tests** (Requirement 55.4, 55.8): `aria-hidden` canvas; Three_Chunk request after `title-interactive`; Start works while the chunk is held 3 s with `page.route`; Graphics_Setting survives reload for both values and no Three_Chunk under Simple; forced Context_Loss via `WEBGL_lose_context` flips `data-renderer` to `simple` with one announcement while the night continues; restore keeps Simple; picking 3D returns to `3d`; draw calls/triangles/particles within Requirement 47 for every Threat at 1280 and 390; Frame_Counter flat on an Idle_Scene, after 9 s idle, and while hidden; `data-dpr` 2 at 1280 and 1.5 at 390 with device scale 3; axe scans of Title, Creator, an Event_Card and a Decision_Card before/after answer; a full night makes only own-origin requests; the 3D Creator_Preview (`data-preview-renderer="3d"`, look attributes within 100 ms, Frame_Counter grows on change, exactly one WebGL canvas, `data-turntable` turning/paused/still, look text matches).
 
 **Default-project tests** (Requirement 55.5, 55.9): `data-renderer="simple"`, the disabled "3D" option with its text, no Three_Chunk request, and a whole playable night, hunt, meeting and shopping; the 2D SVG Creator_Preview and `data-preview-renderer="simple"`; 2D SVG Share_Card in both projects.
 
-**Perf_Test (`tests/e2e/perf/` + `playwright.perf.config.ts`)** — Requirements 15.6–15.14, 47.13: `workers: 1`, `retries: 2`, `headless: false`, Chromium with the real GPU (hardware acceleration on, GPU blocklist ignored), reads the GPU renderer string via `WEBGL_debug_renderer_info`; covers hurricane/flood/winter/wildfire at 1280 and hurricane at 390 on 3D, and hurricane at 390 on Simple; 95th-percentile frame interval ≤20 ms (unthrottled) and ≤40 ms (CPU throttle 4). It lives outside `tests/e2e` so `playwright.config.ts` never picks it up; run only by `npm run test:perf` (Requirement 15.13, 55.7). Added to `package.json` scripts and documented in `README.md` and `.kiro/steering/tech.md`.
+**Perf_Test (`tests/perf/` + `playwright.perf.config.ts`)** — Requirements 15.6–15.20, 47.13: `workers: 1`, `retries: 2`, `headless: false`, Chromium with a real GPU (hardware acceleration on, `--ignore-gpu-blocklist`), Quality_Hold `{"hold":"high"}`; covers hurricane/flood/winter/wildfire at 1280 and hurricane at 390 on 3D, and hurricane at 390 on Simple; 95th-percentile frame interval ≤20 ms (unthrottled) and ≤40 ms (CPU throttle 4). It lives outside `tests/e2e` so `playwright.config.ts` never picks it up; run only by `npm run test:perf` (Requirement 15.13, 55.7). Added to `package.json` scripts and documented in `README.md` and `.kiro/steering/tech.md`.
+
+**Baseline_GPU procedure (Requirement 15.16–15.20).** `npm run test:perf` runs the whole case list twice in one invocation, as two Playwright projects of the perf config: `perf-low-power` (`PERF_GPU=low-power`, launch flag `--force-low-power-gpu`) and `perf-high-performance` (`--force-high-performance-gpu`). On this Windows laptop Chromium may ignore the flag under ANGLE D3D11; then the implementer sets the per-app preference in Windows Settings > System > Display > Graphics for the Playwright Chromium executable ("Power saving" = Radeon 780M, "High performance" = RTX 4060) and runs each project separately with `--project`. Each project's first step reads `UNMASKED_RENDERER_WEBGL` and `RENDERER` and fails if the low-power string does not contain `Radeon 780M` (or `AMD Radeon(TM) Graphics`, the 780M's generic driver name, which the progress log must then note) or the high-performance string does not contain `NVIDIA`; both strings go into the test report and `docs/progress-log.md`. Only `perf-low-power` results are compared with the 20 / 40 ms limits; `perf-high-performance` asserts nothing beyond the GPU check and records numbers. If the 780M misses a limit, apply the simplification order of Requirement 15.19 one step at a time (weather instances → merged/instanced geometry → fewer primitive segments → 1024 shadow map at `high` → fewer warm point lights), re-run after each, and log each step. The laptop must be on mains power with the Windows power mode recorded, because battery saver throttles the iGPU. Runs only on Lane A at the final gate, alone (Requirement 58.11).
 
 **Adapted existing tests (by file, Requirement 26):**
 - `tests/e2e/helpers.ts`: add `skipTitle` (init script marking the Title_Screen seen), `openQuickList`, `openCreatorCard`, `startHunt`, `openSpot`, `answerItem`, `finishHunt`; keep `addSurvivor`/`addPet`/`chooseThreat` signatures working on the Character_Creator (Requirement 26.23, 26.11).
@@ -705,6 +885,16 @@ Both run in `npm run test:e2e` and the 0-failed gate.
 7. **Shortened_Correct_Options for verbatim compliance**: correct options that are currently paraphrases are replaced with verbatim guidance excerpts (Shortened_Correct_Options) rather than editing the guidance; the old/new text is pinned and logged (Requirement 18.17, 18.18, 20.10). This is the smallest change that satisfies Requirement 29.18 without touching safety text.
 8. **Isometric_Track divergence**: if the owner chooses it at the Checkpoint, Requirement 31 replaces Requirement 42, three.js and `@types/three` are removed with the 3D_Proof code (Requirement 31.7), no Graphics_Setting is added, the Scene_Mirror writes `data-renderer="iso"`, and Properties 25–32 (3D-only) are dropped in favor of the Isometric properties of Requirements 29.28 and 29.29 (Iso_Projection affine/invertible, Depth_Order a stable back-to-front permutation). The pure Scene_State, verdict, label, timeline, weather, hunt, look and decision properties (Properties 1–24) apply to both tracks.
 
+9. **Cutaway by sightline, not by room list**: the Cutaway lifts every Liftable_Wall that a camera-to-Prop segment crosses, including outside walls, so the garage's right wall (and its window) lifts in the garage view. A camera-only fix (moving the garage target) is kept as the fallback only: the fixed 45° yaw looks across the garage's right side, so moving the target alone would mostly reframe the wall rather than see past it, and changing the angle per room would break the fixed three-quarter rule of Requirement 45.1.
+10. **Flashlight_Beam as an unlit transparent cone**: `MeshBasicMaterial`, `depthWrite: false`, opacity 0.25, so it reads as light even with the ambient at 30 percent and costs one draw call. A volumetric or post-processing beam was rejected (Requirement 42.9, 47.1).
+11. **Particle budget as one function of renderer, width and Quality_Level**: `particleBudget()` replaces the single constant; `PARTICLE_BUDGET` stays as the Simple alias until the proof is removed, so the proof e2e test changes in the same task that raises the rain.
+12. **Whole-scene lightning through the Lighting_State**: a `lightning` level input keeps the flash pure, testable and exactly reversible at level 0; the ambient gain is capped at 2.5 (limit 3).
+13. **Adaptive quality measures only real frames**: samples come only from consecutive `running`, visible frames, so idle scenes and reduced motion never trigger a step-down and the controller never forces animation. Step-down is one-way within a page session; only "Try 3D again" or a Graphics_Setting pick resets it.
+14. **Perf baseline on the 780M**: one perf config with two GPU projects; only the low-power project gates. The RTX run stays as a reference so regressions on fast hardware are still visible.
+15. **`webkit-3d` is dual-path**: tests branch on `data-renderer` and annotate the path instead of skipping, so the 0-skipped gate holds whether or not Playwright's Windows WebKit exposes WebGL2.
+16. **E2E_PORT in one shared helper** with `--strictPort`, so three worktrees can run suites at once and a port clash fails loudly.
+
 ## Open Questions
 
-None. The Checkpoint decision (3D_Track vs. Isometric_Track) is an owner choice made at the end of Group 1a, not a design gap; this document specifies both and marks the Isometric_Track parts as the alternative throughout.
+- `.kiro/specs/showtime/lanes.md` does not exist yet (the 1.16 progress entry says it "is written next"). Requirement 58 and the "Lanes and worktrees" section state the Lane assignments and rules; the per-Lane file ownership list must come from `lanes.md` before Lanes B and C start.
+- The Windows WebKit build's WebGL2 support is unknown until `webkit-3d` first runs; either result passes by design, and the path is recorded (Requirement 55.13).
