@@ -130,7 +130,7 @@ export function walkCutaway(room: StageRoomId, eye: Vec3, points: readonly Vec3[
 }
 
 /** Most points a WallLifter tests per frame. */
-const LIFTER_MAX_POINTS = 32;
+const LIFTER_MAX_POINTS = 48;
 
 /**
  * Which Liftable_Walls the walk view must hide (game step 3). A wall is hidden when the Cutaway of the
@@ -168,6 +168,11 @@ export class WallLifter {
     this.points[i + 1] = y;
     this.points[i + 2] = z;
     this.count++;
+  }
+
+  /** Watch the eight corners of a box (a Prop, for example). */
+  addBox(b: RoomBox): void {
+    for (let i = 0; i < 8; i++) this.addPoint(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z);
   }
 
   /** The hidden walls (sorted ids) for the camera at (ex, ey, ez); the same array while the set does not change. */

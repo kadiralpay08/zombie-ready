@@ -7,7 +7,10 @@ import type { StageRoomId } from "../../data/loaders/room-map.loader.ts";
 import type { SurvivorLook } from "../../model/look.ts";
 import { INITIAL_SCHEDULER, step } from "../../sim/render-scheduler.ts";
 import type { SchedulerInput, SchedulerState } from "../../sim/render-scheduler.ts";
+import { roomBox } from "../../sim/house-layout.ts";
 import { lightingState } from "../../sim/lighting.ts";
+import { PROP_BOXES, propsOf } from "../../sim/room-props.ts";
+import { WallLifter } from "../../sim/walk-camera.ts";
 import { qualitySettings } from "../../sim/quality.ts";
 import type { QualityLevel, QualitySettings, ThreeQualityLevel } from "../../sim/quality.ts";
 import type { QualityController } from "../quality-controller.ts";
@@ -195,6 +198,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   // Walls drop away and return over WALL_FADE_MS; under reduced motion they switch at once.
   view.setWallFade(reduced ? 0 : WALL_FADE_MS);
   let wallsLast = 0;
+  const dragLifter = new WallLifter();
   // Art pass: Blob_Shadow, moonlight aim and Ambient_Decor (art-pass Requirements 3.4, 7.1, 10).
   const art = dressScene(view);
   const handle = createRenderer(canvasParent, {
@@ -383,6 +387,24 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     view.aimFlashlight(rig.room);
   }
 
+  /**
+   * While the view is dragged the camera is no longer where the Cutaway was computed: hide the walls
+   * between the dragged camera and the room's Props and inside, show the rest (same rule as Walk_Mode).
+   */
+  function liftForDrag(): void {
+    const room = rig.room;
+    const b = roomBox(room);
+    dragLifter.clearPoints();
+    for (const prop of propsOf(room)) dragLifter.addBox(PROP_BOXES[prop]);
+    dragLifter.addPoint(b.min.x + 0.35, b.min.y + 0.3, b.min.z + 0.35);
+    dragLifter.addPoint(b.max.x - 0.35, b.min.y + 0.3, b.min.z + 0.35);
+    dragLifter.addPoint(b.min.x + 0.35, b.min.y + 0.3, Math.min(b.max.z, 0) - 0.35);
+    dragLifter.addPoint(b.max.x - 0.35, b.min.y + 0.3, Math.min(b.max.z, 0) - 0.35);
+    const eye = rig.camera.position;
+    view.setLiftedWalls(dragLifter.compute(room, rig.camera.aspect, eye.x, eye.y, eye.z));
+    syncWalls();
+  }
+
   /** The proof has no night clock: hour 0, hurricane, and a flashlight count of 1 while it is on. */
   function relight(): void {
     view.applyLighting(lightingState({ hour: 0, lightsOutPresented: lightsOut, flashlights: flashlightOn ? 1 : 0, threat: "hurricane", fallHour: null, reduced, lightning: lightningLevel, warmLightCount: view.lights.warm.length }));
@@ -402,7 +424,12 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     if (panning || (rig.dragging && !claimed)) {
       rig.update(now);
       if (panning) placeFamily();
-      if (!rig.dragging) setAmbient("drag", false);
+      else if (rig.dragging && viewMode === "room") liftForDrag();
+      if (!rig.dragging) {
+        setAmbient("drag", false);
+        // The View_Drag is over: the walls go back to the Cutaway of the room.
+        if (!panning && viewMode === "room" && !claimed) placeFamily();
+      }
     }
     if (viewMode !== "room") applyViewCamera(now);
     if (ambient.has("decor")) art.update(now, reduced);
