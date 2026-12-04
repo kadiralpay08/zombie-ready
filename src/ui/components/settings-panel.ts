@@ -6,6 +6,9 @@ import type { Settings } from "../../services/app-state.ts";
 import { h } from "../dom.ts";
 import { announce } from "../live-region.ts";
 import type { Store } from "../store.ts";
+import { createMusicRows } from "../audio/music-settings.ts";
+import { createGraphicsSetting } from "./graphics-setting.ts";
+import type { HouseView } from "./house-view.ts";
 import { createSoundToggle, requestSound, sound } from "./sound.ts";
 
 export const settingsReducedMotion = (): boolean => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -23,6 +26,8 @@ export interface SettingsPanelOptions {
   readonly idPrefix: string;
   /** Where it sits: the page masthead (paper panel) or the Night_Stage (dark panel). */
   readonly variant: "page" | "stage";
+  /** The page's HouseView, when the screen has one: the Graphics_Setting switches it (task 3.14). */
+  readonly houseView?: () => HouseView | null;
 }
 
 export interface SettingsPanel {
@@ -73,6 +78,9 @@ export function createSettingsPanel(options: SettingsPanelOptions): SettingsPane
   );
   soundRow.prepend(soundBox);
 
+  // Lane F: the Music_Toggle and Music_Volume rows sit right after the Sound row (soundtrack spec, Requirement 8).
+  const musicRows = createMusicRows({ store, update, id });
+  const graphics = createGraphicsSetting({ store, update, id, ...(options.houseView ? { houseView: options.houseView } : {}) });
   const heading = h("h2", { class: "settings__heading", id: id("heading"), text: t("settings.heading") });
   const close = h("button", { type: "button", class: "settings__close", id: id("close"), text: t("settings.close") });
   const panel = h(
@@ -81,6 +89,8 @@ export function createSettingsPanel(options: SettingsPanelOptions): SettingsPane
     heading,
     timerRow,
     soundRow,
+    ...musicRows.rows,
+    graphics.element,
     h("p", { class: "hint", text: t("settings.hint") }),
     close,
   );
@@ -100,6 +110,7 @@ export function createSettingsPanel(options: SettingsPanelOptions): SettingsPane
     soundBox.checked = soundShown;
     soundState.textContent = sound.isUnavailable() ? t("sound.toggle.unavailable") : stateText(soundShown, "sound");
     soundToggle.render();
+    graphics.render();
   }
 
   function open(): void {

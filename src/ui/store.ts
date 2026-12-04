@@ -8,6 +8,8 @@ import type { StorageLike, Timers } from "../services/persistence.ts";
 import { buildAutopsy } from "../sim/autopsy.ts";
 import type { AutopsyEntry } from "../sim/autopsy.ts";
 import { runSimulation } from "../sim/engine.ts";
+import { clearHuntAnswer, recordAnswer } from "../sim/hunt.ts";
+import type { HuntAnswer } from "../sim/hunt.ts";
 import type { SimulationResult } from "../sim/engine.ts";
 
 export interface Derived {
@@ -83,4 +85,15 @@ export function createStore(options: {
     },
     flush: () => saver.flush(),
   };
+}
+/** Hunt_Answers in the saved state (showtime task 5.12): record one answer with its Inventory effect. */
+export function withHuntAnswer(state: AppState, itemId: string, answer: HuntAnswer, count?: number): AppState {
+  const next = recordAnswer(state.inventory, state.hunt, itemId, answer, count);
+  return { ...state, inventory: next.inventory, hunt: next.hunt };
+}
+
+/** A Quick_List change of one item removes that item's Hunt_Answer (Requirement 37.8). */
+export function withoutHuntAnswer(state: AppState, itemId: string): AppState {
+  const hunt = clearHuntAnswer(state.hunt, itemId);
+  return hunt === state.hunt ? state : { ...state, hunt };
 }

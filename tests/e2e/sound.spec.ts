@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { addSurvivor, chooseThreat } from "./helpers.ts";
+import { addSurvivor, chooseThreat, skipTitle } from "./helpers.ts";
 
 // Sound_Toggle (game-feel Requirement 14).
 declare global {
@@ -37,6 +37,7 @@ async function reachStage(page: Page): Promise<void> {
 
 test("sound is off by default and no audio context exists before the toggle is used", async ({ page }) => {
   await spyOnAudio(page);
+  await skipTitle(page);
   await page.goto("/");
   const toggle = page.locator("#settings-sound-toggle");
   await expect(toggle).toHaveText("Sound off");
@@ -48,6 +49,7 @@ test("sound is off by default and no audio context exists before the toggle is u
 
 test("the toggle works by keyboard, shows its state as text, and is on every screen including the stage", async ({ page }) => {
   await spyOnAudio(page);
+  await skipTitle(page);
   await page.goto("/");
   const toggle = page.locator("#settings-sound-toggle");
   await expect(toggle).toBeVisible();
@@ -91,6 +93,7 @@ test("the toggle works by keyboard, shows its state as text, and is on every scr
 
 test("the choice is saved and survives a reload, with no context before the first user action", async ({ page }) => {
   await spyOnAudio(page);
+  await skipTitle(page);
   await page.goto("/");
   await page.click("#settings-sound-toggle");
   await expect(page.locator("#settings-sound-toggle")).toHaveText("Sound on");
@@ -109,6 +112,7 @@ test("without Web Audio the toggle says 'Sound unavailable' and stays operable",
   });
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  await skipTitle(page);
   await page.goto("/");
   const toggle = page.locator("#settings-sound-toggle");
   await toggle.click();

@@ -1,12 +1,13 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { addSurvivor, chooseThreat } from "./helpers.ts";
+import { addSurvivor, chooseThreat, skipTitle } from "./helpers.ts";
 
 // The Ghost_Guide and its Speech_Bubble on the Night_Stage (game-feel Requirement 4).
 // Screenshots go to the git-ignored .playwright-mcp/ folder for the Review_Pass.
 const SHOTS = ".playwright-mcp";
 
 async function startNight(page: Page): Promise<void> {
+  await skipTitle(page);
   await page.goto("/");
   await addSurvivor(page, "adult");
   await chooseThreat(page, "hurricane");

@@ -16,14 +16,14 @@ Implementation priority (Requirement 21): shared foundation first, then the bigg
 
 Terms defined in the main spec are reused unchanged: App, Household, Survivor, Survivor_Type, Pet, Inventory, Plan, Item_Catalog, Event_Catalog, Threat, Threat_Catalog, Event, Simulation_Engine, Survival_Meter, Hours_Survived, Zombified, Dawn, Post_Death_Event, Survival_Clock, Event_Card, Autopsy, Fix, Replay, Seed, Storage, State_Export, Guidance_Doc, Scenario_Brief, I18n_Catalog, Design_Tokens, Scene_Element, Stamped_Label, Zombie_Illustration, Reduced_Motion_Preference, Unofficial_Notice, Supplies_Screen, Threat_Screen, Service_Worker.
 
-- **Night_Stage**: The full-screen scene of The Night screen. It shows a cartoon cross-section of the Household's home at night, with one room in focus.
+- **Night_Stage**: The full-screen scene of The Night screen. It shows the House_View of the Household's home at night (House_3D, or the Simple_Stage cross-section as its fallback, as the showtime spec defines), with one room in focus.
 - **Stage_Room**: One room of the Night_Stage. The set of rooms is kitchen, garage, living room, bedroom, bathroom, front door, basement and yard.
 - **Room_Map**: The data that assigns exactly one Stage_Room to every Event and to every Decision_Question.
 - **Timeline**: The strip across the top of the Night_Stage that spans hours 0 to 72 and shows progress and past outcomes.
 - **Timeline_Node**: One marker on the Timeline for a presented Event_Card or Decision_Moment.
 - **Family_Avatar**: A cartoon figure on the Night_Stage for one Survivor (by Survivor_Type) or one Pet (by type).
 - **Avatar_Reaction**: One of the Family_Avatar states idle, cheer, wince, shrug, zombified and celebrate.
-- **Ghost_Guide**: The App's original mascot, a small friendly lantern ghost named "Wick", drawn as inline SVG.
+- **Ghost_Guide**: The App's original mascot, a small friendly lantern ghost named "Wick", drawn as inline SVG, or as a House_3D model while the Active_Renderer of the showtime spec is 3D.
 - **Speech_Bubble**: The short text balloon in which the Ghost_Guide speaks.
 - **Courage_Candle**: The display of the Survival_Meter as a candle that melts as the Survival_Meter falls. The Survival_Meter number is always shown as text beside it.
 - **Low_Meter**: A Survival_Meter value of 30 or less.
@@ -69,16 +69,16 @@ Terms defined in the main spec are reused unchanged: App, Household, Survivor, S
 
 #### Acceptance Criteria
 
-1. WHEN the user starts the night, THE App SHALL display the Night_Stage filling the viewport height and width, showing a cartoon cross-section of a home at night, within 1 second.
+1. WHEN the user starts the night, THE App SHALL display the Night_Stage filling the viewport height and width, showing the House_View of a home at night (House_3D, or the Simple_Stage cross-section as its fallback, showtime Requirements 42 and 48), within 1 second.
 2. WHEN an Event_Card is presented, THE Night_Stage SHALL bring the Stage_Room assigned to that Event by the Room_Map into focus and place the Event_Card in that room.
 3. THE Room_Map SHALL assign exactly one Stage_Room to every Event of the Event_Catalog, and THE Room_Map SHALL assign the kitchen to "Hiss in the kitchen" and the garage to "The generator in the garage".
 4. IF the Room_Map lacks an Event of the Event_Catalog or names a room that is not a Stage_Room, THEN THE loader SHALL reject the Room_Map and fail with an error that names the Room_Map and the entry.
-5. THE Night_Stage SHALL show only the current Event_Card or Decision_Card, centered in the stage, and SHALL remove the previous card from view when the next card appears.
+5. THE Night_Stage SHALL show only the current Event_Card or Decision_Card, in the Card_Panel of the stage, and SHALL remove the previous card from view when the next card appears; the cards already presented stay visible only as list items of the Timeline_Track of showtime Requirement 10, which replaces the row of Timeline pills.
 6. WHEN a card appears, THE Night_Stage SHALL move keyboard focus to the heading of that card, and THE Night_Stage SHALL keep the Next control and the skip control in the same position on screen for the whole night.
 7. WHEN the user activates the Next button, OR presses Enter or Space while focus is on the card heading or on the stage itself, THE Night_Stage SHALL advance to the next card. THE Night_Stage SHALL ignore auto-repeated key events, so that holding a key advances by one card only.
 8. WHILE keyboard focus is on a control other than the card heading, THE Night_Stage SHALL leave the default action of Enter and Space to that control.
 9. WHEN the viewport width is 390 CSS pixels, THE Night_Stage SHALL show the focused Stage_Room at full width with the card readable at a body text size of at least 16 CSS pixels, and the document scroll width SHALL not exceed the viewport width.
-10. WHEN the focus changes from one Stage_Room to another, THE Night_Stage SHALL move the scene to the new room with a slide that lasts 600 milliseconds or less, WHILE the Reduced_Motion_Preference is not set, and SHALL cut to the new room instantly WHILE the Reduced_Motion_Preference is set.
+10. WHEN the focus changes from one Stage_Room to another, THE Night_Stage SHALL move the view into the new room with the Camera_Pan of showtime Requirement 3, which lasts 600 milliseconds or less, WHILE the Reduced_Motion_Preference is not set, and SHALL cut to the new room instantly WHILE the Reduced_Motion_Preference is set.
 11. THE Night_Stage SHALL present the same Event_Cards in the same order, with the same outcomes, damage and Survival_Meter values, as the current Night screen for the same Household, Inventory, Plan, Threat and Decision_Answers.
 12. THE Event_Card SHALL keep the existing content of Requirement 4 of the main spec: hour, title, story line, PASS or FAIL text with icon, damage, Survival_Meter value, the "In real life:" line and its source links.
 
@@ -88,14 +88,14 @@ Terms defined in the main spec are reused unchanged: App, Household, Survivor, S
 
 #### Acceptance Criteria
 
-1. THE Timeline SHALL span hours 0 to 72 and SHALL show one Timeline_Node for every card already presented and for the current card.
+1. THE Timeline SHALL be the Timeline_Track of showtime Requirement 10: a track that spans hours 0 to 72 in proportion to time, with a Track_Marker for every Event and Decision_Slot of the night, and with one list item (a Timeline_Node) only for every card already presented and for the current card.
 2. WHEN an Event_Card has been presented, THE Timeline SHALL show its Timeline_Node with the text "PASS" or "FAIL" and a matching icon, in addition to any color.
 3. WHEN a Decision_Card has been answered, THE Timeline SHALL show its Timeline_Node with the text "Right", "Wrong" or "No answer" and a matching icon.
 4. THE Timeline SHALL mark the current Timeline_Node with `aria-current="step"` and with a visible marker that does not rely on color alone.
 5. THE Timeline SHALL expose each Timeline_Node as a list item with an accessible name that holds the hour, the title and the outcome, and SHALL expose the attributes `data-event` and `data-outcome` on each Event node so that tests can read the played events.
 6. THE Timeline SHALL show the text "Hour N of 72" for the current hour, where N is the hour of the current card.
 7. WHEN the Survival_Meter reaches 0, THE Timeline SHALL mark that Timeline_Node with the text "Zombified" and SHALL add no Timeline_Node for hours after it.
-8. WHEN the viewport width is 390 CSS pixels, THE Timeline SHALL fit within the viewport width without horizontal page scrolling, and SHALL keep every Timeline_Node at least 12 CSS pixels wide.
+8. WHEN the viewport width is 390 CSS pixels, THE Timeline_Track SHALL fit within the viewport width without horizontal page scrolling, SHALL keep every Track_Marker at least 12 CSS pixels wide and high, and SHALL place close markers on separate lanes so that no two markers overlap.
 
 ### Requirement 3: Family avatars
 
@@ -104,7 +104,7 @@ Terms defined in the main spec are reused unchanged: App, Household, Survivor, S
 #### Acceptance Criteria
 
 1. THE Night_Stage SHALL show one Family_Avatar for each Survivor, drawn from the Survivor_Type (adult, teen, child, infant or older adult), and one Family_Avatar for each Pet, drawn from the Pet type (dog, cat or other).
-2. THE App SHALL draw every Family_Avatar as an original hand-drawn cartoon inline SVG, with a distinct silhouette for each Survivor_Type and each Pet type, so that types stay distinguishable in grayscale.
+2. THE App SHALL draw every Family_Avatar as an original hand-drawn cartoon inline SVG, or, while the Active_Renderer of the showtime spec is 3D, as an original chibi House_3D model seen in three-quarter view (showtime Requirements 32 and 43), with a distinct silhouette for each Survivor_Type and each Pet type, so that types stay distinguishable in grayscale.
 3. WHEN the Household has more than 8 Family_Avatars, THE Night_Stage SHALL show 8 and the text "+N more", where N is the number of Household members not shown.
 4. WHEN an Event passes, THE Family_Avatars SHALL show the cheer Avatar_Reaction. WHEN an Event fails, THE Family_Avatars SHALL show the wince Avatar_Reaction.
 5. WHEN a Decision_Answer is correct, THE Family_Avatars SHALL show the cheer Avatar_Reaction. WHEN a Decision_Answer is wrong or unanswered, THE Family_Avatars SHALL show the shrug Avatar_Reaction.
@@ -122,7 +122,7 @@ Terms defined in the main spec are reused unchanged: App, Household, Survivor, S
 
 #### Acceptance Criteria
 
-1. THE App SHALL draw the Ghost_Guide as an original inline SVG of a small lantern ghost that has no resemblance to any character, name or logo of an existing game or film.
+1. THE App SHALL draw the Ghost_Guide as an original inline SVG of a small lantern ghost, or, while the Active_Renderer of the showtime spec is 3D, as an original House_3D model of the same ghost (showtime Requirement 43), that has no resemblance to any character, name or logo of an existing game or film.
 2. WHEN an Event_Card is presented, THE Ghost_Guide SHALL speak one Speech_Bubble of 1 to 120 characters taken from the I18n_Catalog, chosen from a list written for the outcome (pass, fail or zombified).
 3. WHEN an Event passes, THE Ghost_Guide SHALL cheer. WHEN an Event fails, THE Ghost_Guide SHALL wince in a friendly way.
 4. WHEN a Decision_Answer is revealed, THE Ghost_Guide SHALL speak a line for correct, wrong or unanswered.
@@ -161,7 +161,7 @@ Terms defined in the main spec are reused unchanged: App, Household, Survivor, S
 5. THE Decision_Catalog SHALL hold at least 3 Decision_Questions for each of the eight Threats, and at least 3 Decision_Questions with the `threat` value "general".
 6. THE `sourceUrls` of every Decision_Question with a Threat SHALL include at least one Guidance_URL of the sections the Threat_Section_Map names for that Threat.
 7. THE Decision_Questions with the `threat` value "general" SHALL cover generator use (Power outages), flood water (Floods) and gas smell (Safety skills), and each SHALL list the Guidance_URL of the section it draws on.
-8. THE correct option and the explanation of every Decision_Question SHALL trace to a statement in the Guidance_Doc, SHALL use no quantity, procedure or medical advice that the Guidance_Doc does not state, and SHALL refer to a doctor, pharmacist or medical provider WHERE the question concerns medication or a medical device.
+8. THE correct option and the explanation of every Decision_Question SHALL trace to a statement in the Guidance_Doc, SHALL use no quantity, procedure or medical advice that the Guidance_Doc does not state, and SHALL refer to a doctor, pharmacist or medical provider WHERE the question concerns medication or a medical device, and every wrong option SHALL be a Mistake_Option of showtime Requirement 17, with the three option lengths balanced to a Length_Ratio of 1.2 or less (showtime Requirement 18).
 9. THE Decision_Catalog SHALL give no wrong option wording that presents the wrong action as advice, and SHALL keep every question and answer cartoon-spooky and safe for readers aged 8 and older.
 10. THE Decision_Schedule SHALL give each of the eight Threats 3 or 4 Decision_Slots, each with a fixed whole-number hour from 2 to 70, in strictly ascending order, and THE loader SHALL reject a Decision_Schedule that breaks this rule, naming the Threat.
 11. THE Decision_Schedule SHALL be the same for every Seed, so that the Decision_Slot hours of a Threat never change.
@@ -175,7 +175,7 @@ Terms defined in the main spec are reused unchanged: App, Household, Survivor, S
 
 1. WHEN the Night_Stage reaches the hour of a Decision_Slot of the chosen Threat, THE App SHALL present one Decision_Card after the Event_Cards of that hour, so that 3 or 4 Decision_Moments happen in a full night.
 2. THE App SHALL choose the Decision_Question for each Decision_Slot from the Decision_Questions whose `threat` is the chosen Threat or "general", using the Seed, with no Decision_Question repeated in one night. Given the same Seed and Threat, THE App SHALL choose the same Decision_Questions and the same option order every time.
-3. THE Decision_Card SHALL show the prompt, exactly three options as buttons, the Stage_Room of the question, and a visible 10-second countdown shown as a ring and as text.
+3. THE Decision_Card SHALL show the prompt, exactly three options as buttons (one correct option and two Mistake_Options of balanced length, in the seeded order of showtime Requirement 18), the Stage_Room of the question, and a visible 10-second countdown shown as a ring and as text.
 4. WHEN the user activates an option, THE App SHALL reveal the answer, SHALL stop the countdown and SHALL record the Decision_Answer as correct or wrong.
 5. WHEN a Decision_Answer is correct, THE App SHALL restore the Decision_Bonus of 5 Survival_Meter points, capped at 100, and show the restored amount as text.
 6. WHEN a Decision_Answer is wrong, THE App SHALL leave the Survival_Meter unchanged and SHALL show the correct action and the explanation.
@@ -230,7 +230,7 @@ Terms defined in the main spec are reused unchanged: App, Household, Survivor, S
 2. WHEN the Flashlight_Moment starts, THE App SHALL move keyboard focus to its heading and SHALL announce in the polite live region that the lights went out and how to move the beam.
 3. WHILE the Flashlight_Moment runs, THE Kit_Beam SHALL move with the pointer and SHALL move by a fixed step for each arrow key press, so that the moment is playable with the keyboard alone.
 4. WHEN the Kit_Beam covers the kit, OR 8 seconds have passed, THE App SHALL end the Flashlight_Moment, announce the result in the polite live region and present the "Lights out" Event_Card as usual.
-5. WHEN the kit was found within the 8 seconds, THE App SHALL record a found-kit result for the Beam_Finder Badge.
+5. WHEN the kit was found within the 8 seconds, OR WHEN the user activates the Still_Kit_Choice of the still version (showtime Requirement 21), THE App SHALL record a found-kit result for the Beam_Finder Badge.
 6. IF the Inventory holds fewer flashlights than there are Survivors, THEN THE Night_Stage SHALL keep the scene nearly black while the "Lights out" Event_Card is presented, SHALL give no Kit_Beam and SHALL play no interlude.
 7. THE Flashlight_Moment SHALL offer a skip control that is reachable and operable by keyboard alone and that ends the moment at once without a found-kit result.
 8. WHILE the Reduced_Motion_Preference is set, THE App SHALL show a static version: the kit is lit and named in text, with no beam movement, no timer and no animation, and the user continues with the Next control.
@@ -266,7 +266,7 @@ Terms defined in the main spec are reused unchanged: App, Household, Survivor, S
 
 #### Acceptance Criteria
 
-1. WHEN the Household reaches Dawn, THE Result screen SHALL show the final Survival_Meter, including the Decision_Bonus, and a Star_Rating.
+1. WHEN the Household reaches Dawn, THE Result screen SHALL show the final Survival_Meter, including the Decision_Bonus, and a Star_Rating, after the Finale of showtime Requirement 9, which shows the Star_Rating first.
 2. WHEN the final Survival_Meter is 100, THE App SHALL award a Star_Rating of 3. WHEN the final Survival_Meter is from 70 to 99, THE App SHALL award 2. WHEN the final Survival_Meter is from 1 to 69, THE App SHALL award 1.
 3. WHEN the Household is Zombified, THE App SHALL award a Star_Rating of 0 and SHALL show an encouraging text.
 4. THE Result screen SHALL show the Star_Rating as filled and empty stars and as the text "N of 3 stars".
@@ -284,7 +284,7 @@ Terms defined in the main spec are reused unchanged: App, Household, Survivor, S
 2. THE App SHALL award the Three_Stars Badge WHEN a result earns a Star_Rating of 3.
 3. THE App SHALL award the Quick_Thinker Badge WHEN every Decision_Slot of a night was presented and answered correctly.
 4. THE App SHALL award the Full_Go_Bag Badge WHEN a Go_Bag_Game ends with every Go_Bag_Item packed and zero decoy grabs.
-5. THE App SHALL award the Beam_Finder Badge WHEN a Flashlight_Moment ends with the kit found.
+5. THE App SHALL award the Beam_Finder Badge WHEN a Flashlight_Moment ends with the kit found, whether by the Kit_Beam or by the Still_Kit_Choice of showtime Requirement 21.
 6. THE Badge evaluation SHALL be a pure function in `src/sim` of the result, the Star_Rating, the Decision_Answers and the mini-game results.
 7. WHEN a Badge is newly earned, THE Result screen SHALL show a text notice and announce it in the polite live region.
 8. THE Badge_Shelf SHALL list all five Badges, each with a name, a description and the text "Earned" or "Locked", with an icon, in addition to any color.
@@ -342,7 +342,7 @@ Terms defined in the main spec are reused unchanged: App, Household, Survivor, S
 10. THE App SHALL keep the Survival_Clock, the Stamped_Labels, the torn-page accents and the duct-tape accents WHERE they fit the new look, and SHALL keep the Autopsy and the Field_Manual usable and readable.
 11. WHEN the user prints the Field_Manual, THE App SHALL print black text on a white background with no Scene_Element, no Family_Avatar and no Ghost_Guide, as in Requirement 7 of the main spec.
 12. THE Service_Worker SHALL precache the Display_Font and every other new static asset of this spec, so that the App works offline as in Requirement 18 of the main spec.
-13. THE new Scene_Elements (the home, the fog, the Ghost_Guide and the Family_Avatars) SHALL be decorative inline SVG with an empty text alternative, and THE Zombie_Illustrations on Event_Cards, the Survival_Clock and the Autopsy SHALL keep their accessible names.
+13. THE new Scene_Elements (the home, the fog, the Ghost_Guide and the Family_Avatars) SHALL be decorative inline SVG, or decorative House_3D objects inside the 3D_Canvas of the showtime spec, with an empty text alternative (`aria-hidden="true"` on the 3D_Canvas), and THE Zombie_Illustrations on Event_Cards, the Survival_Clock and the Autopsy SHALL keep their accessible names.
 14. THE tone of all new text and art SHALL be funny and spooky, SHALL be safe for readers aged 8 and older, and SHALL include no gore, no blood and no graphic injury.
 
 ### Requirement 16: Settings
@@ -368,7 +368,7 @@ Terms defined in the main spec are reused unchanged: App, Household, Survivor, S
 3. THE App SHALL meet WCAG 2.1 AA contrast on every dark scene: 4.5:1 for normal text, 3:1 for large text and for the boundaries of controls and icons, and THE unit test of the Design_Token contrast pairs SHALL include every new text and background pair.
 4. THE App SHALL convey every status of the new components with text or an icon in addition to color.
 5. WHILE the Reduced_Motion_Preference is set, THE App SHALL show no screen shake, no beam animation, no flicker, no sliding or fading transition, no squash-and-stretch, no idle bob and no countdown, and every state change SHALL appear instantly.
-6. THE App SHALL contain no screen shake and no lightning flash effect of more than 3 flashes in any one second, and SHALL remove every lightning flash WHILE the Reduced_Motion_Preference is set.
+6. THE App SHALL contain no screen shake other than the earthquake-only Screen_Shake of showtime Requirement 12, and no lightning flash effect of more than 3 flashes in any one second, and SHALL remove every Screen_Shake and every lightning flash WHILE the Reduced_Motion_Preference is set.
 7. WHEN an automated WCAG 2.1 AA accessibility scan with `@axe-core/playwright` runs against the Night_Stage (in each state: Event_Card, Decision_Card before and after the answer, Flashlight_Moment, Go_Bag_Game and its report), the Result screen and the settings panel, THE App SHALL produce zero violations.
 8. THE App SHALL give every new control a non-empty accessible name taken from the I18n_Catalog.
 9. THE App SHALL put every new user-facing string, including every Speech_Bubble, Decision_Question text, avatar label and screen-reader label, in `src/i18n/en.json`.

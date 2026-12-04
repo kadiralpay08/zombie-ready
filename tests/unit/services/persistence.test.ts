@@ -95,7 +95,7 @@ describe("export and import", () => {
 
   it.each([
     ["unparseable text", "{", "parse"],
-    ["an unknown version", JSON.stringify({ ...sample(), v: 2 }), "version"],
+    ["an unknown version", JSON.stringify({ ...sample(), v: 3 }), "version"],
     ["a wrong shape", JSON.stringify({ ...sample(), plan: [] }), "shape"],
     ["an out-of-range count", JSON.stringify({ ...sample(), inventory: { ...sample().inventory, flashlights: 10000 } }), "range"],
     ["negative water", JSON.stringify({ ...sample(), inventory: { ...sample().inventory, waterGallons: -1 } }), "range"],

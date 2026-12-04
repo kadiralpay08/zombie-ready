@@ -1,0 +1,882 @@
+/* Supplies_Hunt (showtime tasks 5.14 to 5.17): a cozy night-blue game panel. Every color, size, radius and
+   time is a token. Text always sits on a solid night surface; the house picture never carries text.
+   Only transform and opacity animate, and every animation stops under reduced motion. */
+.hunt {
+  /* Game mode: the screen is only a holder. The world is the fixed .game-scene and every part is a HUD piece.
+     No container-type, transform or filter here: they would break position: fixed on the HUD. */
+  --hud-bar-space: 4.5rem;
+  display: block;
+  margin: 0;
+  color: var(--night-text);
+}
+
+.hunt a,
+.hunt .source {
+  color: var(--ghost-green);
+}
+
+.hunt :focus-visible {
+  outline: var(--focus-ring-width) solid var(--night-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.hunt h2,
+.hunt h3,
+.hunt h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-tight);
+}
+
+.hunt h2 {
+  font-size: var(--font-size-xl);
+}
+
+.hunt h3 {
+  font-size: var(--font-size-lg);
+}
+
+.hunt p {
+  margin: 0;
+}
+
+.hunt__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.hunt__intro {
+  font-size: var(--font-size-md);
+}
+
+/* Buttons in the game panel: pill shapes with a green edge (3:1 against the night blue). */
+.hunt button {
+  min-width: var(--tap-target-min);
+  min-height: var(--tap-target-min);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width-thick) solid var(--ghost-green);
+  border-radius: var(--radius-pill);
+  background: var(--night-800);
+  color: var(--night-text);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+  transition: transform var(--motion-fast) ease-out;
+}
+
+.hunt button:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.hunt button:active:not(:disabled) {
+  transform: scale(0.96, 0.92);
+}
+
+.hunt button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.hunt button.primary {
+  background: var(--ghost-green);
+  color: var(--night-950);
+}
+
+.hunt__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* ----- Wick ----- */
+.hunt-wick {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.hunt-wick__art {
+  flex: none;
+  width: var(--ghost-size-sm);
+  height: var(--ghost-size-sm);
+}
+
+.hunt-wick__art .wick-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hunt-wick__bubble {
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width-thick) solid var(--night-950);
+  border-radius: var(--radius-xl);
+  background: var(--ghost-green);
+  color: var(--night-950);
+  box-shadow: var(--shadow-soft);
+  line-height: var(--line-height-tight);
+}
+
+/* ----- the mode choice ----- */
+.hunt-modes {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 640px) {
+  .hunt-modes {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.hunt .hunt-mode {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--glow-ghost);
+  text-align: left;
+}
+
+.hunt-mode__title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-regular);
+}
+
+.hunt-mode__text {
+  font-weight: var(--font-weight-regular);
+}
+
+/* ----- progress, meter and the Go_Bag_Bar ----- */
+.hunt-hud {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-xl);
+  background: var(--night-800);
+}
+
+.hunt-hud__text {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  font-weight: var(--font-weight-bold);
+}
+
+.hunt-meter {
+  height: var(--hunt-meter-height);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--night-950);
+  border: var(--border-width-thin) solid var(--night-700);
+}
+
+.hunt-meter__fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--ghost-green);
+  box-shadow: var(--glow-ghost);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--motion-reaction) ease-out;
+}
+
+.hunt-bag {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.hunt-bag__title {
+  font-size: var(--font-size-base);
+}
+
+.hunt-bag__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hunt-bag__empty {
+  color: var(--night-text-muted);
+}
+
+.hunt-bag__chip {
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width-thin) solid var(--candle-amber);
+  border-radius: var(--radius-pill);
+  background: var(--night-900);
+  color: var(--night-text);
+  font-size: var(--font-size-sm);
+}
+
+.hunt-bag__mark {
+  color: var(--candle-amber);
+  font-weight: var(--font-weight-bold);
+}
+
+.hunt-bag__chip--arriving {
+  animation: hunt-arrive 180ms ease-out var(--motion-reaction) backwards;
+}
+
+@keyframes hunt-arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.6, 1.3);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* A found chip in flight: warm, because it helps the player. It lives on the page body for 560 ms. */
+.hunt-fly {
+  position: fixed;
+  z-index: 60;
+  max-width: 12rem;
+  padding: var(--space-1) var(--space-3);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--candle-amber);
+  box-shadow: var(--glow-candle);
+  color: var(--night-950);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  pointer-events: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ----- rooms and spots ----- */
+.hunt-rooms {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: var(--space-2);
+}
+
+.hunt .hunt-room,
+.hunt .hunt-spot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  text-align: left;
+}
+
+.hunt .hunt-room[aria-pressed="true"] {
+  background: var(--ghost-green);
+  color: var(--night-950);
+}
+
+.hunt .hunt-room--done,
+.hunt .hunt-spot--done {
+  border-color: var(--candle-amber);
+}
+
+.hunt-room__count,
+.hunt-spot__meta {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.hunt-spots {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+/* ----- the spot card ----- */
+.hunt-card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-width-thick) solid var(--ghost-green);
+  border-radius: var(--radius-xl);
+  background: var(--night-800);
+  box-shadow: var(--glow-ghost);
+}
+
+.hunt-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.hunt-item {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  border: var(--border-width-thin) solid var(--night-700);
+  border-radius: var(--radius-lg);
+}
+
+.hunt-item legend {
+  padding: 0 var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+}
+
+.hunt-item__why,
+.hunt-item__source {
+  font-size: var(--font-size-base);
+}
+
+/* The three answers sit on one line as a segmented control: one pill, three segments. */
+.hunt-item__answers {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-self: start;
+  max-width: 100%;
+  border: var(--border-width-thick) solid var(--ghost-green);
+  border-radius: var(--radius-pill);
+}
+
+.hunt-item__answers .hunt-choice {
+  min-width: 0;
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: 0;
+}
+
+.hunt-item__answers .hunt-choice:first-child {
+  border-radius: var(--radius-pill) 0 0 var(--radius-pill);
+}
+
+/* Phones: each label stays on one line; the three segments fit the 390 px popup. */
+@media (max-width: 899px) {
+  .hunt-item__answers .hunt-choice {
+    gap: var(--space-1);
+    padding-inline: var(--space-2);
+    white-space: nowrap;
+  }
+}
+
+.hunt-item__answers .hunt-choice:last-child {
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+}
+
+.hunt-item__answers .hunt-choice + .hunt-choice {
+  border-left: var(--border-width-thick) solid var(--ghost-green);
+}
+
+.hunt-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-target-min);
+  padding: var(--space-1) var(--space-4);
+  border: var(--border-width-thick) solid var(--ghost-green);
+  border-radius: var(--radius-pill);
+  background: var(--night-900);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.hunt-choice:has(input:checked) {
+  background: var(--ghost-green);
+  color: var(--night-950);
+}
+
+.hunt-choice:has(input:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--night-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.hunt-choice input {
+  accent-color: var(--night-950);
+}
+
+.hunt .field label {
+  color: var(--night-text);
+}
+
+.hunt .field-error {
+  color: var(--night-fail);
+}
+
+.hunt input[type="text"] {
+  min-height: var(--tap-target-min);
+  border-radius: var(--radius-md);
+  border-color: var(--ghost-green);
+}
+
+.hunt-item__short {
+  font-weight: var(--font-weight-bold);
+}
+
+/* The stamp sits on a paper chip, like a real rubber stamp on a real list. */
+.hunt-item__stamp {
+  justify-self: start;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-paper);
+}
+
+.hunt-item__stamp:not([hidden]) .stamp {
+  display: inline-block;
+  animation: hunt-stamp var(--motion-stamp) ease-out;
+}
+
+@keyframes hunt-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.6) rotate(-6deg);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(0.92, 0.88) rotate(-3deg);
+  }
+
+  100% {
+    transform: scale(1) rotate(-3deg);
+  }
+}
+
+.hunt-take-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hunt-take-list__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width-thin) solid var(--night-700);
+  border-radius: var(--radius-lg);
+}
+
+.hunt-clock {
+  display: inline-flex;
+  align-self: start;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-4);
+  border: var(--border-width-thick) solid var(--ghost-green);
+  border-radius: var(--radius-pill);
+  background: var(--night-800);
+  font-weight: var(--font-weight-bold);
+}
+
+.hunt-clock__time {
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+}
+
+.hunt-result__found,
+.hunt-result__score {
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+}
+
+.hunt-result__group ul {
+  margin: var(--space-1) 0 var(--space-3);
+}
+
+.hunt-meeting__ask {
+  font-size: var(--font-size-md);
+}
+
+.hunt-meeting__count {
+  font-weight: var(--font-weight-bold);
+}
+
+/* ----- the Shopping_List: a paper list with a box before each item ----- */
+.shopping {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-lift);
+  color: var(--color-ink);
+}
+
+.hunt .shopping a,
+.hunt .shopping .source {
+  color: var(--color-link);
+}
+
+.shopping h3 {
+  padding-bottom: var(--space-1);
+  border-bottom: var(--border-width-thick) solid var(--color-ink);
+}
+
+.shopping__items {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shopping__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  animation: hunt-list-stamp var(--motion-stamp) ease-out var(--stamp-delay, 0ms) backwards;
+}
+
+.shopping__box {
+  flex: none;
+  width: var(--space-4);
+  height: var(--space-4);
+  margin-top: var(--space-1);
+  border: var(--border-width-thick) solid var(--color-ink);
+  border-radius: var(--border-radius-sm);
+}
+
+.shopping__body {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.shopping__label {
+  font-weight: var(--font-weight-bold);
+}
+
+.shopping__tag,
+.shopping__need,
+.shopping__unsure {
+  font-size: var(--font-size-base);
+}
+
+@keyframes hunt-list-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.12) rotate(-1deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hunt *,
+  .hunt-fly,
+  .shopping__item {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.hunt [hidden] {
+  display: none !important;
+}
+
+.hunt .hint {
+  color: var(--night-text-muted);
+}
+
+.hunt-invite {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  margin: var(--space-4) 0;
+  padding: var(--space-4);
+  border: var(--border-width-thick) solid var(--color-ink);
+  border-radius: var(--radius-xl);
+  background: var(--color-paper-shade);
+}
+
+/* ===== Game HUD (game mode): the 3D world is the whole screen, everything else is a small HUD piece ===== */
+.hunt__scene {
+  /* .game-scene (game.css) is the fixed full-screen layer; Wick's bubble floats over its corner. */
+  z-index: 0;
+}
+
+.hunt__top {
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding-block: var(--space-1);
+}
+
+.hunt__top .hunt__head {
+  flex: none;
+  gap: var(--space-3);
+}
+
+.hunt__top h2 {
+  font-size: var(--font-size-md);
+}
+
+.hunt__top .hunt-hud {
+  display: flex;
+  flex: 1 1 20rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.hunt__top .hunt-hud__text {
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--font-size-base);
+}
+
+.hunt__top .hunt-meter {
+  flex: 0 1 8rem;
+  min-width: 5rem;
+  width: 8rem;
+}
+
+.hunt__top .hunt-bag {
+  flex: 1 1 10rem;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.hunt__top .hunt-bag__list {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.hunt__top .hunt-bag__chip {
+  flex: none;
+  white-space: nowrap;
+}
+
+.hunt__top .hunt-clock {
+  align-self: center;
+  padding-block: 0;
+}
+
+/* The rooms and spots panel: small, on the left, collapsible. */
+.hunt-rooms-panel {
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+}
+
+.hunt-rooms-panel__title {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap-target-min);
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+  cursor: pointer;
+}
+
+.hunt-rooms-panel[open] .hunt-rooms-panel__title {
+  margin-bottom: var(--space-2);
+}
+
+.hunt-rooms-panel .hunt__intro {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-base);
+}
+
+.hunt-rooms-panel .hunt-rooms {
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+}
+
+/* The masthead height is measured into --hunt-masthead-h (hunt.ts), so the panel starts below the real bar. */
+@media (min-width: 900px) {
+  .hud-panel.hunt-rooms-panel {
+    top: calc(var(--hunt-masthead-h, var(--hud-bar-space)) + var(--space-3));
+    bottom: auto;
+    width: 22rem;
+    max-height: calc(100dvh - var(--hunt-masthead-h, var(--hud-bar-space)) - var(--space-6));
+  }
+}
+
+/* Finish: bottom right. */
+.hunt__finish-row {
+  position: fixed;
+  z-index: 12;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+  max-width: min(20rem, calc(100vw - 1rem));
+}
+
+.hunt__finish-row .hint {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--night-950) 90%, transparent);
+  font-size: var(--font-size-sm);
+}
+
+@media (min-width: 900px) {
+  .hunt__finish-row {
+    right: var(--space-4);
+    bottom: var(--space-4);
+  }
+}
+
+/* On a phone the rooms sheet sits at the bottom; Finish rides above it. */
+@media (max-width: 899px) {
+  .hunt__finish-row {
+    bottom: calc(var(--tap-target-min) + var(--space-6));
+  }
+
+  .hunt-rooms-panel[open] ~ .hunt__finish-row {
+    bottom: calc(45dvh + var(--space-3));
+  }
+}
+
+/* The search popup: one column of item rows, each with its answers on one line. It scrolls inside itself. */
+.hunt-card.hud-popup {
+  max-height: 70dvh;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* On desktop the popup sits between the rooms panel and Wick's bubble on the left, and stops short of the Finish column on the right. */
+@media (min-width: 900px) {
+  .hunt-card.hud-popup {
+    --hud-popup-width: min(54rem, calc(100vw - 27rem - 22rem));
+    left: 27rem;
+    right: calc(20rem + var(--space-6));
+    width: auto;
+    max-width: var(--hud-popup-width);
+    margin-inline: auto;
+  }
+}
+
+.hunt-card.hud-popup > .hunt-card__check {
+  font-size: var(--font-size-base);
+}
+
+/* The key hint and the toast. */
+.hunt-prompt {
+  bottom: var(--space-5);
+}
+
+@media (max-width: 899px) {
+  .hunt-prompt {
+    bottom: calc(var(--tap-target-min) + var(--space-6));
+  }
+}
+
+/* Wick: a small speech bubble over a corner of the world. */
+.hunt__scene .hunt-wick {
+  position: absolute;
+  z-index: 2;
+  left: var(--space-3);
+  bottom: var(--space-3);
+  max-width: min(26rem, calc(100vw - 1.5rem));
+  pointer-events: none;
+}
+
+@media (max-width: 899px) {
+  .hunt__scene .hunt-wick {
+    bottom: auto;
+    top: calc(var(--hunt-masthead-h, var(--hud-bar-space)) + var(--space-3));
+    max-width: min(20rem, 70vw);
+  }
+
+  /* On a phone, Wick's bubble steps aside while a search popup or the rooms sheet is open, so it never sits under them. */
+  .hunt:has(.hunt-card) .hunt__scene .hunt-wick,
+  .hunt:has(#hunt-rooms-panel[open]) .hunt__scene .hunt-wick {
+    display: none;
+  }
+}
+
+/* The step panels (mode, result, meeting, shopping) are .hud-panel: their own scroll, docked right. */
+.hunt__panel {
+  gap: var(--space-4);
+}
+
+.hunt--shopping .hunt__panel {
+  width: min(36rem, 48vw);
+}
+
+@media (max-width: 899px) {
+  .hunt--shopping .hunt__panel {
+    width: auto;
+  }
+}
+
+/* The mode choice: two big game cards over the house. */
+.hunt--mode .hunt__panel {
+  top: auto;
+  right: 0;
+  bottom: var(--space-5);
+  left: 0;
+  width: min(54rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - var(--hud-bar-space) - var(--space-5));
+  margin-inline: auto;
+  padding: var(--space-3);
+  border: 0;
+  background: none;
+  box-shadow: none;
+  overflow-y: auto;
+}
+
+.hunt--mode .hunt__intro {
+  justify-self: center;
+  padding: var(--space-2) var(--space-5);
+  border: var(--border-width-thick) solid var(--ghost-purple-deep);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--night-950) 92%, transparent);
+  text-align: center;
+}
+
+.hunt .hunt-mode {
+  align-content: start;
+  min-height: 9rem;
+  padding: var(--space-5);
+  background: color-mix(in srgb, var(--night-900) 94%, transparent);
+  box-shadow: var(--glow-ghost), var(--shadow-lift);
+}
+
+.hunt-mode__title {
+  font-size: var(--font-size-xl);
+}
+
+.hunt--mode .gate {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--night-900);
+}
+
+@media print {
+  .hunt--shopping .hunt__panel {
+    width: auto;
+  }
+
+  .hunt__finish-row,
+  .hunt-prompt {
+    display: none;
+  }
+}
+
+.hunt__top .hunt-bag__title {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  white-space: nowrap;
+}
+
+.hunt .hunt-bag__empty {
+  margin: 0;
+  white-space: nowrap;
+}

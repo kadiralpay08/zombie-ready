@@ -28,6 +28,8 @@ export function evaluateBadges(
     threeStars: stars === 3,
     quickThinker: slots.length > 0 && slots.every((h) => answers[h] === "correct"),
     fullGoBag: minigames.goBag !== null && isFullGoBag(minigames.goBag),
+    // The kit found by the Kit_Beam or by the Still_Kit_Choice: both record flashlightFound true
+    // through foundKit in src/sim/flashlight.ts (game-feel 12.5, showtime 21.7).
     beamFinder: minigames.flashlightFound === true,
   };
   return BADGE_IDS.filter((id) => met[id] && !alreadyEarned.has(id));

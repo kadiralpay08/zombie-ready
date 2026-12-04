@@ -5,8 +5,9 @@ import {
   LIGHTNING_MIN_GAP_MS,
   lightningTick,
   PARTICLE_BUDGET,
+  particleBudget,
 } from "../../../src/sim/weather.ts";
-import type { LightningFlash, LightningState } from "../../../src/sim/weather.ts";
+import type { BudgetQuality, BudgetRenderer, LightningFlash, LightningState } from "../../../src/sim/weather.ts";
 
 function simulate(state: LightningState, until: number, stepMs: number, reduced = false) {
   const flashes: LightningFlash[] = [];
@@ -27,6 +28,44 @@ describe("Particle_Budget", () => {
     expect(PARTICLE_BUDGET(481)).toBe(60);
     expect(PARTICLE_BUDGET(480)).toBe(30);
     expect(PARTICLE_BUDGET(390)).toBe(30);
+  });
+
+  // Requirements 11.11, 15.3, 44.10, 47.5, 56.4: both renderers, both widths, every Quality_Level.
+  const rows: ReadonlyArray<readonly [BudgetRenderer, number, BudgetQuality, number]> = [
+    ["3d", 1280, "high", 600],
+    ["3d", 481, "high", 600],
+    ["3d", 480, "high", 250],
+    ["3d", 390, "high", 250],
+    ["3d", 1280, "medium", 300],
+    ["3d", 390, "medium", 125],
+    ["3d", 1280, "low", 300],
+    ["3d", 390, "low", 125],
+    ["simple", 1280, "high", 60],
+    ["simple", 390, "high", 30],
+    ["simple", 1280, "medium", 60],
+    ["simple", 390, "medium", 30],
+    ["simple", 1280, "low", 60],
+    ["simple", 390, "low", 30],
+    ["simple", 1280, "simple", 60],
+    ["simple", 390, "simple", 30],
+    ["iso", 1280, "high", 60],
+    ["iso", 390, "high", 30],
+    ["iso", 1280, "low", 60],
+    ["iso", 390, "low", 30],
+  ];
+  it.each(rows)("particleBudget(%s, %i, %s) is %i", (renderer, width, quality, budget) => {
+    expect(particleBudget(renderer, width, quality)).toBe(budget);
+  });
+
+  it("defaults to the Quality_Level high and keeps PARTICLE_BUDGET as the Simple alias", () => {
+    expect(particleBudget("3d", 1280)).toBe(600);
+    expect(particleBudget("3d", 390)).toBe(250);
+    for (const width of [1, 390, 480, 481, 1280, 4000]) expect(PARTICLE_BUDGET(width)).toBe(particleBudget("simple", width));
+  });
+
+  it("counts a width that is not a number as narrow", () => {
+    expect(particleBudget("3d", Number.NaN)).toBe(250);
+    expect(particleBudget("simple", Number.NaN)).toBe(30);
   });
 });
 

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { addSurvivor, chooseThreat } from "./helpers.ts";
+import { addSurvivor, chooseThreat, skipTitle } from "./helpers.ts";
 
 // Settings panel (game-feel Requirement 16).
 const savedSettings = (page: import("@playwright/test").Page) =>
@@ -17,6 +17,7 @@ const savedSettings = (page: import("@playwright/test").Page) =>
   });
 
 test("opens and closes by keyboard, and Escape returns focus to the opener", async ({ page }) => {
+  await skipTitle(page);
   await page.goto("/");
   const opener = page.locator("#settings-open");
   await expect(opener).toHaveAccessibleName("Settings");
@@ -36,6 +37,7 @@ test("opens and closes by keyboard, and Escape returns focus to the opener", asy
 });
 
 test("the timer choice shows as text, persists across a reload and is saved", async ({ page }) => {
+  await skipTitle(page);
   await page.goto("/");
   await page.click("#settings-open");
   const box = page.getByRole("checkbox", { name: "No timer" });
@@ -56,6 +58,7 @@ test("the timer choice shows as text, persists across a reload and is saved", as
 });
 
 test("the panel is also reachable on the Night_Stage and does not end the night", async ({ page }) => {
+  await skipTitle(page);
   await page.goto("/");
   await addSurvivor(page, "adult");
   await chooseThreat(page, "hurricane");
@@ -81,6 +84,7 @@ test.describe("reduced motion", () => {
   test.use({ colorScheme: "dark", reducedMotion: "reduce" });
 
   test("shows the timer as on and unchangeable, with the reason as text", async ({ page }) => {
+    await skipTitle(page);
     await page.goto("/");
     await page.click("#settings-open");
     const box = page.getByRole("checkbox", { name: "No timer" });

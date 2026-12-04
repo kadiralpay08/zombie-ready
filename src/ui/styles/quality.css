@@ -1,0 +1,19 @@
+/* Adaptive quality (showtime task 3.38, Requirements 56.8, 56.9): the Scene_Panel status area while
+   3D was too slow and Simple graphics run, with the "Try 3D again" button. Tokens only. The text
+   and the button sit on the solid night-blue Scene_Panel, never on fog or glow. */
+.quality__simple {
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.quality__message {
+  margin: 0;
+  color: var(--night-text);
+  font-size: var(--font-size-md);
+}
+
+@media print {
+  .quality__simple {
+    display: none;
+  }
+}

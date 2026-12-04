@@ -12,20 +12,49 @@
   display: none;
 }
 
+.app:has(.night-stage):has(.night-controls:not([hidden])) {
+  padding-bottom: 0;
+}
+
 .app:has(.night-stage) .screen {
   margin-top: 0;
 }
 
 .night-stage {
-  position: fixed;
-  inset: 0;
+  position: relative;
   z-index: 1;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
   padding-bottom: var(--night-bar-space);
   background: var(--night-950);
   color: var(--night-text);
+}
+
+/* Scene_Panel and Card_Panel: separate panels, the card never over the art (showtime Requirement 1.1).
+   Below the card at 900 px or less, beside it above. */
+.stage__body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  order: 1;
+}
+
+.stage__scenepanel {
+  position: relative;
+  display: flex;
+  flex: 1 1 var(--night-scene-min-height);
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  min-height: var(--night-scene-min-height);
+  overflow: hidden;
 }
 
 /* Scene: a 4 x 2 grid of rooms, moved so one room fills the viewport. */
@@ -285,16 +314,33 @@
   background: var(--ghost-green);
 }
 
-/* One centered card. */
+/* The Card_Panel: a solid panel with the height its content needs and no Inner_Scroll. */
 .stage__card {
   position: relative;
   z-index: 1;
   display: flex;
-  flex: 1 1 auto;
-  min-height: 0;
-  padding: var(--space-5) var(--space-4) var(--space-3);
-  overflow-y: auto;
-  order: 1;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  border-top: var(--border-width-thick) solid var(--night-700);
+  background: var(--night-900);
+}
+
+@media (min-width: 56.3125rem) {
+  .stage__body {
+    flex-direction: row;
+  }
+
+  .stage__scenepanel {
+    flex: 1 1 0;
+  }
+
+  .stage__card {
+    flex: 0 0 var(--night-card-panel-width);
+    width: var(--night-card-panel-width);
+    border-top: 0;
+    border-left: var(--border-width-thick) solid var(--night-700);
+  }
 }
 
 .stage__card .cards {
@@ -384,4 +430,356 @@
   .night-stage button {
     padding: var(--space-2) var(--space-4);
   }
+}
+
+/* Compact cards in the Card_Panel: every card shows all of its content with no Inner_Scroll (showtime task 3.9). */
+.stage__card .card {
+  padding: calc(var(--space-2) + var(--tear-depth)) var(--space-3) calc(var(--space-2) + var(--tear-depth)) var(--space-6);
+}
+
+.stage__card .card__numbers {
+  padding-bottom: var(--space-1);
+}
+
+.stage__card .card .real-life {
+  margin-top: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+}
+
+.stage__card .card p {
+  margin-top: var(--space-1);
+  margin-bottom: var(--space-1);
+}
+
+.stage__card .card .tape {
+  display: none;
+}
+
+/* The verdict stamp icon takes the stamp's color and a small size. */
+.verdict__icon {
+  display: inline-flex;
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+
+.verdict__icon .icon {
+  width: 100%;
+  height: 100%;
+}
+
+.verdict__icon .ink-line {
+  stroke: currentColor;
+}
+
+/* 390 px: a compact top bar so the card, the Scene_Panel (160 px) and the Next bar share the height. */
+@media (max-width: 30rem) {
+  .stage__top {
+    padding: var(--space-1) var(--space-3);
+  }
+
+  .stage__heading {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0 var(--space-2);
+  }
+
+  .stage__heading .stage__room {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .stage__heading .settings {
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: end;
+  }
+
+  .night-stage .stage__heading button {
+    padding: var(--space-1) var(--space-3);
+  }
+
+  .stage__top .candle {
+    margin-top: 0;
+  }
+
+  .stage__top .timeline {
+    margin-top: var(--space-1);
+  }
+}
+
+/* The Stamp_Thunk starts large; it never widens the page. */
+.stage__card {
+  overflow-x: clip;
+}
+
+/* The HouseView's Scene_Panel takes the place of the flat scene inside the Scene_Panel of the stage (task 4.7 fix of 3.9 with 3.11). */
+.stage__scenepanel > .scene-panel {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  pointer-events: none;
+}
+
+.stage__scenepanel > .scene-panel .scene-panel__status {
+  pointer-events: auto;
+}
+
+/* ==== Game HUD (lane F): a full-screen scene, a slim top bar and one popup. The page never scrolls. ==== */
+.night-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  min-height: 0;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+
+.night-stage .stage__body {
+  position: relative;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.stage__scenepanel {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  min-height: 0;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2);
+}
+
+.night-stage .stage__notice {
+  display: none;
+}
+
+/* Slim top bar: title, room, timeline, candle and settings in one or two short rows. */
+.night-stage .stage__top {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-1) var(--space-3);
+}
+
+.night-stage .stage__heading {
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.night-stage .stage__heading h2 {
+  font-size: var(--font-size-md);
+}
+
+.night-stage .stage__row {
+  display: flex;
+  flex: 1 1 14rem;
+  align-items: center;
+  min-width: 0;
+}
+
+.night-stage .stage__row .timeline {
+  margin: 0;
+}
+
+.night-stage .timeline__hour {
+  margin: 0;
+}
+
+.night-stage .timeline__nodes {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.night-stage .timeline__node {
+  flex: none;
+}
+
+.night-stage .timeline__track {
+  margin-top: var(--space-1);
+}
+
+.stage__top .candle {
+  --candle-wax-height: var(--hud-candle-wax-height);
+  --candle-flame-height: var(--hud-candle-flame-height);
+  margin: 0;
+  align-items: center;
+}
+
+/* The popup: bottom center over the scene, with its own scroll when the card is tall. */
+.night-stage .stage__card {
+  position: absolute;
+  right: 0;
+  bottom: var(--space-3);
+  left: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(var(--night-popup-width), calc(100% - var(--space-4)));
+  max-height: calc(100% - var(--space-4));
+  margin-inline: auto;
+  padding: var(--space-3);
+  overflow-x: clip;
+  overflow-y: auto;
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-xl);
+  background: var(--night-900);
+  box-shadow: var(--shadow-lift);
+}
+
+/* A failed hour edges the popup in the fail color; the card inside still carries the FAIL stamp and text. */
+.night-stage .stage__card:has(.card--fail) {
+  border-left: var(--hud-warning-edge) solid var(--night-fail);
+}
+
+.night-stage .stage__card:has(.card--pass) {
+  border-left: var(--hud-warning-edge) solid var(--night-pass);
+}
+
+/* Next and skip live in the popup: no longer a fixed bar. */
+.night-stage .stage__card .night-controls {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.night-stage .stage__card .night-controls[hidden] {
+  display: none;
+}
+
+.night-stage .stage__card .night-controls button {
+  min-height: 2.75rem;
+}
+
+.night-stage .stage__ending {
+  order: 0;
+  padding: 0;
+}
+
+.night-stage .stage__card .stage__ending {
+  padding: 0;
+}
+
+/* Wick and the family sit on the scene, away from the popup. */
+.night-stage .stage__scenepanel > .ghost-guide,
+.night-stage .stage__scenepanel > .avatars {
+  margin: 0;
+}
+
+@media (min-width: 56.3125rem) {
+  .night-stage .stage__body {
+    flex-direction: column;
+  }
+
+  .night-stage .stage__card {
+    flex: none;
+    width: min(var(--night-popup-width), calc(100% - var(--space-4)));
+    border-top: var(--border-width-thick) solid var(--night-700);
+    border-left: var(--border-width-thick) solid var(--night-700);
+  }
+
+  .night-stage .stage__card:has(.card--fail) {
+    border-left: var(--hud-warning-edge) solid var(--night-fail);
+  }
+
+  .night-stage .stage__card:has(.card--pass) {
+    border-left: var(--hud-warning-edge) solid var(--night-pass);
+  }
+
+  /* Wick top right, the family bottom left, so neither sits under the popup. */
+  .night-stage .stage__scenepanel {
+    justify-content: space-between;
+    align-items: stretch;
+  }
+
+  .night-stage .stage__scenepanel > .ghost-guide {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+    max-width: 24rem;
+  }
+
+  .night-stage .stage__scenepanel > .avatars {
+    position: absolute;
+    bottom: var(--space-3);
+    left: var(--space-3);
+    flex-direction: column;
+    align-items: center;
+    max-width: calc((100% - var(--night-popup-width)) / 2 - var(--space-4));
+  }
+}
+
+@media (max-width: 30rem) {
+  .night-stage .stage__top {
+    padding: var(--space-1) var(--space-2);
+  }
+
+  .night-stage .stage__card {
+    width: calc(100% - var(--space-2));
+    max-height: 62%;
+    bottom: var(--space-1);
+    padding: var(--space-2);
+  }
+
+  .night-stage .stage__scenepanel {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: flex-start;
+  }
+}
+
+/* Only the card scrolls inside the popup; Next and skip stay put under it. */
+.night-stage .stage__card {
+  overflow: hidden;
+}
+
+.night-stage .stage__card .cards {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.night-stage .stage__card .night-controls {
+  flex: none;
+}
+
+/* The same edge width on every popup, so Next and skip never shift. */
+.night-stage .stage__card,
+.night-stage .stage__card:not(:has(.card--fail, .card--pass)) {
+  border-left: var(--hud-warning-edge) solid var(--night-700);
+}
+
+.night-stage .stage__card:has(.card--fail) {
+  border-left-color: var(--night-fail);
+}
+
+.night-stage .stage__card:has(.card--pass) {
+  border-left-color: var(--night-pass);
+}
+
+/* The scene layer sits inside the stage's body, under the top bar (game.css makes .game-scene fixed). */
+.night-stage .stage__scenepanel.game-scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* The popup holds still (the card inside has its own entrance), so Next and skip never move. */
+.night-stage .stage__card.hud-popup {
+  animation: none;
 }

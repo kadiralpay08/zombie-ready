@@ -1,0 +1,141 @@
+/* The dev-only Art_Gallery at /?gallery=art (art-pass Requirement 13). Tokens only. Every text and
+   control sits on a solid night-blue panel; the 3D_Canvas has its own panel with no text on it.
+   Wide screens put the scene on the left and the panels in a column on the right. Imported only
+   by src/ui/gallery-entry.ts, so the production build has none of it. */
+.gallery {
+  display: grid;
+  gap: var(--space-4);
+  max-width: var(--content-wide-width);
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+
+.gallery__panel {
+  padding: var(--space-4);
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-xl);
+  background: var(--night-900);
+  color: var(--night-text);
+  box-shadow: var(--shadow-soft);
+}
+
+.gallery__panel p {
+  margin: 0 0 var(--space-3);
+}
+
+.gallery__panel p:last-child {
+  margin-bottom: 0;
+}
+
+.gallery h1 {
+  margin: 0 0 var(--space-3);
+  color: var(--ghost-green);
+  font-size: var(--font-size-display-md);
+}
+
+.gallery h2 {
+  margin: 0 0 var(--space-2);
+  color: var(--ghost-green);
+  font-size: var(--font-size-display-sm);
+}
+
+.gallery .notice {
+  margin: 0;
+  border-style: dashed;
+  border-radius: var(--radius-lg);
+  color: var(--color-ink);
+}
+
+.gallery__scene {
+  position: relative;
+  height: var(--proof-scene-height-narrow);
+  min-height: var(--proof-scene-min-height);
+  overflow: hidden;
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-xl);
+  background: var(--night-900);
+  box-shadow: var(--shadow-lift);
+}
+
+.gallery__fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  margin: 0;
+  padding: var(--space-5);
+  color: var(--night-text);
+  font-size: var(--font-size-md);
+  text-align: center;
+}
+
+.gallery__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.gallery button {
+  flex: 1 1 auto;
+  min-height: var(--gallery-control-min-height);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width-thick) solid var(--night-text-muted);
+  border-radius: var(--radius-pill);
+  background: var(--night-800);
+  color: var(--night-text);
+  font-weight: var(--font-weight-bold);
+}
+
+.gallery button:hover {
+  border-color: var(--ghost-green);
+}
+
+.gallery button[aria-pressed="true"] {
+  border-color: var(--ghost-green);
+  background: var(--night-700);
+}
+
+.gallery :focus-visible {
+  outline-color: var(--night-focus);
+}
+
+.gallery__status {
+  color: var(--night-text-muted);
+}
+
+.gallery__status p {
+  margin: 0 0 var(--space-1);
+}
+
+@media (min-width: 60rem) {
+  .gallery {
+    grid-template-columns: minmax(0, 1fr) var(--proof-aside-width);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "scene head"
+      "scene controls";
+    align-items: start;
+  }
+
+  .gallery__head {
+    grid-area: head;
+  }
+
+  .gallery__controls {
+    grid-area: controls;
+  }
+
+  .gallery__scene {
+    position: sticky;
+    top: var(--space-4);
+    grid-area: scene;
+    height: var(--proof-scene-height-wide);
+  }
+}
+
+@media print {
+  .gallery__scene {
+    display: none;
+  }
+}
