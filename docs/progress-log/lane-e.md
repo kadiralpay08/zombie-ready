@@ -245,3 +245,15 @@ ight.ts presentNext called it. 	sc passed and the night specs passed (night-3d 1
 - Review_Pass (1 pass, no change needed): threat screen at 1280x800 shows the whole house in the free area beside the docked panel; 390x844 shows the whole house above the bottom sheet. Shots in .playwright-mcp/lane-e/ (r2-threat-1280.png, r2-threat-390.png).
 - Observed, not my file: at 390 px the Lane B top bar scrolls sideways (a horizontal scrollbar under the nav chips). The page itself does not scroll.
 - Not verified: the supplies hunt at 1280x800 uses the room view, not the hero, so its crop in the brief could not be reproduced on the hunt; the hunt's 3D view was not on screen in this browser (Simple stage drawn).
+
+## Game round 2, step 3: the night's room view
+- Cause: the night never set the House_View to the room view. The shared view kept the hero view that the threat backdrop had set, so the night showed the street-side house, and the room's walls hid the living room.
+- Fix: src/ui/components/night-scene.ts (Lane F's file, one line): withHouseView calls view.setView("room"). src/ui/components/house-view.ts: focusRoom switches a hero or exterior view back to room. src/ui/three/house3d.ts: placeFamily lifts the walls for the settled room view with the same rule as View_Drag and Walk_Mode (liftForDrag); panning keeps the two-room Cutaway.
+- Result: at 1280x800 the living room's interior (windows, pictures, sofa, floor) shows with the walls between camera and room lifted. Shot: .playwright-mcp/lane-e/r2-night-1280-lift3.png.
+- Review_Pass (1 pass): 1280x800 done (room visible). 390x844 (r2-night-390-lift3.png): the night card covers most of the 3D scene, and the card shows a horizontal scrollbar. That is Lane F's card layout.
+- Tests: full Vitest unit and property run: 137 files, 1314 tests pass. Playwright (workers 2, E2E_PORT 5177): night-3d, night-stage, game-shell (12) pass; walk, hunt, room-list, night-fallback (6) pass. tsc clean, npm run build OK (Three_Chunk 211.87 kB gzip).
+
+## Blockers
+- Night card at 390x844 covers the 3D scene and scrolls sideways (Lane F's card layout). Not fixed in this lane.
+- At 1280x800 the card covers the lower part of the living room. The room is visible but not fully clear of the card.
+- Back wall is not a separate Liftable_Wall (see step 3): not reachable by any camera angle the game allows.

@@ -35,6 +35,8 @@ export function withHouseView(stage: Stage, options: NightSceneOptions): Stage {
   stage.element.append(view.mirror);
   // House_3D loads when the first house screen shows (until the Title_Screen takes this over, task 4.7).
   void view.requestThree();
+  // The night looks into the house at its room, so it uses the room view (not the hero view a backdrop may leave behind).
+  view.setView("room");
 
   let room: StageRoomId | null = null;
   let entries: readonly AnyTimelineEntry[] = [];

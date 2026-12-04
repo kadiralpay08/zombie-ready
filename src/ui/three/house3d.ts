@@ -381,7 +381,8 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     if (claimed) return;
     // Both ends of a pan stay uncovered while it runs; the cutaway settles on the new room after.
     // The hero and exterior views show the whole house, so they lift nothing.
-    view.setCutaway(viewMode !== "room" ? [] : rig.moving ? [rig.fromRoom, rig.room] : [rig.room], rig.camera.aspect);
+    if (viewMode === "room" && !rig.moving) liftForDrag();
+    else view.setCutaway(viewMode !== "room" ? [] : [rig.fromRoom, rig.room], rig.camera.aspect);
     syncWalls();
     view.setFamilyPosition(familyPosition(rig.fromRoom, rig.room, rig.progress));
     view.aimFlashlight(rig.room);

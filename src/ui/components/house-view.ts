@@ -461,6 +461,11 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
       redraw();
     },
     focusRoom(room) {
+      // Focusing a room means the room view: a backdrop left in the hero or exterior view switches to the room camera.
+      if (viewMode !== "room") {
+        viewMode = "room";
+        current.setView?.("room");
+      }
       if (logical === null || logical.room === room) return;
       logical = { ...logical, room };
       redraw();
