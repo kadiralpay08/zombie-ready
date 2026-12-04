@@ -772,3 +772,9 @@
 .night-stage .stage__card:has(.card--pass) {
   border-left-color: var(--night-pass);
 }
+
+/* The scene layer sits inside the stage's body, under the top bar (game.css makes .game-scene fixed). */
+.night-stage .stage__scenepanel.game-scene {
+  position: absolute;
+  inset: 0;
+}

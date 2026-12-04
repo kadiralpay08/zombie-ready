@@ -79,7 +79,7 @@ export function createStage(options: StageOptions): Stage {
 
   const mount = h("ol", { class: "cards", id: "cards", "data-testid": "card-mount" });
   // Game HUD: the card, and Next and skip under it, are one popup over the full-screen scene.
-  const cardArea = h("div", { class: "stage__card" }, mount, options.controls);
+  const cardArea = h("div", { class: "stage__card hud-popup" }, mount, options.controls);
   const notice = h("p", { class: "stage__notice", text: t("notice.unofficial") });
   const hint = h("p", { class: "visually-hidden", text: options.hint });
 
@@ -127,3 +127,4 @@ export function createStage(options: StageOptions): Stage {
     },
   };
 }
+
