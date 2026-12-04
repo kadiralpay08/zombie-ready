@@ -106,7 +106,7 @@ export function createThreeRenderer(options: ThreeRendererOptions): ThreeRendere
       return c === null ? { frames: 0, drawCalls: 0, triangles: 0, dpr: 1 } : { frames: c.frames, drawCalls: c.drawCalls, triangles: c.triangles, dpr: c.dpr };
     },
     extras(): RenderExtras | null {
-      return last === null ? null : { particles: last.particles, lightningFlashes: last.lightningFlashes, shadowMap: last.shadowMap };
+      return last === null ? null : { particles: last.particles, lightningFlashes: last.lightningFlashes, shadowMap: last.shadowMap, batX: last.batX };
     },
     triggerLightning() {
       house?.triggerLightning();

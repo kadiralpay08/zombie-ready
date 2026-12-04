@@ -16,6 +16,8 @@ import type { RoomBox, Vec3 } from "../../../sim/house-layout.ts";
 
 /** One full sway cycle (left, back, right, back) takes seventy seconds. */
 export const HERO_SWAY_MS = 70_000;
+/** The sway starts from rest: its clock runs at zero speed and reaches full speed after this long. */
+export const HERO_EASE_IN_MS = 1500;
 /** Input freezes the sway; it carries on after this long without input. */
 export const HERO_RESUME_MS = 4000;
 /** The sway reaches this many degrees of yaw to either side of the still frame. */
@@ -95,6 +97,16 @@ export function heroDistance(aspect: number): number {
   if (distanceCache.size > 256) distanceCache.clear();
   distanceCache.set(key, out);
   return out;
+}
+
+/**
+ * The sway clock for the time since the sway began: the speed grows from 0 to 1 over HERO_EASE_IN_MS
+ * (so the camera does not jump into its drift), then the clock runs at full speed with no step.
+ */
+export function heroClock(sinceMs: number): number {
+  const t = Number.isFinite(sinceMs) ? Math.max(0, sinceMs) : 0;
+  if (t >= HERO_EASE_IN_MS) return HERO_EASE_IN_MS / 2 + (t - HERO_EASE_IN_MS);
+  return (t * t) / (2 * HERO_EASE_IN_MS);
 }
 
 /** Yaw and pitch of the hero camera at a time (degrees). */

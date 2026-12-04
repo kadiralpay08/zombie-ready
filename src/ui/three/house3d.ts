@@ -12,12 +12,15 @@ import { lightingState } from "../../sim/lighting.ts";
 import { PROP_BOXES, propsOf } from "../../sim/room-props.ts";
 import { WallLifter } from "../../sim/walk-camera.ts";
 import { qualitySettings } from "../../sim/quality.ts";
+import { InstancedMesh } from "three";
 import type { QualityLevel, QualitySettings, ThreeQualityLevel } from "../../sim/quality.ts";
 import type { QualityController } from "../quality-controller.ts";
 import { DECOR_IDLE_MS } from "./art/art-constants.ts";
 import { HERO_RESUME_MS } from "./art/hero-camera.ts";
+/** The longest the shader warm-up may hold the first frame. */
+const WARM_UP_MAX_MS = 3000;
 import { dressScene } from "./art/dress.ts";
-import { exteriorCameraAt, heroCameraAt, heroDistance } from "./art/hero-camera.ts";
+import { exteriorCameraAt, heroCameraAt, heroClock, heroDistance } from "./art/hero-camera.ts";
 import { createPostPipeline, rendererName } from "./art/post.ts";
 import { defaultQuality } from "./art/quality.ts";
 import type { CameraTarget } from "../../sim/camera.ts";
@@ -53,6 +56,8 @@ export interface House3DCounters {
   readonly lightningFlashes: number;
   /** Moonlight shadow map edge in pixels, 0 while no light casts a shadow (Requirements 47.3, 56.4). */
   readonly shadowMap: number;
+  /** x of the first paper bat; it changes while the Ambient_Decor runs. */
+  readonly batX: number;
   /** The current view (art pass). */
   readonly view: House3DView;
   /** The Quality_Level the Post_Pipeline follows (art pass, Requirement 9.5). */
@@ -87,7 +92,7 @@ export interface House3DOptions {
   readonly onLightning?: () => void;
   /** Start in this view (default `room`). */
   readonly view?: House3DView;
-  /** Ambient_Decor (candle flicker, drifting clouds and fog, paper bats) on at start; off by default (Requirement 10.2). */
+  /** Ambient_Decor (candle flicker, drifting clouds and fog, paper bats) on by default in the game; the art gallery passes its own choice (Requirement 10.2). */
   readonly ambientDecor?: boolean;
   /**
    * The page session's Quality_Controller (Requirement 56). House_3D reports every rendered frame
@@ -180,7 +185,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   /** Why an Ambient_Loop runs: rain, the Hero_View drift, the Ambient_Decor (art pass). */
   const ambient = new Set<string>();
   /** Ambient_Decor: wanted by the caller, and paused alone after DECOR_IDLE_MS without input. */
-  let decorWanted = options.ambientDecor ?? false;
+  let decorWanted = options.ambientDecor ?? true;
   let decorIdle = false;
   let idleTimer: ReturnType<typeof setTimeout> | null = null;
   // Walk_Mode hooks (third-person spec): a tick inside this loop, a camera claim, a room-focus handler.
@@ -268,9 +273,11 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   const crew = createFamily3D({ kit: view.kit, parent: view.family, wick: view.wick, onPrimary: (figure) => view.replaceAvatar(figure) });
   let figuresTimer: ReturnType<typeof setTimeout> | null = null;
 
+  /** True while the shaders compile behind the Loading_Screen: no frame is drawn, so the first frame is not a stall. */
+  let warming = true;
   /** False while the screen that shows House_3D is hidden or gone: no frame, no loop (Requirements 46.9, 11.15). */
   let screenVisible = true;
-  const visible = (): boolean => !disposed && !lost && screenVisible && document.visibilityState !== "hidden";
+  const visible = (): boolean => !disposed && !lost && !warming && screenVisible && document.visibilityState !== "hidden";
   const ctx = () => ({ reduced, visible: visible() });
   function request(): void {
     if (raf === null && visible()) raf = requestAnimationFrame(onFrame);
@@ -303,7 +310,8 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
    * keeps the last pose.
    */
   function applyDecor(): void {
-    setAmbient("decor", decorWanted && !decorIdle && !reduced);
+    // The hero and exterior views never pause the decor: it runs as long as the view does.
+    setAmbient("decor", decorWanted && !(decorIdle && viewMode === "room") && !reduced);
     if (!decorWanted || reduced) art.update(0, true);
   }
   function armIdle(): void {
@@ -358,7 +366,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
 
   /** Point the camera for the hero and exterior views; the room view belongs to the Camera_Rig. */
   function applyViewCamera(now: number): void {
-    if (viewMode === "hero") placeCamera(heroCameraAt((heroFrozenAt ?? now) - heroStart, rig.camera.aspect, reduced));
+    if (viewMode === "hero") placeCamera(heroCameraAt(heroClock((heroFrozenAt ?? now) - heroStart), rig.camera.aspect, reduced));
     else if (viewMode === "exterior") placeCamera(exteriorCameraAt(rig.camera.aspect));
   }
 
@@ -376,6 +384,15 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     }
   }
 
+  const batsMesh = view.scene.getObjectByName("art:bats");
+  const batX = (): number => {
+    if (!(batsMesh instanceof InstancedMesh)) return 0;
+    // The x and z of every bat summed, so one bat at the turn of its loop cannot hide the motion.
+    let sum = 0;
+    for (let i = 0; i < batsMesh.count; i++) sum += (batsMesh.instanceMatrix.array[i * 16 + 12] ?? 0) + (batsMesh.instanceMatrix.array[i * 16 + 14] ?? 0);
+    return Math.round(sum * 10000) / 10000;
+  };
+
   function counters(): House3DCounters {
     const moon = view.lights.moon;
     return {
@@ -388,12 +405,26 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       liftedWalls: view.liftedWalls,
       flashlightBeam: view.lights.beam.visible,
       shadowMap: moon.castShadow && renderer.shadowMap.enabled ? moon.shadow.mapSize.x : 0,
+      batX: batX(),
     };
+  }
+
+  /**
+   * On the hero and exterior views a loop runs all the time and the casters hardly move, so the moon's
+   * shadow map is redrawn every few frames instead of every frame (it is not fixed to the camera).
+   */
+  const SHADOW_EVERY_N_FRAMES = 6;
+  function shadowThrottled(): boolean {
+    return viewMode !== "room" && !reduced && sched.mode === "running" && !claimed && night === null;
   }
 
   function draw(): void {
     // The info counters add up over every pass of the Post_Pipeline (Requirement 8.7), so reset them per frame.
     renderer.info.reset();
+    // The sway begins with the first drawn frame, behind the Loading_Screen, not at construction.
+    if (frames === 0) heroStart = performance.now();
+    renderer.shadowMap.autoUpdate = !shadowThrottled();
+    if (shadowThrottled()) renderer.shadowMap.needsUpdate = frames % SHADOW_EVERY_N_FRAMES === 0;
     post.render();
     frames++;
     last = { drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles, particles: view.rain.mesh.visible ? view.rain.count : 0 };
@@ -457,7 +488,9 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       }
     }
     if (viewMode !== "room") applyViewCamera(now);
-    if (ambient.has("decor")) art.update(now, reduced);
+    // While the camera is claimed (Walk_Mode, the Creator_Stage) the ground fog stays put: a drifting plane would
+    // enter and leave the view and move the draw call count past the budget.
+    if (ambient.has("decor")) art.update(now, reduced, claimed);
     if (!claimed && crew.count > 0 && night === null) crew.update(now, reduced);
     if (flashing) {
       const before = view.lightning.flashes;
@@ -594,6 +627,18 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       if (visible()) draw();
     },
   });
+  // Warm the shaders before the first frame: compile without blocking the main thread where the browser allows it.
+  const endWarmUp = (): void => {
+    if (!warming) return;
+    warming = false;
+    if (disposed || lost) return;
+    controller?.gap();
+    applySize();
+    feed("invalidate");
+  };
+  const warmCap = setTimeout(endWarmUp, WARM_UP_MAX_MS);
+  disposeCallbacks.push(() => clearTimeout(warmCap));
+  renderer.compileAsync(view.scene, rig.camera).then(endWarmUp, endWarmUp);
   feed("invalidate");
 
   return {
