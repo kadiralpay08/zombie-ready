@@ -96,6 +96,15 @@ test.describe("Creator_Stage", () => {
     await page.mouse.click(at.x, at.y);
     await expect(chips.nth(0)).toHaveAttribute("aria-pressed", "true");    await expect(page.locator("li.creator-card:visible .label")).toHaveText("Mia");
   });
+  test("leaving for the hunt gives the camera back to the house", async ({ page }) => {
+    await openCreator(page);
+    await addSurvivor(page, "adult", "Mia");
+    await expect(page.locator("canvas")).toHaveAttribute("data-creator-figures", /.+/);
+    await page.locator(".creator__next").click();
+    await expect(page.locator("#hunt-title")).toBeVisible();
+    await expect(page.locator("canvas")).not.toHaveAttribute("data-creator-figures", /.*/);
+    await expect(page.locator("canvas")).toHaveCount(1);
+  });
   test("under reduced motion the stage still runs, cuts instead of walking, and removes at once", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await openCreator(page);
