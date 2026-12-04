@@ -33,6 +33,9 @@ import type { WicksLayout } from "../../sim/wicks-house.ts";
 import { sound } from "../components/sound.ts";
 import { closeOnEscape, createBag, createMeter, createWick, onList, reducedMotion, wickLine } from "../components/hunt.ts";
 import { sharedHouseView } from "../components/house-view.ts";
+import type { WalkHost } from "../three/player/walk-host.ts";
+import type { WalkMode } from "../three/player/walk-mode.ts";
+
 import { sourceLinks } from "../components/sources.ts";
 import type { Screen, ScreenContext } from "../context.ts";
 import { h } from "../dom.ts";
@@ -103,12 +106,16 @@ const fmtTime = (ms: number): string => {
 /** The individual-needs part of the kit page; every other physical item is a kit basic (docs/official-guidance.md). */
 const INDIVIDUAL_NEEDS = new Set(["soapOrSanitizer", "spareGlasses", "infantSupplies", "petFoodAndWater", "cash", "importantDocuments", "blankets", "changeOfClothes"]);
 
+/** How often the hunt checks the 3D house for Walk_Mode (ms), and how many times at most. */
+const WALK_RETRY_MS = 300;
+const WALK_RETRY_MAX = 200;
+
 export function huntScreen(ctx: ScreenContext): Screen {
   const { store, catalogs } = ctx;
   const index = bundledSpotIndex();
   const view = sharedHouseView(store.getState().settings.graphics);
   const root = h("section", { class: "screen hunt", "aria-labelledby": "hunt-title" });
-  void view.requestThree();
+  void view.requestThree().then(syncWalk);
 
   const labelOf = (id: string): string => {
     const item = catalogs.items.find((i) => i.id === id);
@@ -119,6 +126,15 @@ export function huntScreen(ctx: ScreenContext): Screen {
   const spotName = (spot: string): string => t(`spot.${spot}.name`);
 
   let refresh: () => void = () => {};
+  /** Walk_Mode for the hunt: only under the 3D renderer, and only while this screen is open. */
+  let walkMode: WalkMode | null = null;
+  let walkHostUsed: WalkHost | null = null;
+  let walkLoading = false;
+  let walkRetry: ReturnType<typeof setTimeout> | null = null;
+  let walkTries = 0;
+  let leftScreen = false;
+  /** The current mode's room change (set by buildNav). `fromWalk` stops the echo back into Walk_Mode. */
+  let goRoomOf: ((room: StageRoomId, fromWalk: boolean) => void) | null = null;
   let wick = createWick();
   let reactionTimer: ReturnType<typeof setTimeout> | null = null;
   let clockTimer: ReturnType<typeof setInterval> | null = null;
@@ -195,6 +211,7 @@ export function huntScreen(ctx: ScreenContext): Screen {
   }
 
   function open(step: Step, focus = true): void {
+    disposeWalk();
     hs.step = step;
     hs.spot = null;
     refresh = () => {};
@@ -210,6 +227,63 @@ export function huntScreen(ctx: ScreenContext): Screen {
       heading?.focus();
       if (heading) announce(heading.textContent ?? "");
     }
+  }
+
+  // ----- Walk_Mode (3D only): the optional walk on top of the DOM game --------------------------------------
+  function offeredSpotList(): { id: string; room: StageRoomId }[] {
+    const offered = new Set(offeredSpots(store.getState().household, index));
+    return STAGE_ROOM_IDS.flatMap((room) =>
+      index
+        .spotsIn(room)
+        .filter((s) => offered.has(s.id))
+        .map((s) => ({ id: s.id, room })),
+    );
+  }
+
+  function disposeWalk(): void {
+    walkMode?.dispose();
+    walkMode = null;
+    walkHostUsed = null;
+  }
+
+  /** Start Walk_Mode once the 3D house is ready; stop it when the renderer swaps the house or goes away. */
+  function syncWalk(): void {
+    const host = view.walkHost();
+    if (walkMode !== null && host !== walkHostUsed) disposeWalk();
+    const live = !leftScreen && (hs.step === "real" || hs.step === "wick");
+    // The 3D house may still load (or be swapped): check again for a while, up to WALK_RETRY_MAX times.
+    if (live && walkRetry === null && walkTries < WALK_RETRY_MAX) {
+      walkTries += 1;
+      walkRetry = setTimeout(() => {
+        walkRetry = null;
+        syncWalk();
+      }, WALK_RETRY_MS);
+    }
+    if (!live || walkMode !== null || host === null || host.cameraClaimed || walkLoading) return;
+    walkLoading = true;
+    // Dynamic import: three.js stays in the Three_Chunk, out of the main bundle.
+    void import("../three/player/walk-mode.ts").then(({ createWalkMode }) => {
+      walkLoading = false;
+      const current = view.walkHost();
+      if (leftScreen || walkMode !== null || current === null || current !== host || host.cameraClaimed) return;
+      walkMode = createWalkMode(current, {
+        spots: offeredSpotList(),
+        startRoom: hs.room,
+        spotName,
+        // The same action as the spot's DOM button.
+        onSearch: (id) => document.getElementById(`hunt-spot-${id}`)?.click(),
+        onRoomChange: (room) => goRoomOf?.(room, true),
+      });
+      walkHostUsed = current;
+    });
+  }
+
+  function leave(): void {
+    leftScreen = true;
+    leaveWatch.disconnect();
+    if (walkRetry !== null) clearTimeout(walkRetry);
+    walkRetry = null;
+    disposeWalk();
   }
 
   // ----- rooms and spots, shared by both modes -------------------------------------------------------------
@@ -258,14 +332,7 @@ export function huntScreen(ctx: ScreenContext): Screen {
           class: "hunt-room",
           id: `hunt-room-${room}`,
           "data-room": room,
-          onclick: () => {
-            hs.room = room;
-            hs.spot = null;
-            buildSpots();
-            api.refresh();
-            pushScene();
-            announce(t("hunt.room.now", { room: roomName(room) }));
-          },
+          onclick: () => goRoom(room, false),
         },
         h("span", { class: "hunt-room__name", text: roomName(room) }),
         count,
@@ -273,6 +340,19 @@ export function huntScreen(ctx: ScreenContext): Screen {
       roomButtons.set(room, button);
       rooms.append(button);
     }
+    function goRoom(room: StageRoomId, fromWalk: boolean): void {
+      if (fromWalk && room === hs.room) return;
+      hs.room = room;
+      hs.spot = null;
+      buildSpots();
+      api.refresh();
+      pushScene();
+      if (fromWalk) return;
+      // The DOM room button moves the Walk_Mode player too; the walk's own room change does not echo back.
+      if (walkMode !== null && walkMode.room !== room) walkMode.goToRoom(room);
+      announce(t("hunt.room.now", { room: roomName(room) }));
+    }
+    goRoomOf = goRoom;
     const api = {
       element: h("div", { class: "hunt-nav" }, rooms, spotsBox),
       refresh(): void {
@@ -393,6 +473,7 @@ export function huntScreen(ctx: ScreenContext): Screen {
     });
     shell(t("hunt.mode.real"), bar.nodes, [nav.element, cardBox, h("div", { class: "hunt__finish-row" }, finishNote, finish)]);
     say("hunt.intro", 3);
+    syncWalk();
 
     function closeCard(spot: string | null): void {
       cardBox.replaceChildren();
@@ -616,6 +697,7 @@ export function huntScreen(ctx: ScreenContext): Screen {
     const finish = h("button", { type: "button", class: "primary hunt__finish", id: "hunt-finish", text: t("wicksHouse.finish"), onclick: () => open("result") });
     shell(t("wicksHouse.heading"), bar.nodes, [h("p", { class: "hunt__intro", text: `${t("wicksHouse.practice", { round: hs.round })} ${t("wicksHouse.intro")}` }), clock, nav.element, cardBox, h("div", { class: "hunt__finish-row" }, finish)]);
     say("hunt.intro", 3);
+    syncWalk();
 
     function openWickSpot(spot: string): void {
       hs.spot = spot;
@@ -921,6 +1003,13 @@ export function huntScreen(ctx: ScreenContext): Screen {
     if (entries.length > 0) sound.play("stamp");
   }
 
+  // The hunt leaves the page when its root is removed: stop Walk_Mode.
+  let seenConnected = false;
+  const leaveWatch = new MutationObserver(() => {
+    if (root.isConnected) seenConnected = true;
+    else if (seenConnected) leave();
+  });
+  leaveWatch.observe(document.body, { childList: true, subtree: true });
   open(hs.step, false);
   return {
     element: root,
