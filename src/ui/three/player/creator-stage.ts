@@ -17,14 +17,19 @@ import {
   SELECT_PAN_MS,
   facingYaw,
   hudInsetFor,
+  GREET_MS,
+  POOF_MS,
+  POP_MS,
+  greetPose,
+  nudgeToward,
   pathAt,
   pathLength,
+  poofScale,
+  popScale,
   panAt,
   rowSlots,
   selectCamera,
   walkDuration,
-  walkOffPath,
-  walkOutPath,
 } from "../../../sim/creator-stage.ts";
 import type { CameraGoal, HudInset, SlotPlace, Vec3 } from "../../../sim/creator-stage.ts";
 import { softMesh } from "../art/soft.ts";
@@ -32,6 +37,7 @@ import { BLOB_ALPHA } from "../art/art-constants.ts";
 import { slotPosition } from "../family3d.ts";
 import { setFigureDetail } from "../characters/lod.ts";
 import type { Family3D } from "../family3d.ts";
+import { sound } from "../../components/sound.ts";
 import type { WalkHost } from "./walk-host.ts";
 
 export interface StageMember {
@@ -42,7 +48,7 @@ export interface StageMember {
 export interface CreatorStage {
   /** The members in order (survivors, then pets, as the Scene_State lists them) and the selected one (null for none). */
   setMembers(members: readonly StageMember[], selectedId: string | null): void;
-  /** The member walks off to the gate, then `done` runs (at once under reduced motion or for an unknown id). */
+  /** The member poofs away (shrinks with a dust puff), then `done` runs (at once under reduced motion or for an unknown id). */
   walkOff(id: string, done: () => void): void;
   /** The member spins once (about 400 ms). Nothing happens under reduced motion or for an unknown id. */
   spin(id: string): void;
@@ -60,6 +66,8 @@ export interface CreatorStageOptions {
   insets?(): HudInset;
   /** Where each member's head is on screen (client pixels), whenever a figure moves. For the name tags and sparkles. */
   onPositions?(heads: readonly { id: string; x: number; y: number }[]): void;
+  /** A dust puff at a member's feet (client pixels): when they pop in or poof away. Decorative. */
+  onPuff?(at: { x: number; y: number }): void;
 }
 
 /** The idle bob stays awake this long after the last input (Art_Addendum: ambient loops pause after 8 seconds). */
@@ -73,6 +81,8 @@ const BLOB_Y = 0.035;
 const WICK_BESIDE = 0.62;
 /** One dice spin lasts this long (600 ms or less). */
 const SPIN_MS = 400;
+/** The share of the way the camera eases toward the selected member, beyond the normal framing. */
+const NUDGE = 0.06;
 /** Height above the lawn of the name tag: over a survivor's head, over a pet's head. */
 const TAG_Y = [1.55, 0.95] as const;
 
@@ -100,6 +110,9 @@ interface Placed {
   leaving: boolean;
   /** When the dice spin began, or null. */
   spinT0: number | null;
+  /** The pop-in or poof that is playing, and the greeting (wave or hop) after a selection. */
+  fx: { kind: "pop" | "poof"; t0: number; done?: () => void } | null;
+  greetT0: number | null;
 }
 
 /** The HUD's insets now: the sim's share for this width, plus the top bar's real height (the shell sets --hud-bar-space). */
@@ -134,6 +147,8 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
   let first = true;
   /** The first call cuts the camera to the member; later ones pan. */
   let cameraStarted = false;
+  /** The small push-in toward the selected member starts with the first selection change after the first render. */
+  let nudge = false;
   let disposed = false;
   let awakeUntil = performance.now() + IDLE_MS;
 
@@ -155,7 +170,9 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
     return slots[Math.floor(slots.length / 2)] ?? { x: 9.8, y: LAWN_Y, z: -7.55 };
   };
   function goTo(now: number, cut: boolean): void {
-    const goal = selectCamera(focusPlace(), camera.aspect, currentInset(options.insets));
+    const place = focusPlace();
+    const base = selectCamera(place, camera.aspect, currentInset(options.insets));
+    const goal = nudge && selected !== null ? nudgeToward(base, { x: place.x, y: place.y + 0.8, z: place.z }, NUDGE) : base;
     if (cut || host.reducedMotion()) {
       pan = null;
       applyCamera(goal);
@@ -181,7 +198,7 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
     const turner = new Group();
     carrier.add(puck, turner);
     family.add(carrier);
-    return { id: m.id, kind: m.kind, carrier, turner, puck, at: { x: 0, y: LAWN_Y, z: -7.55 }, target: { x: 0, y: LAWN_Y, z: -7.55 }, heading: null, walked: 0, mover: null, leaving: false, spinT0: null };
+    return { id: m.id, kind: m.kind, carrier, turner, puck, at: { x: 0, y: LAWN_Y, z: -7.55 }, target: { x: 0, y: LAWN_Y, z: -7.55 }, heading: null, walked: 0, mover: null, leaving: false, spinT0: null, fx: null, greetT0: null };
   }
 
   function dropState(s: Placed): void {
@@ -221,9 +238,11 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
           s.target = slot;
         } else {
           s.target = slot;
-          const path = walkOutPath(slot);
-          s.at = path[0] as Vec3;
-          startMove(s, path, now);
+          s.at = slot;
+          s.fx = { kind: "pop", t0: now };
+          s.turner.scale.setScalar(0.001);
+          sound.play("bagPop");
+          puff(slot);
         }
         return;
       }
@@ -238,7 +257,13 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
       } else startMove(s, [s.at, slot], now);
     });
     const was = selected;
+    const wasFirst = !cameraStarted;
     selected = selectedId !== null && ids.has(selectedId) ? selectedId : null;
+    if (selected !== was && selected !== null && !wasFirst && !reduced()) {
+      nudge = true;
+      const g = states.get(selected);
+      if (g !== undefined) g.greetT0 = now;
+    }
     for (const s of states.values()) s.puck.visible = s.id === selected;
     first = false;
     // Move the camera when the selected member changed or the row moved under them.
@@ -262,10 +287,17 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
     }
     s.leaving = true;
     s.puck.visible = false;
-    startMove(s, walkOffPath(s.at), performance.now(), () => {
-      dropState(s);
-      done();
-    });
+    s.mover = null;
+    s.fx = {
+      kind: "poof",
+      t0: performance.now(),
+      done: () => {
+        dropState(s);
+        done();
+      },
+    };
+    sound.play("puff");
+    puff(s.at);
     wake();
   }
 
@@ -278,7 +310,7 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
 
   function wantsFrames(now: number): boolean {
     if (disposed) return false;
-    for (const s of states.values()) if (s.spinT0 !== null) return true;
+    for (const s of states.values()) if (s.spinT0 !== null || s.fx !== null || s.greetT0 !== null) return true;
     if (pan !== null) return true;
     for (const s of states.values()) if (s.mover !== null) return true;
     return !reduced() && now < awakeUntil;
@@ -322,6 +354,15 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
     options.onPositions?.(heads);
   }
 
+  /** A dust puff at a lawn spot, told to the HUD in client pixels. */
+  const puffProbe = new Vector3();
+  function puff(at: Vec3): void {
+    if (reduced() || options.onPuff === undefined) return;
+    const rect = canvas.getBoundingClientRect();
+    puffProbe.set(at.x, at.y + 0.1, at.z).project(camera);
+    options.onPuff({ x: Math.round(rect.left + ((puffProbe.x + 1) / 2) * rect.width), y: Math.round(rect.top + ((1 - puffProbe.y) / 2) * rect.height) });
+  }
+
   // ---- the frame tick ----
   function tick(now: number): void {
     if (disposed) return;
@@ -357,6 +398,31 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
         else turn += Math.PI * 2 * (k * k * (3 - 2 * k));
       }
       s.turner.rotation.y = turn;
+      let scale = 1;
+      if (s.fx !== null) {
+        const ms = now - s.fx.t0;
+        if (s.fx.kind === "pop") {
+          scale = popScale(ms);
+          if (ms >= POP_MS) s.fx = null;
+        } else {
+          scale = Math.max(0.001, poofScale(ms));
+          if (ms >= POOF_MS) {
+            const done = s.fx.done;
+            s.fx = null;
+            if (done !== undefined) finished.push(done);
+          }
+        }
+      }
+      s.turner.scale.set(scale, scale > 1 ? scale * (1 + (scale - 1) * 0.6) : Math.max(0.001, scale), scale);
+      let tilt = 0;
+      let lift = 0;
+      if (s.greetT0 !== null) {
+        const ms = now - s.greetT0;
+        if (ms >= GREET_MS) s.greetT0 = null;
+        else ({ tilt, lift } = greetPose(s.kind, ms));
+      }
+      s.turner.rotation.z = tilt;
+      s.turner.position.y = lift;
       if (fig !== undefined) {
         if (fig.parent !== s.turner) {
           s.turner.add(fig);
@@ -433,7 +499,10 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
   const INPUTS = ["pointerdown", "pointermove", "keydown"] as const;
   for (const name of INPUTS) window.addEventListener(name, onInput, { passive: true });
   const onResize = (): void => {
-    if (!disposed) goTo(performance.now(), true);
+    // Wait a frame: the host updates the camera aspect for the new panel size in its own observer.
+    requestAnimationFrame(() => {
+      if (!disposed) goTo(performance.now(), true);
+    });
   };
   window.addEventListener("resize", onResize);
   const resizeWatch = new ResizeObserver(onResize);
@@ -483,7 +552,10 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
     walkOff,
     spin,
     refit: () => {
-      if (!disposed) goTo(performance.now(), false);
+      if (disposed) return;
+      requestAnimationFrame(() => {
+        if (!disposed) goTo(performance.now(), false);
+      });
     },
     get active() {
       return !disposed;

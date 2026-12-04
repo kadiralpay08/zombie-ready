@@ -492,6 +492,7 @@ export function householdScreen(ctx: ScreenContext): Screen {
     const pet = household.pets.find((p) => p.id === id);
     const label = survivor !== undefined ? labelOf(household, survivor) : pet !== undefined ? petLabel(household, pet) : "";
     if (label !== "") announce(t("creator.selected", { label }));
+    placeTags();
   }
 
   /** Push the household into the shared 3D house: one figure per member, standing on the lawn. */
@@ -533,15 +534,21 @@ export function householdScreen(ctx: ScreenContext): Screen {
   /** What the HUD covers now, from the page: the side panel on desktop, the sheet and member row on phones, the top bar. */
   function measureInset(): HudInset {
     const w = window.innerWidth;
-    const hgt = Math.max(1, window.innerHeight);
     const fallback = hudInsetFor(w);
+    // The shell already shrinks the Scene_Panel above a bottom sheet and left of a docked panel, so measure against its real box.
+    const box = view.scenePanel.getBoundingClientRect();
     const panel = root.querySelector<HTMLElement>(".creator__panel")?.getBoundingClientRect();
     const bar = root.querySelector<HTMLElement>(".creator__bar")?.getBoundingClientRect();
     const barSpace = Number.parseFloat(document.documentElement.style.getPropertyValue("--hud-bar-space"));
-    const top = Number.isFinite(barSpace) ? Math.min(0.4, barSpace / hgt) : 0;
+    if (box.width === 0 || box.height === 0) return { ...fallback, top: Number.isFinite(barSpace) ? Math.min(0.4, barSpace / Math.max(1, window.innerHeight)) : 0 };
+    const top = Number.isFinite(barSpace) ? Math.min(0.4, Math.max(0, (barSpace - box.top) / box.height)) : 0;
     if (panel === undefined || bar === undefined || panel.width === 0) return { ...fallback, top };
     const bottomEdge = Math.min(bar.top, w < 900 ? panel.top : bar.top);
-    return { side: w >= 900 ? Math.min(0.5, Math.max(0, (w - panel.left) / w)) : 0, bottom: Math.min(0.7, Math.max(0, (hgt - bottomEdge) / hgt)), top };
+    return {
+      side: w < 900 ? 0 : Math.min(0.5, Math.max(0, (box.right - panel.left) / box.width)),
+      bottom: Math.min(0.7, Math.max(0, (box.bottom - bottomEdge) / box.height)),
+      top,
+    };
   }
 
   /** Name tags float over each figure's head (decorative: the member row is the accessible list). */
@@ -580,6 +587,15 @@ export function householdScreen(ctx: ScreenContext): Screen {
     setTimeout(() => burst.remove(), 600);
   }
 
+  /** A small dust puff at a figure's feet when it pops in or poofs away, once; none under reduced motion. */
+  function dust(at: { x: number; y: number }): void {
+    if (reducedMotion()) return;
+    const box = tagLayer.getBoundingClientRect();
+    const cloud = h("span", { class: "creator__dust", style: `left:${at.x - box.left}px;top:${at.y - box.top}px` }, ...[0, 1, 2, 3, 4, 5].map((i) => h("i", { style: `--i:${i}` })));
+    tagLayer.append(cloud);
+    setTimeout(() => cloud.remove(), 600);
+  }
+
   /** Next: the family turns to the camera and cheers for about 0.8 s, then the hunt opens. */
   let leaving = false;
   function goNext(): void {
@@ -616,7 +632,7 @@ export function householdScreen(ctx: ScreenContext): Screen {
       stageLoading = false;
       const current = view.walkHost();
       if (leftScreen || stage !== null || current === null || current !== host || host.cameraClaimed) return;
-      stage = createCreatorStage(current, { onSelect: (id) => select(id), insets: measureInset, onPositions: placeTags });
+      stage = createCreatorStage(current, { onSelect: (id) => select(id), insets: measureInset, onPositions: placeTags, onPuff: dust });
       stageHost = stage === null ? null : current;
       if (stage !== null) {
         root.dataset.creatorStage = "on";

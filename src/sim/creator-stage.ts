@@ -235,3 +235,44 @@ export function panAt(from: CameraGoal, to: CameraGoal, elapsedMs: number, durat
   const k = easeInOut(elapsedMs / durationMs);
   return { position: lerp3(from.position, to.position, k), target: lerp3(from.target, to.target, k) };
 }
+
+// ---- spawn, remove and select motions (feel round 2) -------------------------------------------------------
+
+/** A new member pops in with a scale bounce this long; a removed one shrinks away this long (600 ms or less). */
+export const POP_MS = 450;
+export const POOF_MS = 280;
+/** A selected person waves, a selected pet hops, this long. */
+export const GREET_MS = 520;
+
+/** Scale of a figure `ms` into its pop-in: 0, overshoots to about 1.18 (stretch), settles at 1. */
+export function popScale(ms: number): number {
+  if (ms <= 0) return 0;
+  if (ms >= POP_MS) return 1;
+  const k = ms / POP_MS;
+  // Back-out ease: 1 + c3 (k-1)^3 + c1 (k-1)^2 with c1 = 1.9.
+  const c1 = 1.9;
+  const c3 = c1 + 1;
+  return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2);
+}
+
+/** Scale of a figure `ms` into its poof: a small squash-up, then it shrinks to 0. */
+export function poofScale(ms: number): number {
+  if (ms <= 0) return 1;
+  if (ms >= POOF_MS) return 0;
+  const k = ms / POOF_MS;
+  return k < 0.2 ? 1 + 0.12 * (k / 0.2) : 1.12 * (1 - easeInOut((k - 0.2) / 0.8));
+}
+
+/** The greeting at `ms`: a side-to-side tilt in radians for a person (a wave), a height in world units for a pet (two hops). */
+export function greetPose(kind: "survivor" | "pet", ms: number): { readonly tilt: number; readonly lift: number } {
+  if (ms <= 0 || ms >= GREET_MS) return { tilt: 0, lift: 0 };
+  const k = ms / GREET_MS;
+  const fade = 1 - k;
+  if (kind === "pet") return { tilt: 0, lift: Math.abs(Math.sin(k * Math.PI * 2)) * 0.22 * fade };
+  return { tilt: Math.sin(k * Math.PI * 4) * 0.2 * fade, lift: Math.abs(Math.sin(k * Math.PI)) * 0.06 };
+}
+
+/** The camera goal moved `amount` (0 to 1) of the way toward a point: a small push-in on the selected member. */
+export function nudgeToward(goal: CameraGoal, point: Vec3, amount: number): CameraGoal {
+  return { target: goal.target, position: lerp3(goal.position, point, Math.min(0.2, Math.max(0, amount))) };
+}
