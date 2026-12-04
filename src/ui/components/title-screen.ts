@@ -40,7 +40,7 @@ export function titleScreen(options: TitleScreenOptions): TitleScreen {
 
   const wick = h("div", { class: "title__wick", "aria-hidden": "true" }, fromMarkup(wickSvg("cheer")));
   const fallback = h("div", { class: "title__fallback", "aria-hidden": "true" }, fromMarkup(sceneMarkup()), wick);
-  const scene = h("div", { class: "title__scene", "data-testid": "title-scene" }, view.scenePanel, fallback);
+  const scene = h("div", { class: "title__scene game-scene", "data-testid": "title-scene" }, view.scenePanel, fallback);
 
   const start = h("button", { type: "button", class: "title__start primary", id: "title-start", text: t("title.start"), onclick: () => options.onStart() });
   const notice = h("p", { class: "notice title__notice", role: "note", "aria-label": t("notice.label"), text: t("notice.unofficial") });
