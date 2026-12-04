@@ -115,6 +115,74 @@ Spec: `.kiro/specs/third-person/`. Branch `lane-e`, worktree `zombie-ready-lane-
 - `FigureAnimator.hold(pose)` (new) feeds the `held` input of `poseAt`.
 - `player/night-playground.ts` at `/?playground=night` (query `card=`, `costume=`, `petcostume=`): two adults, a child, a dog and Wick, 11 scripted cards with visible titles and outcomes, Next and Previous buttons that also pan the camera with `house.setRoom`. Strings under `walk.night.*`. Also fixed the walk playground's heading key (it read `playground.heading`, which does not exist; now `walk.playground.*`).
 - `tests/e2e/3d/night-choreo.spec.ts` (chromium-3d, 4 tests, 4 of 4 pass): the family follows each card's Stage_Room across floors (living room, bathroom upstairs, kitchen) and the Next control updates the card at once; a decision question with a witch costume crouches; the zombified family shuffles and dawn ends in the yard with nothing announced in the live region; under reduced motion `data-family-room` equals the card's room right after each click and no frames are drawn while idle.
+
+### Task 6.9: wiring into the Night_Stage (waiting)
+- `showtime task 3.22:` is not on `main` yet (`git log main --oneline --grep "^showtime task 3.22:"` is empty; 3.22 also waits for this lane's own showtime tasks 3.12, 3.13 and 3.16, which wait for Lane A's 3.11). Not done: the additive `nightChoreography(family)` in `house3d.ts` (it would be `createNightChoreography(walkHost(), members, { hasPet })`) and the one line in `night.ts` that calls `play(card)` where the Night_Stage shows a card. The Choreo_Player, its tests and the playground are finished and need only that hook. Whoever wires it: pass the members built by showtime task 3.12 (one `CharacterFigure` or `PetFigure` each, wrapped as `{ kind, figure }`), and call `play({ kind: "event", id, outcome })` or `play({ kind: "decision", id, answer })` once per card, after `setRoom`.
+
+### Task 6.10: Review_Pass and budgets of the choreography
+- Screenshots in `.playwright-mcp/lane-e/` (n1 to n4: first renders; r1: cards 1, 3, 4, 5 and 9 at 1280 and 8 and 2 at 390; r2 and r3: after the fixes, plus the reduced-motion shot r3-c4-reduced). Pass 1 found the family standing in a column along the camera's depth axis, so members hid each other; pass 2 rotates every formation into the stage camera's frame (the base yaw of 45 degrees: the width runs across the screen, the faces turn toward the camera) and widens the huddle. Result: costumes, props (radio, water jugs, flashlights), the zombie shuffle and the dawn group read clearly in every room at both sizes, the reduced-motion shot is the same still pose with no motion.
+- Remaining difference: in `crouchCover` (earthquake and tornado) a witch-hat family looks mostly like hats, because the crouch squashes the bodies; it is funny and friendly, so it stays.
+- Budgets (Scene_Mirror, SwiftShader, 3 Survivors, a dog and Wick): the house alone at the bathroom is 117 draw calls; each Survivor adds about 21 (15 meshes plus 6 in the shadow pass), the dog about 12. Without a guard the family reached 154 to 199 draw calls (limit 150). New: `characters/lod.ts` with figure detail steps (1: members stop casting shadow-map shadows, 2: their outline shells are hidden), a guard in the Choreo_Player that starts at step 1 for 3 or more members and steps down when the last frame passed 147 draw calls, and an additive `drawCalls()` on the Walk_Host (one line in `house3d.ts`). Measured now: kitchen 136, bedroom 137, yard 142 and bathroom 156 at 390 by 844. Triangles 62,000 to 88,000 (limit 150,000). Prop draw calls: 2 per kind in use.
+- Open (also for showtime task 3.12): the bathroom at 390 px stays 6 draw calls over 150 with a family of 3 Survivors and a dog, because the house itself already needs 117 and each figure needs at least 11 draw calls even at step 2. A family that size needs either a lower house baseline (merge static geometry and instance repeated Props, showtime Requirement 47.4 step 2, Lane A and Lane D) or cheaper figures. Task 3.12 will take this on when it wires the figures into House3D (merging the face parts and sharing outline shells). Recorded in Blockers.
+
+### Task 6.11: final gate (round 2)
+- `git merge main`: already up to date (main at 8544335). `npm run build`: green (Three_Chunk 157.7 kB gzip, no three.js in the main chunk, no playground code in `dist/assets`). `npm test`: 85 files, 897 tests pass. `npm run test:e2e` through the shared lock, `--workers=2`: 139 of 139 tests passed (chromium and chromium-3d, including the 4 night-choreo tests and the 5 walk tests), 0 failed, 0 skipped.
+- Done: round 2 tasks 5.1 to 5.8 and 6.1 to 6.8, 6.10 and 6.11. Waiting: task 6.9 (wiring into the Night_Stage, needs `showtime task 3.22:` on `main`). Next for this lane: showtime tasks 3.12, 3.13 and 3.16, which wait for Lane A's 3.11 on `main`.
 ## Blockers
 
-None so far.
+- Draw calls: a family of 3 Survivors and a dog in the bathroom at 390 by 844 reaches 156 draw calls (limit 150). The Night_Playground only; the real Night_Stage has no family wiring yet. See task 6.10. Owner: lane E showtime task 3.12 with Lane A's baseline reduction.
+- Wiring of the Choreo_Player into the Night_Stage (task 6.9) waits for showtime task 3.22: on main.
+
+## Round 3 (owner playtest fixes)
+
+### Task 7.1 Collision from the Prop footprints
+OBSTACLES now takes each floor-standing Prop's footprint from PROP_BOXES and the clearance equals the Player radius (0.28). The generator block had been at x 11.3 while the prop is drawn at x 15.35, and other props could be entered by up to 0.08. New tests: tests/unit/sim/navigation-collision.test.ts (6 pass); existing navigation unit and property tests pass. No visual change.
+
+
+### Tasks 7.2 to 7.4 Camera_Zones, sightline lifts, search keys
+- src/sim/walk-camera.ts: one or two zones per room (rooms wider than 4.2 split at the middle, 0.35 hysteresis), zoneFraming fits the zone box and its spots at the walk angle, walkCutaway adds walls crossed by camera-to-player, floor-ahead and spot sightlines to the room cutaway. 7 unit and property tests.
+- HouseScene.setLiftedWalls (additive, house-scene.ts) hides exactly the given Liftable_Walls. FollowCamera.toFraming eases within 600 ms (hard stop at ZONE_EASE_MS) and cuts at once under reduced motion (the Showtime room framing is kept there). Q and E nudge the yaw by 45 degrees, one step either way; a zone change resets it. Mirror: data-camera-zone, data-camera-nudge.
+- Search: keys are F, Space, Enter (E is the camera key now). The Walk_Surface takes focus when created and on every pointerdown, which is the likely cause of "E does not work": nothing had focus until the player tabbed to it. The visible prompt is "Press Space to search the {spot}.", and a visible and announced result "You searched the {spot}." follows the same onSearch call as the DOM button. Strings updated in en.json (walk.*), including the playground intro.
+- Tests: walk.spec.ts (chromium-3d) updated and extended: Space and F search, focus on load and on click, stove collision, zone change with Q/E; 9 pass. Review_Pass comes with task 7.9.
+
+### Tasks 7.5 to 7.9 Wick's flight, calm idles, tests, Review_Pass
+- src/sim/wick-flight.ts: swoop, figure-eight, loop-the-loop and peek (every 4 to 7 s, seeded, never the same twice, 2.4 s or less each), a 700 ms spin on a found item, room clamp, facing (travel direction while moving, the Player while talking, the camera at rest). Reduced motion: rest slot only. Walk_Mode places Wick from it (damping 7) and requests frames only while input is recent, so an idle scene still draws nothing. 8 unit tests.
+- Calm by default: the cause of the always-scared look was the lasting held pose of cheer (both arms up, open mouth) and wince after a reaction, e.g. after every search. Cheer, wince, shrug and celebrate now hold 1.5 s after their 600 ms and relax to the calm pose over 0.8 s (zombified stays a state; the lineup sheets and reduced motion keep still poses; Night_Choreography holds its own action poses). idleVariant gives each member a different breath rate, weight shift and phase. Tests updated and added in tests/unit/sim/animation.test.ts and the Property 4 test. Audit: Night_Choreography moods are happy on pass and correct answers, worried only on fail, wrong and unanswered, silly on zombified; no playground starts in a reaction.
+- tests/unit/ui/playground-strings.test.ts: heading, title and intro of the walk, night and characters playgrounds resolve (the key fix itself shipped in task 5.6).
+- Review_Pass 1 (screenshots in .playwright-mcp/lane-e/r3-*, 1280 and 390): kitchen start shows the whole room with the stove, fridge, table and spot ring; the Player stops at the table and stove; the prompt "Press Space to search the hall shelf." sits on a solid panel; Wick swoops and peeks behind the Player; the E nudge turns the view and the walls stay out of the way. No refinement needed. Not shot: a wheelchair user in walk mode.
+### Waiting
+- Lane F's playFootstep(surface): src/ui/audio/index.ts is not on main yet (checked at 01:25). To do after the merge that brings it.
+- Task 6.9 (Night_Stage wiring) still waits for showtime task 3.22; showtime tasks 3.12, 3.13 and 3.16 wait for showtime task 3.11, which is not on main yet.
+
+### Footsteps (Lane F request)
+Walk_Mode calls playFootstep(surface) from src/ui/audio/index.ts once per footfall (every 0.45 units walked, one per key press under reduced motion; sound is not motion). FLOOR_SURFACE in navigation.ts maps rooms to tile, carpet, wood, concrete or grass. Unit test added. The playground heading key fix was already in task 5.6.
+
+
+### Fix: exact block test in segmentWalkable
+The Night_Choreography move property failed about one run in ten after the clearance change (a planned segment clipped a block corner between two 0.05 samples). segmentWalkable now also tests each furniture block exactly (Liang-Barsky), except for segments that start or end on a Portal_Pad. The property passed 6 of 6 repeated runs.
+
+### Task 7.10 Group gate (round 3)
+- git merge main (includes showtime task 3.41): one conflict in en.json, resolved by keeping main's additions and my walk.* strings. Footsteps added after the merge.
+- npx tsc and npm run build green (Three_Chunk 184.18 kB gzip). Unit and property tests: 1230 pass (339 in sim and property, repeated 6 times without a flake).
+- e2e through the lock script with port 5177: chromium and chromium-3d in full, 167 passed (20.4 min).
+- Not run: the webkit-3d @webkit-smoke subset. The lock stayed with another lane for 30 minutes and my wait timed out. Lane A's final gate covers every project.
+### Blockers
+- Showtime tasks 3.12, 3.13, 3.16: showtime task 3.11 is not on main (checked 01:25 and at the merge of 3.41). Not started.
+- Task 6.9 (Night_Stage wiring): waits for showtime task 3.22 on main.
+- Not measured: Walk_Mode frame time on the Radeon 780M (it needs a GPU preference change, which the owner forbids). The swiftshader runs show 89 to 99 draw calls and about 49k triangles in the walk mirror.
+
+## Showtime task 3.12: figures in House3D
+- New src/ui/three/family3d.ts: one figure per SceneState avatar (buildCharacter/buildPet) and Wick, slots in two rows, soft floor shadows, FigureAnimator reactions (lasting for zombified/celebrate), Wick expression as cheer/wince/idle. Only members whose key (id, type, look) changed are rebuilt; old figures' geometry is disposed. House3D.setFigures wired from house3d-renderer apply(). HouseScene.avatar is now a getter with replaceAvatar so Walk_Mode and the choreography keep using the first Survivor.
+- Draw calls: crowd of 5 or more drops outline shells and, from slot 2, the brow meshes (kept 8 members at 146 in the focused frustum, unit test).
+- Tests: tests/unit/ui/family3d.test.ts, unit/ui all green, night-3d e2e 12 passed. Review_Pass 1 (1280 and 390): figures visible, card layout is Lane A's. Only the first figures are visible behind the card at 1280; not changed.
+
+## Showtime task 3.13: Camera_Rig drag, picking, DOM room and spot lists
+- camera-rig.ts: View_Drag (setDrag clamped by clampDrag, touch yaw-only, spring back 500 ms, ignored under reduced motion, a focus change ends it), Screen_Shake offset on the position (setShake). New picking.ts (8 px tap vs drag, pickAt for offered rooms and Search_Spots by SPOT_ANCHORS) wired in house3d.ts (touch-action pan-y, setPickTargets, onPick). New components/room-list.ts: nav with 8 room buttons and a spot list (setSpots for Lane C), visually hidden until keyboard focus; a canvas pick focuses and clicks the matching button. HouseView mounts it for both renderers (roomList, setSpots). CSS in house3d.css (canvas takes pointer events; cards and controls stay above). Keys stage.list.*.
+- Choice: data-camera stays from the screen's Scene_State; Walk_Mode claim and Hero views ignore drag and picks.
+- Tests: tests/unit/ui/camera-drag.test.ts, tests/e2e/room-list.spec.ts (chromium), full unit suite. Review_Pass: list shows as a solid panel on keyboard focus (box 1256x76 at 1280).
+
+## Showtime task 3.16: 3D accessibility, stacking and print
+- Canvas already had aria-hidden, role=presentation, no tabindex (renderer.ts); canvas hidden in print, plus .room-list and .stage-status. New components/stage-status.ts mounted in the Scene_Panel by HouseView (view.stageStatus): Room, Lights, Windows (from the Scene_State, so a lifted wall changes nothing), Weather, plus addLine(id, text) for other screens. Keys stage.status.*. CSS in house3d.css.
+- Gate: build ok, unit suite green (the one run with 19 timeouts was machine load, the files pass alone), e2e through the lock: 169 passed.
+- Request for Lane A (night.ts is not mine): on the Night_Stage the Card_Panel covers the status at 390 px; place view.stageStatus.element (or mirror its lines) in a free spot of the night layout. At 1280 it sits top-left of the panel, left of the card.
+- Not measured: the real-GPU frame budget with 8 figures (unit frustum count is 146 of 150 draw calls).

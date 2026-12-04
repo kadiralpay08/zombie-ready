@@ -282,7 +282,7 @@ Rules that apply to every task:
     - Run the Review_Pass of the Night_Stage with each room in focus on both renderers
     - _Requirements: 3.1, 3.4, 3.5, 3.9, 54.2, 54.3, 42.1, 42.2, 42.3, 42.4, 42.5, 42.6, 42.7, 42.8, 42.9, 42.10, 42.11, 47.1, 47.2, 47.11, 51.10, 52.12, 55.11, 55.16, 58.5, 58.6_
 
-  - [ ] 3.12 Build the chibi avatars and Wick in 3D
+  - [x] 3.12 Build the chibi avatars and Wick in 3D
     - Lane E, on `lane-e`. Wait until Lane A's task 3.11 is on `main` (`git log main --oneline --grep "^showtime task 3.11:"`), then start with `git merge main`. Lane E owns `src/ui/three/avatar3d.ts`, `wick3d.ts`, `characters/**` and `src/sim/animation.ts` (third-person spec) and, until 3.22, the figure wiring in `house3d.ts` and `scene-graph.ts` (additive: keep Lane A's and Lane D's code). Use its own `buildSurvivor`, `buildPet`, `buildWick` and the Character_Rig. Commit as `showtime task 3.12: ...` and write the entry to `docs/progress-log/lane-e.md`
     - API stability: `buildSurvivor`, `SurvivorFigure`, `buildWick` and `WickFigure` keep their signatures. House3D and Lane B's Creator_Preview use the figures only through these exports
     - Wire the figures into House3D (`house3d.ts`, `scene-graph.ts`) through their public API only: one figure per Family_Avatar and one Wick from `SceneState.avatars` and `SceneState.wick`, placed in the focused room, turned about 45Â° toward the camera, with a soft floor shadow. Apply each Avatar_Reaction (idle, cheer, wince, shrug, zombified, celebrate) and Wick expression through the exported pose or rig call
@@ -291,7 +291,7 @@ Rules that apply to every task:
     - Run the Review_Pass of a Survivor of each type, each Pet type and a wheelchair user on both renderers
     - _Requirements: 58.5, 58.6, 32.1, 32.2, 32.3, 32.4, 32.6, 32.7, 32.8, 32.11, 43.1, 43.2, 43.3, 43.4, 43.5, 43.6, 43.7, 43.8, 43.9_
 
-  - [ ] 3.13 Build the Camera_Rig, View_Drag, picking and the DOM room and spot lists
+  - [x] 3.13 Build the Camera_Rig, View_Drag, picking and the DOM room and spot lists
     - Lane E, on `lane-e`, after task 3.12 (which waits for Lane A's 3.11). Until 3.22, Lane E owns `src/ui/three/camera-rig.ts`, the picking code, the new `src/ui/components/room-list.ts` and its additive mount in `house-view.ts`, with i18n keys under `stage.list.*` (see `lanes.md`). Commit as `showtime task 3.13: ...`
     - Complete `src/ui/three/camera-rig.ts`: tween to `cameraTargetFor` in 600 ms or less with ease-in-out, an instant cut under reduced motion, and `data-camera` `moving` or `still`. During a pan, apply the union of both rooms' Lifted_Walls, then the new room's set. Mouse and pen drag above 8 px is clamped by `clampDrag`. Touch is yaw-only with `touch-action: pan-y`. Spring-back takes 600 ms or less. Drags are ignored under reduced motion, a focus change ends a drag, and a Screen_Shake offset moves the position, not the target
     - Picking: a tap that moves 8 px or less on a room or Search_Spot runs the same action as the matching DOM button, with the same focus move and announcement
@@ -313,7 +313,7 @@ Rules that apply to every task:
     - Validator cases for missing, `3d`, `simple` and an invalid value. The renderer switch keeps the state. The chunk-failure and context-loss paths announce once
     - _Requirements: 48.5, 48.8, 49.2_
 
-  - [ ] 3.16 Finish 3D accessibility, stacking and print
+  - [x] 3.16 Finish 3D accessibility, stacking and print
     - Lane E, on `lane-e`, after task 3.13. Until 3.22, Lane E owns the canvas attributes and stacking (`house3d.ts`, `house-view.ts` additively, `house3d.css`), the print rules (`print.css`, additions only) and a new `src/ui/components/stage-status.ts` for the status area, mounted from `house-view.ts`, with i18n keys under `stage.status.*` (see `lanes.md`). Before committing, run `npm run build`, `npm test` and `$env:E2E_PORT=5177; npm run test:e2e` (0 failed and 0 skipped, with the rule 7 exception of `lanes.md` for the specs of task 3.17). Commit as `showtime task 3.16: ...`; Lane A's task 3.22 waits for this commit
     - The 3D_Canvas has `aria-hidden="true"` and `role="presentation"`, no `tabindex` and no fallback content. It sits below the Card_Panel and every control and gets no pointer events there. No text is drawn into the canvas. The Scene_Mirror and canvas are hidden in print. The lights, windows (also while a lifted wall hides them) and focused room are stated in visible stage status text for both renderers, in a status area that other screens can add a line to
     - _Requirements: 2.14, 13.4, 22.5, 22.12, 32.9, 42.15, 44.19, 50.10, 53.1, 53.3, 53.5, 53.7_

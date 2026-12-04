@@ -13,8 +13,10 @@ export interface WalkSurfaceHandlers {
   readonly onKeys: () => void;
   /** A movement key went down (also on key repeat), for the reduced-motion step. */
   readonly onStep: (input: WalkInput) => void;
-  /** E, Space or Enter. */
+  /** F, Space or Enter. */
   readonly onSearch: () => void;
+  /** Q (-1) or E (+1): turn the camera one step (round 3 Requirement 24.6). */
+  readonly onNudge: (direction: -1 | 1) => void;
   /** A press and release that moved TAP_SLOP_PX or less, in client coordinates. */
   readonly onTap: (clientX: number, clientY: number) => void;
 }
@@ -30,7 +32,7 @@ const MOVE_KEYS: Readonly<Record<string, readonly [Axis, Axis]>> = {
   arrowright: [1, 0],
   d: [1, 0],
 };
-const SEARCH_KEYS = new Set(["e", " ", "enter", "spacebar"]);
+const SEARCH_KEYS = new Set(["f", " ", "enter", "spacebar"]);
 
 let surfaceCount = 0;
 
@@ -38,6 +40,7 @@ export class WalkSurface {
   readonly element: HTMLDivElement;
   readonly fade: HTMLDivElement;
   private readonly nearLine: HTMLParagraphElement;
+  private readonly resultLine: HTMLParagraphElement;
   private readonly handlers: WalkSurfaceHandlers;
   private readonly down = new Set<string>();
   private press: { x: number; y: number; id: number } | null = null;
@@ -49,15 +52,18 @@ export class WalkSurface {
     const hintId = `walk-hint-${n}`;
     const hint = h("p", { class: "walk-surface__hint", id: hintId, text: t("walk.hint") });
     this.nearLine = h("p", { class: "walk-surface__near", id: `walk-near-${n}`, "aria-hidden": "true", hidden: true });
+    this.resultLine = h("p", { class: "walk-surface__result", id: `walk-result-${n}`, "aria-hidden": "true", hidden: true });
     this.element = h(
       "div",
       { class: "walk-surface", id: n === 1 ? "walk-surface" : `walk-surface-${n}`, tabindex: "0", role: "application", "aria-label": t("walk.surfaceLabel"), "aria-describedby": hintId, "data-testid": "walk-surface" },
       this.nearLine,
+      this.resultLine,
       hint,
     );
     this.fade = h("div", { class: "walk-fade", "aria-hidden": "true", "data-on": "false" });
     if (getComputedStyle(panel).position === "static") panel.style.position = "relative";
     panel.append(this.fade, this.element);
+    this.focus();
     this.element.addEventListener("keydown", this.onKeyDown);
     this.element.addEventListener("keyup", this.onKeyUp);
     this.element.addEventListener("blur", this.onBlur);
@@ -84,6 +90,17 @@ export class WalkSurface {
   setNear(text: string | null): void {
     this.nearLine.hidden = text === null;
     this.nearLine.textContent = text ?? "";
+  }
+
+  /** Show the visible result line of the last search, or hide it. */
+  setResult(text: string | null): void {
+    this.resultLine.hidden = text === null;
+    this.resultLine.textContent = text ?? "";
+  }
+
+  /** Give the surface the keyboard focus, so the movement and search keys work at once. */
+  focus(): void {
+    this.element.focus({ preventScroll: true });
   }
 
   /** Fade the Scene_Panel to night blue (true) or back (false); resolves when the fade is done. */
@@ -127,6 +144,11 @@ export class WalkSurface {
       if (fresh) this.handlers.onKeys();
       return;
     }
+    if (key === "q" || key === "e") {
+      event.preventDefault();
+      if (!event.repeat) this.handlers.onNudge(key === "q" ? -1 : 1);
+      return;
+    }
     if (SEARCH_KEYS.has(key)) {
       event.preventDefault();
       if (!event.repeat) this.handlers.onSearch();
@@ -146,6 +168,7 @@ export class WalkSurface {
 
   private readonly onPointerDown = (event: PointerEvent): void => {
     if (event.button !== 0) return;
+    this.focus();
     this.press = { x: event.clientX, y: event.clientY, id: event.pointerId };
   };
 

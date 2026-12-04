@@ -32,6 +32,10 @@ import { createSimpleStage } from "./simple-stage.ts";
 import { createQualityController } from "../quality-controller.ts";
 import type { QualityController } from "../quality-controller.ts";
 import { probeWebGL2 } from "../webgl.ts";
+import { createRoomList } from "./room-list.ts";
+import { createStageStatus } from "./stage-status.ts";
+import type { StageStatus } from "./stage-status.ts";
+import type { RoomList, RoomListSpot } from "./room-list.ts";
 
 /** What a renderer reports after its last rendered frame (the Scene_Mirror counters). */
 export type RenderCounters = MirrorCounters;
@@ -60,6 +64,8 @@ export interface HouseRenderer {
   triggerLightning?(): void;
   /** The Scene_Panel is on screen or not; House_3D draws no frame while it is not. */
   setVisible?(on: boolean): void;
+  /** The rooms and Search_Spots a tap may pick (House_3D only; showtime task 3.13). */
+  setPickTargets?(rooms: readonly StageRoomId[], spots: readonly { readonly id: string; readonly room: StageRoomId }[]): void;
   unmount(): void;
   dispose(): void;
 }
@@ -92,6 +98,12 @@ export interface HouseView {
   /** The hidden #scene-mirror. Screens append it once, anywhere in the page. */
   readonly mirror: HTMLElement;
   readonly quality: QualityController;
+  /** The DOM room and Search_Spot lists (Requirement 53.2), mounted in the Scene_Panel for both renderers. */
+  readonly roomList: RoomList;
+  /** The visible stage status text (room, lights, windows, weather) for both renderers; screens add lines (Requirement 53.7). */
+  readonly stageStatus: StageStatus;
+  /** Offer Search_Spots on this screen: DOM buttons in the list, and picks on the 3D_Canvas that run the same handler. */
+  setSpots(spots: readonly RoomListSpot[], onActivate: (id: string) => void): void;
   /** Draw this Scene_State and write the Scene_Mirror from it in one update. */
   setScene(scene: SceneState): void;
   /** Bring a room into focus: a Camera_Pan, or an instant cut under reduced motion. */
@@ -200,6 +212,11 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
   const tryButton = h("button", { type: "button", class: "quality__try", id: "quality-try-3d", "data-testid": "quality-try-3d", text: t("quality.tryAgain"), onclick: () => tryAgain() });
   const status = h("div", { class: "scene-panel__status quality__simple", id: "quality-simple", role: "status", hidden: true }, message, tryButton);
 
+  const roomList = createRoomList({ onRoom: (room) => view.focusRoom(room) });
+  scenePanel.append(roomList.element);
+  const stageStatus = createStageStatus();
+  scenePanel.append(stageStatus.element);
+
   let onScreen = true;
   const onScreenNow = (): boolean => onScreen;
   let current: HouseRenderer = createSimple();
@@ -262,6 +279,8 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
     if (disposed || logical === null) return;
     drawn = forRenderer(logical, current.kind, quality.level, aspect());
     current.setState(drawn);
+    roomList.setFocusedRoom(drawn.room);
+    stageStatus.setScene(logical);
     writeMirror();
   }
 
@@ -277,7 +296,8 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
     next.setVisible?.(onScreenNow());
     current = next;
     previous.unmount();
-    scenePanel.append(status);
+    scenePanel.append(roomList.element, stageStatus.element, status);
+    next.setPickTargets?.(STAGE_ROOM_IDS, roomList.spots);
   }
 
   function toSimple(): void {
@@ -291,7 +311,7 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
     if (three === null || current.kind === "3d" || disposed) return;
     try {
       const first = forRenderer(logical ?? emptyScene(), "3d", quality.level, aspect());
-      swap(three.createThreeRenderer({ initial: first, quality, onFrame, onContextLost: () => handleContextLost(), onLightning: flash }));
+      swap(three.createThreeRenderer({ initial: first, quality, onFrame, onContextLost: () => handleContextLost(), onLightning: flash, onPick: (pick) => roomList.activate(pick) }));
     } catch (error) {
       // No WebGL after all, or the renderer failed: Simple stays (Requirement 48.7).
       console.error(error);
@@ -398,10 +418,16 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
         });
   visibility?.observe(scenePanel);
 
-  return {
+  const view: HouseView = {
     scenePanel,
     mirror,
     quality,
+    roomList,
+    stageStatus,
+    setSpots(spots, onActivate) {
+      roomList.setSpots(spots, onActivate);
+      current.setPickTargets?.(STAGE_ROOM_IDS, spots);
+    },
     setScene(scene) {
       logical = scene;
       redraw();
@@ -439,10 +465,13 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
       visibility?.disconnect();
       current.dispose();
       status.remove();
+      roomList.element.remove();
+      stageStatus.element.remove();
       scenePanel.remove();
       listeners.clear();
     },
   };
+  return view;
 }
 
 /** A neutral Scene_State for a 3D start before any screen has set one (the Title, before its first scene). */
