@@ -169,7 +169,7 @@ Rules that apply to every task:
     - Confirm `seededOptionOrder` in `src/sim/selection.ts` orders the options by Seed and question id in the Decision_Card, that keys 1, 2 and 3 choose the option at that displayed position, and that the correct text is unchanged
     - _Requirements: 18.4, 18.5, 18.7, 18.8, 18.9, 18.10, 27.5_
 
-  - [ ] 2.6 Write property test for balanced option lengths (required)
+  - [x] 2.6 Write property test for balanced option lengths (required)
     - **Property 11: Option lengths are balanced**
     - **Validates: Requirements 18.1, 29.1**
 

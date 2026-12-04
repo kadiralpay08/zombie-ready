@@ -23,6 +23,10 @@
     "1.11 Write property test for the Active_Renderer choice": {
       "status": "passed",
       "lastRunTimestamp": 1796332333164
+    },
+    "2.6 Write property test for balanced option lengths (required)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796348292879
     }
   },
   "executionHistory": {
