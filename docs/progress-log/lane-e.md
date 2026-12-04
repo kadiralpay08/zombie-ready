@@ -186,3 +186,16 @@ The Night_Choreography move property failed about one run in ten after the clear
 - Gate: build ok, unit suite green (the one run with 19 timeouts was machine load, the files pass alone), e2e through the lock: 169 passed.
 - Request for Lane A (night.ts is not mine): on the Night_Stage the Card_Panel covers the status at 390 px; place view.stageStatus.element (or mirror its lines) in a free spot of the night layout. At 1280 it sits top-left of the panel, left of the card.
 - Not measured: the real-GPU frame budget with 8 figures (unit frustum count is 146 of 150 draw calls).
+
+## Third-person task 6.9: Choreo_Player on the Night_Stage (blocked, not wired)
+- Merged main (fast-forward to 0d944a5). showtime 3.22 is on main (115ea82), so the wait condition is met. 
+px tsc --noEmit passed and 
+pm test passed: 134 files, 1290 tests.
+- Wired a draft: House3D.walkHost().nightCard(card, questionId) (optional on WalkHost) built the choreography from the family's figures (Family3D.figures), suspended the family's own sync and posing while a night card played, released on the end of the night, and mapped the engine card to the choreography's card (event: zombified at meter 0 or after death, else pass or fail; decision: its answer). One line in 
+ight.ts presentNext called it. 	sc passed and the night specs passed (night-3d 12/12 on chromium-3d, night-stage and flows 17/17 on chromium, one worker, E2E_PORT 5177).
+- Verification failed. In a temporary spec (deleted) the family room after cards 1 to 3 was livingRoom, livingRoom, null with 4.5 s waits. The family never reached the Yard, and the screenshot showed one adult and Wick. The choreography works in the Night_Playground, so the real Night_Stage path is not ticking the walk. I did not diagnose it within the budget.
+- Decision: the wiring is reverted so the real night keeps the family's own placement. The draft patch is saved outside the worktree at scratchpad\lanes\e-6.9-wiring.patch. Task 6.9 stays unticked.
+- Screenshots (ignored, .playwright-mcp/lane-e/): night-choreo-1280x800.png and night-choreo-390x844.png. They show the draft's state: the decision card is readable, but the family is not acting.
+
+## Blockers
+- Third-person 6.9 (Night_Stage wiring): the draft does not move the family on the real Night_Stage (the room stays null after a card). Next step: check that the walk host's running and tick loop starts for a card played from the Night_Stage (the Night_Playground starts it another way), then apply the patch and re-shoot.
