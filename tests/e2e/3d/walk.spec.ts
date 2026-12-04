@@ -120,19 +120,26 @@ test.describe("Walk_Mode", () => {
     expect(z).toBeGreaterThan(-4.0);
   });
 
-  test("eases to another Camera_Zone when the Player crosses the middle of a wide room, and Q and E turn the view", async ({ page }) => {
-    const mirror = await openWalk(page, "&room=livingRoom");
-    await expect(mirror).toHaveAttribute("data-camera-zone", /^livingRoom:(left|right)$/);
+  test("the view turns by itself as the Player crosses a room, and Q and E turn it on top", async ({ page }) => {
+    const mirror = await openWalk(page);
+    await expect(mirror).toHaveAttribute("data-player-room", "kitchen");
+    const yaw = async (): Promise<number> => Number(await mirror.getAttribute("data-camera-yaw"));
+    const x = async (): Promise<number> => Number(await mirror.getAttribute("data-player-x"));
     await page.locator("#walk-surface").focus();
-    await holdUntil(page, "ArrowLeft", async () => (await mirror.getAttribute("data-camera-zone")) === "livingRoom:left");
-    await expect(mirror).toHaveAttribute("data-camera-zone", "livingRoom:left");
+    const start = await yaw();
+    // Walk to the right side of the kitchen (4.5 to 8.5): the view swings to the right, with no key press for the camera.
+    await holdUntil(page, "ArrowRight", async () => (await x()) > 7.7 || (await mirror.getAttribute("data-player-room")) !== "kitchen", 12_000);
+    await expect(mirror).toHaveAttribute("data-player-room", "kitchen");
+    await expect.poll(yaw).toBeLessThan(Math.min(start, 0) - 5);
+    // Through the doorway into the front door hall: the view swings back to the left edge of the next room, eased.
+    await holdUntil(page, "ArrowRight", async () => (await mirror.getAttribute("data-player-room")) === "frontDoor" && (await x()) > 9.0, 12_000);
+    await expect.poll(yaw).toBeGreaterThan(5);
+    // The manual turn is an offset on top of the follow.
+    const before = await yaw();
     await page.keyboard.press("e");
     await expect(mirror).toHaveAttribute("data-camera-nudge", "1");
-    await holdUntil(page, "ArrowRight", async () => (await mirror.getAttribute("data-camera-zone")) === "livingRoom:right");
-    await expect(mirror).toHaveAttribute("data-camera-zone", "livingRoom:right");
-    await expect(mirror).toHaveAttribute("data-camera-nudge", "0");
+    await expect.poll(yaw).toBeGreaterThan(before + 30);
   });
-
   test("the DOM buttons still work: a room button moves the Player, a spot button searches", async ({ page }) => {
     const mirror = await openWalk(page);
     await page.locator("#playground-go-bedroom").click();

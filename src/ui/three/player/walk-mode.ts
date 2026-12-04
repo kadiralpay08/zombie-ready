@@ -31,7 +31,7 @@ import {
   stepWalker,
 } from "../../../sim/navigation.ts";
 import type { FloorPoint, NavPoint, PlacedSpot, Portal, Walker, WalkInput } from "../../../sim/navigation.ts";
-import { YAW_NUDGE_DEG, zoneAt, zoneFraming, walkCutaway } from "../../../sim/walk-camera.ts";
+import { YAW_NUDGE_DEG, zoneAt, walkCutaway } from "../../../sim/walk-camera.ts";
 import type { CameraZone } from "../../../sim/walk-camera.ts";
 import { ROOM_BOXES } from "../../../sim/house-layout.ts";
 import { TALK_MS, clampToBounds, spinAt, wickOffset, wickYaw } from "../../../sim/wick-flight.ts";
@@ -85,7 +85,7 @@ export interface WalkMode {
 
 const hasRig = (f: SurvivorFigure | WickFigure): f is CharacterFigure | GhostFigure => "rig" in f;
 const WICK_REACTION: Readonly<Record<ReactionId, ReactionId>> = { idle: "idle", cheer: "cheer", celebrate: "cheer", wince: "wince", shrug: "wince", zombified: "idle" };
-const MIRROR_KEYS = ["playerRoom", "playerLevel", "playerX", "playerZ", "nearSpot", "cameraZone", "cameraNudge"] as const;
+const MIRROR_KEYS = ["playerRoom", "playerLevel", "playerX", "playerZ", "nearSpot", "cameraZone", "cameraNudge", "cameraYaw"] as const;
 /** A tap within this many CSS pixels of a spot marker's ring or orb taps the spot. */
 const SPOT_TAP_PX = 36;
 /** How tightly Wick follows his flight goal, per second (maneuvers need more than the old plain follow). */
@@ -129,6 +129,7 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
   let transitioning = false;
   let zone: CameraZone | null = null;
   let nudge: -1 | 0 | 1 = 0;
+  let mirrorYaw = 0;
   let footfalls = 0;
   let talkUntil = -Infinity;
   let spinStart = -Infinity;
@@ -193,6 +194,8 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
     mirror.dataset["nearSpot"] = near ?? "";
     mirror.dataset["cameraZone"] = zone?.id ?? "";
     mirror.dataset["cameraNudge"] = String(nudge);
+    mirrorYaw = Math.round(follow.yawDeg);
+    mirror.dataset["cameraYaw"] = String(mirrorYaw);
   }
 
   /** One footstep sound per footfall, on the floor of the room the Player is in (Lane F request). */
@@ -256,17 +259,14 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
       wickCarrier.rotation.y += snap ? diff : diff * (1 - Math.exp((-10 * dt) / 1000));
     }
     const aspect = host.camera.aspect;
+    // The Camera_Zone is now only the nearest side of the room (for the mirror and the nudge reset); the camera follows continuously.
     const here = zoneAt(room, walker.x, zone);
-    if (zone !== null && here.id !== zone.id) nudge = 0;
+    if (zone !== null && here.room !== zone.room) nudge = 0;
     const changed = zone === null || here.id !== zone.id;
     zone = here;
-    if (changed) writeMirror();
     if (r) follow.cutToRoom(room, snap);
-    else {
-      const zoneSpots = spots.filter((s) => s.room === room);
-      follow.toFraming(zoneFraming(zone, aspect, zoneSpots, nudge * YAW_NUDGE_DEG), dt, now, snap || (changed && transitioning));
-    }
-    sightline(aspect);
+    else follow.followRoom(room, walker.x, nudge * YAW_NUDGE_DEG, dt, snap);
+    if (changed || (!r && Math.round(follow.yawDeg) !== mirrorYaw)) writeMirror();    sightline(aspect);
     if (view.lights.flashlight.intensity > 0) view.aimFlashlight(room);
     markers.update(walker.level, near, now, r);
     const busy = walker.speed > 0 || walker.path.length > 0 || surface.held().dx !== 0 || surface.held().dz !== 0;

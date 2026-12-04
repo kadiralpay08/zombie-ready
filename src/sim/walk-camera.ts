@@ -133,3 +133,128 @@ export function walkCutaway(room: StageRoomId, eye: Vec3, points: readonly Vec3[
   lifted.delete(floorWallId(room));
   return [...lifted].sort();
 }
+
+// ---- The continuous follow (game camera step): no zone snaps ----
+
+/** The yaw swing of the follow camera across a room, degrees: +edge at the room's left edge, -edge at its right edge. */
+export const FOLLOW_YAW_EDGE_DEG = 35;
+/** Critical-damping smooth time of the camera target, seconds (Requirement: about 0.3 to 0.4 s). */
+export const FOLLOW_TARGET_SMOOTH_S = 0.3;
+/** Smooth time of the yaw swing and the distance, seconds. */
+export const FOLLOW_YAW_SMOOTH_S = 0.4;
+/** The framed window slides along the room; it is never wider than this (two zones used to cover wide rooms). */
+export const FOLLOW_WINDOW_WIDTH = TWO_ZONE_MIN_WIDTH;
+
+const smoothstep = (t: number): number => t * t * (3 - 2 * t);
+
+/**
+ * The yaw of the follow camera for a Player at `x` in `room`, degrees: +FOLLOW_YAW_EDGE_DEG at the
+ * left edge of the room, 0 in the middle, -FOLLOW_YAW_EDGE_DEG at the right edge, eased in between.
+ */
+export function followYawDeg(room: StageRoomId, x: number): number {
+  const b = ROOM_BOXES[room];
+  const t = Math.min(1, Math.max(0, (x - b.min.x) / (b.max.x - b.min.x || 1)));
+  return FOLLOW_YAW_EDGE_DEG * (1 - 2 * smoothstep(t));
+}
+
+/** Where the follow camera wants to be, as numbers (so a frame allocates nothing): look-at point, yaw and distance. */
+export interface FollowGoal {
+  tx: number;
+  ty: number;
+  tz: number;
+  yawDeg: number;
+  distance: number;
+}
+
+export const newFollowGoal = (): FollowGoal => ({ tx: 0, ty: 0, tz: 0, yawDeg: 0, distance: 0 });
+
+/**
+ * The follow goal for a Player at `x` in `room` (writes `out`, returns it). The look-at point is the
+ * center of a window of the room that slides with the Player; the yaw swings with the Player's place
+ * in the room (plus the manual nudge); the distance is the smallest that keeps the window in view.
+ */
+export function followGoalInto(out: FollowGoal, room: StageRoomId, x: number, aspect: number, nudgeDeg = 0): FollowGoal {
+  const a = Number.isFinite(aspect) && aspect > 0 ? aspect : 1;
+  const b = ROOM_BOXES[room];
+  const w = Math.min(FOLLOW_WINDOW_WIDTH, b.max.x - b.min.x);
+  const x0 = Math.min(Math.max(x - w / 2, b.min.x), b.max.x - w);
+  const x1 = x0 + w;
+  const z1 = Math.min(b.max.z, 0.3);
+  const y1 = b.min.y + ZONE_HEIGHT;
+  out.tx = (x0 + x1) / 2;
+  out.ty = b.min.y + ZONE_HEIGHT * 0.4;
+  out.tz = (b.min.z + z1) / 2;
+  out.yawDeg = followYawDeg(room, x) + nudgeDeg;
+  const yaw = out.yawDeg * RAD;
+  const pitch = WALK_PITCH_DEG * RAD;
+  // Unit vector toward the camera (cx, cy, cz); the view looks along its opposite (fx, fy, fz).
+  const cx = Math.sin(yaw) * Math.cos(pitch);
+  const cy = Math.sin(pitch);
+  const cz = Math.cos(yaw) * Math.cos(pitch);
+  const fx = -cx;
+  const fy = -cy;
+  const fz = -cz;
+  const rl = Math.hypot(fz, fx) || 1;
+  const rx = -fz / rl;
+  const rz = fx / rl;
+  const ux = -rz * fy;
+  const uy = rz * fx - rx * fz;
+  const uz = rx * fy;
+  const tanV = Math.tan((CAMERA_FOV_DEG * RAD) / 2);
+  const tanH = tanV * a;
+  let distance = 0;
+  for (let i = 0; i < 8; i++) {
+    const dx = (i & 1 ? x1 : x0) - out.tx;
+    const dy = (i & 2 ? y1 : b.min.y) - out.ty;
+    const dz = (i & 4 ? z1 : b.min.z) - out.tz;
+    const depth = dx * fx + dy * fy + dz * fz;
+    const fit = Math.max((Math.abs(dx * rx + dz * rz) * ZONE_FRAME_MARGIN) / tanH, (Math.abs(dx * ux + dy * uy + dz * uz) * ZONE_FRAME_MARGIN) / tanV);
+    distance = Math.max(distance, fit - depth, MIN_CLEARANCE - depth);
+  }
+  out.distance = distance;
+  return out;
+}
+
+/** The camera position of a follow state (writes `out`, returns it). */
+export function followEyeInto(out: { x: number; y: number; z: number }, tx: number, ty: number, tz: number, yawDeg: number, distance: number): { x: number; y: number; z: number } {
+  const yaw = yawDeg * RAD;
+  const pitch = WALK_PITCH_DEG * RAD;
+  out.x = tx + Math.sin(yaw) * Math.cos(pitch) * distance;
+  out.y = ty + Math.sin(pitch) * distance;
+  out.z = tz + Math.cos(yaw) * Math.cos(pitch) * distance;
+  return out;
+}
+
+/** A critically damped follower (the SmoothDamp spring): arrives in about `smoothTimeS` without overshoot. */
+export class SmoothValue {
+  value: number;
+  velocity = 0;
+  constructor(value = 0) {
+    this.value = value;
+  }
+
+  /** Move toward `goal` over `dtMs`; returns the new value. */
+  step(goal: number, smoothTimeS: number, dtMs: number): number {
+    const dt = Math.max(0, dtMs) / 1000;
+    if (dt === 0) return this.value;
+    const omega = 2 / Math.max(1e-4, smoothTimeS);
+    const x = omega * dt;
+    const decay = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+    const change = this.value - goal;
+    const temp = (this.velocity + omega * change) * dt;
+    this.velocity = (this.velocity - omega * temp) * decay;
+    this.value = goal + (change + temp) * decay;
+    return this.value;
+  }
+
+  /** Jump to `value` and stop. */
+  set(value: number): void {
+    this.value = value;
+    this.velocity = 0;
+  }
+
+  /** True when the value is within `eps` of `goal` and nearly still. */
+  settledAt(goal: number, eps: number): boolean {
+    return Math.abs(this.value - goal) < eps && Math.abs(this.velocity) < eps;
+  }
+}

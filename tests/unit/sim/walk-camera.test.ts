@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { STAGE_ROOM_IDS } from "../../../src/data/loaders/room-map.loader.ts";
 import { FLOOR_HEIGHT, ROOM_BOXES, floorWallId } from "../../../src/sim/house-layout.ts";
 import { SPOT_ANCHORS } from "../../../src/sim/navigation.ts";
-import { ZONE_MARGIN, walkCutaway, zoneAt, zoneBox, zoneFraming, zonesOf } from "../../../src/sim/walk-camera.ts";
+import { FOLLOW_YAW_EDGE_DEG, SmoothValue, ZONE_MARGIN, followEyeInto, followGoalInto, followYawDeg, newFollowGoal, walkCutaway, zoneAt, zoneBox, zoneFraming, zonesOf } from "../../../src/sim/walk-camera.ts";
 
 describe("Camera_Zones (round 3 Requirement 24)", () => {
   it("gives every room one or two zones that cover its width", () => {
@@ -80,5 +80,75 @@ describe("Camera_Zones properties", () => {
         }
       }),
     );
+  });
+});
+
+describe("the continuous follow (game camera)", () => {
+  it("swings the yaw from +35 at the left edge of a room to -35 at its right edge, 0 in the middle", () => {
+    for (const room of STAGE_ROOM_IDS) {
+      const b = ROOM_BOXES[room];
+      expect(followYawDeg(room, b.min.x)).toBeCloseTo(FOLLOW_YAW_EDGE_DEG, 6);
+      expect(followYawDeg(room, b.max.x)).toBeCloseTo(-FOLLOW_YAW_EDGE_DEG, 6);
+      expect(followYawDeg(room, (b.min.x + b.max.x) / 2)).toBeCloseTo(0, 6);
+      expect(followYawDeg(room, b.min.x - 3)).toBeCloseTo(FOLLOW_YAW_EDGE_DEG, 6);
+    }
+  });
+
+  it("never turns back while the Player walks right, and is the same sign as the walk is long", () => {
+    fc.assert(
+      fc.property(fc.constantFrom(...STAGE_ROOM_IDS), fc.double({ min: 0, max: 1, noNaN: true }), fc.double({ min: 0, max: 1, noNaN: true }), (room, p, q) => {
+        const b = ROOM_BOXES[room];
+        const [lo, hi] = p <= q ? [p, q] : [q, p];
+        expect(followYawDeg(room, b.min.x + hi * (b.max.x - b.min.x))).toBeLessThanOrEqual(followYawDeg(room, b.min.x + lo * (b.max.x - b.min.x)) + 1e-9);
+      }),
+    );
+  });
+
+  it("follows the Player: the look-at point slides with x and stays inside the room", () => {
+    const goal = newFollowGoal();
+    for (const room of STAGE_ROOM_IDS) {
+      const b = ROOM_BOXES[room];
+      let last = -Infinity;
+      for (let i = 0; i <= 20; i++) {
+        const x = b.min.x + ((b.max.x - b.min.x) * i) / 20;
+        followGoalInto(goal, room, x, 1.6);
+        expect(goal.tx).toBeGreaterThanOrEqual(b.min.x);
+        expect(goal.tx).toBeLessThanOrEqual(b.max.x);
+        expect(goal.tx).toBeGreaterThanOrEqual(last - 1e-9);
+        last = goal.tx;
+        expect(goal.ty).toBeGreaterThan(b.min.y);
+        expect(goal.distance).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("puts the eye in front of and above the target for every yaw, nudge and aspect", () => {
+    const goal = newFollowGoal();
+    const eye = { x: 0, y: 0, z: 0 };
+    fc.assert(
+      fc.property(fc.constantFrom(...STAGE_ROOM_IDS), fc.double({ min: -2, max: 25, noNaN: true }), fc.constantFrom(-45, 0, 45), fc.constantFrom(0.46, 1, 1.6), (room, x, nudge, aspect) => {
+        followGoalInto(goal, room, x, aspect, nudge);
+        followEyeInto(eye, goal.tx, goal.ty, goal.tz, goal.yawDeg, goal.distance);
+        expect(Number.isFinite(eye.x + eye.y + eye.z)).toBe(true);
+        expect(eye.y).toBeGreaterThan(goal.ty);
+        expect(eye.z).toBeGreaterThan(goal.tz);
+      }),
+    );
+  });
+
+  it("critically damps: reaches the goal in about a second with no overshoot", () => {
+    const s = new SmoothValue(0);
+    let max = 0;
+    for (let i = 0; i < 60; i++) max = Math.max(max, s.step(10, 0.3, 1000 / 60));
+    expect(max).toBeLessThanOrEqual(10 + 1e-9);
+    expect(s.value).toBeGreaterThan(9.5);
+    for (let i = 0; i < 120; i++) s.step(10, 0.3, 1000 / 60);
+    expect(s.settledAt(10, 0.01)).toBe(true);
+  });
+
+  it("a hard 70 degree swing at a doorway is eased, not a cut", () => {
+    const yaw = new SmoothValue(-FOLLOW_YAW_EDGE_DEG);
+    const first = yaw.step(FOLLOW_YAW_EDGE_DEG, 0.4, 1000 / 60);
+    expect(first).toBeLessThan(-FOLLOW_YAW_EDGE_DEG + 5);
   });
 });
