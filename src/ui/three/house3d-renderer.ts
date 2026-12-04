@@ -48,6 +48,7 @@ export function createThreeRenderer(options: ThreeRendererOptions): ThreeRendere
     scene = next;
     if (house === null) return;
     house.setRoom(next.room);
+    house.setFigures(next.avatars, next.wick.expression);
     const lightsOut = next.lights === "off";
     if (house.lightsOut !== lightsOut) house.setLightsOut(lightsOut);
     const flashlight = next.flashlight === "on";

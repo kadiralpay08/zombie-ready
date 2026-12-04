@@ -170,3 +170,8 @@ The Night_Choreography move property failed about one run in ten after the clear
 - Showtime tasks 3.12, 3.13, 3.16: showtime task 3.11 is not on main (checked 01:25 and at the merge of 3.41). Not started.
 - Task 6.9 (Night_Stage wiring): waits for showtime task 3.22 on main.
 - Not measured: Walk_Mode frame time on the Radeon 780M (it needs a GPU preference change, which the owner forbids). The swiftshader runs show 89 to 99 draw calls and about 49k triangles in the walk mirror.
+
+## Showtime task 3.12: figures in House3D
+- New src/ui/three/family3d.ts: one figure per SceneState avatar (buildCharacter/buildPet) and Wick, slots in two rows, soft floor shadows, FigureAnimator reactions (lasting for zombified/celebrate), Wick expression as cheer/wince/idle. Only members whose key (id, type, look) changed are rebuilt; old figures' geometry is disposed. House3D.setFigures wired from house3d-renderer apply(). HouseScene.avatar is now a getter with replaceAvatar so Walk_Mode and the choreography keep using the first Survivor.
+- Draw calls: crowd of 5 or more drops outline shells and, from slot 2, the brow meshes (kept 8 members at 146 in the focused frustum, unit test).
+- Tests: tests/unit/ui/family3d.test.ts, unit/ui all green, night-3d e2e 12 passed. Review_Pass 1 (1280 and 390): figures visible, card layout is Lane A's. Only the first figures are visible behind the card at 1280; not changed.

@@ -18,6 +18,8 @@ import { createPostPipeline, rendererName } from "./art/post.ts";
 import { defaultQuality } from "./art/quality.ts";
 import type { CameraTarget } from "../../sim/camera.ts";
 import { createCameraRig } from "./camera-rig.ts";
+import { REACTION_SETTLE_MS, createFamily3D } from "./family3d.ts";
+import type { SceneAvatar, WickExpression } from "../../sim/scene.ts";
 import { FOG_FAR, FOG_NEAR } from "./constants.ts";
 import { createHouseScene } from "./house-scene.ts";
 import type { SceneDescription } from "./scene-graph.ts";
@@ -98,6 +100,8 @@ export interface House3D {
   setLightsOut(on: boolean): void;
   /** Whether the Inventory holds a flashlight; it and the Flashlight_Beam shine only after lights out (Requirements 44.5, 44.16). */
   setFlashlight(on: boolean): void;
+  /** Show one figure per Family_Avatar and Wick's expression (showtime task 3.12); only changed members are rebuilt. */
+  setFigures(avatars: readonly SceneAvatar[], wick: WickExpression): void;
   /** Hurricane rain and the stormy sky; under reduced motion only the still stormy sky (0 drops). */
   startRain(): void;
   stopRain(): void;
@@ -220,6 +224,10 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       : defaultQuality(rendererName(renderer));
   const post = createPostPipeline(renderer, view.scene, rig.camera, view.kit.palette, quality, window.innerWidth);
   post.setSize(first.width, first.height, renderer.getPixelRatio(), window.innerWidth);
+
+  // The family: one figure per Family_Avatar (task 3.12); the scene's vatar follows the first Survivor.
+  const crew = createFamily3D({ kit: view.kit, parent: view.family, wick: view.wick, onPrimary: (figure) => view.replaceAvatar(figure) });
+  let figuresTimer: ReturnType<typeof setTimeout> | null = null;
 
   /** False while the screen that shows House_3D is hidden or gone: no frame, no loop (Requirements 46.9, 11.15). */
   let screenVisible = true;
@@ -356,6 +364,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     }
     if (viewMode !== "room") applyViewCamera(now);
     if (ambient.has("decor")) art.update(now, reduced);
+    if (!claimed && crew.count > 0) crew.update(now, reduced);
     if (flashing) {
       const before = view.lightning.flashes;
       lightningLevel = view.lightning.tick(now, reduced);
@@ -540,6 +549,21 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       relight();
       feed("invalidate");
     },
+    setFigures(avatars, wickExpression) {
+      if (disposed || lost) return;
+      const now = performance.now();
+      const { reacting } = crew.sync(avatars, wickExpression, now);
+      crew.update(now, reduced);
+      if (reacting && !reduced) {
+        setAmbient("figures", true);
+        if (figuresTimer !== null) clearTimeout(figuresTimer);
+        figuresTimer = setTimeout(() => {
+          figuresTimer = null;
+          setAmbient("figures", false);
+        }, REACTION_SETTLE_MS);
+      }
+      feed("invalidate");
+    },
     startRain() {
       raining = true;
       view.setStormy(true);
@@ -630,6 +654,8 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       document.removeEventListener("visibilitychange", onVisibility);
       media?.removeEventListener("change", onMotion);
       if (idleTimer !== null) clearTimeout(idleTimer);
+      if (figuresTimer !== null) clearTimeout(figuresTimer);
+      crew.dispose();
       for (const name of INPUT_EVENTS) window.removeEventListener(name, onInput);
       post.dispose();
       art.dispose();

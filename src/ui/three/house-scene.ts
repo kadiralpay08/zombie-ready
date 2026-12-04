@@ -26,7 +26,7 @@ import type { TokenSource } from "./tokens.ts";
 import { createRain, createLightningFlash } from "./weather3d.ts";
 import type { LightningFlash, Rain } from "./weather3d.ts";
 import { buildWick } from "./wick3d.ts";
-import type { WickFigure } from "./wick3d.ts";
+import type { GhostFigure } from "./wick3d.ts";
 import { skyToken, stageMark } from "./kit-math.ts";
 import { lightningLook } from "../../sim/lightning.ts";
 
@@ -36,8 +36,11 @@ export interface HouseScene {
   readonly house: HouseBuild;
   readonly lights: HouseLights;
   readonly family: Group;
+  /** The first Survivor's figure (follows `replaceAvatar`). */
   readonly avatar: SurvivorFigure;
-  readonly wick: WickFigure;
+  /** Swap the first Survivor's figure for a rebuilt one (showtime task 3.12); disposes the old one. */
+  replaceAvatar(next: SurvivorFigure): void;
+  readonly wick: GhostFigure;
   readonly rain: Rain;
   readonly lightning: LightningFlash;
   /** Move the family (Survivor and Wick) to a floor position. */
@@ -88,7 +91,7 @@ export function createHouseScene(options: HouseSceneOptions): HouseScene {
   const family = new Group();
   family.name = "family";
   family.rotation.y = (BASE_YAW_DEG * Math.PI) / 180;
-  const avatar = buildSurvivor(options.look, kit, "survivor");
+  let avatar: SurvivorFigure = buildSurvivor(options.look, kit, "survivor");
   avatar.group.position.set(AVATAR_OFFSET_X, 0, 0);
   const wick = buildWick(kit, "wick");
   wick.group.position.set(WICK_OFFSET_X, WICK_FLOAT_Y, 0);
@@ -153,7 +156,18 @@ export function createHouseScene(options: HouseSceneOptions): HouseScene {
     house,
     lights,
     family,
-    avatar,
+    get avatar() {
+      return avatar;
+    },
+    replaceAvatar(next) {
+      if (next === avatar) return;
+      const old = avatar;
+      avatar = next;
+      old.group.removeFromParent();
+      old.group.traverse((o) => {
+        if (o instanceof Mesh) o.geometry.dispose();
+      });
+    },
     wick,
     rain,
     lightning,
