@@ -127,10 +127,10 @@
    */
   --scene-outline: #0a0e24;
   --scene-sky-night: #141c44;
-  --scene-sky-storm: #1c2236;
+  --scene-sky-storm: #15171d;
   --scene-sky-dawn: #f0a98a;
   --scene-fog-night: #1a2350;
-  --scene-fog-storm: #232a40;
+  --scene-fog-storm: #1b1e27;
   --scene-fog-dawn: #c79bb0;
   --scene-moonlight: #c4d0ff;
   --scene-moonlight-dawn: #ffd6b8;
@@ -166,6 +166,41 @@
   --scene-water: #6f9fe0;
   --scene-rain: #a9b8ff;
   --scene-blush: #f0a0c0;
+  /* Lane E: third-person characters, Walk_Mode and the dev-only playgrounds.
+     Clothes, faces, pets and the ghost are decorative 3D colors. The floor fade lasts
+     400 ms or less out and back (third-person Requirement 10.2). */
+  --motion-walk-fade: 160ms;
+  --playground-aside-width: 24rem;
+  --playground-scene-height-wide: calc(100vh - 2rem);
+  --playground-scene-height-narrow: 56vh;
+  --playground-scene-min-height: 18rem;
+  --walk-hint-max-width: 24rem;
+  --z-walk-fade: 2;
+  --z-walk-surface: 3;
+  --scene-pants: #3d4a80;
+  --scene-shoe: #2b2740;
+  --scene-cuff: #e6e2f0;
+  --scene-mouth: #5c2446;
+  --scene-pet-nose: #2a2232;
+  --scene-ghost-glow: #b8ffd4;
+  /* Lane E: Halloween costume colors (decorative 3D only, never text or light). The pumpkin
+     orange is a muted costume fabric, not a warm light. */
+  --costume-witch: #4b3a8c;
+  --costume-witch-band: #8ff0b4;
+  --costume-cape-dark: #2c2f55;
+  --costume-cape-lining: #8a4fa8;
+  --costume-pumpkin: #e0843a;
+  --costume-pumpkin-dark: #a85a2a;
+  --costume-stem: #5f7d3c;
+  --costume-sheet: #eceef8;
+  --costume-hero: #2f8f9e;
+  --costume-hero-mask: #3b2f6e;
+  --costume-suit: #3a3560;
+  --costume-bone: #f2ecd9;
+  --costume-cat: #34304a;
+  --costume-robot: #9aa6c4;
+  --costume-robot-dark: #5d6788;
+  --costume-bat: #3d345c;
 
   /* Stage_Room floor, wall and trim colors: neighboring rooms differ (Requirement 2.11). */
   --room-living-room-floor: #5a4a6e;
@@ -278,4 +313,17 @@
   --coat-gray: #8a8d99;
   --coat-orange: #d9843f;
   --coat-white: #f2f2f5;
+
+  /* Lane B: showtime controls. Smallest tap target for new buttons (Requirement 25.10: 44 by 44 CSS px). */
+  --tap-target-min: 2.75rem;
+  /* The still Flashlight_Moment arena is smaller, so the Still_Kit_Choice fits the card at 1280 by 800. */
+  --flashlight-still-arena-max: 20rem;
+  /* Lane C: Checkpoint_Fixes 3.31 and 3.33 (lightning and the Stormy_Sky). */
+  /* Sky color at the peak of a Lightning_Flash: a cool slate whose relative luminance stays less
+     than 0.1 above the stormy sky, below the WCAG 2.3.1 general-flash step (Requirement 13.7). */
+  --scene-sky-flash: #4b5375;
+  /* Lane F: soundtrack controls and the dev-only Sound_Board */
+  --audio-range-height: 2.75rem;
+  --audio-value-width: 4rem;
+  --audio-board-button-min: 11rem;
 }

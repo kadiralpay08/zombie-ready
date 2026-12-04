@@ -61,7 +61,7 @@ Rules that apply to every task:
     - _Requirements: 55.2, 47.7, 47.8, 47.16_
 
   - [x] 1.5 Add the pure 3D support modules and the look types
-    - `src/sim/camera.ts`: `cameraTargetFor(room, aspect)` at 45° yaw and 30° pitch framing each Stage_Room's bounding box for aspects 0.4 to 3, `clampDrag` (±15° yaw, ±8° pitch, idempotent), and `dprCap(dpr, width)`. Room boxes come from constants shared with `src/ui/three/constants.ts` through a pure module in `src/sim`
+    - `src/sim/camera.ts`: `cameraTargetFor(room, aspect)` at 45Â° yaw and 30Â° pitch framing each Stage_Room's bounding box for aspects 0.4 to 3, `clampDrag` (Â±15Â° yaw, Â±8Â° pitch, idempotent), and `dprCap(dpr, width)`. Room boxes come from constants shared with `src/ui/three/constants.ts` through a pure module in `src/sim`
     - `src/sim/render-scheduler.ts`: the pure `step(state, input, ctx)` state machine with the states `idle`, `once` and `running` and the inputs of Requirement 46.1
     - `src/sim/renderer-choice.ts`: `activeRenderer(choice, webgl2, contextLost)`
     - `src/sim/weather.ts` (first part): `PARTICLE_BUDGET(width)` and a pure lightning scheduler that gives at most one lightning event per 8 s, at most 2 flashes per event, never more than 3 flashes in any one second, and no flash under reduced motion
@@ -129,19 +129,19 @@ Rules that apply to every task:
 
 
 - [ ] 2. Delivery Group 1b (Lane B): Checkpoint decision, Art_Addendum and decision fixes
-  - [ ] 2.1 Apply the Checkpoint decision
+  - [x] 2.1 Apply the Checkpoint decision
     - Lane B, first task. The owner kept the 3D_Track at the Checkpoint (task 1.16 entry in `docs/progress-log.md`). Keep three.js, `@types/three`, the size check, the `chromium-3d` project and the proof (Lane A removes the proof in task 3.11)
     - Record "3D_Track kept" with the date in `docs/progress-log/lane-b.md`. The Isometric_Track branch of this task is not taken, so Requirement 31 and Properties 29.28 and 29.29 stay unused
     - _Requirements: 29.28, 29.29, 31.1, 31.2, 31.3, 31.4, 31.5, 31.6, 31.7, 31.8, 31.9, 31.10, 31.11, 31.12, 31.13, 31.14, 51.10, 51.11, 52.10, 52.11_
 
-  - [ ] 2.2 Write the Art_Addendum
+  - [x] 2.2 Write the Art_Addendum
     - Add the Art_Addendum to `.kiro/steering/art-direction.md` for the 3D_Track: weather, lighting, camera and parallax order, Title_Screen and Finale composition, the performance budgets of Requirements 15 and 47, and the scene layer order of Requirement 24.6
     - Replace "No screen shake" with the earthquake-only Screen_Shake rule and keep the limit of 3 flashes per second. State the Particle_Budget_3D (600 and 250) and the Particle_Budget_Simple (60 and 30), the animated properties (DOM and SVG `transform` and `opacity`; House_3D object transforms, material opacity, light intensity and light and sky colors), and that ambient loops are allowed while reduced motion is off
     - State where the warm sunrise and wildfire-sky colors live in the tokens, the Light_Pool and Vignette rules, the lights-out look (ambient at most 35 percent, warm lights off, the Flashlight_Beam), the darker, greyer Stormy_Sky, the 3D rules (low-poly diorama, primitives only, flat shading, token colors, no models or textures, fixed three-quarter camera, sightline Cutaway, Drag_Limits, Simple fallback, Graphics_Setting, adaptive Quality_Levels), the character rules (chibi models, the 3D Creator_Preview turntable, 2D SVG avatars on Simple and the Share_Card, look option lists, equal dignity, harmless zombified variant), the Item_Prop and Missing_Outline rules and the Review_Pass viewports
     - Reword the sentences that say Wick and the Family_Avatars are only inline SVG, and remove any sentence that contradicts this spec
     - _Requirements: 12.9, 24.1, 24.2, 24.3, 24.4, 24.5, 24.6, 24.7, 24.8, 24.9, 24.10, 24.11, 24.12, 26.2_
 
-  - [ ] 2.3 Reword the earlier spec criteria
+  - [x] 2.3 Reword the earlier spec criteria
     - Reword in place, without shifting numbers, in `.kiro/specs/zombie-ready/requirements.md` and `.kiro/specs/game-feel/requirements.md`:
       - game-feel 17.6 (Screen_Shake)
       - game-feel 1.5, 2.1 and 2.8 (Timeline_Track)
@@ -156,33 +156,33 @@ Rules that apply to every task:
     - Run `validate_spec_format` on each edited spec document. Record each change in `docs/progress-log/lane-b.md`
     - _Requirements: 26.1, 26.2, 26.3, 26.4, 26.5, 26.6, 26.7, 26.8, 26.20, 26.21, 26.27_
 
-  - [ ] 2.4 Rewrite the decision content
+  - [x] 2.4 Rewrite the decision content
     - In `src/i18n/en.json`, rewrite every wrong option as a Mistake_Option, keeping the keys (Lane B owns the values of the `decision.*` keys). Use the guidance-named mistakes: doorway, running outside, under a bridge, a fan as main cooling, a closed attic, heating with the gas oven or stovetop, a generator in the garage, a pet or person in a closed car on a warm day. Other wrong options are believable everyday choices with no joke words, no number absent from the guidance, no medical advice and no wording as a recommendation. Story wording stays in the prompts
-    - Where a correct option is a paraphrase, or cannot meet Length_Ratio ≤ 1.2, or names a wrong option's mistake, replace it with a Shortened_Correct_Option: a contiguous, same-order, verbatim excerpt of its guidance sentence, adjusting only the case of the first letter and the punctuation at the cut. Keep the `correctOptionId`, the explanation and the `sourceUrls`
-    - Balance the lengths so every question has Length_Ratio ≤ 1.2, and so the correct option is the strictly longest in at most half the questions and the strictly shortest in at most half
+    - Where a correct option is a paraphrase, or cannot meet Length_Ratio â‰¤ 1.2, or names a wrong option's mistake, replace it with a Shortened_Correct_Option: a contiguous, same-order, verbatim excerpt of its guidance sentence, adjusting only the case of the first letter and the punctuation at the cut. Keep the `correctOptionId`, the explanation and the `sourceUrls`
+    - Balance the lengths so every question has Length_Ratio â‰¤ 1.2, and so the correct option is the strictly longest in at most half the questions and the strictly shortest in at most half
     - Rewrite the `winter-storm-heating` prompt to ask where generators and grills belong when the house is cold and the power is out (cartoon-spooky, with no new safety statement). Its wrong options are "in the garage" and "near a window or a door". Keep its correct option id, explanation and both source URLs. The alternative "which way is NOT safe" form of Requirement 19.6 is not used
     - Keep the existing decision tests that pick options by `data-option` or by the correct I18n text unchanged. They read the final text
     - Update `tests/fixtures/pinned-decisions.json`: the final correct option texts, and the `shortened` list with question id, old text and new text. List every Shortened_Correct_Option in `docs/progress-log/lane-b.md` with the question id, old text, new text and guidance sentence
     - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 17.7, 17.8, 17.9, 17.10, 17.11, 17.12, 17.13, 18.1, 18.2, 18.3, 18.10, 18.11, 18.12, 18.13, 18.14, 18.15, 18.16, 18.17, 18.18, 19.1, 19.2, 19.3, 19.4, 19.5, 19.6, 20.9, 20.10, 26.15, 26.18_
 
-  - [ ] 2.5 Enforce Length_Ratio in the loader and confirm the seeded order
+  - [x] 2.5 Enforce Length_Ratio in the loader and confirm the seeded order
     - Extend `src/data/loaders/decisions.loader.ts` to reject a catalog in which any question has Length_Ratio > 1.2 (counting every character of the final English text), with an error that names the Decision_Catalog and the question
     - Confirm `seededOptionOrder` in `src/sim/selection.ts` orders the options by Seed and question id in the Decision_Card, that keys 1, 2 and 3 choose the option at that displayed position, and that the correct text is unchanged
     - _Requirements: 18.4, 18.5, 18.7, 18.8, 18.9, 18.10, 27.5_
 
-  - [ ] 2.6 Write property test for balanced option lengths (required)
+  - [x] 2.6 Write property test for balanced option lengths (required)
     - **Property 11: Option lengths are balanced**
     - **Validates: Requirements 18.1, 29.1**
 
-  - [ ] 2.7 Write property test for verbatim correct options (required)
+  - [x] 2.7 Write property test for verbatim correct options (required)
     - **Property 12: Every final correct option appears verbatim in the guidance**
     - **Validates: Requirements 18.12, 29.18**
 
-  - [ ] 2.8 Write property test for no giveaway (required)
+  - [x] 2.8 Write property test for no giveaway (required)
     - **Property 13: No giveaway in the options**
     - **Validates: Requirements 18.15, 18.16, 29.19**
 
-  - [ ] 2.9 Write unit tests for length balance and shortened options (required)
+  - [x] 2.9 Write unit tests for length balance and shortened options (required)
     - `tests/unit/decision-content.test.ts`: the correct option is the strictly longest in at most half the questions and the strictly shortest in at most half. Every Shortened_Correct_Option is a contiguous, same-order excerpt of its guidance sentence, keeps its `explanationKey`, `correctOptionId` and `sourceUrls`, and is listed with question id, old text, new text and sentence in `docs/progress-log.md` or in a Lane_Log under `docs/progress-log/` (the test reads all of them, because Lane A folds the Lane_Log later, Requirement 58.8). Every source URL of the rewritten questions is in `docs/official-guidance.md`
     - _Requirements: 18.2, 18.3, 29.2, 29.15, 29.20_
 
@@ -194,7 +194,7 @@ Rules that apply to every task:
     - **Property 10: Seeded option order is a deterministic permutation that preserves the correct text**
     - **Validates: Requirements 18.4, 18.5, 18.8, 29.3**
 
-  - [ ] 2.12 Add the Still_Kit_Choice and the Beam_Finder path
+  - [x] 2.12 Add the Still_Kit_Choice and the Beam_Finder path
     - Create `src/ui/components/still-kit-choice.ts` and wire it into `src/ui/components/flashlight.ts` (Lane B owns both). Under reduced motion with enough flashlights, the still Flashlight_Moment shows the lit kit named in text and a button "Pick up the kit: {spot}". Activating it ends the moment, announces the result and records a found-kit result. Skip or Next ends the moment without one. There is no timer, beam movement or animation, and no Inventory, Plan, meter or hours change
     - Make `src/sim/badges.ts` award Beam_Finder for either way of finding the kit. Change the badge description in `en.json` only where it names the beam alone
     - Run the Review_Pass of the still Flashlight_Moment at 1280 by 800, 1440 by 900 and 390 by 844
@@ -204,7 +204,7 @@ Rules that apply to every task:
     - Under reduced motion, choosing the lit kit by keyboard earns Beam_Finder, skipping does not, and the "Lights out" result is the same both ways
     - _Requirements: 21.3, 21.4, 21.6, 30.12_
 
-  - [ ] 2.14 Lane B group-end check for Group 1b (required)
+  - [x] 2.14 Lane B group-end check for Group 1b (required)
     - After tasks 2.1 to 2.12 and the Checkpoint_Fixes 3.34 to 3.38. This group-end covers both; Lane A merges it in task 3.41. Lane B starts task 3.9 right after this commit
     - In `../zombie-ready-lane-b`: merge `main` into `lane-b` (`git merge main`). Resolve conflicts by keeping both sides' additions in Shared_Files and taking the union of completed statuses in `tasks.md` and `tasks.meta.json`
     - Run `npm run build`, `npm test` and `$env:E2E_PORT=5174; npm run test:e2e` (every Playwright project on the branch) with 0 failed and 0 skipped tests. Fix failures in Lane B files; record a failure in another Lane's file as a request in the Lane_Log and in `docs/blockers.md`
@@ -231,7 +231,7 @@ Rules that apply to every task:
     - These are Lane A's last edits to `src/model/look.ts`. From the merge in task 3.41 on, Lane B owns the file (task 4.1)
     - _Requirements: 34.4, 34.6, 27.7_
 
-  - [ ] 3.5 Add the Scene_State, the Scene_Mirror serializer and the first Lighting_State rule
+  - [x] 3.5 Add the Scene_State, the Scene_Mirror serializer and the first Lighting_State rule
     - `src/sim/lighting.ts` (it holds the lights-out numbers of task 3.27; the lightning gain of task 3.31 arrives from Lane C's `src/sim/lightning.ts` and is folded in at task 3.41): warm lights and lit windows on exactly while "Lights out" has not been presented, the flashlight and the Flashlight_Beam on exactly when it has been presented and the Inventory holds at least one flashlight, and the far windows dark from hour 0 under a power outage. Add `dawnMix(hour)` here (0 up to hour 40, 1 at 72, nondecreasing), because Lane A owns `lighting.ts`; Lane C's Timeline_Track imports it
     - `src/sim/scene.ts`: `buildSceneState(input)` with the eight rooms and their Props (a `ROOM_PROPS` table), the focused room from the Room_Map, avatars with reaction and a look that is `member.look` when present and the Default_Look of task 3.4 otherwise (so Lane B's stored looks show with no change here), the Wick expression, the `liftedWalls` from `cutawayFor`, `flashlightBeam`, `quality`, `dawnMix`, a `preview` field that stays `null` until task 4.9, and the renderer, motion and camera fields. Weather, Water_Level, particles and shake count start at their neutral values until Group 6 fills them in. Items stay empty until task 5.10 adds the `stageItemProps` call
     - `src/sim/scene-mirror.ts`: `serializeScene` and `parseScene` as a round-trip pair over the root attributes (including `data-lifted-walls`, `data-flashlight-beam` and `data-quality`) and the room, prop, item, avatar, Wick and preview children of Requirement 50. It holds member ids only, never typed names
@@ -285,7 +285,7 @@ Rules that apply to every task:
   - [ ] 3.12 Build the chibi avatars and Wick in 3D
     - Lane E, on `lane-e`. Wait until Lane A's task 3.11 is on `main` (`git log main --oneline --grep "^showtime task 3.11:"`), then start with `git merge main`. Lane E owns `src/ui/three/avatar3d.ts`, `wick3d.ts`, `characters/**` and `src/sim/animation.ts` (third-person spec) and, until 3.22, the figure wiring in `house3d.ts` and `scene-graph.ts` (additive: keep Lane A's and Lane D's code). Use its own `buildSurvivor`, `buildPet`, `buildWick` and the Character_Rig. Commit as `showtime task 3.12: ...` and write the entry to `docs/progress-log/lane-e.md`
     - API stability: `buildSurvivor`, `SurvivorFigure`, `buildWick` and `WickFigure` keep their signatures. House3D and Lane B's Creator_Preview use the figures only through these exports
-    - Wire the figures into House3D (`house3d.ts`, `scene-graph.ts`) through their public API only: one figure per Family_Avatar and one Wick from `SceneState.avatars` and `SceneState.wick`, placed in the focused room, turned about 45° toward the camera, with a soft floor shadow. Apply each Avatar_Reaction (idle, cheer, wince, shrug, zombified, celebrate) and Wick expression through the exported pose or rig call
+    - Wire the figures into House3D (`house3d.ts`, `scene-graph.ts`) through their public API only: one figure per Family_Avatar and one Wick from `SceneState.avatars` and `SceneState.wick`, placed in the focused room, turned about 45Â° toward the camera, with a soft floor shadow. Apply each Avatar_Reaction (idle, cheer, wince, shrug, zombified, celebrate) and Wick expression through the exported pose or rig call
     - Rebuild only a changed member's figure within one frame, by calling the builder again for that member and disposing the old figure. Lane B's Creator_Preview uses the same exported builder
     - Check the result against Requirements 32 and 43 (every Survivor_Type and Pet type with a distinct grayscale silhouette, every look field shown, at most 16 meshes per avatar and 12 for Wick, the same zombified pose for every skin tone with the mobility aid kept). Lane E closes any gap inside its builders in the same task, without changing the exported signatures above
     - Run the Review_Pass of a Survivor of each type, each Pet type and a wheelchair user on both renderers
@@ -395,7 +395,7 @@ Rules that apply to every task:
     - **Validates: Requirements 42.12, 42.13, 55.19**
 
   - [x] 3.27 Checkpoint_Fix 2: make lights out dramatic and add the Flashlight_Beam (required)
-    - Create `src/sim/lighting.ts` with the named constants `AMBIENT_ON`, `WARM_ON`, `LIGHTS_OUT_AMBIENT_FACTOR = 0.3` (must be ≤ 0.35) and `BEAM_OPACITY = 0.25` (in (0, 0.5]) and a first `lightingState` that returns, after "Lights out", the ambient at `AMBIENT_ON × 0.3`, every entry of `warmLights` at 0, `windows: "dark"`, the moonlight unchanged, and `flashlightBeam` and `flashlightOn` true exactly when the flashlight count is at least 1. `src/ui/three/constants.ts` re-exports the numbers
+    - Create `src/sim/lighting.ts` with the named constants `AMBIENT_ON`, `WARM_ON`, `LIGHTS_OUT_AMBIENT_FACTOR = 0.3` (must be â‰¤ 0.35) and `BEAM_OPACITY = 0.25` (in (0, 0.5]) and a first `lightingState` that returns, after "Lights out", the ambient at `AMBIENT_ON Ã— 0.3`, every entry of `warmLights` at 0, `windows: "dark"`, the moonlight unchanged, and `flashlightBeam` and `flashlightOn` true exactly when the flashlight count is at least 1. `src/ui/three/constants.ts` re-exports the numbers
     - In `src/ui/three/lights.ts` apply it: the hemisphere light drops, the warm point lights go to 0, the window panes switch to `--scene-window-dark`, and the Flashlight_Beam is one open-ended `ConeGeometry` with a `MeshBasicMaterial` in the flashlight token color, `transparent`, opacity `BEAM_OPACITY`, `depthWrite: false`, no shadow, built once and toggled by `visible`. Its apex is at the avatars' hand height in the focused room and its axis points at the same floor or back-wall target as the `SpotLight`, whose `angle` matches the cone half-angle, with `penumbra` about 0.5, so the lit circle lands where the cone ends. Exactly one extra draw call
     - The proof mirror writes `data-flashlight-beam` (`on` or `off`; `off` under Simple). Text stays on DOM panels with unchanged contrast
     - Unit tests: the scene-graph test (`tests/unit/ui/three-scene.test.ts`) finds the beam as one mesh with opacity in (0, 0.5], `depthWrite` false and no shadow, and the draw calls stay at 150 or less with the beam on. In `tests/e2e/3d/proof.spec.ts`, lights out with a flashlight gives `data-flashlight-beam="on"`, `data-lights="off"`, `data-windows="dark"` and `data-draw-calls` of at most 150
@@ -406,7 +406,7 @@ Rules that apply to every task:
     - **Property 35: Lights-out Lighting_State numbers**
     - **Validates: Requirements 44.3, 44.4, 44.5, 44.14, 44.15, 44.16, 55.18**
 
-  - [ ] 3.29 Checkpoint_Fix 3: raise the 3D Particle budget and keep the Simple budget (required)
+  - [x] 3.29 Checkpoint_Fix 3: raise the 3D Particle budget and keep the Simple budget (required)
     - Lane C, on `lane-c`, after task 6.1. Lane C owns `src/sim/weather.ts`, `src/sim/lightning.ts` and `src/ui/three/weather3d.ts` temporarily, for tasks 3.29 to 3.32, until Lane A merges them in task 3.41; `house3d.ts`, `proof.ts` and the proof Scene_Mirror take only additive wiring (see `lanes.md`)
     - In `src/sim/weather.ts` add `particleBudget(renderer, width, quality = "high")`: for `"3d"` 600 above 480 px and 250 at or below, halved (rounded down) at `medium` and `low`; for `"simple"` and `"iso"` 60 above 480 px and 30 at or below at every level. Keep `PARTICLE_BUDGET(width)` as the Simple alias until the proof is gone
     - The proof's rain asks for most of the 3D budget (for example 480 of 600 drops at 1280 px) as one `InstancedMesh`. Switch `tests/e2e/3d/proof.spec.ts` from `PARTICLE_BUDGET(width)` to `particleBudget("3d", width)` in this task, and check that rain `data-particles` is above 60 and within the 3D budget at 1280 and 390 px
@@ -414,34 +414,34 @@ Rules that apply to every task:
     - Run the Review_Pass of the "Rain and lightning" demo at 1280 by 800 and 390 by 844
     - _Requirements: 11.11, 15.3, 44.10, 47.5, 29.11_
 
-  - [ ] 3.30 Write property test for the Particle budget (required)
+  - [x] 3.30 Write property test for the Particle budget (required)
     - Lane C, on `lane-c`
     - **Property 34: Particle budget by renderer and Quality_Level**
     - **Validates: Requirements 11.11, 15.3, 44.10, 47.5, 56.4, 29.11, 55.1**
 
-  - [ ] 3.31 Checkpoint_Fix 4: Lightning_Events of 1 or 2 flashes that light the whole scene (required)
+  - [x] 3.31 Checkpoint_Fix 4: Lightning_Events of 1 or 2 flashes that light the whole scene (required)
     - Create `src/sim/lightning.ts` (move the scheduler of task 1.5 there, re-exported from `weather.ts` so existing imports keep working): the flash count of each Lightning_Event is 1 or 2, a pure function of the Seed and the event index, with both counts in every 20 consecutive events. Keep at most one event in any 8 s, never more than 3 flashes in any one second and no flash under reduced motion
     - Lane C, on `lane-c`. Lane A creates `src/sim/lighting.ts` in task 3.27 in parallel, so Lane C does not edit it: put the whole-scene lightning math below (lightning level to sky mix, ambient gain, flash light intensity, identity at 0) as pure exported functions and constants in `src/sim/lightning.ts`, and drive the 3D lights from them. Lane A folds them into `lightingState` after the merge in task 3.41
-    - The lightning input `lightning` in [0, 1] (forced to 0 under reduced motion), which Lane A later adds to `lightingState`: the sky mixes toward a new `--scene-sky-flash` token by `l`, the ambient is multiplied by `1 + (LIGHTNING_AMBIENT_GAIN − 1) × l` with `LIGHTNING_AMBIENT_GAIN = 2.5` (must be ≤ 3), and one flash directional light gets `LIGHTNING_FLASH_INTENSITY × l`. At `l = 0` the result equals the state without lightning
+    - The lightning input `lightning` in [0, 1] (forced to 0 under reduced motion), which Lane A later adds to `lightingState`: the sky mixes toward a new `--scene-sky-flash` token by `l`, the ambient is multiplied by `1 + (LIGHTNING_AMBIENT_GAIN âˆ’ 1) Ã— l` with `LIGHTNING_AMBIENT_GAIN = 2.5` (must be â‰¤ 3), and one flash directional light gets `LIGHTNING_FLASH_INTENSITY Ã— l`. At `l = 0` the result equals the state without lightning
     - In `src/ui/three/lights.ts` and `weather3d.ts`, drive the sky, the hemisphere light and the flash light together from the scheduler, and return them to the current Lighting_State when the event ends. Add `--scene-sky-flash` to `tokens.css` with a contrast or flash unit test that its luminance stays below the WCAG 2.3.1 general-flash step against the stormy sky
     - In `tests/e2e/3d/proof.spec.ts`, a MutationObserver on the lightning count sees 1 or 2 flashes per event and never more than 2. Keep `tests/property/lightning.test.ts` (Property 31) passing unchanged or point it at the new module without dropping a check
     - Run the Review_Pass of a flash frame and the frame after at 1280 by 800 and 390 by 844
     - _Requirements: 13.6, 13.7, 13.14, 13.15, 44.11, 16.3_
 
-  - [ ] 3.32 Write property test and unit test for the lightning (required)
+  - [x] 3.32 Write property test and unit test for the lightning (required)
     - Lane C, on `lane-c`. Test the pure functions of `src/sim/lightning.ts`; Lane A re-points the `lightingState` part at task 3.41 without dropping a check
     - **Property 37: Lightning is seeded, lights the whole scene within bounds, and reverses**
     - Also the unit test of Requirement 29.35: same counts for the same Seed, 1 or 2 flashes per event, and both counts in every run of 20 consecutive events for 100 generated Seeds
     - **Validates: Requirements 13.6, 13.7, 13.14, 13.15, 44.11, 29.35, 55.20**
 
-  - [ ] 3.33 Checkpoint_Fix 5: make the Stormy_Sky darker and greyer (required)
+  - [x] 3.33 Checkpoint_Fix 5: make the Stormy_Sky darker and greyer (required)
     - Lane C, on `lane-c`. Lane C owns the `--scene-sky-storm` and `--scene-fog-storm` tokens and `tests/unit/storm-sky.test.ts` temporarily, until task 3.41
     - In `src/ui/styles/tokens.css`, replace `--scene-sky-storm` with a darker, greyer value such as `#15171d`, and darken `--scene-fog-storm` to match
-    - Add `tests/unit/storm-sky.test.ts`: it parses `tokens.css`, computes the relative luminance and HSL saturation of `--scene-sky-night` and `--scene-sky-storm`, and fails with the measured numbers unless `L_night / L_storm ≥ 1.3` (plain luminance ratio) and the storm saturation is at most half the night saturation. Keep `tests/unit/contrast.test.ts` and `tests/unit/tokens.test.ts` green
+    - Add `tests/unit/storm-sky.test.ts`: it parses `tokens.css`, computes the relative luminance and HSL saturation of `--scene-sky-night` and `--scene-sky-storm`, and fails with the measured numbers unless `L_night / L_storm â‰¥ 1.3` (plain luminance ratio) and the storm saturation is at most half the night saturation. Keep `tests/unit/contrast.test.ts` and `tests/unit/tokens.test.ts` green
     - Run the Review_Pass of the stormy proof sky at 1280 by 800 and 390 by 844
     - _Requirements: 44.20, 29.34_
 
-  - [ ] 3.34 Checkpoint_Fix 6a: add the pure adaptive-quality module (required)
+  - [x] 3.34 Checkpoint_Fix 6a: add the pure adaptive-quality module (required)
     - Lane B, on `lane-b`, after task 2.12. Lane B owns `src/sim/quality.ts`, `src/sim/renderer-choice.ts` and its tests, `src/ui/three/quality-controller.ts` and the quality message and "Try 3D again" UI temporarily, for tasks 3.34 to 3.38, until Lane A merges them in task 3.41; `house3d.ts`, `proof.ts` and the proof Scene_Mirror take only additive wiring (see `lanes.md`)
     - Create `src/sim/quality.ts` as the design states: `QualityLevel`, `QUALITY_ORDER`, `STEP_P95_MS = 25`, `SIMPLE_P95_MS = 40`, `WARM_UP_MS = 3000`, `MIN_SAMPLES = 20`, `p95` (nearest rank), `nextQualityLevel(samples, level)` (never steps up, deterministic), `qualitySettings(level, width, dpr)` (`high` = DPR_Cap, the 47.3 shadow map and the full budget; `medium` = pixel ratio at most 1, shadow map at most 1024, half budget, no point-light or spotlight shadow; `low` = `medium` with no shadow-casting light), the warm-up sampler `addFrame` and `windowReady`, and `parseQualityHold(raw)` (valid `hold` of `high`, `medium` or `low`, valid `frameMs` from 1 to 1000, anything else `null`)
     - Add the `quality` input to `activeRenderer` in `src/sim/renderer-choice.ts` (Simple at `simple`). Update `tests/property/renderer-choice.test.ts` and `tests/unit/sim/renderer-choice.test.ts` for the new input without dropping a case
@@ -449,22 +449,22 @@ Rules that apply to every task:
     - The Quality_Level is never written to Storage or an export
     - _Requirements: 56.1, 56.2, 56.3, 56.4, 56.6, 56.7, 56.12, 56.13, 56.16, 48.4_
 
-  - [ ] 3.35 Write property test for the quality step-down (required)
+  - [x] 3.35 Write property test for the quality step-down (required)
     - Lane B, on `lane-b`
     - **Property 33: Quality step-down is monotonic, bounded and deterministic**
     - **Validates: Requirements 56.2, 56.3, 55.17**
 
-  - [ ] 3.36 Write property test for the warm-up sampler (required)
+  - [x] 3.36 Write property test for the warm-up sampler (required)
     - Lane B, on `lane-b`
     - **Property 38: The warm-up sampler only measures rendered, running, visible frames**
     - **Validates: Requirements 56.6, 56.7, 56.16**
 
-  - [ ] 3.37 Write property test for the quality settings (required)
+  - [x] 3.37 Write property test for the quality settings (required)
     - Lane B, on `lane-b`
     - **Property 39: Lower Quality_Levels never raise rendering cost**
     - **Validates: Requirements 46.7, 47.3, 56.4**
 
-  - [ ] 3.38 Checkpoint_Fix 6b: add the Quality_Controller, its message and "Try 3D again" (required)
+  - [x] 3.38 Checkpoint_Fix 6b: add the Quality_Controller, its message and "Try 3D again" (required)
     - Lane B, on `lane-b`. The wiring into the proof render loop in `house3d.ts` is additive only; on a conflict Lane A keeps its version and re-applies the wiring in task 3.41 if needed
     - Create `src/ui/three/quality-controller.ts` and wire it into the proof's render loop (task 3.7 moves it into HouseView). After every frame House_3D renders, call `addFrame` with `performance.now()`, the Render_Scheduler state and the document visibility. Scheduler moves to `idle` or `once` and visibility changes push a `gap`. It never requests a frame, so under reduced motion the level stays `high`
     - When `windowReady`: the same level stops measuring for the page session; `medium` or `low` applies `qualitySettings` within the frame (pixel ratio, shadow map size and dispose, shadows on or off, weather instance count), renders once and opens a new window, with no announcement; `simple` switches the Active_Renderer to Simple within 1 s, keeps the game state and focus, announces "3D graphics were too slow on this device. Switched to Simple graphics." once in the polite live region, and shows a "Try 3D again" button in the Scene_Panel status area. "Try 3D again" sets `high`, re-creates House_3D, opens a new window, hides the button and moves focus to the screen heading. `settings.graphics` is never written
@@ -475,7 +475,7 @@ Rules that apply to every task:
     - Run the Review_Pass of the Simple fallback with the message and the button at 1280 by 800 and 390 by 844
     - _Requirements: 58.17, 56.5, 56.6, 56.7, 56.8, 56.10, 56.11, 56.12, 56.13, 56.14, 56.15, 56.16, 55.14, 55.15_
 
-  - [ ] 3.39 Checkpoint_Fix 8: add the `webkit-3d` project and the `@webkit-smoke` subset (required)
+  - [x] 3.39 Checkpoint_Fix 8: add the `webkit-3d` project and the `@webkit-smoke` subset (required)
     - Lane C, on `lane-c`, after task 3.33. Lane C owns the `webkit-3d` project in `playwright.config.ts` and the `@webkit-smoke` tagging of the `tests/e2e/3d` specs temporarily, until task 3.41. On merge, Lane A keeps its `readE2EPort` version of `playwright.config.ts` and adds the `webkit-3d` project from `lane-c`. The Quality_Hold fixture of task 3.38 comes from Lane B; if it is not on `lane-c` yet, add the `{"hold":"high"}` init script locally in the `webkit-3d` tests and let Lane A unify it at task 3.41
     - Add the `webkit-3d` project to `playwright.config.ts`: `devices["Desktop Safari"]`, 1 worker, `testDir` `tests/e2e/3d`, `grep: /@webkit-smoke/`, Scene_Mirror and DOM reads only, no pixel comparison, the Quality_Hold fixture of task 3.38. Run `npx playwright install webkit` and add it to the setup notes in `README.md`
     - Add a shared helper `rendererPath(page, testInfo)` that waits for the Scene_Mirror, reads `data-renderer`, pushes the annotation `renderer-path` with `3d` or `simple`, and returns the path. Tagged tests run the 3D assertions on `3d` and on `simple` assert the fallback (the text "3D graphics are not available on this device.", `data-renderer="simple"`, `data-quality="simple"`, no Three_Chunk request). No test calls `test.skip`
@@ -490,11 +490,11 @@ Rules that apply to every task:
     - Do not run `npm run test:perf` in this task (Requirement 58.11). Check the projects with `npx playwright test -c playwright.perf.config.ts --list`. Task 7.18 runs it on Lane A alone on the machine, records both Renderer_Strings and applies the simplification order of Requirement 15.19 if the 780M misses a limit
     - _Requirements: 15.6, 15.7, 15.8, 15.16, 15.17, 15.18, 15.19, 15.20, 28.6_
 
-  - [ ] 3.41 Lane A merge after the Checkpoint_Fixes and the pure scene modules, with production redeploy (required)
+  - [x] 3.41 Lane A merge after the Checkpoint_Fixes and the pure scene modules, with production redeploy (required)
     - After Lane A's tasks 3.25 to 3.28, 3.1, 3.4 and 3.5. Wait until Lane B's task 2.14 and Lane C's task 5.26 are committed on their branches (`git log lane-b --oneline --grep "^showtime task 2.14:"`, and `lane-c` for 5.26), because they carry the Checkpoint_Fixes 3.34 to 3.38 (Lane B) and 3.29 to 3.33 and 3.39 (Lane C). Until then, stop and report that Lane A is waiting
     - Follow the merge procedure of task 3.22 on the trial branch `merge-3.41`: `lane-b` at `showtime task 2.14`, `lane-c` at `showtime task 5.26`, and the current tip of `lane-d` and `lane-e`, each of those two only up to its newest green commit if the gate fails because of it
     - Resolve conflicts, keep both sides' additions in Shared_Files, reconcile the one quality system, fold all four Lane_Logs and take the union of completed statuses, as task 3.22 states. In `playwright.config.ts` keep Lane A's `readE2EPort` version and add the `webkit-3d` project from `lane-c`. In `house3d.ts`, `proof.ts` and the proof Scene_Mirror keep Lane A's code and re-apply the additive wiring of tasks 3.29 to 3.39 where a conflict dropped it
-    - Fold Lane C's whole-scene lightning math from `src/sim/lightning.ts` (sky mix, ambient gain ≤ 3, flash light intensity, identity at 0) into `lightingState` in `src/sim/lighting.ts` as the input `lightning`, and point the lightning tests at it without dropping a check. From this merge on, ownership of every file Lanes B and C held temporarily for tasks 3.29 to 3.39 returns to Lane A
+    - Fold Lane C's whole-scene lightning math from `src/sim/lightning.ts` (sky mix, ambient gain â‰¤ 3, flash light intensity, identity at 0) into `lightingState` in `src/sim/lighting.ts` as the input `lightning`, and point the lightning tests at it without dropping a check. From this merge on, ownership of every file Lanes B and C held temporarily for tasks 3.29 to 3.39 returns to Lane A
     - Run `npm run build`, `npm test` and the e2e run on the trial branch, 0 failed and 0 skipped: `chromium` and `chromium-3d` in full (`$env:E2E_PORT=5173; npx playwright test --project=chromium --project=chromium-3d`) and `webkit-3d` only on the `@webkit-smoke` subset (`$env:E2E_PORT=5173; npx playwright test --project=webkit-3d --grep "@webkit-smoke"`), as rule 9 of `lanes.md` states. Then fast-forward `main` to it. No `npm run test:perf`
     - Reference only: the local branch `preview-local` (worktree `../zombie-ready-preview`) merges `main` at `227bf41` with `lane-b`, `lane-c`, `lane-d`, `lane-e` and `lane-f`, and a Kiro CLI integrator resolves the `house3d.ts`, `lights.ts`, `scene-graph.ts` and `three-scene.test.ts` conflicts there. Lane A may read its merge commits (`git log preview-local --merges`, `git show <hash>`) as a guide to the same conflicts. Lane A never merges `preview-local`
     - Record the Three_Chunk gzip size. Redeploy with `netlify deploy --prod --build` and verify HTTP 200 on the Live_Site URL, so the Checkpoint_Fixes reach the live proof at `/?proof=3d`
@@ -601,7 +601,7 @@ Rules that apply to every task:
     - _Requirements: 28.12, 28.13, 28.14, 29.17, 58.7, 58.8, 58.12_
 
 - [ ] 5. Delivery Group 4 (Lane C): Search_Spot_Map, Supplies_Hunt, Family_Meeting, Shopping_List and found items
-  - [ ] 5.1 Add the Search_Spot_Map data and loader
+  - [x] 5.1 Add the Search_Spot_Map data and loader
     - Lane C, first task. Create `src/data/search-spots.json` with exactly the 16 spots and items of Requirement 35.3, and `src/data/loaders/search-spots.loader.ts`. It fails loudly with a `CatalogValidationError` naming the map and the item or spot if an item has zero or several spots, a Meeting_Item has a spot, a spot is empty, a room is unknown, or a room lacks an always-applicable item
     - Add the pure lookups `spotOf`, `itemsOf`, `roomOf` and `applicableItemsOf` (through `itemApplies`). Load the map in `src/data/catalogs.ts`. Add spot names and "go and check" lines under `spot.*` in `en.json` with no advice or quantities
     - _Requirements: 35.1, 35.2, 35.3, 35.4, 35.5, 35.6, 35.7, 35.8, 35.9, 27.7, 27.8_
@@ -611,7 +611,7 @@ Rules that apply to every task:
     - Add unit tests for each loader failure, checking the error names the map and the entry
     - **Validates: Requirements 35.4, 35.5, 29.21**
 
-  - [ ] 5.3 Add the hunt reducer, progress and Shopping_List
+  - [x] 5.3 Add the hunt reducer, progress and Shopping_List
     - Create `src/sim/hunt.ts` with `applyHuntAnswer` (the same writes as the Quick_List's `setCount`, `setHas` and `setWaterGallons`: `found` writes the count or true, `missing` writes 0 or false, `unsure` writes nothing), `huntProgress` (rooms searched 0 to 8, items found), `needQuantity` (water from `waterNeedGallons`, flashlights and blankets 1 per Survivor, food 3 days) and `shoppingList` (exactly the applicable `missing` and `unsure` items, each once, grouped in Room_Map order, with the Need_Quantity for counted items). The `HuntAnswer` type lives here until Lane B's task 4.4 adds the stored `hunt` field; then `app-state.ts` imports it from here
     - _Requirements: 36.6, 36.7, 37.3, 37.4, 37.5, 37.6, 37.11, 37.12, 37.13, 37.14, 37.15, 27.8_
 
@@ -627,8 +627,8 @@ Rules that apply to every task:
     - **Property 24: Hunt progress is bounded and monotonic**
     - **Validates: Requirements 36.6, 36.7, 29.33**
 
-  - [ ] 5.7 Add Wick's house layout and the Practice_Inventory reducer
-    - Create `src/sim/wicks-house.ts` with `wicksHouseLayout(seed, round, household)`: deterministic, exactly ⌊0.3 × n⌋ missing, every other item in one of the 16 spots with at most 4 per spot, counted amounts a whole number from 1 to the Need_Quantity, first round 1. Add `applyTake`, which changes the Practice_Inventory only
+  - [x] 5.7 Add Wick's house layout and the Practice_Inventory reducer
+    - Create `src/sim/wicks-house.ts` with `wicksHouseLayout(seed, round, household)`: deterministic, exactly âŒŠ0.3 Ã— nâŒ‹ missing, every other item in one of the 16 spots with at most 4 per spot, counted amounts a whole number from 1 to the Need_Quantity, first round 1. Add `applyTake`, which changes the Practice_Inventory only
     - _Requirements: 38.1, 38.2, 38.3, 38.10_
 
   - [ ]* 5.8 Write property test for Wick's house isolation
@@ -726,7 +726,7 @@ Rules that apply to every task:
     - **No deploy** and no `npm run test:perf`
     - _Requirements: 28.12, 28.13, 28.14, 29.17, 58.7, 58.8, 58.12_
 
-  - [ ] 5.26 Lane C group-end check for the pure Group 4 modules and the timeline positions (required)
+  - [x] 5.26 Lane C group-end check for the pure Group 4 modules and the timeline positions (required)
     - After tasks 5.1, 5.3, 5.7, 6.1 and the Checkpoint_Fixes 3.29 to 3.33 and 3.39. This group-end covers both; Lane A merges it in task 3.41. Lane C's next group-end, `showtime task 3.8-end:` after 5.10 and 3.8, is described in `lanes.md` and has no line of its own here; Lane A merges it in task 3.22. In `../zombie-ready-lane-c`: merge `main` into `lane-c`, resolving conflicts as task 2.14 states
     - Run `npm run build`, `npm test` and `$env:E2E_PORT=5175; npm run test:e2e` (every project on the branch) with 0 failed and 0 skipped tests
     - Write a `docs/progress-log/lane-c.md` entry: the date, "Group 4 pure modules and timeline positions complete", the test results and every request to another Lane. Commit as `showtime task 5.26: Lane C group-end for the pure modules`. Lane A merges exactly this commit
@@ -744,8 +744,8 @@ Rules that apply to every task:
     - _Requirements: 28.12, 28.14, 28.16, 58.4, 58.5, 58.7_
 
 - [ ] 6. Delivery Group 5 (Lane C: Timeline_Track; Lane B: Finale)
-  - [ ] 6.1 Add the timeline positions, lanes and Dawn_Mix
-    - Lane C, pure part. Create `src/sim/timeline.ts` with `hourPosition(hour)` (clamp(hour / 72) × 100) and `assignLanes(markers, minGapPercent)`
+  - [x] 6.1 Add the timeline positions, lanes and Dawn_Mix
+    - Lane C, pure part. Create `src/sim/timeline.ts` with `hourPosition(hour)` (clamp(hour / 72) Ã— 100) and `assignLanes(markers, minGapPercent)`
     - Dawn_Mix: Lane A delivers `dawnMix(hour)` in `src/sim/lighting.ts` in task 3.5, because Lane A owns that file. This task does not add it; task 6.5 imports it after the Group 2 merge
     - _Requirements: 10.1, 10.12, 10.14, 27.1_
 
@@ -822,7 +822,7 @@ Rules that apply to every task:
     - **Validates: Requirements 44.3, 44.4, 44.5, 44.8, 44.9, 44.12, 55.1**
 
   - [ ] 7.8 Add Simple still weather, the weather text, the Vignette and the sunrise layer
-    - Create `src/ui/components/weather-layer.ts`: still SVG forms per threat on the Simple_Stage (bent trees, funnel, water at its level, smoky sky, frosted windows, dark far windows, cracks, blazing sun) with no Particles. All of it is `aria-hidden` and sits behind the Card_Panel and text. Add the visible text "Weather: …" under `weather.*` in `en.json` for both renderers, a DOM Vignette over the Scene_Panel edges only, and a sunrise-layer opacity by Dawn_Mix on Simple in 600 ms or less, at once under reduced motion. Animation and resources stop when the Night_Stage hides. Add the sunrise and wildfire tokens in Lane A's block of `tokens.css` and the contrast pairs
+    - Create `src/ui/components/weather-layer.ts`: still SVG forms per threat on the Simple_Stage (bent trees, funnel, water at its level, smoky sky, frosted windows, dark far windows, cracks, blazing sun) with no Particles. All of it is `aria-hidden` and sits behind the Card_Panel and text. Add the visible text "Weather: â€¦" under `weather.*` in `en.json` for both renderers, a DOM Vignette over the Scene_Panel edges only, and a sunrise-layer opacity by Dawn_Mix on Simple in 600 ms or less, at once under reduced motion. Animation and resources stop when the Night_Stage hides. Add the sunrise and wildfire tokens in Lane A's block of `tokens.css` and the contrast pairs
     - Run the Review_Pass of every threat on Simple
     - _Requirements: 11.4, 11.5, 11.6, 11.7, 11.8, 11.9, 11.12, 11.13, 11.14, 11.15, 11.16, 11.17, 13.1, 13.10, 13.12, 13.13, 52.4, 52.5_
 
@@ -834,7 +834,7 @@ Rules that apply to every task:
 
   - [ ] 7.10 Add the remaining 3D weather and the full 3D lighting
     - Add the tornado funnel and debris, flood water at `waterLevel`, wildfire smoky sky and embers, earthquake cracks and tilted Props, winter snow and frost, heat shimmer and blazing sun, and power-outage dark far windows, all from primitives with no models or textures
-    - Complete `src/ui/three/lights.ts` from the Lighting_State: moonlight as the only shadow caster (the shadow map from `qualitySettings`: 2048² above 480 px and 1024² at or below at `high`), hemisphere light, up to 8 warm point lights off at "Lights out", the Flashlight_Beam and spotlight of task 3.27 in the focused room, distance fog, Dawn_Mix colors, and the whole-scene Lightning_Flash of task 3.31 for hurricane, tornado and flood
+    - Complete `src/ui/three/lights.ts` from the Lighting_State: moonlight as the only shadow caster (the shadow map from `qualitySettings`: 2048Â² above 480 px and 1024Â² at or below at `high`), hemisphere light, up to 8 warm point lights off at "Lights out", the Flashlight_Beam and spotlight of task 3.27 in the focused room, distance fog, Dawn_Mix colors, and the whole-scene Lightning_Flash of task 3.31 for hurricane, tornado and flood
     - Under reduced motion: still forms, 0 instances, no sway, flicker or flash
     - Lane boundaries: Lane D's emissive kinds, Light_Pools, Ambient_Decor and Post_Pipeline live in `src/ui/three/art/**` and in its additions to `materials.ts`; drive them only through their exports (for example `setWarmLightsOn` at "Lights out"). Lane E's Wick lantern light and character materials live in `characters/**`. Do not edit those files; record needed changes as requests to Lane D or Lane E
     - Run the Review_Pass of every threat on 3D

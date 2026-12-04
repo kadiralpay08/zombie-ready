@@ -861,3 +861,562 @@ pm run build copies Griffy, Atkinson and both OFL files to dist/fonts/. Added tw
 - **Bugs caught by tests:** none. The type check caught a wrong Inventory field path.
 - **Kiro feature that helped:** the PostFileSave hook ran the 5 test files related to `lighting.ts` after the edit.
 - **Results:** `npm test` 817 passed (77 files). `npm run build` passed. No UI changed, so no e2e run.
+
+## Lane_Log entries folded at task 3.41 (2026-12-04, Lane A)
+
+The entries below are copied unchanged from the Lane_Logs in `docs/progress-log/`, as merged. Each lane's text is under its own heading; the dates are in the entry titles.
+
+### Lane B: `docs/progress-log/lane-b.md`
+
+### Lane B progress log
+
+- **Lane:** B
+- **Branch:** `lane-b`
+- **Folder:** `C:\Users\Kadir Alpay\zombie-ready-lane-b`
+- **E2E_PORT:** 5174 (for example `$env:E2E_PORT=5174; npm run test:e2e`)
+- Entries use the format of `docs/progress-log.md`; Lane A folds them on merge.
+
+#### Showtime task 2.1: Checkpoint decision applied, 3D_Track kept (2026-12-03, Lane B)
+- **Decision:** 3D_Track kept. The owner chose it at the Checkpoint on 2026-12-03 (task 1.16 entry in `docs/progress-log.md`). three.js `0.187.0`, `@types/three` `0.187.0`, the Three_Chunk size check, the `chromium-3d` project and the 3D_Proof all stay. Lane A removes the proof in task 3.11.
+- **Not taken:** the Isometric_Track branch of this task. Requirement 31 and the Isometric_Track properties stay unused.
+- **Changes:** this entry and the task status only. No code or test changed, so there was no test run and no Review_Pass.
+
+#### Showtime task 2.2: the Art_Addendum (2026-12-03, Lane B)
+- **What changed:** `.kiro/steering/art-direction.md` has a new "Art_Addendum: the 3D_Track" section: the 3D house rules (low-poly diorama with the front wall removed, primitives only, flat shading, token colors, no models or textures, the sightline Cutaway, the Simple_Stage fallback, the Graphics_Setting, adaptive Quality_Levels), the camera and parallax order, the scene layer order of Requirement 24.6 for both renderers, the lighting rules (Light_Pools, the Vignette, lights out with ambient at most 35 percent, warm lights at 0, dark windows and the Flashlight_Beam, the darker and greyer Stormy_Sky, Lightning_Events of 1 or 2 flashes), where the sunrise and wildfire colors live in the tokens, the weather and the Particle budgets (3D 600 and 250, Simple 60 and 30), what may animate (DOM and SVG `transform` and `opacity`; House_3D transforms, material opacity, light intensity and light and sky colors), the budgets of Requirements 15 and 47, the character rules, the Title_Screen and Finale composition, and the Item_Prop and Missing_Outline rules.
+- **Reworded in the older sections:** "No screen shake" is now the earthquake-only Screen_Shake rule, keeping the limit of 3 flashes per second. Ambient loops are allowed while reduced motion is off (the old "one exception is a gentle idle bob"). "Room slides" became the Camera_Pan. Fog is SVG on the Simple_Stage and distance fog in the 3D_Canvas. Wick and the Family_Avatars are no longer "only inline SVG": they are also House_3D models, and SVG stays on the Simple_Stage and the Share_Card. The warm color family also covers the decorative sunrise and wildfire colors. The Review_Pass viewports are 1280 by 800 and 390 by 844, plus 1440 by 900 and both renderers where Requirement 25 asks.
+- **Choices made:** the wildfire sky tokens do not exist yet (Lane A adds them with the weather in Group 6), so the addendum names their place (the `--scene-*` block) and not a token name.
+- **Tests:** no test reads this file. No UI change, so no Review_Pass.
+
+#### Showtime task 2.3: earlier spec criteria reworded in place (2026-12-03, Lane B)
+- **What changed (no criterion added or removed, no number shifted; each file keeps its line count):**
+  - `.kiro/specs/game-feel/requirements.md`:
+    - Glossary Night_Stage: "cartoon cross-section" became the House_View (House_3D, or the Simple_Stage cross-section as its fallback). Glossary Ghost_Guide: inline SVG, or a House_3D model while the Active_Renderer is 3D.
+    - 1.1: the Night_Stage shows the House_View instead of a cross-section (showtime 42 and 48).
+    - 1.5: earlier cards stay visible only as list items of the Timeline_Track, which replaces the row of pills (showtime 26.3).
+    - 1.10: the slide became the Camera_Pan of showtime Requirement 3, same 600 ms limit (showtime 26.4).
+    - 2.1 and 2.8: the Timeline is the Timeline_Track, proportional 0 to 72, with Track_Markers for every Event and Decision_Slot, list items only for presented cards, markers at least 12 by 12 px on separate lanes (showtime 26.3).
+    - 3.2 and 4.1: Family_Avatars and Wick may be House_3D models in three-quarter view (showtime 26.21).
+    - 6.8 and 7.3: wrong options are Mistake_Options with a Length_Ratio of 1.2 or less, shown in the seeded order (showtime 26.7).
+    - 9.5 and 12.5: Beam_Finder is also earned by the Still_Kit_Choice (showtime 26.5).
+    - 11.1: the Finale comes before the Result screen (showtime 26.8).
+    - 15.13: Scene_Elements may be decorative House_3D objects inside the hidden 3D_Canvas (showtime 26.21).
+    - 17.6: the earthquake-only Screen_Shake is the one exception, and the limit of 3 flashes per second stays (showtime 26.2).
+  - `.kiro/specs/zombie-ready/requirements.md`:
+    - 1.1: the add-Survivor form is part of the Character_Creator, which keeps its controls (showtime 26.6 and 26.20).
+    - 2.1: the supplies screen is the Quick_List; the Supplies_Hunt is the main way to record supplies, and the Quick_List keeps the controls, ids and validation (showtime 26.20).
+    - 2.10: a restored state with no Threat opens on the Title_Screen and then the Character_Creator (showtime 26.6).
+    - 3.6: the screen order now starts with the Title_Screen and the Character_Creator, adds the Supplies_Hunt, and puts the Finale before Result + Autopsy, as showtime Requirement 40 states (showtime 26.6, 26.8, 26.20).
+    - 4.8: the skip goes to the Finale, then the Result screen and the Autopsy (showtime 26.8).
+    - 10.6: the first screen is the Title_Screen (showtime 26.6).
+    - 12.4: the 3D_Canvas and 3D Scene_Elements are decorative too (showtime 26.21).
+- **Choices made:** the `validate_spec_format` tool is not available in this session, so I checked the format by hand: every reworded criterion keeps its number, its EARS keywords (WHEN, WHILE, THE ... SHALL) and its place, and `git diff --stat` shows 16 and 7 changed lines with no added or removed line. The main spec's Requirement 4.6 ("show that the family is Zombified") already fits the Finale, so it was left as is.
+- **Tests:** no test reads these files. No UI change, so no Review_Pass.
+
+#### Showtime task 2.4: decision content rewritten (2026-12-03, Lane B)
+- **What changed:** every wrong option of the 28 Decision_Questions in `src/i18n/en.json` is now a Mistake_Option (keys unchanged). The guidance-named mistakes are used where the guidance names one: standing in a doorway and running outside (`earthquake-drop-cover`, `earthquake-in-bed`), sheltering under a bridge (`tornado-safe-location`), a fan as the main cooling (`heat-no-ac`), a closed attic (`hurricane-trapped-flood`, `flood-trapped-building`), a generator in the garage (`general-generator`, `winter-storm-heating`), leaving a pet in a closed car on a warm day (`heat-closed-car`), plus windows and outside walls in a tornado, shouting when trapped, walking or driving through flood water, and turning on lights when gas leaks. The gas oven and stovetop mistake left with the old `winter-storm-heating` wording, because Requirement 19.3 fixes that question's wrong options to the garage and a window or door. The other wrong options are believable everyday choices with no joke word, no number absent from the guidance (the only numbers are "48 hours", which the guidance gives for a full freezer, and "9-1-1" in a correct option), no medical advice and no wording as a recommendation. The `heat-closed-car` option with cracked windows is the everyday choice of Requirement 17.13.
+- **winter-storm-heating:** new prompt "The house is cold, the power is out and the shadows are shivering. Where do generators and grills belong?" Wrong options "In the garage, with the door open" and "Inside, near a window or a door". Correct option id `c`, the explanation and both source URLs are unchanged.
+- **Lengths:** every question has a Length_Ratio of 1.19 or less (largest: `heat-no-ac` 25/21). The correct option is the strictly longest option in 7 of 28 questions and the strictly shortest in 11 of 28 (at most 14 each).
+- **Shortened_Correct_Options (16).** Each new text is a contiguous, same-order, word-for-word excerpt of its guidance sentence in `docs/official-guidance.md`, changing only the case of the first letter and dropping punctuation at the cut. The `correctOptionId`, explanation and `sourceUrls` of each question are unchanged. The fixture `tests/fixtures/pinned-decisions.json` lists the same 16 with old and new text.
+
+| Question | Old text | New text | Guidance sentence |
+|---|---|---|---|
+| `hurricane-evacuate` | Leave right away | Evacuate, do so immediately | If you live in a mandatory evacuation zone and local officials tell you to evacuate, do so immediately. |
+| `hurricane-trapped-flood` | The highest level of the building, but not a closed attic | Go to the highest level of the building | If trapped by flooding, go to the highest level of the building; do not climb into a closed attic. |
+| `tornado-safe-location` | The safe location you picked out ahead of time | Go to a safe location you have identified | Immediately go to a safe location you have identified. |
+| `tornado-best-room` | A small, interior, windowless room or a basement on the lowest level of a sturdy building | A small, interior, windowless room or basement | The next best protection is a small, interior, windowless room or basement on the lowest level of a sturdy building. |
+| `tornado-protect-body` | Use your arms to protect your head and neck, away from windows, doors and outside walls | Use your arms to protect your head and neck | Use your arms to protect your head and neck. |
+| `flood-trapped-building` | The highest level, and not a closed attic | Get to the highest level | If trapped in a building, get to the highest level; do not climb into a closed attic. |
+| `wildfire-smoky-no-order` | Stay inside in a safe location, or go to a community building where smoke levels are lower | Stay inside in a safe location | If you are not ordered to evacuate but it is smoky, stay inside in a safe location or go to a community building where smoke levels are lower. |
+| `earthquake-trapped` | Send a text or bang on a pipe or wall, and use a whistle instead of shouting | Send a text or bang on a pipe or wall | If you are trapped, send a text or bang on a pipe or wall; use a whistle instead of shouting. |
+| `winter-storm-warning` | Find shelter right away and stay off roads if at all possible | Find shelter right away | Under a winter storm warning, find shelter right away. |
+| `winter-storm-car` | Stay inside the car | Stay inside | Stay off roads if at all possible; if trapped in your car, stay inside. |
+| `winter-storm-heating` | Use generators and grills only outdoors and away from windows | Outdoors and away from windows | Only use generators and grills outdoors and away from windows; never heat your home with a gas stovetop or oven. |
+| `heat-closed-car` | No, never leave people or pets in a closed car on a warm day | Never leave people or pets in a closed car | Never leave people or pets in a closed car on a warm day. |
+| `heat-no-ac` | Find a cooling center and do not rely on a fan as your primary cooling device | Find a cooling center | If air conditioning is not available at home, find a cooling center. |
+| `power-fridge-medicine` | Discard it unless the label says otherwise, and ask a doctor or pharmacist about a new supply | Consult a doctor or pharmacist for a new supply | Consult a doctor or pharmacist for a new supply. |
+| `general-generator` | Outdoors, at least 20 feet away from windows, doors and attached garages | Outdoors and at least 20 feet away from windows | Use generators only outdoors and at least 20 feet away from windows, doors and attached garages. |
+| `general-flood-barricade` | Never drive around the barricade | Never drive around barricades | Evacuate immediately if told to, and never drive around barricades. |
+
+- **Why each was shortened:** paraphrases that are not word-for-word guidance (all 16, Requirement 29.18), correct options that named a wrong option's mistake (the closed attic in `hurricane-trapped-flood` and `flood-trapped-building`, the fan in `heat-no-ac`, "away from windows, doors and outside walls" in `tornado-protect-body`, shouting in `earthquake-trapped`), and options too long for a Length_Ratio of 1.2 (`tornado-best-room`, `wildfire-smoky-no-order`, `power-fridge-medicine`, `general-generator`).
+- **Unchanged correct options (12):** `hurricane-high-winds`, `flood-turn-around`, `flood-six-inches`, `wildfire-evacuate`, `wildfire-smoke-mask`, `earthquake-drop-cover`, `earthquake-in-bed`, `heat-stroke`, `power-fridge-time`, `power-warm-food`, `general-gas-smell`, `general-gas-restart`. Each is already a word-for-word guidance excerpt.
+- **Medication question:** the correct option of `power-fridge-medicine` is "Consult a doctor or pharmacist for a new supply", which keeps the rule that medication advice is to talk to a doctor or pharmacist. Its wrong options are neutral actions with no dosage or treatment claim.
+- **Tests:** `npm test` 778 passed (72 files) with the new content, including the pinning test, which now checks the 16 shortened texts. The e2e decision tests choose options by `data-option` or by the correct text from `en.json` and are unchanged; they run in the group-end check (task 2.14).
+- **Review_Pass:** the card layout did not change, only the text, so the Decision_Card screenshots are part of task 2.12 and the group-end check.
+
+#### Showtime task 2.5: Length_Ratio enforced in the loader, seeded order confirmed (2026-12-03, Lane B)
+- **What changed:** `src/data/loaders/decisions.loader.ts` exports `MAX_LENGTH_RATIO` (1.2), `lengthRatio(texts)` and `isBalanced(texts)`. The loader now rejects a Decision_Catalog in which any question's three final English option texts have a Length_Ratio above 1.2, counting every character including spaces. The error is a `CatalogValidationError` for the catalog `decisions` and the question id, with the ratio and the three lengths in the reason, for example `Catalog "decisions", entry "x": option lengths are unbalanced: Length_Ratio 1.25 is above 1.2 (lengths 25, 20, 22)`. `isBalanced` compares whole numbers (`longest * 5 <= shortest * 6`) so a ratio of exactly 1.2 passes without rounding error.
+- **Seeded order confirmed, no change needed:** `seededOptionOrder(seed, questionId, options)` in `src/sim/selection.ts` shuffles the options by the Seed and the question id (purpose `options:<id>`). `src/ui/screens/night.ts` passes that order to the Decision_Card, which numbers the buttons 1 to 3 in displayed order (`aria-keyshortcuts`), and `optionIndexForKey` maps keys 1, 2 and 3 to the option at that displayed position. The shuffle reorders option objects and never touches their text keys, so the correct text is unchanged.
+- **Tests:** `tests/unit/data/decisions-loader.test.ts` gained a "Length_Ratio above 1.2" case in the rejection table (names the catalog and the entry) and a boundary test (exactly 1.2 passes, 1.25 fails, spaces count). Related tests (`vitest related` on the loader): 18 files, 208 tests passed; the loader file passes 32 tests.
+
+#### Showtime task 2.6: property test for balanced option lengths (2026-12-03, Lane B)
+- **What changed:** new `tests/property/decision-lengths.test.ts` (Property 11, Requirements 18.1 and 29.1). For any question of the bundled catalog and any Seed (300 runs), the three final English texts in the seeded display order have a Length_Ratio of 1.2 or less, checked with the loader's `isBalanced` and `lengthRatio`. A second test lists every unbalanced question by id and ratio, so a failure names the question.
+- **Result:** 2 passed.
+
+#### Showtime task 2.7: property test for verbatim correct options (2026-12-03, Lane B)
+- **What changed:** new `tests/property/decision-verbatim.test.ts` (Property 12, Requirements 18.12 and 29.18). For any question and any Seed (300 runs), the correct option shown after the seeded shuffle has the same text as the catalog's correct option, and that text appears word for word in `docs/official-guidance.md`, comparing case-insensitively and ignoring whitespace differences only. A second test lists every question whose correct option is missing from the guidance.
+- **Result:** 2 passed. All 28 final correct options (12 unchanged, 16 shortened in task 2.4) are guidance excerpts.
+
+#### Showtime task 2.8: property test for no giveaway (2026-12-03, Lane B)
+- **What changed:** new `tests/property/decision-giveaway.test.ts` (Property 13, Requirements 18.15, 18.16 and 29.19). For every question (300 runs over the catalog), the final correct option does not contain the whole text of a wrong option, no wrong option contains the whole correct option, and the correct option uses no negation phrase ("not a", "not an", "not the", "do not rely on", "never") followed by the wrong option's text or by a pair of words from it. Words are compared lower-case with punctuation dropped. A word pair made only of stop words ("in a", "of the") does not count, so "Never leave people or pets in a closed car" is not flagged by the stop-word pair "in a".
+- **Detector checks:** a second property (300 runs) builds a negated or containing text from generated words and checks that the detector always catches it. A third test pins examples: the old `general-flood-barricade` pair ("Never drive around the barricade" against "Drive around it, just this once") and the old `heat-no-ac` and attic pairs are flagged; the new barricade and closed-car options are not.
+- **Choices made:** "quotes the words of a wrong option" is read as the whole wrong text or any two consecutive words of it (not both stop words) right after the negation phrase. Three words missed the old fan giveaway ("do not rely on a fan as" against "Rely on a fan alone").
+- **Result:** 3 passed.
+
+#### Showtime task 2.9: unit tests for length balance and the shortened options (2026-12-03, Lane B)
+- **What changed:** new `tests/unit/decision-content.test.ts` (69 tests). It checks that the correct option is the strictly longest option in at most half the questions (now 7 of 28) and the strictly shortest in at most half (now 11 of 28). For each of the 16 Shortened_Correct_Options in `tests/fixtures/pinned-decisions.json` it checks that the shown text equals the fixture's new text, that a Markdown table row in `docs/progress-log.md` or any Lane_Log under `docs/progress-log/` lists the question id, old text, new text and guidance sentence, that the sentence is in `docs/official-guidance.md`, that the new text is a contiguous, whole-word, same-order excerpt of it (only the first letter's case and the punctuation at the cut may differ), and that the question keeps its `explanationKey`, `correctOptionId` and `sourceUrls`. A last test checks every source URL against the guidance document. The excerpt check has its own examples (added, changed, reordered and split words are rejected).
+- **Choices made:** the test reads every `*.md` file under `docs/progress-log/` as well as `docs/progress-log.md`, so it keeps passing after Lane A folds this Lane_Log into the main log, as long as the table row is carried over as written.
+- **Result:** 69 passed.
+
+#### Showtime task 2.12: the Still_Kit_Choice and the Beam_Finder path (2026-12-03, Lane B)
+- **What changed:**
+  - New `src/ui/components/still-kit-choice.ts`: a plain button with the visible text and accessible name "Pick up the kit: {spot}" (`flashlight.static.pick`), `data-testid="still-kit-choice"`. It works by keyboard like any button, fires once, and has no timer, movement or animation.
+  - `src/ui/components/flashlight.ts`: the still version (reduced motion with enough flashlights) shows the lit kit named in text, then the Still_Kit_Choice, then the hint "Pick up the kit, or press Next hour to continue." Activating the choice ends the moment with the new end `"picked"`; Next ends it with `"continued"` as before. The start announcement names the choice (`flashlight.announce.startStaticChoice`), and the end announcement is "You picked up the kit." (`flashlight.announce.picked`), sent through the existing `endMessage`. No Inventory, Plan, meter or hours value is touched; the "Lights out" card that follows is the same.
+  - `src/sim/flashlight.ts`: `MomentEnd` gains `"picked"`, and `foundKit` is true for `"found"` and `"picked"` only. `src/sim/badges.ts` awards Beam_Finder from `flashlightFound === true`, which both ways now produce through `foundKit` (comment added; logic unchanged).
+  - `src/i18n/en.json`: `badge.beamFinder.description` changed from "Find the kit with the flashlight beam." (it named the beam alone) to "Find the hidden kit when the lights go out." New keys `flashlight.static.pick`, `flashlight.static.choose`, `flashlight.announce.startStaticChoice` and `flashlight.announce.picked`. The old `flashlight.static.next` and `flashlight.announce.startStatic` keys stay, unused, so no key disappears.
+  - Styles: `.flashlight__pick` in `flashlight.css` is a pill in flashlight yellow-white (the warm color marks the thing that helps) with night-950 text and border, at least `--tap-target-min` (44 px) high, and a `--color-focus` outline. The still arena is capped at `--flashlight-still-arena-max`. Both tokens are in a new `/* Lane B: ... */` block of `tokens.css`. `tests/unit/contrast.test.ts` gained the button boundary pair night-950 on paper-shade (3:1); the text pair night-950 on flashlight-yellow was already there.
+- **Request to Lane A (also in `docs/blockers.md`):** `src/ui/screens/night.ts` records the moment's result only when `!staticVersion`. The one-line change `if (!staticVersion || foundKit(end))` makes the pick record the found-kit result, so Beam_Finder is earned under reduced motion (Requirement 21.3 and 21.7). Until then the pick ends the moment and announces the result, but records nothing. Skip and Next keep recording nothing, as Requirement 21.4 asks.
+- **Tests:** `tests/unit/sim/flashlight.test.ts` checks `foundKit("picked")`; `tests/unit/badges.test.ts` checks that `"found"` and `"picked"` earn Beam_Finder and `"timeout"`, `"skipped"` and `"continued"` do not. `npm test` 858 passed (76 files). `tests/e2e/flashlight.spec.ts` and `tests/e2e/result-rewards.spec.ts` 21 passed on port 5174, unchanged.
+- **Review_Pass (1 refinement pass; screenshots in `.playwright-mcp/lane-b/2-12-*` and `2-4-decision-*` at 1280 by 800, 1440 by 900 and 390 by 844, from a temporary spec that was deleted afterwards):**
+  - Pass 0: the still card looked right (lit kit, rounded warm pill, real text on the paper card), but at 1280 by 800 the hint line slipped under the Unofficial_Notice. 1440 by 900 and 390 by 844 fit.
+  - Pass 1: the still arena is capped at 20rem, and the whole card (heading, room, kit name, button, hint) now sits inside the viewport at all three sizes. The temporary spec also checked by keyboard that Enter on the choice shows the "Lights out" card and announces "You picked up the kit.", that the button is at least 44 px high, and that there is no horizontal scroll.
+  - The Decision_Card shots with the new options (winter storm, hour 9) show balanced option buttons. At 1280 by 800 the third option sits below the card's visible area. That is the existing Inner_Scroll problem of Requirement 1 in Lane A's card styles, fixed by task 3.9, and is recorded in `docs/blockers.md`.
+
+#### Showtime task 3.34: the pure adaptive-quality module (2026-12-03, Lane B, reassigned from Lane A)
+- **What changed:** new `src/sim/quality.ts` (pure, no DOM, no three): `QualityLevel`, `QUALITY_ORDER`, `STEP_P95_MS = 25`, `SIMPLE_P95_MS = 40`, `WARM_UP_MS = 3000`, `MIN_SAMPLES = 20`, `p95` (nearest rank, 0 for no samples), `nextQualityLevel` (never steps up, one step at a time from `high` and `medium`, `simple` from `low` only above 40 ms), `qualitySettings(level, width, dpr)`, the warm-up sampler (`EMPTY_WARM_UP`, `addFrame`, `windowReady`) and `parseQualityHold`. It also exports `isQualityLevel`, `qualityRank` and `QUALITY_HOLD_KEY` (`"zr-quality-test"`).
+- `src/sim/renderer-choice.ts`: `activeRenderer` gains a fourth input `quality` (default `"high"`); `"simple"` gives the Simple renderer.
+- **Choices made:**
+  - The shadow-map sizes and the Particle_Budget_3D numbers are named constants in `quality.ts` (`QUALITY_SHADOW_MAP_*`, `QUALITY_PARTICLES_*`), because a `src/sim` module may not import `src/ui/three/constants.ts`, and `particleBudget()` of task 3.29 is on `lane-c`, not on this branch yet. The values equal `SHADOW_MAP_WIDE`/`SHADOW_MAP_NARROW` and Particle_Budget_3D. At task 3.41 Lane A can point `qualitySettings` at Lane C's `particleBudget("3d", width, level)`; Property 39 then still holds.
+  - `qualitySettings("low", ...)` reports `shadowMap: 0` (no shadow-casting light), which keeps the shadow map nonincreasing along the levels.
+  - `addFrame` records no interval when the time does not move forward (equal or earlier `t`), so a sample is always positive.
+  - `parseQualityHold` returns null for `{}` (no field) and for any invalid known field, even if the other field is valid; unknown extra fields are ignored. `hold` and `frameMs` may come together; the controller then keeps the held level.
+  - The Quality_Level is never stored: no Storage or export code reads or writes it.
+- **Tests:** new `tests/unit/sim/quality.test.ts` (19 tests: the order, p95, every step, the fixed point within three steps, the settings of every level at both widths, the sampler and `parseQualityHold` with 8 valid and 21 invalid inputs). `tests/unit/sim/renderer-choice.test.ts` gains the quality cases and `tests/property/renderer-choice.test.ts` (Property 32) now draws the Quality_Level too; no case was dropped. `vitest related` on both modules: 3 files, 26 passed. `tests/unit/layers.test.ts` and `privacy.test.ts` pass; `tsc --noEmit` is clean.
+- **Review_Pass:** none, no UI change.
+
+#### Showtime task 3.35: property test for the quality step-down (2026-12-03, Lane B)
+- **What changed:** new `tests/property/quality-step.test.ts` (Property 33, Requirements 56.2, 56.3, 55.17). For any window of 0 to 120 Frame_Samples (drawn around the 25 ms and 40 ms thresholds and over a long tail) and any Quality_Level (500 runs), `nextQualityLevel` returns one of the four levels, never a higher one, at most one step lower, the same result for a copy of the input, exactly the level the rule of Requirement 56.3 names for the window's 95th percentile, and a fixed point after three applications. A second property (300 runs) checks that `p95` is one of the samples and has at least 95 percent of them at or below it.
+- **Result:** 2 passed.
+
+#### Showtime task 3.36: property test for the warm-up sampler (2026-12-03, Lane B)
+- **What changed:** new `tests/property/quality-warmup.test.ts` (Property 38, Requirements 56.6, 56.7, 56.16). For any stream of up to 200 frame events on a rising clock (rendered frames that are running or not and visible or not, and gaps; 400 runs), the samples `addFrame` records equal a reference list built independently: the intervals between consecutive rendered events that are both running and visible with no gap between them. After every event `totalMs` equals the sum of the samples and `windowReady` is true exactly at 3000 ms and 20 samples. A second property (200 runs) models reduced motion: single frames for state changes, each after a gap, record nothing and never fill a window.
+- **Result:** 2 passed.
+
+#### Showtime task 3.37: property test for the quality settings (2026-12-03, Lane B)
+- **What changed:** new `tests/property/quality-settings.test.ts` (Property 39, Requirements 46.7, 47.3, 56.4). For any width (200 to 4000 px, with extra draws around 480 px) and device pixel ratio (0.25 to 8, plus the common 1, 1.25, 1.5, 2 and 3; 400 runs), along `high`, `medium`, `low` the pixel ratio, the shadow map and the Particle budget never rise; `high` uses `dprCap(dpr, width)`, the 2048 or 1024 shadow map and the 600 or 250 budget; `medium` and `low` have a pixel ratio of at most 1, a shadow map of at most 1024 and half the budget; `low` has no shadow at all (map 0); point-light shadows are off everywhere.
+- **Result:** 1 passed. The three property files of tasks 3.35 to 3.37 ran together: 3 files, 5 passed.
+
+#### Showtime task 3.38: the Quality_Controller, its message and "Try 3D again" (2026-12-03, Lane B, reassigned from Lane A)
+- **What changed:** new src/ui/three/quality-controller.ts (no DOM or three; feeds the warm-up sampler, applies 
+extQualityLevel, reads the Quality_Hold, exposes level and onChange). Additive wiring in house3d.ts (reports rendered frames and gaps, applies pixel ratio, shadow map and Particle count per level), enderer.ts (it(maxRatio)), proof.ts (switch to Simple keeps room, lights and weather and focus, one polite announcement, "Try 3D again" returns to high and focuses the heading), proof-entry.ts and the mirror (data-quality, data-quality-measuring, data-shadow-map). Strings under quality.*, style quality.css. Shared fixture 	ests/e2e/3d/quality-hold.ts (used by proof.spec.ts).
+- **One quality system:** this controller is the only code that measures frames. Request to Lane D: read the level from src/sim/quality.ts (via the controller's level and onChange) for the Post_Pipeline setLevel; do not use observeFrame or initialQuality.
+- **Tests:** 	ests/unit/ui/quality-controller.test.ts; 	ests/e2e/3d/adaptive-quality.spec.ts (30 ms steps to low, 45 ms switches to Simple with one announcement and the button, retry returns to high, 10 ms stays high). 
+pm test 897 passed. 	ests/e2e/3d 9 of 10 passed with one worker; the 390 px rain test timed out under load and passed alone.
+- **Review_Pass (1 refinement pass, shots in .playwright-mcp/lane-b/3-38-*):** the button was stretched tall by the .proof button flex rule; fixed with .proof .quality__try. At 1280 by 800 and 390 by 844 the message and a 52 px button sit centered, no horizontal overflow.
+
+#### Showtime task 2.14: Lane B group-end for Group 1b (2026-12-04, Lane B)
+- **Group 1b complete.** Tasks 2.1 to 2.12 and the Checkpoint_Fixes 3.34 to 3.38 are done. main was merged (conflicts in house3d.ts and proof.ts resolved by keeping both counters: liftedWalls from main and shadowMap from this lane).
+- **Tests:** 
+pm run build green (Three_Chunk 152.27 kB gzip, main entry has no three.js). 
+pm test 903 passed (82 files). Full e2e through the lock script: 131 passed, 0 failed, 0 skipped (chromium and chromium-3d).
+- **Adapted tests:** 	ests/e2e/3d/proof.spec.ts imports 	est and expect from the shared Quality_Hold fixture 	ests/e2e/3d/quality-hold.ts (sets {"hold":"high"}); the adaptive-quality spec is the only 3D spec without it.
+- **Requests to other Lanes:**
+  - Lane A (task 3.41): the real screens have no HouseView or Graphics_Setting yet on this branch. When they exist, create one createQualityController() per page session, pass it as quality to createHouse3D, and show the "Try 3D again" button and "Running Simple graphics because 3D was too slow." next to the Graphics_Setting while quality.level === "simple" (the saved choice stays selected). proof.ts is the working example.
+  - Lane D: read the level from src/sim/quality.ts via the controller's level and onChange for the Post_Pipeline setLevel. Do not wire observeFrame or initialQuality into the render loop.
+
+### Lane C: `docs/progress-log/lane-c.md`
+
+### Lane C progress log
+
+- **Lane:** C
+- **Branch:** `lane-c`
+- **Folder:** `C:\Users\Kadir Alpay\zombie-ready-lane-c`
+- **E2E_PORT:** 5175 (for example `$env:E2E_PORT=5175; npm run test:e2e`)
+- Entries use the format of `docs/progress-log.md`; Lane A folds them on merge.
+
+#### Showtime task 5.1: Search_Spot_Map data and loader (2026-12-03, Lane C)
+- **Changes:** new `src/data/search-spots.json` with exactly the 16 spots and 23 Physical_Items of Requirement 35.3 (id, room, itemIds only: no label, quantity, source or safety text). New `src/data/loaders/search-spots.loader.ts`: `MEETING_ITEM_IDS` (the 7 plan items and the 3 confirmations), `PHYSICAL_ITEM_IDS` (the other 23 catalog ids), `isAlwaysApplicable`, `loadSearchSpots(raw)` and `indexSearchSpots(map)`. The loader throws a `CatalogValidationError` with catalog `searchSpotMap` and the item or spot as the entry when an item has no spot or several spots, a Meeting_Item or unknown item has a spot, a spot is empty, a room is unknown, a field is unexpected, or a room has no always-applicable item (then the entry is the room). `src/data/catalogs.ts` loads the map in `bundledCatalogs` (new `searchSpots` field) and exports the pure lookups `spotOf`, `itemsOf`, `roomOf`, `applicableItemsOf` (through `itemApplies`) and `searchSpots()`, backed by `bundledSpotIndex()`, which needs no strings. `en.json` gains `spot.<id>.name` and `spot.<id>.check` for the 16 spots ("Go and ..." lines with no advice and no numbers).
+- **Choices made:** "always-applicable" is decided by `itemApplies(id, EMPTY_HOUSEHOLD)`: the applicability rules only add items when the household has something, so an item that applies to the empty household applies to all, and the rules are not copied (Requirement 27.8). The loader checks item ids against the model's id lists (which the items loader ties to `items.json`), so the lookups work without the I18n_Catalog. One addition outside the Lane C file list: the `CatalogName` union in `src/data/loaders/validate.ts` gains `"searchSpotMap"`, which the error must name (Requirement 35.5). It is a pure addition.
+- **Tests:** new `tests/unit/data/search-spots.test.ts` (13 tests: the exact map, the 23/10 split, lookups, counted items, applicable items, the en.json lines, and every loader failure naming the map and entry). `npx vitest related` on the changed files: 30 files, 318 passed; `tsc --noEmit` clean. Not a UI task, so no Review_Pass.
+
+#### Showtime task 5.3: hunt reducer, progress and Shopping_List (2026-12-03, Lane C)
+- **Changes:** new `src/sim/hunt.ts` with the `HuntAnswer` type (`found`, `missing`, `unsure`) and `isHuntAnswer`; `applyHuntAnswer(inv, itemId, answer, count?)`, which makes the same `setHas`, `setCount` and `setWaterGallons` writes as the Quick_List (found writes the count or true, missing writes 0 or false, unsure writes nothing; a missing or invalid found count writes nothing; Meeting_Items are never written); `setHuntAnswer`, `clearHuntAnswer` (for the Quick_List rule of Requirement 37.8) and `finishHunt` (fills unanswered Applicable Physical_Items with unsure and returns their ids); `needQuantity` (water `waterNeedGallons`, flashlights and blankets 1 per Survivor, food 3 days, else null), `heldAmount` and `shortfall` (the "You have N of M" numbers); `offeredSpots`, `answeredSpots`, `roomsSearched(household, searchedSpots)` (shared by both modes), `huntProgress` and `spotCounts`; and `shoppingList` plus `shoppingGroups`.
+- **Choices made:** "Room_Map order" is the Stage_Room order `STAGE_ROOM_IDS` of the Room_Map loader, and items within a room follow the Search_Spot_Map order. `huntProgress` and `shoppingList` take `(household, answers)` without the Inventory of the design sketch, because neither result depends on it (a found item is never listed, and Requirement 37.8 keeps answers in step with the Quick_List). "Items found" counts answers of Found. Every function takes an optional `SpotIndex`, defaulting to the bundled map. `app-state.ts` should import `HuntAnswer` from `src/sim/hunt.ts` when Lane B's task 4.4 adds the `hunt` field (request to Lane B).
+- **Tests:** new `tests/unit/sim/hunt.test.ts` (12 tests, three of them fast-check with 300 runs: a later answer replaces the earlier one, an answer changes only its item, progress is bounded and monotonic, and the Shopping_List is exactly the applicable missing or unsure items in room order). `npx vitest related` 17 passed with the layers test; `tsc --noEmit` clean. No Review_Pass (not a UI task).
+
+#### Showtime task 5.7: Wick's house layout and Practice_Inventory (2026-12-03, Lane C)
+- **Changes:** new `src/sim/wicks-house.ts` with `FIRST_ROUND` (1), `MAX_PER_SPOT` (4), `HUNT_CLOCK_SECONDS` (240) and `wicksHouseLayout(seed, round, household)`. The layout shuffles the Applicable Physical_Items with the existing `hashString` and `xorshift32`, marks the first ⌊0.3 × n⌋ as missing, and hides each other item in one offered Search_Spot with fewer than 4 items so far. A counted item gets a whole amount from 1 to its Need_Quantity (water in whole gallons). Also `hiddenIn(layout, spot)`, `emptyPractice()`, `applyTake(practice, itemId, count?)` (the Found write of `applyHuntAnswer` on the Practice_Inventory, default amount 1), `allTaken`, `wicksRoomsSearched` (spots count once opened) and `wicksResult` (N taken of M Applicable Physical_Items, with every item not taken listed as missing).
+- **Choices made:** items hide only in offered spots (spots that hold an Applicable_Item for the household), because Requirement 36.8 hides the other spots and a hidden item there could never be reached. An item may hide in a spot other than its usual one, which makes it a hidden-object game. The seed hash takes the Seed, the round and the household's applicable item ids, so names and looks never change the layout. M in "N of M items found" is every Applicable Physical_Item, including those absent from Wick's house, so the result lists everything a kit holds. With no Survivor (the hunt is locked then) the Need_Quantity is taken as at least 1.
+- **Tests:** new `tests/unit/sim/wicks-house.test.ts` (7 tests; the layout property runs 300 fast-check cases: deterministic, exact missing count, every present item in one offered spot, at most 4 per spot, amounts within 1 to need). The Practice_Inventory test checks the real Inventory is left equal. `npx vitest related` 12 passed with the layers test; `tsc --noEmit` clean. No Review_Pass (not a UI task).
+
+#### Showtime task 6.1: timeline positions and lanes (2026-12-03, Lane C)
+- **Changes:** new `src/sim/timeline.ts` with `TRACK_HOURS` (72), `TRACK_LABEL_HOURS` (0, 24, 48, 72), `hourPosition(hour)` (clamp(hour / 72) × 100; NaN counts as hour 0), `assignLanes(markers, minGapPercent)` and `laneCount`. Lanes are filled from left to right: each marker goes to the lowest lane whose last marker is at least the gap to its left, so markers in one lane are never closer than the gap; markers at the same hour always get separate lanes. The Timeline_Track turns a marker width in px into the gap as (width / track width) × 100.
+- **Dawn_Mix:** not added here. Lane A delivers `dawnMix(hour)` in `src/sim/lighting.ts` (task 3.5), and task 6.5 imports it after the Group 2 merge.
+- **Tests:** new `tests/unit/sim/timeline.test.ts` (4 tests; two fast-check properties with 300 runs: the position is nondecreasing and bounded, and same-lane markers are at least the gap apart). Passed; `tsc --noEmit` clean. No Review_Pass (not a UI task).
+
+#### Showtime task 3.29: Particle_Budget_3D and the denser 3D rain (2026-12-03, Lane C)
+- **Changes:** `src/sim/weather.ts` gains `BudgetRenderer` (`3d`, `simple`, `iso`), `BudgetQuality` (the same union as `QualityLevel` of Lane B's `src/sim/quality.ts`, declared here because that module is not on `lane-c` yet), the named budget constants and `particleBudget(renderer, width, quality = "high")`: 600 / 250 for `3d` (halved, rounded down, below `high`), 60 / 30 for `simple` and `iso` at every level; a width that is not a number counts as narrow. `PARTICLE_BUDGET(width)` stays as the Simple alias. `src/ui/three/weather3d.ts`: the rain `InstancedMesh` holds 600 instances, `setCount(n, width, quality?)` clamps to `particleBudget("3d", width, quality)`, and the new `rainDropCount(width, quality)` asks for `RAIN_BUDGET_SHARE` = 80 percent of the 3D budget (480 drops at 1280 px, 200 at 390 px). `house3d.ts` (additive wiring) calls `rainDropCount` instead of `PARTICLE_BUDGET`.
+- **Tests:** `tests/unit/sim/weather.test.ts` gains 20 rows (both renderers plus `iso`, both widths, every Quality_Level) and keeps the 60 / 30 rows; `tests/unit/ui/three-scene.test.ts` checks the rain clamps to `particleBudget("3d", width)` at every level, that the proof's rain is above the Simple budget, and that the draw-call and triangle budgets hold with the full 600 (and 250) drops. `tests/e2e/3d/proof.spec.ts` uses `particleBudget("3d", width)` and checks rain `data-particles` above 60 and within the 3D budget: 7 passed on `chromium-3d` (`--workers=1`, port 5175). `tsc --noEmit` clean.
+- **Review_Pass:** "Rain and lightning" at 1280 by 800 and 390 by 844 (`.playwright-mcp/lane-c/p1-rain-*`). Pass 1: the rain reads as a real storm, but with eight times the drops the drops nearest the camera looked like thick bars over the kitchen. Fix: each drop is drawn 0.65 times as wide (`RAIN_DROP_THIN`). Pass 2 is the rain in the task 3.31 shots.
+- **Choices made:** the rain share (80 percent) leaves room for a second Weather_Effect in Group 2 without passing the budget. The proof has no Quality_Level yet, so it asks at `high`; Lane B's Quality_Controller passes the level to `setCount` after the merge.
+
+#### Showtime task 3.30: property test for the Particle budget (2026-12-03, Lane C)
+- **Changes:** new `tests/property/particle-budget.test.ts` with Property 34 (300 runs): the 3D budget is 600 / 250 at `high` and half of that (rounded down) at `medium` and `low`; `simple` and `iso` are 60 / 30 at every level and equal `PARTICLE_BUDGET`; the Simple budget is never above the 3D budget; each budget is nondecreasing in the width. A second property (200 runs) checks that a lower Quality_Level never raises the 3D budget and a wider viewport never lowers any budget. Widths include integers, the 480 / 481 boundary and fractional widths.
+- **Tests:** the new file passed; `tsc --noEmit` clean. No Review_Pass (no UI change).
+
+#### Showtime task 3.31: Lightning_Events of 1 or 2 flashes that light the whole scene (2026-12-03, Lane C)
+- **Changes:** new `src/sim/lightning.ts` holds the scheduler (moved from `weather.ts`, which re-exports it) and `lightningFlashCount(seed, eventIndex)`: counts are 1 or 2, chosen in aligned blocks of 10 events that each hold at least one 1 and one 2, so every 20 consecutive events show both. The whole-scene math is pure: `LIGHTNING_AMBIENT_GAIN` 2.5 (limit 3), `LIGHTNING_FLASH_INTENSITY` 2.4, `effectiveLightning`, `lightningLook` and `withoutLightning` (identity at 0 and under reduced motion). `lights.ts` gets one flash `DirectionalLight` (intensity 0 when idle, no shadow) and `setLightning(level, reduced)`; `house-scene.ts` mixes the sky toward the new `--scene-sky-flash` (`#4b5375`) by the level; `weather3d.ts` continues the same seeded storm on each trigger and waits 8 s between events. The e2e test watches `data-lightning-count` with a MutationObserver: 1 or 2 flashes per event, two events at least 8 s apart.
+- **Tests:** `tests/unit/sky-flash.test.ts` (flash sky luminance step below 0.1 against the night and stormy skies), the updated proof spec passes on `chromium-3d` (8 passed, `--workers=1`, port 5175), Property 31 unchanged apart from its import.
+- **Review_Pass:** flash and after frames at 1280 and 390 (`.playwright-mcp/lane-c/p31-*`). The flash is a soft slate lift, not a white-out; 1 pass, no differences kept.
+- **Request to Lane A (task 3.41):** fold `lightningLook`, the two constants and `effectiveLightning` into `lightningState`; `lights.ts` and `house-scene.ts` call them directly now.
+
+#### Showtime task 3.32: lightning property and unit tests (2026-12-03, Lane C)
+- **Tests:** new `tests/property/lightning-scene.test.ts`: Property 37 (counts are 1 or 2 and pure in Seed and index with both in every 20 events, 300 runs; scheduler flashes match the count and events start 8 s apart; the look is bounded, rises with the level and equals the no-lightning state at 0), plus the Requirement 29.35 unit tests (same Seed, same counts; both counts in every 20-event window for 100 Seeds). Passed.
+
+#### Showtime task 3.33: darker, greyer Stormy_Sky (2026-12-03, Lane C)
+- **Changes:** `--scene-sky-storm` `#1c2236` to `#15171d`, `--scene-fog-storm` `#232a40` to `#1b1e27`. New `tests/unit/storm-sky.test.ts` fails with the measured numbers unless L_night / L_storm is at least 1.3 and the storm saturation is at most half the night's. `contrast.test.ts` and `tokens.test.ts` stay green.
+- **Review_Pass:** stormy proof sky at 1280 and 390 (`.playwright-mcp/lane-c/p33-storm-*`): the sky reads grey and heavy; the lit windows and candle stay the only warm light. 1 pass.
+
+#### Showtime task 3.39: webkit-3d project and @webkit-smoke subset (2026-12-03, Lane C)
+- **Changes:** `playwright.config.ts` gains the `webkit-3d` project (Desktop Safari, 1 worker, `grep: /@webkit-smoke/`). New `tests/e2e/3d/helpers.ts` (`rendererPath`, `expectSimpleFallback`, `watchChunk`, and a local `holdQuality` that sets `sessionStorage["zr-quality-test"] = {"hold":"high"}`) and `tests/e2e/3d/smoke.spec.ts` with five `@webkit-smoke` tests: rooms and Props, lights out with the flashlight, Particles within `particleBudget`, reduced-motion still state, own-origin requests only. No `test.skip`. `proof-entry.ts` fallback mirror gains `data-quality="simple"`. README setup note for `npx playwright install webkit`.
+- **renderer-path on this machine:** all five tests took `3d` in both `chromium-3d` and `webkit-3d`. Both projects ran 10 passed.
+- **Choices made:** `data-flashlight-beam` does not exist on the lane yet, so the lights-out test reads `data-flashlight` and checks the beam attribute only when present. `data-quality` on the 3d path is Lane B's. Lane A should replace `holdQuality` with Lane B's fixture at 3.41.
+
+#### Showtime task 5.26: Lane C group-end for the pure modules (2026-12-04, Lane C)
+- **Group 4 pure modules and timeline positions complete** (tasks 5.1, 5.3, 5.7, 6.1) with Checkpoint_Fixes 3.29 to 3.33 and 3.39.
+- **Merge:** `main` merged into `lane-c`. Conflicts in `src/ui/three/lights.ts`, `house3d.ts` and `tests/unit/ui/three-scene.test.ts` resolved by keeping both sides: Lane A's `apply`, `aim` and Flashlight_Beam, and my flash `DirectionalLight` and `lightningLook`; `setLightning(level, reduced)` now drives hemisphere and flash light from the stored ambient of the last `apply`.
+- **Tests:** `npm run build` ok (Three_Chunk 151 kB gzip), `npm test` 866 tests passed (83 files), `E2E_PORT=5175` full e2e through the lock script: 141 passed, 0 failed, 0 skipped (`chromium`, `chromium-3d`, `webkit-3d`). One fix: the Property 37 scheduler test ignored that the last event of a run can be cut before its second flash.
+- **Requests to Lane A (task 3.41):** fold `lightningLook`, `LIGHTNING_AMBIENT_GAIN`, `LIGHTNING_FLASH_INTENSITY` and `effectiveLightning` from `src/sim/lightning.ts` into `lightingState`; replace the local `holdQuality` in `tests/e2e/3d/helpers.ts` with Lane B's Quality_Hold fixture; keep `readE2EPort` in `playwright.config.ts` and add the `webkit-3d` project. `lightningState` on main takes `lightning` already; `data-flashlight-beam` is read when present.
+
+### Lane D: `docs/progress-log/lane-d.md`
+
+### Lane D progress log: the art pass
+
+Spec: `.kiro/specs/art-pass/`. Branch `lane-d`, worktree `C:\Users\Kadir Alpay\zombie-ready-lane-d`, E2E_PORT 5176.
+
+#### Setup (2026-12-03)
+
+- `git merge main`: already up to date at `2df34b7`.
+- `playwright.config.ts` did not read `E2E_PORT`, and main did not either, so the first commit adds it (baseURL and webServer, default 5173).
+- Baseline of the 3D_Proof before the art pass: 87 draw calls and 58,804 triangles in the browser (kitchen focus, RTX 4060). Node upper bound (every visible mesh once plus every shadow caster again): 104 draw calls / 69,524 triangles with the kitchen in focus, 135 / 82,680 with no Cutaway.
+- Spec written and committed: 14 requirements, 30 tasks. It names the showtime rules it changes (42.9 post-processing, 47.1 draw calls, 44.13 warm colors).
+
+#### Task 1.1: art Design_Tokens
+
+- Added 43 `--art-*` color tokens to `src/ui/styles/tokens.css` (one new block after the room tokens, nothing reordered) and listed them in `src/ui/three/art/art-tokens.ts`.
+- No text sits on any of them, so no contrast-test row is needed (same rule as the showtime `--scene-*` tokens).
+- Tests: `tests/unit/ui/art-tokens.test.ts` (new), `tokens.test.ts`, `three-palette.test.ts`: pass.
+
+#### Task 1.2: kit and materials
+
+- `primitives.ts` (wiring only, defaults unchanged): sphere `rings` and capsule `segments` options, part `shade`, `PartSet.setShade(fn)` for Baked_AO, a `decor` slot (vertex colors, never casts a shadow), vertex colors for `bulb` parts, `BuildOptions.outlineInto` and `absorbOutlines` so a Prop's outline can join its room's outline mesh.
+- `materials.ts`: kinds `bulb`, `ember`, `pool`, `soft`, `halo`, `cloud`; `setWarmLightsOn` now also dims bulbs, darkens embers and hides Light_Pools (only materials already made are touched; later ones start in the current state); `setEmberLevel` for the candle flicker.
+- `art/soft.ts`: soft discs (flat cylinder caps with five alpha rings) merged into one mesh per kind.
+- `art/art-constants.ts`: art constants (frame budget 250, glow strengths, low-poly detail).
+- Tests: `tests/unit/ui/art-kit.test.ts` (new, 8 tests) and every `tests/unit/ui` test: pass. `tsc --noEmit`: clean.
+
+#### Task 1.3: Baked_AO, footprints and art helpers
+
+- `art/ao.ts`: `aoFactor(point, room, footprints, { walls })` with floor, back wall, side wall, corner, ceiling and footprint contact terms; a term is skipped on its own surface; clamped to [0.55, 1].
+- `art/footprints.ts`: the floor rectangle of every showtime Prop, `familyClearZone(room)` and `rectsOverlap`.
+- `art/art-math.ts`: `seededRandom`, `scatter`, `sagPoints`, `flicker` (0.8 to 1, smooth), `cloudOffset`, `batPose`.
+- Tests: `tests/unit/ui/art-math.test.ts` (13 tests), `tests/property/art-ao.test.ts` (Properties 1 to 3, 300 runs each): pass.
+
+#### Task 1.4: Adaptive_Quality
+
+- `art/quality.ts`: `QualityLevel` (`high`, `medium`, `low`), `isSoftwareGpu`, `initialQuality` (low on SwiftShader/llvmpipe/Basic Render, medium at 480 px or less, else high), `observeFrame` (45-interval window, steps down when more than 11 exceed 20 ms, ignores intervals over 250 ms, never rises), `QUALITY_SETTINGS`.
+- Tests: `tests/unit/ui/art-quality.test.ts` (5), `tests/property/art-quality.test.ts` (Properties 4 and 5): pass.
+
+#### Task 1.5: Hero_Camera
+
+- `art/hero-camera.ts`: `heroCameraAt(timeMs, aspect, reduced)` (orbit, one turn in 120 s, crane between 13 and 19 degrees; still frame at yaw 32, pitch 14 under reduced motion), `heroDistance(aspect)` (fits the plot box at every yaw: 39.5 at aspect 1.6, 47.4 at 1, 90.4 at 0.5), `fitDistance`, `cameraBasis`, `PLOT_BOX`, `HERO_TARGET`.
+- Tests: `tests/unit/ui/art-hero-camera.test.ts` (4), `tests/property/art-hero-camera.test.ts` (Properties 6 and 7): pass.
+
+#### Task 1.6: Prop outlines merged, budget test
+
+- `scene-graph.ts` (wiring): each room builds its Props first with `outlineInto` the room structure (or the left partition for the coat hooks), so a Prop group keeps its body mesh and name but no outline mesh of its own.
+- Node upper bound after the change (rain off): 116 draw calls / 82,680 triangles with no Cutaway (was 135), 89 / 69,524 with the kitchen in focus (was 104). 19 draw calls saved for the art.
+- New `tests/unit/ui/art-scene.test.ts`: Props unchanged, worst-case budgets for no Cutaway and every room focus with rain on, light limits, materials. `three-scene.test.ts` still passes.
+
+#### Task 1.7: dev-only Art_Gallery
+
+- `src/ui/gallery-entry.ts` (main chunk, no three): shell, Unofficial_Notice, WebGL2 probe, fallback text, dynamic import of `src/ui/three/art/gallery.ts`. `src/ui/styles/gallery.css` is imported only by the entry, so production has none of it.
+- `app.ts`: one guarded branch, `import.meta.env.DEV && ?gallery=art`. Vite replaces `import.meta.env.DEV` with `false` in production, so the branch and the gallery chunk drop out.
+- `house3d.ts` (additions): `House3DView` (`room`, `hero`, `exterior`), `view` option, `view` getter, `setView()`, `view` in the counters; the hero view follows `heroCameraAt` as an Ambient_Loop and pushes the fog behind the house; the exterior view is the fixed `EXTERIOR_VIEW`; both lift no room. Ambient_Loop reasons (rain, hero, later decor) are counted so the scheduler hears one on and one off.
+- Gallery controls: eight room close-ups, Exterior, Title shot, Lights out/on; mirror `data-renderer`, `data-room`, `data-view`, `data-lights`, `data-motion`, counters, room and Prop children. Quality and ambient buttons come with tasks 4.4 and 5.1. URL options `room=` and `view=` for screenshots.
+- Token added: `--gallery-control-min-height` (44 px controls). Strings: `gallery.*` in `en.json`.
+- Review: first gallery screenshots taken (`g0-*`); they show the baseline art, which the next groups replace.
+
+#### Task 1.8: Group 1 gate (2026-12-03)
+
+- `npm run build`: pass (Three_Chunk `proof-*.js` 149.95 kB gzip; the main entry has no three.js; no gallery chunk or gallery code in `dist`).
+- `npm test`: 81 files, 821 tests, pass. `npm run test:e2e` with E2E_PORT 5176 and 2 workers: 126 passed, 0 failed, 0 skipped (7.5 min), before the merge; after the merge the `chromium-3d` project passed again (7 tests) with main's `readE2EPort` config.
+- `git merge main`: one conflict in `playwright.config.ts`; kept main's `readE2EPort` version as `lanes.md` rule 2 says.
+- Choice after the merge: `lanes.md` rule 10 makes Lane A's Quality_Controller the only frame-measuring code. `art/quality.ts` lost its frame-sampling controller and now holds only the showtime level type, `defaultQuality(rendererString)` and `postSettings(level, width)`. Requirement 9, the design and task 1.4 were rewritten to match; Properties 4 and 5 now check that lower levels never cost more and that `low`/`simple` run no post-processing.
+- Rule 12: lanes B to E never run `npm run test:perf`, so Requirement 12.5 now uses a temporary headed frame-time check of the Art_Gallery.
+
+#### Tasks 2.1 to 2.4: floors, walls and Clutter (one commit, built together)
+
+- New `art/decor-kit.ts` (the `Decor` writer with low-poly shape helpers; it records the floor footprint of each Clutter item), `art/surfaces.ts` (planks, checker and small tiles, concrete slabs, stone flags, banded wallpaper with optional wainscot or tile dado, left-wall wallpaper, picture frames with an original moon-and-hill painting, curtains with a scalloped valance, sills) and `art/rooms.ts` (the Decor_Set of each room and `roomShade`, the Baked_AO shade function with the Prop footprints).
+- Rooms: living room (planks, striped wallpaper over a wainscot, rug, coffee table with a mug and a book, bookshelf full of books on the outside wall, plant, toy blocks and a ball, cushions, two frames); kitchen (checker tiles, tile backsplash, counter with jars, fruit bowl and cutting board, pan rail with three pans, cafe curtain, sill with a plant, runner rug, two chairs, fruit on the table); front door hall (planks along z, rug runner, three pairs of shoes, umbrella stand, frame); garage (concrete slabs, a bike, stacked boxes, a shelf with paint cans); bedroom (planks, rug, teddy bear on the bed, dresser with books and a ghost toy, laundry basket, two frames, long curtains, toys); bathroom (small tiles, tiled dado, pedestal sink, towel bar and towel, bath mat, plant, rubber duck); basement (stone flags, brick back wall, jars on the shelves, crates, boxes, a hose coil); yard (flower clumps, a bench, a watering can).
+- Wiring in `scene-graph.ts`: `structure.setShade(roomShade(room))` (decor parts only), `decorateRoom()` into the structure PartSet, Prop sets `setShade(shade, { body: true })` so furniture darkens toward the floor and the corners; `HouseBuild.art.clutter` lists the Clutter footprints. `primitives.ts`: `setShade(fn, { body })`.
+- Budget: the first build was 128,693 triangles (no Cutaway) because rounded boxes cost 108 triangles each; `dBox` now keeps a bevel only for a bevel of 0.03 or more on boxes at least 0.12 thick: 113,429 triangles and 124 draw calls with no Cutaway (Node upper bound).
+- Tests: `art-scene.test.ts` gained the clear-zone test (no Clutter footprint overlaps `familyClearZone` in any room) and the one-Decor_Set-per-room test. All `tests/unit/ui` pass.
+- Review_Pass 1 (1280 by 800, `r1-*`): kitchen and bedroom read as lived-in rooms; floors, wallpaper and Clutter are on palette and rounded. Found, not mine to fix: in the living room, basement and garage close-ups the showtime camera and Cutaway leave a neighbor or outside wall in front of part of the room (the bathroom partition over the living room, the hall over the basement's right half, the garage's own outside right wall). Request to Lane A below.
+
+#### Requests between Lanes
+
+- To Lane A (Cutaway, `src/sim/house-layout.ts` / `cutawayFor`): with the base camera, the garage's outside right wall hides the car, the bike and the shelf; the bathroom's left partition hides the back right of the living room; the front door hall hides the right half of the basement. Lifting these in the Cutaway of those rooms would show the art-pass Clutter. Lane D did not change the Cutaway.
+
+#### Task 2.5: Blob_Shadow
+
+- New `art/dress.ts`: `createFamilyShadow(kit)` (two soft dark discs under the Family_Avatar and Wick, one mesh, `scene-outline` token) and `dressScene(view)`, the runtime hook. `house3d.ts` calls `dressScene(view)` once and disposes it; the shadow is a child of the family group, so it moves with the family.
+- Review_Pass (`r2-*`, 1280 by 800 and 390 by 844): the family reads as standing on the floor; nothing overlaps text; no horizontal scroll at 390. One pass, no change needed.
+
+#### Tasks 3.1 to 3.5: Exterior, Neighborhood, Sky_Set and Ground_Fog (one commit, built together)
+
+- Resumed after the coordinator stop: the stopped agent had this group uncommitted; it built, passed the unit tests and looked right in the gallery, so it was finished and committed rather than redone.
+- New `art/exterior.ts`: siding boards with a clapboard shade step, street-side windows with frames, mullions, shutters and flower boxes (panes in each room's window PartSet, so they light and darken with the house windows), the exterior front door with a wreath, the garage door with panels and a window row, corner trims, roof shingles with scalloped edges; the plot (porch deck with two steps, posts, roof, doormat, bench and a warm wall lamp; rear lawn with a stone retaining wall; a seven-step stoop; path stones; a mailbox; a picket fence with an open garden gate); 14 instanced background trees (one draw call); about 150 grass tufts in one instanced mesh.
+- New `art/neighborhood.ts`: neighbor houses with a 45 degree gable, chimney, door, porch light, two lit windows and an attic window, in three siding tints; one house beside the plot on each side; names `far-houses`, `far-houses:windows` and the far-window material kept, so the power outage still darkens them. Two rings of low rounded hills (one mesh, no shadow).
+- New `art/sky.ts`: 170 stars of varied size and three soft tints (instanced, the moon's patch kept clear), a big moon with a two-ring additive halo, seven rounded instanced clouds in a group the drift can turn, and two layers of ground fog discs below the main floor.
+- `scene-graph.ts` (wiring): `facadeRoom` per room, `roofShingles` in the roof builder, `neighborhood()` instead of the far-house builder (the old private builder is left unused to keep the diff small), the `art:exterior` group, the new sky; the yard `trees` Prop now has layered canopies (dark, mid, light), the `fence` Prop flat pickets with round tops, and the yard `moon` Prop stands on a garden post. Prop names unchanged.
+- `dress.ts`: `aimMoonlight` places the moonlight at the sky moon's azimuth, 52 degrees up, same distance and target (part of task 4.3, done here because the moon moved).
+- Choices: decor sphere and soft-disc segments were lowered (6 by 4, 14) and the fog alpha lowered to 0.24 to keep the triangle budget and keep the fog soft.
+- Tests: `art-scene.test.ts` gained the Exterior, Neighborhood and Sky_Set test; all `tests/unit/ui` pass; `tsc --noEmit` clean.
+- Review_Pass (`s1-*`, `s2-*`, 1280 by 800 and 390 by 844): the title shot shows the house, the neighbor houses with lit windows, hills, the moon with its halo and soft fog; the street-side exterior shows siding, shutters, flower boxes, the porch and the fence. Pass 1 found the missing porch lamp and the round-blob yard trees; pass 2 after the fix looks right. Counters on the RTX 4060: 128 draw calls and 135,198 triangles in the exterior view, 144 and 140,450 in the hero view at 390 px.
+
+#### Merge of main (Liftable_Wall groups) and coordinator review notes (2026-12-03 night)
+
+- `git merge main` brought the Liftable_Wall rework of `scene-graph.ts` (floor, partition and outer groups per room, two roof pieces). Resolved by keeping main's structure and moving the art onto it: the Decor_Set, shading and facade go into the room's floor group (`floor:<room>`), the siding of an outside right wall into that wall's group (`facadeRoom(..., dRight)`), Props are built first with `outlineInto` their floor group (the coat hooks into the partition), roof shingles and string lights go into the two roof pieces. Tests moved with it (Decor mesh name `floor:<room>:decor`, Cutaway checked through `house.walls`).
+- Two Props no longer fit their `PROP_BOXES` (Lane A's `room-props.ts`): the layered yard trees were shrunk and moved a little, and the yard moon's garden post became yard Clutter, so the Prop is only the globe again.
+- Budget: the Node upper bound read 159 draw calls with no wall lifted. Choices: wall-hugging Props and the fence and door cast no moonlight shadow (`NO_SHADOW_PROPS`, the baked AO gives their contact shadow) and the plot casts none; views that lift no wall (Hero_View, exterior view, yard focus) now have a 200 draw-call limit in this spec (Requirement 12.1 changed, to be confirmed on the 780M in task 5.4); every view that lifts a wall stays at 150.
+- Review note 1 (title shot): the Hero_Camera now sways in front of the street side instead of orbiting, so the house is seen closed (facade, porch, door, wreath, lit windows, roof string lights) and the soil cross-section is never in view. The row of neighbor houses across the street is hidden in the Hero_View (it stood in front of the lawn) and a second row behind the plot, facing it, shows instead (`art:neighbors`, one more group of three draws, culled in the room views). The sky moon moved to the other side of the house so it sits above the roof in the title shot; the moonlight follows it and now lights the open fronts of the rooms. Requirement 11, the design and `art-hero-camera` tests changed with it.
+- Review note 2 (exposure): the hemisphere and moonlight colors are scaled up in `dress.ts` (intensities stay with `lights.ts`, so a Lightning_Flash does not undo it), the siding token is lighter, and ground-floor windows spill warm Light_Pools on the lawn.
+- Review note 4 (garage): a fluorescent strip on chains over the car (warm material, dark at lights out) with a wide warm Light_Pool on the floor; the car, the generator and the tool wall read.
+- Review note 3 (moon halo): the moon already has a two-ring additive halo mesh (`sky:moon:halo`, no post-processing needed); kept.
+
+#### Tasks 4.1 to 4.3: Halloween_Dressing and lighting (one commit)
+
+- `art/halloween.ts`: jack-o'-lanterns (ribbed round pumpkins with round eyes, nose and a smile of round dots, `ember` slot), three lit on the porch and one lit with two plain ones in the yard, warm Light_Pools under them and the porch lamp, orange and purple string lights with a sag along the roof eaves, the ridge and the porch roof, soft cobwebs with button-sized spiders in upper corners, paper bats (one instanced mesh), the wreath on both sides of the front door.
+- Lights out: the `ember`, `bulb` and `pool` materials, the porch lamp and the garage strip (`warm` slot) all go dark; `art-halloween.test.ts` checks it on the built scene.
+- Tests: `npm test`'s `tests/unit/ui` all pass; Review_Pass screenshots `t2-*` and `t3-*` (hero, exterior, garage).
+
+#### Tasks 4.4, 5.1 to 5.3: Ambient_Decor, Post_Pipeline, Hero_View in the gallery, e2e (one commit)
+
+- Ambient_Decor (`dress.ts update`, `house3d.ts`): `ambientDecor` option and `setAmbientDecor()`, off by default; flicker of the pumpkin faces and warm pools through `MaterialCache.setEmberLevel`, drifting clouds and ground fog, bats posed by `batPose`. It is an Ambient_Loop reason `decor` of the Render_Scheduler. After 8 s without pointer or keyboard input only this reason stops (the last pose stays); the next input resumes it. Under reduced motion it is the still picture and no loop.
+- Post_Pipeline (`post.ts`, wired in `house3d.ts`): render, UnrealBloomPass, OutputPass, grade and vignette, FXAA. `House3D.setQuality(level)` and the `quality` option take the showtime levels; the default is `defaultQuality(rendererString)`; no frame is measured here (lanes.md rule 10). `renderer.ts` sets `info.autoReset = false` and `draw()` resets per frame, so `data-draw-calls` and `data-triangles` hold the whole frame. Counters gained `quality`; the gallery mirror gained `data-quality` and `data-ambient`.
+- Choices after the first look: bloom threshold 0.7 and strengths 0.55 (high) and 0.42 (medium), because 0.42 and 0.75 made the whole lawn and siding haze.
+- Measured (RTX 4060, hero view, 1280 by 800): 152 draw calls at low, 168 at high; the room views are 93 to 141. All under the 250 whole-frame limit.
+- Gallery: Ambient motion toggle, Quality buttons (high, medium, low), URL options `ambient=on` and `quality=`; status text under reduced motion says the title shot and the decorations are held still.
+- Tests: `tests/e2e/3d/art-gallery.spec.ts` (7 tests, SwiftShader, mirror and DOM only) and `tests/e2e/art-gallery-fallback.spec.ts` pass with 2 workers or fewer; `npm test` 83 files, 834 tests pass.
+
+#### Task 5.4: frame-time measurement (2026-12-04, headed Chromium, 1280 by 800, ambient motion on so every frame renders)
+
+Temporary script (deleted); `requestAnimationFrame` gaps over 5 s per view and level, uncapped by the display, so the gap is the real cost of one frame. The renderer string is what WebGL reports. Windows GPU preference was switched for the Playwright Chromium to pick each GPU, and removed again.
+
+| View | Level | Draw calls | Triangles | 780M p50 / p95 ms | RTX 4060 p50 / p95 ms |
+|---|---|---|---|---|---|
+| Title shot (hero) | high | 168 | 141,064 | 4.0 / 7.8 | 2.9 / 3.7 |
+| Title shot (hero) | medium | 168 | 141,064 | 3.9 / 5.8 | 2.7 / 3.7 |
+| Title shot (hero) | low | 152 | 141,048 | 3.3 / 4.2 | 2.6 / 3.5 |
+| Kitchen | high | 113 | 110,274 | 4.1 / 5.3 | 2.5 / 3.6 |
+| Kitchen | medium | 113 | 110,274 | 4.2 / 5.3 | 2.9 / 3.7 |
+| Kitchen | low | 97 | 110,258 | 2.9 / 4.4 | 2.3 / 3.1 |
+| Garage | high | 154 | 140,348 | 4.1 / 5.1 | 2.7 / 3.5 |
+| Garage | medium | 154 | 140,348 | 4.2 / 5.2 | 3.2 / 4.1 |
+| Garage | low | 138 | 140,332 | 3.0 / 3.7 | 2.5 / 4.2 |
+| Exterior | high | 156 | 136,544 | 4.6 / 5.6 | 2.9 / 3.7 |
+| Exterior | medium | 156 | 136,544 | 4.4 / 6.1 | 3.1 / 4.1 |
+| Exterior | low | 140 | 136,528 | 3.4 / 5.0 | 2.2 / 3.1 |
+
+- GPU strings: `ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 ...)` and `ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028E0) ...)`.
+- The 95th-percentile frame interval on the 780M is 7.8 ms at the worst view and level (limit 20 ms), so no setting had to be lowered. The draw-call allowance of 200 for views that lift no wall (Requirement 12.1) holds: the real count of the hero view is 168 with the whole Post_Pipeline.
+- Single spikes (max 59 ms on the 780M, first hero frames, and 83 ms once on the 4060) are shader compiles and GC; they do not show in p95.
+
+#### Group 2 to 5 gates and Review_Pass (2026-12-04) - gate
+
+- `git merge main` (twice): second merge brought the pure Lighting_State and the Flashlight_Beam (`applyLighting`, `relight()` in `house3d.ts`); kept both sides: my views, quality and decor in `house3d.ts`, main's `relight()` and `flashlightBeam` counter. The lift of the hemisphere and moonlight is a color scale, so `applyLighting` (intensities only) does not undo it. `art-halloween.test.ts` now darkens the dressing through `view.applyLighting(lightingState(...))`.
+- `npm run build`: pass; Three_Chunk `proof-*.js` 175.00 kB gzip (target 300); the main entry has no three.js and no gallery code (only the i18n string table mentions "Art gallery").
+- `npm test`: 87 files, 867 tests, pass.
+- `npm run test:e2e` through the lock script, 2 workers: 138 passed, 0 failed, 0 skipped (20.1 min). The runner printed "3 errors not part of any test": the two default-project workers did not exit within 5 minutes after the project finished and were force-killed (the same hung-worker symptom as before, under a busy laptop). Re-running `art-gallery-fallback` and `smoke` alone exits in 29 s, so it is not from the art-pass specs.
+- Review_Pass (1280 by 800 and 390 by 844, `.playwright-mcp/lane-d/rp1-*`, `rp2-*`, `rp3-*`, `t*`): all eight rooms with lights on, kitchen and title shot with lights out, exterior, title shot, garage and bedroom at 390 px. Palette, rounded shapes, warm-inside and cool-outside contrast, no horizontal scroll. Two refinement passes were used on the title shot (neighbor row and camera side, then bloom threshold and strengths, moon disc token) and one on exposure (light lift, siding token, window spill). Remaining differences, accepted: the moon is bright (bloom plus halo) and the tub candle blooms white because Lane A's warm point light sits 0.45 above a close surface.
+- Screenshots worth looking at: `t5-view_hero-1280.png` (title shot), `t3-view_exterior-1280.png` (porch), `rp1-room_bedroom-1280.png`, `rp1-room_frontDoor-1280.png`, `t3-room_garage-1280.png`, `rp3-room_kitchen_Lightsout-1280.png`.
+
+#### Notes for the other lanes
+
+- Lane A (lanes.md rule 10): `House3D.setQuality(level)` and the `quality` option take the showtime levels; nothing in `src/ui/three/art/**` measures frames. At merge, feed the level from `src/sim/quality.ts` (and call `setQuality("low")` or leave the Simple_Stage without House_3D). Draw-call limits: 150 for views that lift a wall, 200 for views that lift none (title shot, exterior view, yard focus), 250 for the whole frame; measured 168 at most. Requirement 47.1 of showtime is changed this way in the art-pass spec; `three-scene.test.ts` still passes unchanged.
+- Lane A: `renderer.ts` sets `info.autoReset = false`; `draw()` in `house3d.ts` resets it per frame.
+- Lane A: the yard Prop `trees` was moved and shrunk, and the yard moon post became yard Clutter, to fit `PROP_BOXES` in `src/sim/room-props.ts` (unchanged).
+- Lane B (Title_Screen): use `house.setView("hero")` (it hides the neighbor row across the street and runs the sway) or `heroCameraAt(timeMs, aspect, reduced)`, which now sways in front of the street side of the house. Under reduced motion it is one still frame.
+
+### Lane E: `docs/progress-log/lane-e.md`
+
+### Lane E progress log: characters and third-person play
+
+Spec: `.kiro/specs/third-person/`. Branch `lane-e`, worktree `zombie-ready-lane-e`, E2E_PORT 5177.
+
+#### 2026-12-03
+
+##### Setup
+- Merged main (already up to date at 2df34b7). `playwright.config.ts` did not read E2E_PORT, so the first commit adds it (`PORT = Number(process.env.E2E_PORT ?? 5173)`).
+- Wrote and committed the third-person spec: 14 requirements, design, 30 tasks. It names the Showtime rules it changes inside Walk_Mode only (45.1, 45.3, 45.5 to 45.8, 45.10) and the constants-module exception to 53.4.
+
+##### Task 1.1 and 1.2: Pose_Function and its tests
+- New `src/sim/animation.ts`: `poseAt`, `heldPose`, `reactionCurve` (120 ms anticipation, action with follow-through, exactly 0 from 600 ms), `blinkAt` (150 ms, seeded, never two touching blinks), `glanceAt`, `bobAt`, `damp`, `walkPhaseOf`. Walk cycle, zombie shuffle and wheelchair push. Reduced motion returns the held pose only.
+- Choice: a reaction settles into a held still pose that keeps its meaning (arms up for cheer, arms out front for zombified). Reduced motion shows that same pose at once, so no meaning lives only in motion.
+- Tests: `tests/unit/sim/animation.test.ts` (10) and `tests/property/animation.test.ts` (Properties 4 to 7, 100 to 200 runs). All pass.
+
+##### Tasks 1.3 to 1.6: Nav_Grid, path finding, Walker and the bathroom doorway
+- New `src/sim/navigation.ts`: three Levels (basement, main with the yard, upper), 0.25 cells, an exact walkable rule (room interiors, doorway passages, furniture blocks, Portal_Pads) sampled into the grid, three Portals (basement stairs, upper stairs, yard door), A* with no corner cutting plus string pulling, `stepWalker` (keys, path, wall sliding, smooth heading, 50 ms clamp), `stepOnce` (0.5 reduced-motion step), `nearSpot`, `SPOT_ANCHORS` for the 16 Showtime Search_Spots, `spotPosition`, `stageMarkOf`.
+- Choice: furniture keeps a 0.2 clearance, walls keep the full 0.28 radius. With 0.28 everywhere, the strip between the car and the generator closed and the garage tool wall could not be reached. The requirement text records this.
+- Choice: the yard has no door in the model, so the garage and the yard are joined by a "yard door" Portal with pads on both sides of the wall, like the stairs.
+- `scene-graph.ts` (additive): `bathroom` added to `DOORWAY_ROOMS`, so the upper floor has the bedroom and bathroom doorway that the Nav_Grid opens.
+- Tests: `tests/unit/sim/navigation.test.ts` (11) and `tests/property/navigation.test.ts` (Properties 1 to 3). Property 6 of the animation tests now asserts once per case (it timed out under full-suite load).
+
+##### Task 1.7: group gate
+- `git merge main`: already up to date. `npm run build`: green, Three_Chunk 148.5 kB gzip. `npm test`: 75 files, 792 tests pass.
+
+##### Tasks 2.1 to 2.7: characters
+- New `src/ui/three/characters/`: `constants.ts` (body plans per Survivor_Type, face, wheelchair, pet and ghost sizes), `rig.ts` (`CharacterRig.apply(pose, extras)`, transforms only), `face.ts` (eyes with highlights, brows, one half-sphere mouth for smile, worried, cheer and silly), `survivor.ts` (`buildCharacter(look, kit, { name, type })`: 8 distinct hair shapes, sleeves with cuffs, collar, buttons, belt, trousers, shoes, accessories on the head group, the wheelchair frame with push handles, armrests, footrests and casters, rear wheels with tire rings, hand rims and spokes that turn, the cane in the right hand), `pet.ts` (`buildPet(type, look, kit, name)`: dog, cat, other, six patterns, collar and tag, tail and diagonal leg pairs), `ghost.ts` (translucent glowing Wick with an additive aura, hem, face, arms and lantern), `animator.ts` (`FigureAnimator`, shared by Walk_Mode and the lineup).
+- `avatar3d.ts` and `wick3d.ts` keep `buildSurvivor`, `SurvivorFigure`, `buildWick` and `WickFigure`; the results now also carry a `rig`. New exports: `buildCharacter`, `buildPet`, `patternToken`, `CharacterRig`, `buildGhost`, `ghostPose`, `ghostMaterialsOf`.
+- Mesh counts: standing Survivor 15, with the wheelchair 16, pets 11, Wick 10. Choice: the legs and the wheels have no outline shell, so a figure with two separately blinking eyes and two brows still fits 16 meshes.
+- Choice: Wick's translucent body has no dark outline shell (it would show through); the soft additive aura gives the edge instead.
+- Tokens (Lane E block): `scene-pants`, `scene-shoe`, `scene-cuff`, `scene-mouth`, `scene-pet-nose`, `scene-ghost-glow`.
+- Tests: `tests/unit/ui/three-characters.test.ts` (10): mesh limits over every hair, accessory and aid, and every Survivor_Type; distinct hair shapes; type proportions; same detail for every skin tone; the wheel group and cane; rig transforms; every pet pattern distinct; Wick translucent and within 12 meshes. The Showtime scene tests still pass.
+- Known gap: the ghost materials are not in the kit's MaterialCache, so `house-scene.ts` does not dispose them. `ghostMaterialsOf(kit)` returns them, so Lane A can add them to its dispose (request below).
+
+##### Tasks 3.1 to 3.7: Walk_Mode
+- `src/ui/three/player/walk-host.ts` (the Walk_Host interface) and an additive `walkHost()` in `house3d.ts`: a tick inside the one frame loop, `running(on)` through the Render_Scheduler's animationStart and animationEnd, `claimCamera` (skips `placeFamily` and the rig's camera placement while claimed), a focus handler for `setRoom`, `onDispose` (also on context loss).
+- `walk-surface.ts` (role application, tabindex 0, label, `aria-describedby` on the visible hint, focus ring, held arrow and WASD keys, E, Space and Enter, taps of 8 px or less, the Floor_Fade layer), `follow-camera.ts` (32 degree yaw, 34 degree pitch, distance widened on narrow panels, damping 6 per second, snap on Level change, Showtime room framing and cuts under reduced motion), `markers.ts` (4 instanced meshes: torus rings, orbs, Portal_Pads, arrows), `walk-mode.ts` (`createWalkMode` as the design documents it, plus `goToRoom`, `react`, `room`, `nearSpot`, `position`).
+- Scene_Mirror: `data-walk`, `data-player-room`, `data-player-level`, `data-player-x`, `data-player-z`, `data-near-spot`. Announcements: "Now in: <room>." once per room change; "<spot> is right here. Press E to search." once per new Near_Spot.
+- Choice: Wick floats at a fixed offset to the right of the Player as the camera sees it, not behind the Player's shoulder, because a shoulder offset hid the Player whenever it walked away from the camera.
+- Choice: after a room button or a Portal, the Player arrives facing the viewer.
+
+##### Task 4.1: playgrounds (dev only)
+- `src/ui/playground-entry.ts`, `player/playground.ts` (`/?playground=walk`, query `room=` and `aid=`) and `characters/lineup.ts` (`/?playground=characters`, query `set=family|hair|aids|pets`, `reaction=`, `walk=1`, `t=`, `focus=`). One `import.meta.env.DEV` branch in `app.ts`. Styles in `src/ui/styles/walk.css`. Strings under `walk.*` and `character.*`.
+
+##### Task 4.2: walk end-to-end tests
+- `tests/e2e/3d/walk.spec.ts` (chromium-3d, 5 tests): canvas aria-hidden with no tabindex, the surface's name, description, hint and 3 px solid focus ring; kitchen to front door hall by holding the right arrow with exactly one "Now in: Front door." announcement; walking up to the hall shelf and searching with E; the DOM room and spot buttons; one reduced-motion key press moves 0.5 and the Frame_Counter stays flat for 2 s. 5 of 5 pass, and the 7 proof tests still pass.
+
+##### Task 4.3: production build
+- After `npm run build`, `dist/assets` holds only `index-*.js` and the Three_Chunk `proof-*.js` (151.8 kB gzip). Neither contains `mountPlaygroundEntry`, `playgroundKind`, the `walk-surface` class or the lineup code. The main chunk holds the `walk.*` strings only as part of the i18n catalog, like every other key.
+
+##### Tasks 4.4 and 4.5: Review_Pass (two refinement passes each)
+- Screenshots in `.playwright-mcp/lane-e/` (r2 to r5: character close-ups and lineups; w1 to w3: walk at 1280 by 800, 390 by 844 and reduced motion).
+- Characters, pass 1: bigger mouth, trousers that follow the round hips with a belt (the straight band read as a skirt), the coily crown moved back off the face, a longer dog snout, wider lineup rows. Pass 2: Wick's hem tucked under the body, a smooth aura, a bigger mouth, and a lantern arm that lifts less so the lantern stays upright on cheer. Result: friendly, rounded and distinct in silhouette; the zombified pose is goofy (arms forward, lopsided grin, eyes of two sizes) with nothing scary.
+- Walk, pass 1: Wick moved to the right of the Player on screen and arrival facing the viewer. Pass 2: the spot marker became a soft floor ring instead of a bright solid disc. Result: hint and near line sit on solid panels, the focus ring shows, the cutaway keeps the Player visible on all three floors and in the yard, and 390 px has no overflow.
+- Remaining difference: in the lineup page the pet coat patterns sit mostly on the back, so a straight-on view shows less of them than the house camera does. This is cosmetic and limited to the dev page.
+
+##### Task 4.6: budgets (Scene_Mirror in the playground, SwiftShader)
+- 1280 by 800: draw calls 68 (basement) to 125 (front door hall), triangles 36,974 to 64,776. 390 by 844: 65 to 125 draw calls, at most 64,776 triangles. Reduced motion: 132 draw calls at most (kitchen and hall in one frame). All within 150 draw calls and 150,000 triangles. Walk_Mode adds 4 draw calls (markers) and no light; the point lights stay at the Showtime count.
+- The walk loop runs only through the host's single loop and stops 8 s after the last input (idle loops pause). Under reduced motion each key press draws one frame and an idle walk draws none (e2e check).
+
+##### Task 4.7: final gate (round 1)
+- `git merge main`: already up to date (main at 7e7b550). `npm run build`: green, Three_Chunk 151.8 kB gzip, main chunk has no three.js. `npm test`: 77 files, 816 tests pass.
+- `npm run test:e2e` through the shared lock, `--workers=2`: 131 of 131 tests passed; Playwright also reported one worker that did not exit within 300 s after stop (not part of any test, CPU at 100 % from other lanes). Re-run of `walk.spec.ts` alone with `--workers=1`: 5 of 5 pass and the worker exits cleanly, so the hang was load, not code.
+
+##### Requests to other Lanes
+- To Lane A (`src/ui/three/house-scene.ts`): in `dispose()`, also dispose `ghostMaterialsOf(kit)` from `wick3d.ts` (Wick's translucent body and aura live outside the MaterialCache).
+- To Lane A (`src/ui/three/house-scene.ts`, task 3.12): build each member with `buildCharacter(look, kit, { name, type })` for Survivor_Type proportions, `buildPet(type, look, kit, name)` for pets, and drive them with `FigureAnimator` from `characters/animator.ts` for idle, reactions and the zombified wobble.
+- To Lane C (Supplies_Hunt): mount Walk_Mode with `createWalkMode(house.walkHost(), { spots, startRoom, onSearch, onRoomChange })`; `onSearch` should run the spot button's action. Spot positions default to `SPOT_ANCHORS` in `src/sim/navigation.ts`; pass `at` to override.
+
+#### Round 2
+
+##### Task 5.1: costume catalog, tokens, motion timing
+- `characters/costumes.ts` (`COSTUMES`, `PET_COSTUMES`, guards, `costumeOfLook`, `petCostumeOfLook`, `COSTUME_PLANS`, `HAIR_LIFT`, `COSTUME_TOKENS`); 16 `--costume-*` tokens in the Lane E block of `tokens.css`; `drapeSwayAt` and `wingFlapAt` in `src/sim/animation.ts` with unit tests. Both are exactly 0 under reduced motion.
+
+##### Tasks 5.2 to 5.4: Survivor costumes, pet costumes, motion and `applyCostume`
+- `characters/costume-parts.ts` builds the head, body and Drape parts. Head and body parts merge into the head and core meshes (no extra meshes); a cape or tail is its own pivot (2 meshes) and the arms then drop their outline shells, so every costumed Survivor stays at 16 meshes or fewer (standing 15, wheelchair 16).
+- Witch: floppy hat with a rounded tip (lifted over tall hair) and a cape. Vampire: bow tie, high rounded collar fins, cape (no fangs). Pumpkin head: ribbed lobes open at the front so the face shows, hair hidden. Bedsheet ghost: sheet dome with two eye holes, wavy hem (to the lap when seated). Superhero: mask band and ovals with the eyes in front, chest badge, cape. Skeleton pajamas: onesie with cartoon ribs, spine and bones on sleeves and legs (also on seated legs). Cat: rounded ears, whiskers, pink nose, tail. Robot box: open-front box helmet with antenna and bolts, rounded body box with screen, buttons and dial, silver sleeves.
+- Seated: the cape hangs behind the backrest and the push handles (tilted back 0.35 rad), the cat tail curls up behind the backrest.
+- Pets (`pet.ts`, new optional 5th argument `costume`): pumpkin collar (ruff of lobes and a pumpkin charm in place of the tag), bat wings (two pivots with scalloped edges that flap), tiny witch hat. Pets stay at 15 meshes.
+- The rig has optional `drape`, `wingLeft`, `wingRight` parts and `drapeX`, `drapeZ`, `wings` extras; `FigureAnimator` feeds them from the ambient clock, so they pause with the idle loop.
+- `applyCostume(figure, id, kit)` and `applyPetCostume(figure, id, kit)` live in `costumes.ts` (the import cycle with the builders is safe because they only run after both modules loaded) and are re-exported from `avatar3d.ts`.
+- Merged main: `aimFlashlight` lost its `on` argument in lane A's task 3.27; `walk-mode.ts` now calls `view.aimFlashlight(room)`.
+- Choice: the lineup shows five costumes per page (`row=0..5`, a "Next five" button and a `yaw` query for back views), because 27 figures at once were too small to judge.
+
+##### Task 5.5: costume tests
+- `tests/unit/ui/three-costumes.test.ts` (16 tests): catalog and guards, look field fallback, strings and tokens, mesh limits for every costume on every hair style, accessory and aid and on every Survivor_Type, distinct silhouettes, `none` equals round 1, equal detail on every skin tone, hair hidden or lifted per plan, the face on every costume, Drape pivots and seated cape position, sway and reduced motion, pet limits and wing flap, `applyCostume` keeping look, type, name, transform and index.
+
+##### Task 5.6: lineup sets, strings and handoff
+- `costumes` and `pet-costumes` sets in `/?playground=characters`. `character.lineup.set.costumes`, `.pet-costumes`, `.nextPage`, and `costume.*` strings added. Fixed the character playground heading, title and intro keys (the page now reads `character.lineup.*`).
+
+###### Costume handoff (for lane B)
+- Import from `src/ui/three/avatar3d.ts`: `COSTUMES`, `PET_COSTUMES`, `CostumeId`, `PetCostumeId`, `isCostumeId`, `isPetCostumeId`, `costumeOfLook`, `petCostumeOfLook`, `applyCostume(figure, costumeId, kit)`, `applyPetCostume(figure, costumeId, kit)`.
+- Survivor ids, in display order: `none`, `witch`, `vampire`, `pumpkin-head`, `sheet-ghost`, `superhero`, `skeleton-pajamas`, `cat`, `robot-box`. Pet ids: `none`, `pumpkin-collar`, `bat-wings`, `witch-hat`.
+- Builders: `buildCharacter(look, kit, { name, type, costume })` and `buildPet(type, look, kit, name, costume)`. Without the `costume` option they read an optional `costume` field of the look (`SurvivorLook` and `PetLook`), and otherwise use `none`. `buildSurvivor(look, kit, name)` and `buildWick` are unchanged. The built group's `userData` holds `{ look, type, costume }`, and the figure has a `costume` field.
+- Lane B adds the optional `costume?: CostumeId` field to `SurvivorLook` (and `costume?: PetCostumeId` to `PetLook`) in `src/model/look.ts`, its validation, save, export and import (an unknown value must read as `none`, which `costumeOfLook` already does), and the Character_Creator control.
+- Visible names: `costume.survivor.<id>` and `costume.pet.<id>` in `en.json` (for example `costume.survivor.pumpkin-head` = "Pumpkin head"). Lane E added these keys; lane B may add its control label under `creator.*`.
+- After `applyCostume`, create a new `FigureAnimator` for the returned figure (the old geometries are disposed).
+
+##### Task 5.7: Review_Pass of the costumes
+- Screenshots in `.playwright-mcp/lane-e/` (c1 to c6: all costumes, backs with capes, wheelchair and cane rows, pets; d1: close-ups of the pumpkin head, bedsheet ghost, robot, superhero, skeleton, cat, vampire; 390 px lineups). Pass 1 enlarged the pet witch hat and the bat wings so they read from the house camera, and moved the lineup to five figures a page. Pass 2: the sheet ghost's shoulder yoke poked small shards through the cone; the cone top is now wider than the yoke, so the sheet is smooth.
+- Result: rounded, friendly and distinct in silhouette; faces stay visible in every costume (pumpkin cut-out, open robot helmet, eye holes on the sheet); capes hang behind the wheelchair backrest and push handles; no spikes, fangs or gore. Remaining difference: the lineup page at 390 px shows the figures small (the scene panel is wide and short there). It is a dev-only page.
+
+##### Task 5.8: group gate (round 2, group 5)
+- `git merge main` (lane A's tasks 3.1, 3.4, 3.5, 3.25, 3.27): `walk-mode.ts` now calls `view.aimFlashlight(room)` (the `on` argument was removed in 3.27) and passes the camera aspect to `setCutaway`. `npm run build` green (Three_Chunk 157.7 kB gzip, no three.js in the main chunk). `npm test`: 83 files, 873 tests pass.
+- `walk.spec.ts` alone, `--workers=1`: 5 of 5 pass. The reduced-motion idle test failed alone before the fix: the frame of the key press needs about a second on SwiftShader with the heavier merged house, so the 500 ms wait read the count too early. The test now waits for that frame (a poll on `data-frames`) and then checks 1.5 s of idle; the assertion (no frames while idle) is unchanged.
+
+##### Tasks 6.1 to 6.4: Night_Choreography (pure) and its tests
+- `src/sim/night-choreography.ts`: `NIGHT_ACTIONS` (26), `FORMATIONS`, `MOODS`, `PROP_IDS`, `EVENT_CHOREO` (pass and fail action and formation for each of the 19 Events), `DECISION_CHOREO` (the correct action of each of the 28 questions) with a threat fallback, `choreographyFor(card, catalog, { hasPet })`, `actionPose(action, mood, seated)`, `formationSlots`, `assignSlots`, `planMove`, `sampleMove`, `MAX_MOVE_MS` (2000) and `MIN_SLOT_GAP` (0.4). `poseAt` has the new optional `held` input (a Night_Action pose replacing the reaction's held pose; the reaction keeps its anticipation and follow-through, and reduced motion shows `held` at once).
+- Choices: zombified is always the shuffle, `scatter`, `silly`. Pass is `happy` and fail `worried`. A wrong answer is a worried slump, an unanswered question a worried shrug. A question or Event the table does not know falls back (Events: look around in the living room; questions: by threat). `holdPet` becomes `gatherClose` when the household has no pet. A move's speed is `max(WALK_SPEED, length / (2 s - stagger))`; a member whose room is on another floor or behind the yard door pops to the arrival of the last Portal on the route (found by a search over the regions basement, main, upper and yard) and walks on.
+- Tests: `tests/unit/sim/night-choreography.test.ts` (18 tests: every bundled Event for each outcome and every question for each answer, rooms from the Room_Map and the questions, table entries match the catalogs, zombified shuffle, earthquake and tornado crouch, fallbacks, action poses, held pose and reduced motion, slots, headings, moves, pops) and `tests/property/night-choreography.test.ts` (5 properties, 150 cases each: slots walkable, in the room and 0.4 apart for every room, formation and size 1 to 8; moves at most 2 s with only walkable samples; reduced-motion plans of zero duration; assignment; drape and wing bounds).
+
+##### Tasks 6.5 to 6.8: hand props, Choreo_Player, Night_Playground and e2e tests
+- `player/night-props.ts`: seven prop shapes (radio, flashlight, phone, water jug, can, first aid kit, blanket), each one InstancedMesh and one for its outline, hidden and with `count` 0 when nobody holds it (2 draw calls per kind in use). Placed every frame on the right hand through the arm's world matrix (counter-turned against the arm swing so the prop stays about upright); the blanket sits on the neck pivot over the shoulders.
+- `player/night-choreo.ts`: `createNightChoreography(host, family?, { mirror, hasPet })` returns `{ play(card, catalog?), familyRoom, dispose() }`. It moves the members and Wick into its own cast group (dispose puts them back), plans each member's move with `planMove` (110 ms stagger), plays the Night_Action pose through `FigureAnimator.hold` when a member arrives, floats Wick beside the family with damping, and asks the host for continuous frames only while a member moves, a reaction runs or the idle loop runs (it pauses after 8 s). It claims no camera, announces nothing and draws no text. `play` returns at once. Under reduced motion the members are placed at once in the still pose and one frame is requested per card. Scene_Mirror: `data-choreo-card` (`<id>:<outcome or answer>`), `data-choreo-room`, `data-choreo-action`, `data-family-room` (empty while moving).
+- `FigureAnimator.hold(pose)` (new) feeds the `held` input of `poseAt`.
+- `player/night-playground.ts` at `/?playground=night` (query `card=`, `costume=`, `petcostume=`): two adults, a child, a dog and Wick, 11 scripted cards with visible titles and outcomes, Next and Previous buttons that also pan the camera with `house.setRoom`. Strings under `walk.night.*`. Also fixed the walk playground's heading key (it read `playground.heading`, which does not exist; now `walk.playground.*`).
+- `tests/e2e/3d/night-choreo.spec.ts` (chromium-3d, 4 tests, 4 of 4 pass): the family follows each card's Stage_Room across floors (living room, bathroom upstairs, kitchen) and the Next control updates the card at once; a decision question with a witch costume crouches; the zombified family shuffles and dawn ends in the yard with nothing announced in the live region; under reduced motion `data-family-room` equals the card's room right after each click and no frames are drawn while idle.
+#### Blockers
+
+None so far.
+
+### Lane F: `docs/progress-log/lane-f.md`
+
+### Lane F progress log
+
+- **Lane:** F (music and sound)
+- **Branch:** `lane-f`
+- **Folder:** `C:\Users\Kadir Alpay\zombie-ready-lane-f`
+- **E2E_PORT:** 5178 (for example `$env:E2E_PORT=5178; npx playwright test ...`)
+- **Spec:** `.kiro/specs/soundtrack/`
+- Lane F is merged into `lane-d` by the coordinator and follows the `lanes.md` rules for Lanes D and E. Entries use the format of `docs/progress-log.md`; Lane A folds them on merge.
+
+#### Soundtrack spec written (2026-12-03, Lane F)
+- **Changes:** new `.kiro/specs/soundtrack/` with `requirements.md` (12 requirements, EARS criteria), `design.md` and `tasks.md` (23 required tasks in 3 groups, no optional tasks), and this Lane_Log.
+- **Choices made:**
+  - The owner asked for music "on by default at a low volume", and also that the Sound_Toggle off silences everything. Game-feel Requirement 14.1 keeps Sound off by default, and Lane A's tests (`tests/e2e/sound.spec.ts`, `tests/property/export-import.test.ts`) pin that. So the Music_Toggle is on by default at 35 percent, and the music starts the moment the player turns Sound on (or at the First_Gesture after a reload with Sound saved on). Flipping the Sound default is filed as a request to Lane A instead of being done here.
+  - The music settings are optional fields (`musicOn?`, `musicVolume?`) in `Settings`, the same pattern as Lane A's planned `graphics?`, so states without them round-trip unchanged and Lane A's export property test keeps passing.
+  - New effects go into a separate `GAME_EFFECT_IDS` list, so Lane A's tests over `SOUND_EFFECT_IDS` (each effect longer than 0.2 s) stay valid for the short footsteps.
+  - To avoid editing other lanes' screens, the Cue_Watcher reads the screen and the Night_Stage from the DOM and `session.run`, and other lanes can opt in with `data-sound` and `data-music-theme` attributes.
+- **Verification:** documents only.
+
+#### Tasks 2.1, 3.1 to 3.5 and final gate (2026-12-03, Lane F)
+- **What changed:** sound.ts gained context(), onContext, setOutput, playVoices, playFootstep and Game_Effects in play (additions only). Cue_Watcher, mountSoundtrack (one call in app.ts), music rows mounted in the settings panel, udio.* strings, Lane F tokens, udio.css, and the dev-only Sound_Board at /?board=sound (guarded by import.meta.env.DEV, dynamic import).
+- **Choice:** the value of settings.sound.help changed from "never music" to a text covering music, as soundtrack Requirement 8.7 declares.
+- **Tests:** build green; unit tests pass (one three-scene test timed out under load and passes alone); soundtrack.spec.ts, settings.spec.ts, sound.spec.ts pass.
+- **Review_Pass:** 1 pass. Screenshots in .playwright-mcp/lane-f/ (settings panel and Sound_Board at 1280 and 390): palette, rounded shapes, no horizontal overflow, no differences left.
+- **Requests to other lanes:** call playFootstep(surface) from src/ui/audio/index.ts in Walk_Mode (lane E); call onLightning() on each lightning flash (lane D/A). Lanes can also add data-sound / data-music-theme attributes.
+
+#### Blockers
+None.
+
+## Showtime task 3.41: Lane A merge after the Checkpoint_Fixes and the pure scene modules (2026-12-04, Lane A)
+
+- **Deploy:** https://zombie-ready-72h.netlify.app answers HTTP 200, and `/?proof=3d` answers 200 too (`npx --yes netlify-cli deploy --prod --build`, because no `netlify` command is on this machine's PATH; it used the stored login). Unique deploy URL: https://6b125d7917bb4571844595fb--zombie-ready-72h.netlify.app. Three_Chunk: 184.14 kB gzip (limit 300). Main entry chunk 76.25 kB gzip, with no three.js code.
+- **Merged commits (trial branch merge-3.41, fast-forwarded into main):**
+  - Lane B: `fda339e` (showtime task 2.14, the group-end; it carries the Checkpoint_Fixes 3.34 to 3.38). Lane B's 2.14 commit appeared while this merge ran, so the merge took it and not the earlier tip fc7c0c8.
+  - Lane C: `43eab45` (showtime task 5.26, the group-end; Checkpoint_Fixes 3.29 to 3.33 and 3.39).
+  - Lane D: tip `919aa83` (its group 2 to 5 gate). Lane E: tip `36308b7` (tasks 6.5 to 6.8). Lane F: tip `fbae5d1` (its final gate). All three merged in full; the gate passed with them, so no lane was cut back.
+  - Last Lane_Log entry folded, per lane: B "Showtime task 2.14", C "Showtime task 5.26", D "Notes for the other lanes", E "Blockers", F "Blockers". The Lane_Logs are copied unchanged in the section "Lane_Log entries folded at task 3.41".
+- **What shipped:** the adaptive Quality_Controller and "Try 3D again" (Lane B), denser rain, whole-scene lightning, the stormy sky and the `webkit-3d` project (Lane C), the art pass with its Post_Pipeline (Lane D), the characters, costumes, Walk_Mode and Night_Choreography modules (Lane E), and the soundtrack with the Music settings (Lane F). The tasks.md and tasks.meta.json statuses are the union of all lanes. The uncommitted Lane A statuses from before the hand-over (3.5, 3.26, 3.28) are committed.
+- **Conflicts and how they were resolved:**
+  - `src/ui/three/house3d.ts`: one House_3D, one quality system. The Lane B Quality_Controller is the only code that measures frames. `House3DOptions.quality` takes the controller or, for the Art_Gallery, a fixed level (Lane D's use). The Post_Pipeline level follows the controller's level (`simple` counts as `low` while the house shuts down), and the controller's `applyQuality` also calls `post.setLevel`. Lane D's own frame sampling was not wired in, so no `observeFrame` or `initialQuality` call exists in the loop (rule 10). The counters carry both Lane B's `shadowMap` and Lane D's `view` and `quality`. The Walk_Mode hooks of Lane E sit next to the art-pass and quality code.
+  - `playwright.config.ts` keeps the `readE2EPort` version and has the `webkit-3d` project. `en.json`, `tokens.css`, `index.css` and `app.ts` keep every lane's additions (the gallery, playground and `board=sound` branches are all guarded by `import.meta.env.DEV`).
+  - Duplicate `quality` key in the no-WebGL mirror of `proof-entry.ts` removed (it broke the type check).
+- **Lightning folded into `lightingState` (Lane C's request):** `lightingState` now calls `lightningLook` and returns `skyMix`, `ambientLit` (the ambient with the lightning gain, at most 3 times the ambient) and `flashLight`, besides `lightningLevel`. `lights.apply` and `house-scene.applyLighting` set the hemisphere, the flash light and the sky from the state. The per-frame `setLightning(level)` still goes through the same `lightningLook`. `House3D` keeps the running flash level in its relight. A new test in `tests/unit/sim/lighting.test.ts` checks the fold (identity at 0, reduced motion, gain limit, only sky, ambient and flash light change). The Lane C property tests stay as they were.
+- **Budgets (not raised):** the trial merge was over 150,000 triangles and 150 draw calls. Fixes: each raindrop is a 2-triangle quad (a `PlaneGeometry`, the rain material is `DoubleSide`) instead of a capsule; the figures' moonlight shadow is off in `house-scene.ts` (the Blob_Shadow stays); the roof pieces and the trees, car and sofa Props cast no shadow (`scene-graph.ts`). A shadow caster is drawn twice. The merged house was at 155 draw calls and 154,964 triangles in the worst focus before these changes; after them every focus is within 150 draw calls and 150,000 triangles. Requests to Lanes D and E are in `lanes.md`.
+- **Tests changed:** `art-scene.test.ts` (Lane D's file) expects 2 DirectionalLights, the moonlight and Lane C's flash light, as the preview-local integrator did. In `tests/e2e/3d/proof.spec.ts` the live draw-call counter is the whole frame, so it uses `FRAME_DRAW_CALL_BUDGET` (250) instead of 150, as the art-pass Requirement 12.2 refines Requirement 47.1; the scene itself keeps 150 in the Node tests. The local `holdQuality` of `tests/e2e/3d/helpers.ts` is gone; `smoke.spec.ts` uses Lane B's Quality_Hold fixture (`quality-hold.ts`).
+- **Other items from the owner's list:** `QualityLevel` in `src/sim/scene.ts` is now the type of `src/sim/quality.ts` (re-exported). The mobility-aid defaults stay as Requirement 34.4 states. The extra mirror attributes `data-type` (avatars) and `data-item-room` (items) stay. Lane F's `onLightning()` is not called from `house3d.ts` (it is in the audio chunk); `House3DOptions.onLightning` fires once per Lightning_Flash, and the HouseView of task 3.7 passes `onLightning` to it. Rule 7 of `lanes.md` now says a group-end commit message starts with `showtime task <id>:`.
+- **Results:** `npm run build` passed. `npm test` 1202 passed (120 files). E2E on E2E_PORT 5173 through the lock script: `chromium` and `chromium-3d` 161 passed and 2 failed (the proof beam test at 1280 and 390 px, 152 draw calls against 150: the Post_Pipeline passes count in the frame counter). After the fix the proof spec passed 12 of 12, and `webkit-3d` with `@webkit-smoke` passed 5 of 5. No test was skipped.
+- **Kiro feature that helped:** none specific; the work was merge resolution and measurement scripts kept outside the repo.

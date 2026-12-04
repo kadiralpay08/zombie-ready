@@ -1,0 +1,120 @@
+# Lane E progress log: characters and third-person play
+
+Spec: `.kiro/specs/third-person/`. Branch `lane-e`, worktree `zombie-ready-lane-e`, E2E_PORT 5177.
+
+## 2026-12-03
+
+### Setup
+- Merged main (already up to date at 2df34b7). `playwright.config.ts` did not read E2E_PORT, so the first commit adds it (`PORT = Number(process.env.E2E_PORT ?? 5173)`).
+- Wrote and committed the third-person spec: 14 requirements, design, 30 tasks. It names the Showtime rules it changes inside Walk_Mode only (45.1, 45.3, 45.5 to 45.8, 45.10) and the constants-module exception to 53.4.
+
+### Task 1.1 and 1.2: Pose_Function and its tests
+- New `src/sim/animation.ts`: `poseAt`, `heldPose`, `reactionCurve` (120 ms anticipation, action with follow-through, exactly 0 from 600 ms), `blinkAt` (150 ms, seeded, never two touching blinks), `glanceAt`, `bobAt`, `damp`, `walkPhaseOf`. Walk cycle, zombie shuffle and wheelchair push. Reduced motion returns the held pose only.
+- Choice: a reaction settles into a held still pose that keeps its meaning (arms up for cheer, arms out front for zombified). Reduced motion shows that same pose at once, so no meaning lives only in motion.
+- Tests: `tests/unit/sim/animation.test.ts` (10) and `tests/property/animation.test.ts` (Properties 4 to 7, 100 to 200 runs). All pass.
+
+### Tasks 1.3 to 1.6: Nav_Grid, path finding, Walker and the bathroom doorway
+- New `src/sim/navigation.ts`: three Levels (basement, main with the yard, upper), 0.25 cells, an exact walkable rule (room interiors, doorway passages, furniture blocks, Portal_Pads) sampled into the grid, three Portals (basement stairs, upper stairs, yard door), A* with no corner cutting plus string pulling, `stepWalker` (keys, path, wall sliding, smooth heading, 50 ms clamp), `stepOnce` (0.5 reduced-motion step), `nearSpot`, `SPOT_ANCHORS` for the 16 Showtime Search_Spots, `spotPosition`, `stageMarkOf`.
+- Choice: furniture keeps a 0.2 clearance, walls keep the full 0.28 radius. With 0.28 everywhere, the strip between the car and the generator closed and the garage tool wall could not be reached. The requirement text records this.
+- Choice: the yard has no door in the model, so the garage and the yard are joined by a "yard door" Portal with pads on both sides of the wall, like the stairs.
+- `scene-graph.ts` (additive): `bathroom` added to `DOORWAY_ROOMS`, so the upper floor has the bedroom and bathroom doorway that the Nav_Grid opens.
+- Tests: `tests/unit/sim/navigation.test.ts` (11) and `tests/property/navigation.test.ts` (Properties 1 to 3). Property 6 of the animation tests now asserts once per case (it timed out under full-suite load).
+
+### Task 1.7: group gate
+- `git merge main`: already up to date. `npm run build`: green, Three_Chunk 148.5 kB gzip. `npm test`: 75 files, 792 tests pass.
+
+### Tasks 2.1 to 2.7: characters
+- New `src/ui/three/characters/`: `constants.ts` (body plans per Survivor_Type, face, wheelchair, pet and ghost sizes), `rig.ts` (`CharacterRig.apply(pose, extras)`, transforms only), `face.ts` (eyes with highlights, brows, one half-sphere mouth for smile, worried, cheer and silly), `survivor.ts` (`buildCharacter(look, kit, { name, type })`: 8 distinct hair shapes, sleeves with cuffs, collar, buttons, belt, trousers, shoes, accessories on the head group, the wheelchair frame with push handles, armrests, footrests and casters, rear wheels with tire rings, hand rims and spokes that turn, the cane in the right hand), `pet.ts` (`buildPet(type, look, kit, name)`: dog, cat, other, six patterns, collar and tag, tail and diagonal leg pairs), `ghost.ts` (translucent glowing Wick with an additive aura, hem, face, arms and lantern), `animator.ts` (`FigureAnimator`, shared by Walk_Mode and the lineup).
+- `avatar3d.ts` and `wick3d.ts` keep `buildSurvivor`, `SurvivorFigure`, `buildWick` and `WickFigure`; the results now also carry a `rig`. New exports: `buildCharacter`, `buildPet`, `patternToken`, `CharacterRig`, `buildGhost`, `ghostPose`, `ghostMaterialsOf`.
+- Mesh counts: standing Survivor 15, with the wheelchair 16, pets 11, Wick 10. Choice: the legs and the wheels have no outline shell, so a figure with two separately blinking eyes and two brows still fits 16 meshes.
+- Choice: Wick's translucent body has no dark outline shell (it would show through); the soft additive aura gives the edge instead.
+- Tokens (Lane E block): `scene-pants`, `scene-shoe`, `scene-cuff`, `scene-mouth`, `scene-pet-nose`, `scene-ghost-glow`.
+- Tests: `tests/unit/ui/three-characters.test.ts` (10): mesh limits over every hair, accessory and aid, and every Survivor_Type; distinct hair shapes; type proportions; same detail for every skin tone; the wheel group and cane; rig transforms; every pet pattern distinct; Wick translucent and within 12 meshes. The Showtime scene tests still pass.
+- Known gap: the ghost materials are not in the kit's MaterialCache, so `house-scene.ts` does not dispose them. `ghostMaterialsOf(kit)` returns them, so Lane A can add them to its dispose (request below).
+
+### Tasks 3.1 to 3.7: Walk_Mode
+- `src/ui/three/player/walk-host.ts` (the Walk_Host interface) and an additive `walkHost()` in `house3d.ts`: a tick inside the one frame loop, `running(on)` through the Render_Scheduler's animationStart and animationEnd, `claimCamera` (skips `placeFamily` and the rig's camera placement while claimed), a focus handler for `setRoom`, `onDispose` (also on context loss).
+- `walk-surface.ts` (role application, tabindex 0, label, `aria-describedby` on the visible hint, focus ring, held arrow and WASD keys, E, Space and Enter, taps of 8 px or less, the Floor_Fade layer), `follow-camera.ts` (32 degree yaw, 34 degree pitch, distance widened on narrow panels, damping 6 per second, snap on Level change, Showtime room framing and cuts under reduced motion), `markers.ts` (4 instanced meshes: torus rings, orbs, Portal_Pads, arrows), `walk-mode.ts` (`createWalkMode` as the design documents it, plus `goToRoom`, `react`, `room`, `nearSpot`, `position`).
+- Scene_Mirror: `data-walk`, `data-player-room`, `data-player-level`, `data-player-x`, `data-player-z`, `data-near-spot`. Announcements: "Now in: <room>." once per room change; "<spot> is right here. Press E to search." once per new Near_Spot.
+- Choice: Wick floats at a fixed offset to the right of the Player as the camera sees it, not behind the Player's shoulder, because a shoulder offset hid the Player whenever it walked away from the camera.
+- Choice: after a room button or a Portal, the Player arrives facing the viewer.
+
+### Task 4.1: playgrounds (dev only)
+- `src/ui/playground-entry.ts`, `player/playground.ts` (`/?playground=walk`, query `room=` and `aid=`) and `characters/lineup.ts` (`/?playground=characters`, query `set=family|hair|aids|pets`, `reaction=`, `walk=1`, `t=`, `focus=`). One `import.meta.env.DEV` branch in `app.ts`. Styles in `src/ui/styles/walk.css`. Strings under `walk.*` and `character.*`.
+
+### Task 4.2: walk end-to-end tests
+- `tests/e2e/3d/walk.spec.ts` (chromium-3d, 5 tests): canvas aria-hidden with no tabindex, the surface's name, description, hint and 3 px solid focus ring; kitchen to front door hall by holding the right arrow with exactly one "Now in: Front door." announcement; walking up to the hall shelf and searching with E; the DOM room and spot buttons; one reduced-motion key press moves 0.5 and the Frame_Counter stays flat for 2 s. 5 of 5 pass, and the 7 proof tests still pass.
+
+### Task 4.3: production build
+- After `npm run build`, `dist/assets` holds only `index-*.js` and the Three_Chunk `proof-*.js` (151.8 kB gzip). Neither contains `mountPlaygroundEntry`, `playgroundKind`, the `walk-surface` class or the lineup code. The main chunk holds the `walk.*` strings only as part of the i18n catalog, like every other key.
+
+### Tasks 4.4 and 4.5: Review_Pass (two refinement passes each)
+- Screenshots in `.playwright-mcp/lane-e/` (r2 to r5: character close-ups and lineups; w1 to w3: walk at 1280 by 800, 390 by 844 and reduced motion).
+- Characters, pass 1: bigger mouth, trousers that follow the round hips with a belt (the straight band read as a skirt), the coily crown moved back off the face, a longer dog snout, wider lineup rows. Pass 2: Wick's hem tucked under the body, a smooth aura, a bigger mouth, and a lantern arm that lifts less so the lantern stays upright on cheer. Result: friendly, rounded and distinct in silhouette; the zombified pose is goofy (arms forward, lopsided grin, eyes of two sizes) with nothing scary.
+- Walk, pass 1: Wick moved to the right of the Player on screen and arrival facing the viewer. Pass 2: the spot marker became a soft floor ring instead of a bright solid disc. Result: hint and near line sit on solid panels, the focus ring shows, the cutaway keeps the Player visible on all three floors and in the yard, and 390 px has no overflow.
+- Remaining difference: in the lineup page the pet coat patterns sit mostly on the back, so a straight-on view shows less of them than the house camera does. This is cosmetic and limited to the dev page.
+
+### Task 4.6: budgets (Scene_Mirror in the playground, SwiftShader)
+- 1280 by 800: draw calls 68 (basement) to 125 (front door hall), triangles 36,974 to 64,776. 390 by 844: 65 to 125 draw calls, at most 64,776 triangles. Reduced motion: 132 draw calls at most (kitchen and hall in one frame). All within 150 draw calls and 150,000 triangles. Walk_Mode adds 4 draw calls (markers) and no light; the point lights stay at the Showtime count.
+- The walk loop runs only through the host's single loop and stops 8 s after the last input (idle loops pause). Under reduced motion each key press draws one frame and an idle walk draws none (e2e check).
+
+### Task 4.7: final gate (round 1)
+- `git merge main`: already up to date (main at 7e7b550). `npm run build`: green, Three_Chunk 151.8 kB gzip, main chunk has no three.js. `npm test`: 77 files, 816 tests pass.
+- `npm run test:e2e` through the shared lock, `--workers=2`: 131 of 131 tests passed; Playwright also reported one worker that did not exit within 300 s after stop (not part of any test, CPU at 100 % from other lanes). Re-run of `walk.spec.ts` alone with `--workers=1`: 5 of 5 pass and the worker exits cleanly, so the hang was load, not code.
+
+### Requests to other Lanes
+- To Lane A (`src/ui/three/house-scene.ts`): in `dispose()`, also dispose `ghostMaterialsOf(kit)` from `wick3d.ts` (Wick's translucent body and aura live outside the MaterialCache).
+- To Lane A (`src/ui/three/house-scene.ts`, task 3.12): build each member with `buildCharacter(look, kit, { name, type })` for Survivor_Type proportions, `buildPet(type, look, kit, name)` for pets, and drive them with `FigureAnimator` from `characters/animator.ts` for idle, reactions and the zombified wobble.
+- To Lane C (Supplies_Hunt): mount Walk_Mode with `createWalkMode(house.walkHost(), { spots, startRoom, onSearch, onRoomChange })`; `onSearch` should run the spot button's action. Spot positions default to `SPOT_ANCHORS` in `src/sim/navigation.ts`; pass `at` to override.
+
+## Round 2
+
+### Task 5.1: costume catalog, tokens, motion timing
+- `characters/costumes.ts` (`COSTUMES`, `PET_COSTUMES`, guards, `costumeOfLook`, `petCostumeOfLook`, `COSTUME_PLANS`, `HAIR_LIFT`, `COSTUME_TOKENS`); 16 `--costume-*` tokens in the Lane E block of `tokens.css`; `drapeSwayAt` and `wingFlapAt` in `src/sim/animation.ts` with unit tests. Both are exactly 0 under reduced motion.
+
+### Tasks 5.2 to 5.4: Survivor costumes, pet costumes, motion and `applyCostume`
+- `characters/costume-parts.ts` builds the head, body and Drape parts. Head and body parts merge into the head and core meshes (no extra meshes); a cape or tail is its own pivot (2 meshes) and the arms then drop their outline shells, so every costumed Survivor stays at 16 meshes or fewer (standing 15, wheelchair 16).
+- Witch: floppy hat with a rounded tip (lifted over tall hair) and a cape. Vampire: bow tie, high rounded collar fins, cape (no fangs). Pumpkin head: ribbed lobes open at the front so the face shows, hair hidden. Bedsheet ghost: sheet dome with two eye holes, wavy hem (to the lap when seated). Superhero: mask band and ovals with the eyes in front, chest badge, cape. Skeleton pajamas: onesie with cartoon ribs, spine and bones on sleeves and legs (also on seated legs). Cat: rounded ears, whiskers, pink nose, tail. Robot box: open-front box helmet with antenna and bolts, rounded body box with screen, buttons and dial, silver sleeves.
+- Seated: the cape hangs behind the backrest and the push handles (tilted back 0.35 rad), the cat tail curls up behind the backrest.
+- Pets (`pet.ts`, new optional 5th argument `costume`): pumpkin collar (ruff of lobes and a pumpkin charm in place of the tag), bat wings (two pivots with scalloped edges that flap), tiny witch hat. Pets stay at 15 meshes.
+- The rig has optional `drape`, `wingLeft`, `wingRight` parts and `drapeX`, `drapeZ`, `wings` extras; `FigureAnimator` feeds them from the ambient clock, so they pause with the idle loop.
+- `applyCostume(figure, id, kit)` and `applyPetCostume(figure, id, kit)` live in `costumes.ts` (the import cycle with the builders is safe because they only run after both modules loaded) and are re-exported from `avatar3d.ts`.
+- Merged main: `aimFlashlight` lost its `on` argument in lane A's task 3.27; `walk-mode.ts` now calls `view.aimFlashlight(room)`.
+- Choice: the lineup shows five costumes per page (`row=0..5`, a "Next five" button and a `yaw` query for back views), because 27 figures at once were too small to judge.
+
+### Task 5.5: costume tests
+- `tests/unit/ui/three-costumes.test.ts` (16 tests): catalog and guards, look field fallback, strings and tokens, mesh limits for every costume on every hair style, accessory and aid and on every Survivor_Type, distinct silhouettes, `none` equals round 1, equal detail on every skin tone, hair hidden or lifted per plan, the face on every costume, Drape pivots and seated cape position, sway and reduced motion, pet limits and wing flap, `applyCostume` keeping look, type, name, transform and index.
+
+### Task 5.6: lineup sets, strings and handoff
+- `costumes` and `pet-costumes` sets in `/?playground=characters`. `character.lineup.set.costumes`, `.pet-costumes`, `.nextPage`, and `costume.*` strings added. Fixed the character playground heading, title and intro keys (the page now reads `character.lineup.*`).
+
+#### Costume handoff (for lane B)
+- Import from `src/ui/three/avatar3d.ts`: `COSTUMES`, `PET_COSTUMES`, `CostumeId`, `PetCostumeId`, `isCostumeId`, `isPetCostumeId`, `costumeOfLook`, `petCostumeOfLook`, `applyCostume(figure, costumeId, kit)`, `applyPetCostume(figure, costumeId, kit)`.
+- Survivor ids, in display order: `none`, `witch`, `vampire`, `pumpkin-head`, `sheet-ghost`, `superhero`, `skeleton-pajamas`, `cat`, `robot-box`. Pet ids: `none`, `pumpkin-collar`, `bat-wings`, `witch-hat`.
+- Builders: `buildCharacter(look, kit, { name, type, costume })` and `buildPet(type, look, kit, name, costume)`. Without the `costume` option they read an optional `costume` field of the look (`SurvivorLook` and `PetLook`), and otherwise use `none`. `buildSurvivor(look, kit, name)` and `buildWick` are unchanged. The built group's `userData` holds `{ look, type, costume }`, and the figure has a `costume` field.
+- Lane B adds the optional `costume?: CostumeId` field to `SurvivorLook` (and `costume?: PetCostumeId` to `PetLook`) in `src/model/look.ts`, its validation, save, export and import (an unknown value must read as `none`, which `costumeOfLook` already does), and the Character_Creator control.
+- Visible names: `costume.survivor.<id>` and `costume.pet.<id>` in `en.json` (for example `costume.survivor.pumpkin-head` = "Pumpkin head"). Lane E added these keys; lane B may add its control label under `creator.*`.
+- After `applyCostume`, create a new `FigureAnimator` for the returned figure (the old geometries are disposed).
+
+### Task 5.7: Review_Pass of the costumes
+- Screenshots in `.playwright-mcp/lane-e/` (c1 to c6: all costumes, backs with capes, wheelchair and cane rows, pets; d1: close-ups of the pumpkin head, bedsheet ghost, robot, superhero, skeleton, cat, vampire; 390 px lineups). Pass 1 enlarged the pet witch hat and the bat wings so they read from the house camera, and moved the lineup to five figures a page. Pass 2: the sheet ghost's shoulder yoke poked small shards through the cone; the cone top is now wider than the yoke, so the sheet is smooth.
+- Result: rounded, friendly and distinct in silhouette; faces stay visible in every costume (pumpkin cut-out, open robot helmet, eye holes on the sheet); capes hang behind the wheelchair backrest and push handles; no spikes, fangs or gore. Remaining difference: the lineup page at 390 px shows the figures small (the scene panel is wide and short there). It is a dev-only page.
+
+### Task 5.8: group gate (round 2, group 5)
+- `git merge main` (lane A's tasks 3.1, 3.4, 3.5, 3.25, 3.27): `walk-mode.ts` now calls `view.aimFlashlight(room)` (the `on` argument was removed in 3.27) and passes the camera aspect to `setCutaway`. `npm run build` green (Three_Chunk 157.7 kB gzip, no three.js in the main chunk). `npm test`: 83 files, 873 tests pass.
+- `walk.spec.ts` alone, `--workers=1`: 5 of 5 pass. The reduced-motion idle test failed alone before the fix: the frame of the key press needs about a second on SwiftShader with the heavier merged house, so the 500 ms wait read the count too early. The test now waits for that frame (a poll on `data-frames`) and then checks 1.5 s of idle; the assertion (no frames while idle) is unchanged.
+
+### Tasks 6.1 to 6.4: Night_Choreography (pure) and its tests
+- `src/sim/night-choreography.ts`: `NIGHT_ACTIONS` (26), `FORMATIONS`, `MOODS`, `PROP_IDS`, `EVENT_CHOREO` (pass and fail action and formation for each of the 19 Events), `DECISION_CHOREO` (the correct action of each of the 28 questions) with a threat fallback, `choreographyFor(card, catalog, { hasPet })`, `actionPose(action, mood, seated)`, `formationSlots`, `assignSlots`, `planMove`, `sampleMove`, `MAX_MOVE_MS` (2000) and `MIN_SLOT_GAP` (0.4). `poseAt` has the new optional `held` input (a Night_Action pose replacing the reaction's held pose; the reaction keeps its anticipation and follow-through, and reduced motion shows `held` at once).
+- Choices: zombified is always the shuffle, `scatter`, `silly`. Pass is `happy` and fail `worried`. A wrong answer is a worried slump, an unanswered question a worried shrug. A question or Event the table does not know falls back (Events: look around in the living room; questions: by threat). `holdPet` becomes `gatherClose` when the household has no pet. A move's speed is `max(WALK_SPEED, length / (2 s - stagger))`; a member whose room is on another floor or behind the yard door pops to the arrival of the last Portal on the route (found by a search over the regions basement, main, upper and yard) and walks on.
+- Tests: `tests/unit/sim/night-choreography.test.ts` (18 tests: every bundled Event for each outcome and every question for each answer, rooms from the Room_Map and the questions, table entries match the catalogs, zombified shuffle, earthquake and tornado crouch, fallbacks, action poses, held pose and reduced motion, slots, headings, moves, pops) and `tests/property/night-choreography.test.ts` (5 properties, 150 cases each: slots walkable, in the room and 0.4 apart for every room, formation and size 1 to 8; moves at most 2 s with only walkable samples; reduced-motion plans of zero duration; assignment; drape and wing bounds).
+
+### Tasks 6.5 to 6.8: hand props, Choreo_Player, Night_Playground and e2e tests
+- `player/night-props.ts`: seven prop shapes (radio, flashlight, phone, water jug, can, first aid kit, blanket), each one InstancedMesh and one for its outline, hidden and with `count` 0 when nobody holds it (2 draw calls per kind in use). Placed every frame on the right hand through the arm's world matrix (counter-turned against the arm swing so the prop stays about upright); the blanket sits on the neck pivot over the shoulders.
+- `player/night-choreo.ts`: `createNightChoreography(host, family?, { mirror, hasPet })` returns `{ play(card, catalog?), familyRoom, dispose() }`. It moves the members and Wick into its own cast group (dispose puts them back), plans each member's move with `planMove` (110 ms stagger), plays the Night_Action pose through `FigureAnimator.hold` when a member arrives, floats Wick beside the family with damping, and asks the host for continuous frames only while a member moves, a reaction runs or the idle loop runs (it pauses after 8 s). It claims no camera, announces nothing and draws no text. `play` returns at once. Under reduced motion the members are placed at once in the still pose and one frame is requested per card. Scene_Mirror: `data-choreo-card` (`<id>:<outcome or answer>`), `data-choreo-room`, `data-choreo-action`, `data-family-room` (empty while moving).
+- `FigureAnimator.hold(pose)` (new) feeds the `held` input of `poseAt`.
+- `player/night-playground.ts` at `/?playground=night` (query `card=`, `costume=`, `petcostume=`): two adults, a child, a dog and Wick, 11 scripted cards with visible titles and outcomes, Next and Previous buttons that also pan the camera with `house.setRoom`. Strings under `walk.night.*`. Also fixed the walk playground's heading key (it read `playground.heading`, which does not exist; now `walk.playground.*`).
+- `tests/e2e/3d/night-choreo.spec.ts` (chromium-3d, 4 tests, 4 of 4 pass): the family follows each card's Stage_Room across floors (living room, bathroom upstairs, kitchen) and the Next control updates the card at once; a decision question with a witch costume crouches; the zombified family shuffles and dawn ends in the yard with nothing announced in the live region; under reduced motion `data-family-room` equals the card's room right after each click and no frames are drawn while idle.
+## Blockers
+
+None so far.

@@ -109,3 +109,34 @@
 .night-stage--moment .avatars {
   display: none;
 }
+
+/* Still_Kit_Choice (showtime Requirement 21): the still version's "Pick up the kit" button.
+   Warm flashlight light marks the thing that helps the player. No animation. */
+.card--flashlight .flashlight__pick {
+  display: block;
+  min-width: var(--tap-target-min);
+  min-height: var(--tap-target-min);
+  margin: 0 0 var(--space-2);
+  border: var(--border-width-thick) solid var(--night-950);
+  border-radius: var(--radius-pill);
+  padding: var(--space-2) var(--space-4);
+  background: var(--flashlight-yellow);
+  color: var(--night-950);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.card--flashlight .flashlight__pick:focus-visible {
+  outline: var(--border-width-thick) solid var(--color-focus);
+  outline-offset: var(--border-width-thick);
+}
+
+.card--flashlight .flashlight__pick:disabled {
+  cursor: default;
+}
+
+/* The still version shows a smaller room, so the kit name, the Still_Kit_Choice and the hint fit. */
+.card--flashlight[data-state="static"] .flashlight__arena-box {
+  max-width: var(--flashlight-still-arena-max);
+}

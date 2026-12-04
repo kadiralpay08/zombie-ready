@@ -5,6 +5,7 @@ import { t } from "../../i18n/index.ts";
 import { ARENA, BEAM_RADIUS, BEAM_START, KIT_RADIUS, MOMENT_MS, clampBeam, coversKit, isArrowKey, momentStep, stepBeam } from "../../sim/flashlight.ts";
 import type { KitSpot, MomentEnd, Point } from "../../sim/flashlight.ts";
 import { fromMarkup, h } from "../dom.ts";
+import { createStillKitChoice } from "./still-kit-choice.ts";
 
 const TICK_MS = 100;
 
@@ -25,7 +26,7 @@ export interface FlashlightView {
   /** The spoken start message (Requirement 9.2). */
   readonly startMessage: string;
   isActive(): boolean;
-  /** End at once: "skipped" for the beam game, "continued" for the still version. */
+  /** End at once: "skipped" for the beam game, "continued" for the still version (no found-kit result). */
   finish(): void;
   /** Turn the limit off while playing (Timer_Setting turned on). */
   stopTimer(): void;
@@ -109,7 +110,8 @@ export function createFlashlightMoment(input: FlashlightInput): FlashlightView {
     staticVersion
       ? h("p", { class: "flashlight__kit-name", "data-testid": "flashlight-kit-name", text: t("flashlight.static.kit", { spot: spotText }) })
       : null,
-    staticVersion ? h("p", { class: "hint", text: t("flashlight.static.next") }) : skip,
+    staticVersion ? createStillKitChoice({ spotText, onPick: () => end("picked") }) : null,
+    staticVersion ? h("p", { class: "hint", text: t("flashlight.static.choose") }) : skip,
   );
   card.dataset.kitX = String(spot.at.x);
   card.dataset.kitY = String(spot.at.y);
@@ -209,7 +211,7 @@ export function createFlashlightMoment(input: FlashlightInput): FlashlightView {
   drawStatus();
 
   const startMessage = staticVersion
-    ? t("flashlight.announce.startStatic", { spot: spotText })
+    ? t("flashlight.announce.startStaticChoice", { spot: spotText })
     : t(timed ? "flashlight.announce.start" : "flashlight.announce.startNoLimit");
 
   return {
