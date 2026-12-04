@@ -164,7 +164,7 @@ Rules that apply to every task:
     - Update `tests/fixtures/pinned-decisions.json`: the final correct option texts, and the `shortened` list with question id, old text and new text. List every Shortened_Correct_Option in `docs/progress-log/lane-b.md` with the question id, old text, new text and guidance sentence
     - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 17.7, 17.8, 17.9, 17.10, 17.11, 17.12, 17.13, 18.1, 18.2, 18.3, 18.10, 18.11, 18.12, 18.13, 18.14, 18.15, 18.16, 18.17, 18.18, 19.1, 19.2, 19.3, 19.4, 19.5, 19.6, 20.9, 20.10, 26.15, 26.18_
 
-  - [ ] 2.5 Enforce Length_Ratio in the loader and confirm the seeded order
+  - [x] 2.5 Enforce Length_Ratio in the loader and confirm the seeded order
     - Extend `src/data/loaders/decisions.loader.ts` to reject a catalog in which any question has Length_Ratio > 1.2 (counting every character of the final English text), with an error that names the Decision_Catalog and the question
     - Confirm `seededOptionOrder` in `src/sim/selection.ts` orders the options by Seed and question id in the Decision_Card, that keys 1, 2 and 3 choose the option at that displayed position, and that the correct text is unchanged
     - _Requirements: 18.4, 18.5, 18.7, 18.8, 18.9, 18.10, 27.5_
