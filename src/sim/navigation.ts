@@ -100,6 +100,8 @@ const DOORWAY_X: Readonly<Record<Level, readonly number[]>> = {
   main: [ROOM_BOXES.kitchen.min.x, ROOM_BOXES.frontDoor.min.x, ROOM_BOXES.garage.min.x],
   upper: [ROOM_BOXES.bathroom.min.x],
 };
+/** The x of every doorway partition on a Level (the left side of the room behind it). */
+export const doorwayXs = (level: Level): readonly number[] => DOORWAY_X[level];
 const DOORWAYS: Readonly<Record<Level, readonly Rect[]>> = {
   basement: [],
   main: DOORWAY_X.main.map((x) => rect(x - W / 2 - R, -NAV_DOORWAY_DEPTH + R, x + W / 2 + R, FRONT_LIMIT_Z)),

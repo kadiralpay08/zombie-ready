@@ -199,3 +199,31 @@ describe("walls follow the view (WallLifter)", () => {
     expect(LIFTABLE_WALLS.map((w) => w.id)).not.toContain("outer:basement:left");
   });
 });
+describe("room exits", () => {
+  it("lists the doorways of a room on each side", async () => {
+    const { roomExits, nearbyExitWalls, EXIT_NEAR_RADIUS } = await import("../../../src/sim/walk-camera.ts");
+    const kitchen = roomExits("kitchen");
+    expect(kitchen.length).toBeGreaterThanOrEqual(1);
+    expect(roomExits("frontDoor").length).toBe(2);
+    expect(roomExits("basement")).toEqual([]);
+    for (const e of roomExits("frontDoor")) {
+      const near = nearbyExitWalls("frontDoor", e.doorX, e.doorZ);
+      expect(near).toContain(e.wall);
+      expect(nearbyExitWalls("frontDoor", e.doorX, e.doorZ - EXIT_NEAR_RADIUS - 5)).not.toContain(e.wall);
+    }
+  });
+
+  it("keeps a doorway wall shown even when the sightline would hide it", async () => {
+    const { WallLifter, roomExits } = await import("../../../src/sim/walk-camera.ts");
+    const lifter = new WallLifter();
+    const exit = roomExits("frontDoor")[0];
+    if (!exit) throw new Error("no exit");
+    lifter.clearPoints();
+    lifter.addPoint(exit.doorX + 2, 0.5, -1);
+    const hidden = lifter.compute("frontDoor", 1.6, 12, 6, 8);
+    lifter.keepVisible([exit.wall]);
+    const kept = lifter.compute("frontDoor", 1.6, 12, 6, 8);
+    expect(kept).not.toContain(exit.wall);
+    expect(hidden.length).toBeGreaterThanOrEqual(kept.length);
+  });
+});

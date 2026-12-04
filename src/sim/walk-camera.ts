@@ -6,6 +6,7 @@ import { CAMERA_FOV_DEG } from "./camera.ts";
 import type { CameraTarget } from "./camera.ts";
 import { ROOM_BOXES, LIFTABLE_WALLS, boxCorners, cutawayForRooms, floorWallId, segmentCrossesBoxXYZ } from "./house-layout.ts";
 import type { LiftableWallId, RoomBox, Vec3 } from "./house-layout.ts";
+import { doorwayXs, levelOfRoom } from "./navigation.ts";
 
 /** Yaw and pitch of the walk camera, degrees (the values of Requirement 9.1, kept here as the single source). */
 export const WALK_YAW_DEG = 32;
@@ -149,6 +150,7 @@ export class WallLifter {
   private baseKey = "";
   private ownFloor = -1;
   private ids: readonly LiftableWallId[] = [];
+  private keep: readonly number[] = [];
 
   constructor() {
     this.order = LIFTABLE_WALLS.map((_, i) => i).sort((a, b) => ((LIFTABLE_WALLS[a]?.id ?? "") < (LIFTABLE_WALLS[b]?.id ?? "") ? -1 : 1));
@@ -158,6 +160,11 @@ export class WallLifter {
   /** Forget the watched points (call at the start of a frame). */
   clearPoints(): void {
     this.count = 0;
+  }
+
+  /** Walls that stay shown whatever the sightline says (the door frame of a nearby exit); call each frame. */
+  keepVisible(ids: readonly LiftableWallId[]): void {
+    this.keep = ids.map((id) => LIFTABLE_WALLS.findIndex((w) => w.id === id)).filter((i) => i >= 0);
   }
 
   /** Watch a point: the camera must see it. */
@@ -200,6 +207,7 @@ export class WallLifter {
       }
     }
     if (this.ownFloor >= 0) this.mask[this.ownFloor] = 0;
+    for (const k of this.keep) this.mask[k] = 0;
     let changed = false;
     for (let w = 0; w < this.mask.length; w++) {
       if (this.mask[w] !== this.last[w]) {
@@ -338,4 +346,46 @@ export class SmoothValue {
   settledAt(goal: number, eps: number): boolean {
     return Math.abs(this.value - goal) < eps && Math.abs(this.velocity) < eps;
   }
+}
+// ---- Exits: the doorway walls of a room (last round) ----
+
+/** How close to a doorway the Player keeps its wall and door frame shown, world units. */
+export const EXIT_NEAR_RADIUS = 1.5;
+/** The depth of the doorway's middle, where the floor marker and the distance are measured. */
+const EXIT_Z = -0.9;
+/** The marker lies this far inside the room from the doorway wall. */
+const EXIT_MARKER_INSET = 0.55;
+
+export interface RoomExit {
+  /** The partition that holds the doorway. */
+  readonly wall: LiftableWallId;
+  /** The doorway's middle on the floor. */
+  readonly doorX: number;
+  readonly doorZ: number;
+  /** Where the glowing floor marker lies, inside the room. */
+  readonly markerX: number;
+  readonly markerZ: number;
+}
+
+/** The doorways out of a room, to its left and right neighbours on the same floor. */
+export function roomExits(room: StageRoomId): readonly RoomExit[] {
+  const level = levelOfRoom(room);
+  const b = ROOM_BOXES[room];
+  const out: RoomExit[] = [];
+  for (const wall of LIFTABLE_WALLS) {
+    if (wall.kind !== "partition" || wall.ownerRoom === null) continue;
+    const owner = ROOM_BOXES[wall.ownerRoom];
+    const x = owner.min.x;
+    if (!doorwayXs(level).includes(x)) continue;
+    if (wall.ownerRoom === room) out.push({ wall: wall.id, doorX: x, doorZ: EXIT_Z, markerX: x + EXIT_MARKER_INSET, markerZ: EXIT_Z });
+    else if (Math.abs(b.max.x - x) < 1e-6 && owner.min.y === b.min.y) out.push({ wall: wall.id, doorX: x, doorZ: EXIT_Z, markerX: x - EXIT_MARKER_INSET, markerZ: EXIT_Z });
+  }
+  return out;
+}
+
+/** The doorway walls within `radius` of a floor point of `room`: they stay shown so the way out can be seen. */
+export function nearbyExitWalls(room: StageRoomId, x: number, z: number, radius: number = EXIT_NEAR_RADIUS): readonly LiftableWallId[] {
+  return roomExits(room)
+    .filter((e) => Math.hypot(e.doorX - x, e.doorZ - z) <= radius)
+    .map((e) => e.wall);
 }
