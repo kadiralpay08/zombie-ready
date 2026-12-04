@@ -680,6 +680,18 @@
         "executionId": "3fd1a824-9dbd-4e1b-ba8e-138cdc757ef5",
         "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
         "timestamp": 1796347311654
+      },
+      {
+        "executionId": "3fd1a824-9dbd-4e1b-ba8e-138cdc757ef5",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796347622596
+      }
+    ],
+    "3.25 Checkpoint_Fix 1: lift every wall that hides a Prop, so the garage shows the car, generator and tool wall (required)": [
+      {
+        "executionId": "3fd1a824-9dbd-4e1b-ba8e-138cdc757ef5",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796347643791
       }
     ]
   }
