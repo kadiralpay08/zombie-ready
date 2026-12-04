@@ -360,6 +360,7 @@
   "stage.room.frontDoor": "Front door",
   "stage.room.basement": "Basement",
   "stage.room.yard": "Yard",
+  "stage.cast.label": "The family on the stage",
   "timeline.label": "Timeline of the night, hours 0 to 72",
   "timeline.hour": "Hour {hour} of 72",
   "timeline.node": "Hour {hour}, {title}: {outcome}",

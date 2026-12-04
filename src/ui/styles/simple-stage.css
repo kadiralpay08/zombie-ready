@@ -1,0 +1,336 @@
+/* The Simple_Stage (showtime task 3.8): a flat cross-section of the eight rooms, the Camera_Pan, the room
+   name and the Cast_Strip. Every color, size and time is a Design_Token. Only transform and opacity move. */
+.simple-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  container-type: size;
+  background: var(--night-950);
+  color: var(--night-text);
+}
+
+/* The room layer: a 4 x 2 grid slid as one layer so one room fills the area. */
+.simple-stage__scene {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.simple-stage__world {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  width: 400%;
+  height: 200%;
+  transform: translate(calc(var(--stage-col, 0) * -25%), calc(var(--stage-row, 0) * -50%));
+  transition: transform var(--motion-slide) ease-in-out;
+  will-change: transform;
+}
+
+/* The first draw, the same room and the Reduced_Motion_Preference show at once. */
+.simple-stage--cut .simple-stage__world {
+  transition: none;
+}
+
+.simple-stage__tile {
+  min-width: 0;
+  min-height: 0;
+  --room-floor: var(--night-900);
+  --room-wall: var(--night-800);
+  --room-trim: var(--night-700);
+  /* Wide panels: the art is as tall as the tile, so the wall and floor continue past its sides. */
+  background: linear-gradient(var(--room-wall) 0 77.3%, var(--room-floor) 77.3% 100%);
+}
+
+/* Tall panels: the art sits on the bottom and the wall fills above it. */
+@container (max-aspect-ratio: 4 / 3) {
+  .simple-stage__tile {
+    background: var(--room-wall);
+  }
+}
+
+.simple-stage__tile[data-room="livingRoom"] {
+  --room-floor: var(--room-living-room-floor);
+  --room-wall: var(--room-living-room-wall);
+  --room-trim: var(--room-living-room-trim);
+}
+
+.simple-stage__tile[data-room="kitchen"] {
+  --room-floor: var(--room-kitchen-floor);
+  --room-wall: var(--room-kitchen-wall);
+  --room-trim: var(--room-kitchen-trim);
+}
+
+.simple-stage__tile[data-room="frontDoor"] {
+  --room-floor: var(--room-front-door-floor);
+  --room-wall: var(--room-front-door-wall);
+  --room-trim: var(--room-front-door-trim);
+}
+
+.simple-stage__tile[data-room="garage"] {
+  --room-floor: var(--room-garage-floor);
+  --room-wall: var(--room-garage-wall);
+  --room-trim: var(--room-garage-trim);
+}
+
+.simple-stage__tile[data-room="bedroom"] {
+  --room-floor: var(--room-bedroom-floor);
+  --room-wall: var(--room-bedroom-wall);
+  --room-trim: var(--room-bedroom-trim);
+}
+
+.simple-stage__tile[data-room="bathroom"] {
+  --room-floor: var(--room-bathroom-floor);
+  --room-wall: var(--room-bathroom-wall);
+  --room-trim: var(--room-bathroom-trim);
+}
+
+.simple-stage__tile[data-room="basement"] {
+  --room-floor: var(--room-basement-floor);
+  --room-wall: var(--room-basement-wall);
+  --room-trim: var(--room-basement-trim);
+}
+
+.simple-stage__tile[data-room="yard"] {
+  --room-floor: var(--room-yard-floor);
+  --room-wall: var(--room-yard-wall);
+  --room-trim: var(--room-yard-trim);
+}
+
+.room-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.r-wall {
+  fill: var(--room-wall);
+}
+
+.r-floor {
+  fill: var(--room-floor);
+}
+
+.r-trim {
+  fill: var(--room-trim);
+}
+
+.r-glass {
+  fill: var(--scene-glass);
+}
+
+/* Lit windows glow warm amber; dark windows are night blue (Requirement 2.14). */
+.simple-stage[data-windows="lit"] .r-window .r-glass {
+  fill: var(--candle-amber);
+}
+
+.simple-stage[data-windows="dark"] .r-window .r-glass {
+  fill: var(--scene-window-dark);
+}
+
+.r-wood {
+  fill: var(--scene-wood);
+}
+
+.r-wood-dark {
+  fill: var(--scene-wood-dark);
+}
+
+.r-metal {
+  fill: var(--scene-metal);
+}
+
+.r-dial {
+  fill: var(--scene-metal-dark);
+}
+
+.r-appliance {
+  fill: var(--scene-appliance);
+}
+
+.r-screen {
+  fill: var(--scene-screen);
+}
+
+.r-fabric {
+  fill: var(--scene-fabric-1);
+}
+
+.r-fabric-alt {
+  fill: var(--scene-fabric-2);
+}
+
+.r-cushion {
+  fill: var(--scene-fabric-3);
+}
+
+.r-car {
+  fill: var(--scene-car);
+}
+
+.r-tire {
+  fill: var(--scene-tire);
+}
+
+.r-generator {
+  fill: var(--scene-generator);
+}
+
+.r-leaf {
+  fill: var(--scene-leaf);
+}
+
+.r-water {
+  fill: var(--scene-water);
+  opacity: 0.8;
+}
+
+.r-moon {
+  fill: var(--scene-moon);
+}
+
+.r-moon-shade {
+  fill: var(--scene-moon-shade);
+}
+
+/* Lamps and headlights are the warm light that helps: they follow the house lights. */
+.r-lamp-on {
+  fill: var(--candle-amber);
+}
+
+.simple-stage[data-lights="off"] .r-lamp-on {
+  fill: var(--scene-window-dark);
+}
+
+.r-fog {
+  fill: var(--scene-fog-night);
+  opacity: 0.35;
+}
+
+.r-line {
+  stroke: var(--scene-outline);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+path.r-line-thin {
+  fill: none;
+}
+
+.r-line-thin {
+  stroke: var(--scene-outline);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* Lights out: a night-blue veil over the room layer. */
+.simple-stage[data-lights="off"] .simple-stage__scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--night-950);
+  opacity: 0.45;
+}
+
+/* The focused room's name, as visible text on a solid pill. */
+.simple-stage__room {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: 1;
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-pill);
+  background: var(--night-900);
+  color: var(--night-text);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-tight);
+}
+
+/* The Cast_Strip: the family on a solid night-blue panel under the rooms. */
+.simple-stage__cast {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  border-top: var(--border-width-thick) solid var(--night-700);
+  background: var(--night-900);
+}
+
+.cast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cast:empty {
+  display: none;
+}
+
+.cast__member {
+  position: relative;
+  --avatar-size: 5.5rem;
+}
+
+.cast__more {
+  margin: var(--space-1) 0 0;
+  color: var(--night-text);
+  font-size: var(--font-size-sm);
+}
+
+.cast__more[hidden] {
+  display: none;
+}
+
+.cast__art {
+  position: relative;
+}
+
+/* A mobility aid beside the avatar, so each aid has its own silhouette. */
+.cast__aid {
+  position: absolute;
+  bottom: 0;
+  right: calc(var(--space-2) * -1);
+  height: 60%;
+  width: auto;
+  overflow: visible;
+}
+
+.cast__aid--wheelchair {
+  height: 36%;
+  right: calc(var(--space-4) * -1);
+}
+
+/* Short scene panels (the 160 px Scene_Panel at 390 by 844) use the small avatars. */
+@container (max-height: 22rem) {
+  .cast__member {
+    --avatar-size: var(--avatar-size-sm);
+  }
+
+  .simple-stage__cast {
+    padding: var(--space-1) var(--space-2);
+  }
+
+  .cast {
+    gap: var(--space-1) var(--space-2);
+  }
+}
+
+@media print {
+  .simple-stage {
+    display: none;
+  }
+}
