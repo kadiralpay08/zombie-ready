@@ -190,11 +190,12 @@ export function facadeRoom(room: StageRoomId, b: RoomBox, d: Decor, windows: Par
 }
 
 /** Shingle rows and a scalloped lower edge on one back roof strip (called from the roof builder). */
-export function roofShingles(parts: PartSet, x0: number, x1: number, wallTop: number): void {
+export function roofShingles(parts: PartSet, x0: number, x1: number, wallTop: number, side: 1 | -1 = 1): void {
   const slope = Math.hypot(ROOF_RISE, ROOF_RUN);
-  const angle = -Math.atan2(ROOF_RISE, ROOF_RUN);
+  // side -1 is the closing front slope of the back roof: the same slope mirrored about the ridge.
+  const angle = side * -Math.atan2(ROOF_RISE, ROOF_RUN);
   const z0 = BACK_Z - W - ROOF_BACK_GAP;
-  const center = new Vector3((x0 + x1) / 2, wallTop + ROOF_RISE / 2 + ROOF_STRIP_LIFT, z0 + ROOF_RUN / 2);
+  const center = new Vector3((x0 + x1) / 2, wallTop + ROOF_RISE / 2 + ROOF_STRIP_LIFT, side === 1 ? z0 + ROOF_RUN / 2 : z0 + ROOF_RUN * 1.5);
   const along = new Vector3(0, -Math.sin(angle), Math.cos(angle));
   const normal = new Vector3(0, Math.cos(angle), Math.sin(angle));
   const rows = Math.floor(slope / 0.3);

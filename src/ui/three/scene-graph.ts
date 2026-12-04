@@ -503,6 +503,37 @@ function roofStrip(parts: PartSet, x0: number, x1: number, y: number): void {
   roofShingles(parts, x0, x1, y);
 }
 
+const GABLE_THICKNESS = 0.14;
+
+/**
+ * The rest of one roof strip, for the views from outside: the front slope mirrored about the ridge
+ * (same shingles) and a gable end at each side, so the strip is a closed hat seen from every side.
+ */
+function backRoofHat(parts: PartSet, x0: number, x1: number, y: number): void {
+  const slope = Math.hypot(ROOF_RISE, ROOF_RUN);
+  const angle = Math.atan2(ROOF_RISE, ROOF_RUN);
+  const z0 = BACK_Z - W - ROOF_BACK_GAP;
+  parts.add(box(x1 - x0, ROOF_THICKNESS, slope, 0.06), "scene-roof", { at: [(x0 + x1) / 2, y + ROOF_RISE / 2 + ROOF_STRIP_LIFT, z0 + ROOF_RUN * 1.5], rot: [angle, 0, 0] });
+  roofShingles(parts, x0, x1, y, -1);
+  // A three-sided cylinder on its side is the gable triangle: apex up at the ridge, base on the eaves.
+  const sy = ROOF_RISE / 1.5;
+  const sz = (2 * ROOF_RUN) / Math.sqrt(3);
+  for (const x of [x0 + GABLE_THICKNESS / 2 + 0.02, x1 - GABLE_THICKNESS / 2 - 0.02]) {
+    parts.add(cylinder(1, 1, GABLE_THICKNESS, 3, 2 * Math.PI, HALF_PI), "scene-roof", { at: [x, y + ROOF_STRIP_LIFT + 0.5 * sy, z0 + ROOF_RUN], rot: [0, 0, HALF_PI], scale: [sy, 1, sz] }, { shade: 0.82 });
+  }
+}
+
+/** The back roof (Hero_View and exterior views only): one mesh group over both roof strips. */
+function backRoof(kit: Kit): Group {
+  const strips = roofStrips();
+  const parts = new PartSet();
+  backRoofHat(parts, strips.upper.x0, strips.upper.x1, strips.upper.y);
+  backRoofHat(parts, strips.garage.x0, strips.garage.x1, strips.garage.y);
+  const group = parts.build(kit, "roof:back", { castShadow: false, receiveShadow: true });
+  group.visible = false;
+  return group;
+}
+
 /** The two Liftable roof pieces: the upper roof with the chimney, and the hall and garage roof. */
 function roofPieces(upper: PartSet, garage: PartSet): void {
   const strips = roofStrips();
@@ -665,6 +696,7 @@ export function buildHouse(kit: Kit): HouseBuild {
     roofGroup.add(piece);
   }
   root.add(roofGroup);
+  root.add(backRoof(kit));
   const soilParts = new PartSet();
   soil(soilParts);
   root.add(soilParts.build(kit, "soil", { receiveShadow: true }));
