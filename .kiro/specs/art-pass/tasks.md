@@ -58,7 +58,7 @@ Rules for every task:
     - _Requirements: 1.1, 1.2, 1.4, 1.5_
   - [x] 2.4 Clutter for the garage, bedroom, bathroom, basement and yard
     - _Requirements: 1.1, 1.2, 1.4, 1.5_
-  - [ ] 2.5 Blob_Shadow under the family
+  - [x] 2.5 Blob_Shadow under the family
     - _Requirements: 3.4, 3.5_
   - [ ] 2.6 Group 2 gate and Review_Pass of every room close-up
     - _Requirements: 12.1, 14.4, 14.5_

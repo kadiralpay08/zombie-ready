@@ -8,6 +8,7 @@ import type { SurvivorLook } from "../../model/look.ts";
 import { INITIAL_SCHEDULER, step } from "../../sim/render-scheduler.ts";
 import type { SchedulerInput, SchedulerState } from "../../sim/render-scheduler.ts";
 import { PARTICLE_BUDGET } from "../../sim/weather.ts";
+import { dressScene } from "./art/dress.ts";
 import { EXTERIOR_VIEW, heroCameraAt, heroDistance } from "./art/hero-camera.ts";
 import type { CameraTarget } from "../../sim/camera.ts";
 import { createCameraRig } from "./camera-rig.ts";
@@ -106,6 +107,8 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
 
   const startRoom = options.room ?? "kitchen";
   const view = createHouseScene({ tokens: cssTokenSource(), look: options.look, room: startRoom, viewportWidth: window.innerWidth, seed: options.seed ?? DEFAULT_SEED });
+  // Art pass: Blob_Shadow, moonlight aim and Ambient_Decor (art-pass Requirements 3.4, 7.1, 10).
+  const art = dressScene(view);
   const handle = createRenderer(canvasParent, {
     onContextLost: () => {
       lost = true;
@@ -348,6 +351,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       window.removeEventListener("resize", onWindowResize);
       document.removeEventListener("visibilitychange", onVisibility);
       media?.removeEventListener("change", onMotion);
+      art.dispose();
       view.dispose();
       handle.dispose();
     },

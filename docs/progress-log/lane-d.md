@@ -75,3 +75,8 @@ Spec: `.kiro/specs/art-pass/`. Branch `lane-d`, worktree `C:\Users\Kadir Alpay\z
 ## Requests between Lanes
 
 - To Lane A (Cutaway, `src/sim/house-layout.ts` / `cutawayFor`): with the base camera, the garage's outside right wall hides the car, the bike and the shelf; the bathroom's left partition hides the back right of the living room; the front door hall hides the right half of the basement. Lifting these in the Cutaway of those rooms would show the art-pass Clutter. Lane D did not change the Cutaway.
+
+## Task 2.5: Blob_Shadow
+
+- New `art/dress.ts`: `createFamilyShadow(kit)` (two soft dark discs under the Family_Avatar and Wick, one mesh, `scene-outline` token) and `dressScene(view)`, the runtime hook. `house3d.ts` calls `dressScene(view)` once and disposes it; the shadow is a child of the family group, so it moves with the family.
+- Review_Pass (`r2-*`, 1280 by 800 and 390 by 844): the family reads as standing on the floor; nothing overlaps text; no horizontal scroll at 390. One pass, no change needed.
