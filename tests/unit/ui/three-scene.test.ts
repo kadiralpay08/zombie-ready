@@ -1,17 +1,19 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { Box3, DirectionalLight, InstancedMesh, Light, Mesh, MeshBasicMaterial, MeshLambertMaterial, PointLight, SpotLight } from "three";
+import { Box3, ConeGeometry, DirectionalLight, FrontSide, InstancedMesh, Light, Mesh, MeshBasicMaterial, MeshLambertMaterial, PointLight, SpotLight, Vector3 } from "three";
 import type { BufferGeometry, Material, Object3D } from "three";
 import { describe, expect, it } from "vitest";
 import { STAGE_ROOM_IDS } from "../../../src/data/loaders/room-map.loader.ts";
 import { ACCESSORIES, HAIR_STYLES, MOBILITY_AIDS } from "../../../src/model/look.ts";
 import type { SurvivorLook } from "../../../src/model/look.ts";
-import { LIFTABLE_WALLS, cutawayFor } from "../../../src/sim/house-layout.ts";
+import { LIFTABLE_WALLS, ROOM_BOXES, cutawayFor } from "../../../src/sim/house-layout.ts";
+import { lightingState } from "../../../src/sim/lighting.ts";
 import { PROP_BOXES, PROP_IDS, ROOM_PROPS } from "../../../src/sim/room-props.ts";
 import { PARTICLE_BUDGET } from "../../../src/sim/weather.ts";
 import { buildSurvivor } from "../../../src/ui/three/avatar3d.ts";
 import { AVATAR_MAX_MESHES, DRAW_CALL_BUDGET, MAX_POINT_LIGHTS, SHADOW_MAP_NARROW, SHADOW_MAP_WIDE, TRIANGLE_BUDGET, WICK_MAX_MESHES } from "../../../src/ui/three/constants.ts";
 import { createHouseScene } from "../../../src/ui/three/house-scene.ts";
+import type { HouseScene } from "../../../src/ui/three/house-scene.ts";
 import { MaterialCache } from "../../../src/ui/three/materials.ts";
 import { meshCount } from "../../../src/ui/three/primitives.ts";
 import type { Kit } from "../../../src/ui/three/primitives.ts";
@@ -29,6 +31,9 @@ const tokens: TokenSource = (name) => values.get(name) ?? "";
 const SAMPLE: SurvivorLook = { skinTone: "skin-6", hairStyle: "curly", hairColor: "black", outfitColor: "outfit-3", accessory: "glasses", mobilityAid: "wheelchair" };
 
 const makeScene = (viewportWidth = 1280) => createHouseScene({ tokens, look: SAMPLE, room: "kitchen", viewportWidth, seed: 7 });
+
+const lighting = (view: HouseScene, lightsOutPresented: boolean, flashlights: number) =>
+  lightingState({ hour: 3, lightsOutPresented, flashlights, threat: "hurricane", fallHour: null, reduced: false, lightning: 0, warmLightCount: view.lights.warm.length });
 
 const materialsOf = (mesh: Mesh): Material[] => (Array.isArray(mesh.material) ? mesh.material : [mesh.material]);
 const drawn = (mesh: Mesh): boolean => mesh.visible && materialsOf(mesh).some((m) => m.visible) && !(mesh instanceof InstancedMesh && mesh.count === 0);
@@ -73,6 +78,8 @@ describe("House_3D scene graph", () => {
   it("stays within the draw-call and triangle budgets with rain on (Requirements 47.1, 47.2)", () => {
     const view = makeScene();
     view.rain.setCount(PARTICLE_BUDGET(1280), 1280);
+    // Lights out with the Flashlight_Beam on: the costliest lighting (Requirement 44.17).
+    view.applyLighting(lighting(view, true, 1));
     const cost = frameCost(view.scene);
     expect(cost.drawCalls).toBeLessThanOrEqual(DRAW_CALL_BUDGET);
     expect(cost.triangles).toBeLessThanOrEqual(TRIANGLE_BUDGET);
@@ -183,15 +190,81 @@ describe("House_3D scene graph", () => {
     for (const l of view.lights.warm) expect(l.intensity).toBeGreaterThan(0);
     for (const m of windowMats) expect(m.emissiveIntensity).toBeGreaterThan(0);
 
-    view.setLightsOut(true);
+    const ambientOn = view.lights.hemisphere.intensity;
+    const moonOn = view.lights.moon.intensity;
+    view.applyLighting(lighting(view, true, 1));
     for (const l of view.lights.warm) expect(l.intensity).toBe(0);
-    for (const m of windowMats) expect(m.emissiveIntensity).toBe(0);
+    for (const m of windowMats) {
+      expect(m.emissiveIntensity).toBe(0);
+      expect(`#${m.color.getHexString()}`).toBe(`#${createPalette(tokens).color("scene-window-dark").getHexString()}`);
+    }
     for (const m of flameMats) expect(m.visible).toBe(false);
+    expect(view.lights.hemisphere.intensity).toBeLessThanOrEqual(0.35 * ambientOn);
+    expect(view.lights.moon.intensity).toBe(moonOn);
 
-    view.aimFlashlight(true, "kitchen");
+    view.aimFlashlight("kitchen");
     expect(view.lights.flashlight.intensity).toBeGreaterThan(0);
-    view.setLightsOut(false);
+    view.applyLighting(lighting(view, false, 1));
     for (const m of windowMats) expect(m.emissiveIntensity).toBeGreaterThan(0);
+    expect(view.lights.hemisphere.intensity).toBe(ambientOn);
+    expect(view.lights.flashlight.intensity).toBe(0);
+    view.dispose();
+  });
+
+  it("builds the Flashlight_Beam as one unlit cone mesh aimed with the spotlight, within the draw-call budget (Requirements 44.16, 44.17)", () => {
+    const view = makeScene();
+    const beams: Mesh[] = [];
+    view.scene.traverse((o) => {
+      if (o instanceof Mesh && o.name === "flashlight-beam") beams.push(o);
+    });
+    expect(beams).toHaveLength(1);
+    const beam = beams[0] as Mesh;
+    expect(beam).toBe(view.lights.beam);
+    const mat = beam.material as Material;
+    expect(Array.isArray(beam.material)).toBe(false);
+    expect(mat).toBeInstanceOf(MeshBasicMaterial);
+    expect(mat.transparent).toBe(true);
+    expect(mat.opacity).toBeGreaterThan(0);
+    expect(mat.opacity).toBeLessThanOrEqual(0.5);
+    expect(mat.depthWrite).toBe(false);
+    expect(mat.side).toBe(FrontSide);
+    expect(`#${(mat as MeshBasicMaterial).color.getHexString()}`).toBe(`#${createPalette(tokens).color("flashlight-yellow").getHexString()}`);
+    expect(beam.castShadow).toBe(false);
+    expect(beam.geometry).toBeInstanceOf(ConeGeometry);
+    expect((beam.geometry as ConeGeometry).parameters.openEnded).toBe(true);
+    expect(beam.visible).toBe(false);
+
+    // The cone's half-angle equals the spotlight angle, and its axis runs from the spotlight to its target.
+    const cone = (beam.geometry as ConeGeometry).parameters;
+    expect(Math.atan(cone.radius / cone.height)).toBeCloseTo(view.lights.flashlight.angle, 10);
+    expect(view.lights.flashlight.penumbra).toBeCloseTo(0.5, 1);
+
+    for (const room of ["kitchen", "garage"] as const) {
+      view.setCutaway([room]);
+      view.aimFlashlight(room);
+      // Lights out hides the candle flames too, so compare lights out without and with a flashlight.
+      view.applyLighting(lighting(view, true, 0));
+      const off = frameCost(view.scene).drawCalls;
+      view.applyLighting(lighting(view, true, 1));
+      expect(beam.visible).toBe(true);
+      const on = frameCost(view.scene).drawCalls;
+      expect(on - off, room).toBe(1);
+      expect(on, room).toBeLessThanOrEqual(DRAW_CALL_BUDGET);
+      view.scene.updateMatrixWorld(true);
+      const apex = beam.getWorldPosition(new Vector3());
+      expect(apex.distanceTo(view.lights.flashlight.position), room).toBeLessThan(1e-9);
+      const axis = new Vector3(0, -1, 0).applyQuaternion(beam.quaternion);
+      const toTarget = view.lights.flashlight.target.position.clone().sub(view.lights.flashlight.position).normalize();
+      expect(axis.dot(toTarget), room).toBeCloseTo(1, 9);
+      // The target lies on the focused room's floor (kitchen) or back wall (garage, where the car hides the floor).
+      const aimAt = view.lights.flashlight.target.position;
+      if (room === "kitchen") expect(aimAt.y, room).toBe(ROOM_BOXES[room].min.y);
+      else expect(aimAt.z, room).toBe(ROOM_BOXES[room].min.z);
+      expect(aimAt.x, room).toBeGreaterThan(ROOM_BOXES[room].min.x);
+      expect(aimAt.x, room).toBeLessThan(ROOM_BOXES[room].max.x);
+      view.applyLighting(lighting(view, true, 0));
+      expect(beam.visible, `${room} without a flashlight`).toBe(false);
+    }
     view.dispose();
   });
 

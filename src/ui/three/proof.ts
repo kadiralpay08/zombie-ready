@@ -80,6 +80,7 @@ export function mountProof(shell: ProofShell, options: ProofOptions = {}): Proof
     mirror.dataset["lightningCount"] = String(c.lightningFlashes);
     mirror.dataset["shadowMap"] = String(c.shadowMap);
     mirror.dataset["liftedWalls"] = c.liftedWalls.join(" ");
+    mirror.dataset["flashlightBeam"] = c.flashlightBeam ? "on" : "off";
   };
 
   const writeQuality = (): void => {
