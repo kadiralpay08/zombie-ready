@@ -554,3 +554,290 @@
     grid-template-columns: repeat(auto-fill, minmax(calc(var(--swatch-min-width) - var(--space-2)), 1fr));
   }
 }
+
+/* --- Game mode (lane C): the character-select screen inside the 3D world --- */
+.creator--game {
+  display: block;
+  min-height: 0;
+}
+
+/* The SVG backdrop only shows while the 3D stage is not live (Simple renderer, 3D loading or failed). */
+.creator__scene .creator-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.creator__scene .creator-scene[hidden] {
+  display: none;
+}
+
+.creator__scene .creator-scene__stage {
+  position: absolute;
+  inset: auto 0 calc(var(--creator-bar-height) + var(--space-4)) 0;
+  padding: 0 var(--space-4);
+}
+
+.creator__panel {
+  gap: var(--space-3);
+}
+
+.creator__panel h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-tight);
+}
+
+.creator__panel h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+}
+
+.creator__intro {
+  margin: 0;
+}
+
+.creator__panel .roster {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.creator__panel .roster > li[hidden] {
+  display: none;
+}
+
+/* The look opener is not needed: the selected member's controls are always open. */
+.creator__panel .creator-card--open .creator-card__opener {
+  display: none;
+}
+
+.creator__next {
+  align-self: stretch;
+  margin-top: var(--space-2);
+}
+
+/* The member row: the DOM equivalent of tapping a figure, plus the add buttons. */
+.creator__bar {
+  position: fixed;
+  z-index: 12;
+  left: var(--space-2);
+  right: var(--space-2);
+  bottom: var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--creator-bar-height);
+  padding: var(--space-2);
+  background: color-mix(in srgb, var(--night-900) 92%, transparent);
+  border: 2px solid var(--ghost-purple-deep);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--glow-ghost), var(--shadow-lift);
+  color: var(--night-text);
+}
+
+.member-row {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-1);
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+}
+
+.member-row__item {
+  flex: none;
+}
+
+.member-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 4.5rem;
+  min-height: 4.5rem;
+  padding: var(--space-1) var(--space-2);
+  background: var(--night-800);
+  color: var(--night-text);
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-lg);
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.member-chip[aria-pressed="true"] {
+  border-color: var(--candle-amber);
+  background: var(--night-700);
+  box-shadow: var(--glow-candle);
+  font-weight: var(--font-weight-bold);
+}
+
+.member-chip[aria-pressed="true"] .member-chip__name::before {
+  content: "\2713\00a0";
+}
+
+.member-chip__art {
+  display: block;
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.member-chip__art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.member-chip__name {
+  max-width: 7rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.member-row__adds {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+}
+
+.member-row__add {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--night-800);
+  color: var(--night-text);
+  border: var(--border-width-thick) solid var(--ghost-green-deep);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  cursor: pointer;
+}
+
+/* Wick's HUD line: a small Wick and a Speech_Bubble of real text on a solid surface. */
+.creator-wick {
+  position: fixed;
+  z-index: 11;
+  left: var(--space-2);
+  right: var(--space-2);
+  bottom: calc(var(--creator-bar-height) + var(--space-4) + var(--space-2));
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.creator-wick__art {
+  flex: none;
+  width: var(--creator-wick-width);
+}
+
+.creator-wick__art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.creator-wick__bubble {
+  margin: 0;
+  max-width: 24rem;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width-thick) solid var(--night-950);
+  border-radius: var(--radius-lg);
+  background: var(--ghost-green);
+  color: var(--night-950);
+}
+
+@media (min-width: 900px) {
+  .creator__bar {
+    right: calc(min(28rem, 40vw) + var(--space-4) * 2);
+  }
+
+  .creator-wick {
+    right: auto;
+    left: var(--space-4);
+    max-width: calc(100vw - min(28rem, 40vw) - var(--space-4) * 3);
+  }
+
+  .creator__bar {
+    left: var(--space-4);
+    bottom: var(--space-4);
+  }
+
+  .creator-wick {
+    bottom: calc(var(--creator-bar-height) + var(--space-4) * 2);
+  }
+}
+
+@media (max-width: 899px) {
+  .creator--game {
+    --creator-bar-height: 6.75rem;
+  }
+
+  /* A bottom sheet above the member row. */
+  .creator--game .creator__panel {
+    bottom: calc(var(--creator-bar-height) + var(--space-2) * 2);
+    max-height: 38dvh;
+  }
+
+  .creator-wick {
+    bottom: auto;
+    top: var(--hud-bar-space, 4rem);
+  }
+
+  .creator-wick__art {
+    width: 2.75rem;
+  }
+
+  .member-row__adds {
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .member-row__add {
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--font-size-sm);
+  }
+}
+
+/* In the dark HUD panel the selected member's card is a night card, not a paper card. */
+.creator__panel .roster > li.creator-card {
+  border-color: var(--ghost-purple-deep);
+  background: var(--night-800);
+  color: var(--night-text);
+  box-shadow: none;
+}
+
+.creator__panel .creator-card__type {
+  color: var(--night-text-muted);
+}
+
+.creator__panel .creator-card__panel {
+  border-color: var(--night-700);
+  background: var(--night-900);
+}
+.creator__scene--backdrop .creator-scene__art {
+  position: absolute;
+}
+/* The stage status lines (room, lights, weather) describe the house, not the lawn: keep them for screen readers only. */
+.creator__scene .stage-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

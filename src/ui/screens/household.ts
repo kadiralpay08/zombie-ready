@@ -21,13 +21,20 @@ import type { PetLook, SurvivorLook } from "../../model/look.ts";
 import { checkName, checkPetType, checkSurvivorType } from "../../model/validation.ts";
 import { creatorCard, traitCard } from "../components/creator-card.ts";
 import { creatorScene } from "../components/creator-scene.ts";
+import { sharedHouseView } from "../components/house-view.ts";
 import { petLookControls, survivorLookControls } from "../components/look-controls.ts";
 import { petPortrait, survivorPortrait } from "../components/look-portrait.ts";
 import type { ScreenContext, Screen } from "../context.ts";
-import { h, keepFocus } from "../dom.ts";
+import { fromMarkup, h, keepFocus } from "../dom.ts";
 import { focusError } from "../focus.ts";
 import { labelOf, petLabel, survivorTypeLabel } from "../format.ts";
 import { announce } from "../live-region.ts";
+import { THREAT_IDS } from "../../model/threat.ts";
+import { buildSceneState, isPetType } from "../../sim/scene.ts";
+import type { SceneHousehold } from "../../sim/scene.ts";
+import { wickSvg } from "../svg/art.ts";
+import type { CreatorStage, StageMember } from "../three/player/creator-stage.ts";
+import type { WalkHost } from "../three/player/walk-host.ts";
 
 /** The exit of a Creator_Card lasts this long (600 ms or less; instant under reduced motion). */
 const EXIT_MS = 250;
@@ -65,6 +72,22 @@ export function householdScreen(ctx: ScreenContext): Screen {
   let wickLine = "creator.wick.welcome";
   const scene = creatorScene();
   const status = h("p", { class: "hint", role: "status", id: "household-status" });
+  const view = sharedHouseView(store.getState().settings.graphics);
+  /** The member whose look the HUD panel shows (game mode): the one the player tapped or chose in the member row. */
+  let selectedId: string | null = null;
+  let stage: CreatorStage | null = null;
+  let stageHost: WalkHost | null = null;
+  let stageLoading = false;
+  let stageRetry: ReturnType<typeof setTimeout> | null = null;
+  let stageTries = 0;
+  let leftScreen = false;
+
+  /** A member who just joined becomes the selected one, so their look controls are what the player sees next. */
+  function selectNew(id: string): void {
+    if (id === "") return;
+    selectedId = id;
+    keepFocus(renderLists);
+  }
 
   function announceJoined(id: string): void {
     const household = store.getState().household;
@@ -116,7 +139,9 @@ export function householdScreen(ctx: ScreenContext): Screen {
         const chosenType = type.value;
         wickLine = "creator.wick.added";
         store.update((s) => ({ ...s, household: addSurvivor(s.household, { type: chosenType, name: name.value, flags }) }));
-        announceJoined(store.getState().household.survivors.at(-1)?.id ?? "");
+        const joined = store.getState().household.survivors.at(-1)?.id ?? "";
+        announceJoined(joined);
+        selectNew(joined);
         nameInput.value = "";
         typeSelect.value = "";
         for (const box of flagBoxes.values()) box.checked = false;
@@ -151,7 +176,9 @@ export function householdScreen(ctx: ScreenContext): Screen {
         const chosen = type.value;
         wickLine = "creator.wick.pet";
         store.update((s) => ({ ...s, household: addPet(s.household, chosen) }));
-        announceJoined(store.getState().household.pets.at(-1)?.id ?? "");
+        const joined = store.getState().household.pets.at(-1)?.id ?? "";
+        announceJoined(joined);
+        selectNew(joined);
         petSelect.value = "";
         petSelect.focus();
       },
@@ -182,10 +209,13 @@ export function householdScreen(ctx: ScreenContext): Screen {
       openLooks.delete(id);
       rolls.delete(id);
       wickLine = "creator.wick.removed";
+      if (selectedId === id) selectedId = null;
       finish();
       announce(t("creator.left", { label }));
       focusAfter.focus();
     };
+    // In the 3D world the member walks off to the gate first; the stage runs `done` when they are gone.
+    if (stage !== null) return stage.walkOff(id, done);
     if (card === null || reducedMotion()) return done();
     card.classList.add("creator-card--exit");
     setTimeout(done, EXIT_MS);
@@ -268,7 +298,7 @@ export function householdScreen(ctx: ScreenContext): Screen {
       typeText: survivorTypeLabel(s.type),
       portrait: survivorPortrait(s.type, s.look),
       lookText: describeLook(heading, s.look, t),
-      open: openLooks.has(s.id),
+      open: openLooks.has(s.id) || selectedId === s.id,
       entering: !firstDraw && !drawn.has(s.id),
       controls: survivorLookControls({
         id: s.id,
@@ -337,7 +367,7 @@ export function householdScreen(ctx: ScreenContext): Screen {
       typeText: t(`pet.type.${pet.type}`),
       portrait: petPortrait(pet.type, pet.look),
       lookText: describeLook(heading, pet.look, t),
-      open: openLooks.has(pet.id),
+      open: openLooks.has(pet.id) || selectedId === pet.id,
       entering: !firstDraw && !drawn.has(pet.id),
       controls: petLookControls({
         id: pet.id,
@@ -396,8 +426,148 @@ export function householdScreen(ctx: ScreenContext): Screen {
     });
   }
 
+  // ---- game mode: the 3D scene, the member row, Wick's bubble --------------------------------------------
+  const memberRow = h("ul", { class: "member-row", "aria-label": t("creator.hud.members") });
+  const addSurvivorButton = h("button", {
+    type: "button",
+    id: "hud-add-survivor",
+    class: "member-row__add",
+    text: t("creator.hud.addSurvivor"),
+    onclick: () => nameInput.focus(),
+  });
+  const addPetButton = h("button", {
+    type: "button",
+    id: "hud-add-pet",
+    class: "member-row__add",
+    text: t("creator.hud.addPet"),
+    onclick: () => petSelect.focus(),
+  });
+  const wickBubble = h("p", { class: "creator-wick__bubble", id: "creator-wick-line" });
+  const wickHud = h(
+    "div",
+    { class: "creator-wick", "data-testid": "creator-wick" },
+    h("div", { class: "creator-wick__art", "aria-hidden": "true" }, fromMarkup(wickSvg("neutral"))),
+    wickBubble,
+  );
+  const sceneBox = h("div", { class: "game-scene creator__scene" }, view.scenePanel, scene.element);
+
+  function members(): StageMember[] {
+    const household = store.getState().household;
+    return [
+      ...household.survivors.map((s) => ({ id: s.id, kind: "survivor" as const })),
+      ...household.pets.map((p) => ({ id: p.id, kind: "pet" as const })),
+    ];
+  }
+
+  function select(id: string): void {
+    if (selectedId === id) return;
+    selectedId = id;
+    keepFocus(renderLists);
+    root.querySelector<HTMLElement>(".creator__panel")?.scrollTo({ top: 0 });
+    const household = store.getState().household;
+    const survivor = household.survivors.find((s) => s.id === id);
+    const pet = household.pets.find((p) => p.id === id);
+    const label = survivor !== undefined ? labelOf(household, survivor) : pet !== undefined ? petLabel(household, pet) : "";
+    if (label !== "") announce(t("creator.selected", { label }));
+  }
+
+  /** Push the household into the shared 3D house: one figure per member, standing on the lawn. */
+  function pushScene(): void {
+    const s = store.getState();
+    const level = view.quality.level;
+    const base = buildSceneState({
+      renderer: view.activeRenderer(),
+      household: s.household as SceneHousehold,
+      inventory: s.inventory,
+      threat: s.threat ?? THREAT_IDS[0],
+      roomMap: ctx.catalogs.roomMap,
+      card: null,
+      dawnCelebration: false,
+      hour: 0,
+      presentedEventIds: [],
+      fallHour: null,
+      reduced: reducedMotion(),
+      aspect: typeof window === "undefined" ? 1.6 : window.innerWidth / Math.max(1, window.innerHeight),
+      quality: level === "simple" ? "high" : level,
+      cameraMoving: false,
+      contextLost: false,
+    });
+    view.setScene({ ...base, weather: [] });
+    stage?.setMembers(
+      base.avatars.map((a) => ({ id: a.memberId, kind: isPetType(a.type) ? ("pet" as const) : ("survivor" as const) })),
+      selectedId,
+    );
+  }
+
+  /** The 3D stage runs while House_3D draws; until then (and under Simple) the SVG backdrop stands in. */
+  function showBackdrop(): void {
+    const threeLive = view.activeRenderer() === "3d" && view.walkHost() !== null;
+    sceneBox.classList.toggle("creator__scene--backdrop", !threeLive);
+    scene.element.hidden = threeLive;
+    root.dataset.creatorRenderer = threeLive ? "3d" : "simple";
+  }
+
+  function disposeStage(): void {
+    stage?.dispose();
+    stage = null;
+    stageHost = null;
+    root.dataset.creatorStage = "off";
+  }
+
+  /** Start the Creator_Stage once the 3D house is ready; stop it when the renderer swaps the house or goes away. */
+  function syncStage(): void {
+    showBackdrop();
+    const host = view.walkHost();
+    if (stage !== null && host !== stageHost) disposeStage();
+    if (!leftScreen && stageRetry === null && stageTries < 200) {
+      stageTries += 1;
+      stageRetry = setTimeout(() => {
+        stageRetry = null;
+        syncStage();
+      }, 300);
+    }
+    if (leftScreen || stage !== null || host === null || host.cameraClaimed || stageLoading || host.creatorCrew === undefined) return;
+    stageLoading = true;
+    // Dynamic import: three.js stays in the Three_Chunk, out of the main bundle.
+    void import("../three/player/creator-stage.ts").then(({ createCreatorStage }) => {
+      stageLoading = false;
+      const current = view.walkHost();
+      if (leftScreen || stage !== null || current === null || current !== host || host.cameraClaimed) return;
+      stage = createCreatorStage(current, { onSelect: (id) => select(id) });
+      stageHost = stage === null ? null : current;
+      if (stage !== null) {
+        root.dataset.creatorStage = "on";
+        pushScene();
+      }
+    });
+  }
+
+  function renderMemberRow(): void {
+    const household = store.getState().household;
+    const chip = (id: string, label: string, art: string, kind: "survivor" | "pet"): HTMLLIElement =>
+      h(
+        "li",
+        { class: `member-row__item member-row__item--${kind}`, "data-lineup": id },
+        h(
+          "button",
+          { type: "button", class: "member-chip", "data-member": id, "aria-pressed": selectedId === id ? "true" : "false", onclick: () => select(id) },
+          h("span", { class: "member-chip__art", "aria-hidden": "true" }, fromMarkup(art)),
+          h("span", { class: "member-chip__name", text: label }),
+        ),
+      );
+    memberRow.replaceChildren(
+      ...household.survivors.map((s) => chip(s.id, labelOf(household, s, true), survivorPortrait(s.type, s.look), "survivor")),
+      ...household.pets.map((p) => {
+        const label = petLabel(household, p);
+        return chip(p.id, label.charAt(0).toUpperCase() + label.slice(1), petPortrait(p.type, p.look), "pet");
+      }),
+    );
+  }
+
   function renderLists(): void {
     const household = store.getState().household;
+    const all = [...household.survivors.map((s) => s.id), ...household.pets.map((p) => p.id)];
+    if (selectedId === null || !all.includes(selectedId)) selectedId = all[0] ?? null;
     survivorList.replaceChildren(...household.survivors.map(survivorRow));
     if (household.survivors.length === 0) survivorList.append(h("li", { text: t("household.none") }));
     petList.replaceChildren(...household.pets.map(petRow));
@@ -405,24 +575,64 @@ export function householdScreen(ctx: ScreenContext): Screen {
     for (const s of household.survivors) drawn.add(s.id);
     for (const p of household.pets) drawn.add(p.id);
     firstDraw = false;
+    // Only the selected member's card shows in the HUD panel; the others stay in the page, hidden, with their ids.
+    for (const li of [...survivorList.children, ...petList.children]) {
+      const id = li.getAttribute("data-survivor") ?? li.getAttribute("data-pet");
+      if (id !== null) (li as HTMLElement).hidden = id !== selectedId;
+    }
+    survivorsHeading.hidden = household.survivors.length > 0 && !household.survivors.some((s) => s.id === selectedId);
+    survivorList.hidden = survivorsHeading.hidden;
+    petsHeading.hidden = household.pets.length === 0 || !household.pets.some((p) => p.id === selectedId);
+    petList.hidden = petsHeading.hidden;
     scene.update(household, wickLine);
+    wickBubble.textContent = t(wickLine);
+    renderMemberRow();
+    pushScene();
   }
 
-  const element = h(
+  const survivorsHeading = h("h3", { id: "survivors-title", text: t("household.survivors") });
+  const petsHeading = h("h3", { id: "pets-title", text: t("household.pets") });
+  const root = h(
     "section",
-    { class: "screen creator", "aria-labelledby": "household-title" },
-    h("h2", { id: "household-title", text: t("household.heading") }),
-    scene.element,
-    h("p", { text: t("household.intro") }),
-    h("h3", { id: "survivors-title", text: t("household.survivors") }),
-    survivorList,
-    survivorForm,
-    h("h3", { id: "pets-title", text: t("household.pets") }),
-    petList,
-    petForm,
-    status,
-    h("button", { type: "button", class: "primary", text: t("nav.next", { screen: t("nav.hunt") }), onclick: () => ctx.go("hunt") }),
+    { class: "screen creator creator--game", "aria-labelledby": "household-title" },
+    sceneBox,
+    wickHud,
+    h(
+      "div",
+      { class: "creator__panel hud-panel", "data-testid": "creator-panel" },
+      h("h2", { id: "household-title", text: t("household.heading") }),
+      h("p", { class: "creator__intro", text: t("household.intro") }),
+      survivorsHeading,
+      survivorList,
+      petsHeading,
+      petList,
+      h("h3", { class: "creator__add-title", text: t("creator.hud.addTitle") }),
+      survivorForm,
+      petForm,
+      status,
+      h("button", { type: "button", class: "primary creator__next", text: t("nav.next", { screen: t("nav.hunt") }), onclick: () => ctx.go("hunt") }),
+    ),
+    h("div", { class: "creator__bar" }, memberRow, h("div", { class: "member-row__adds" }, addSurvivorButton, addPetButton)),
+    view.mirror,
   );
+
+  // The screen leaves the page when its root is removed: give the camera and the figures back.
+  let seenConnected = false;
+  const leaveWatch = new MutationObserver(() => {
+    if (root.isConnected) seenConnected = true;
+    else if (seenConnected) {
+      leftScreen = true;
+      leaveWatch.disconnect();
+      if (stageRetry !== null) clearTimeout(stageRetry);
+      stageRetry = null;
+      disposeStage();
+    }
+  });
+  leaveWatch.observe(document.body, { childList: true, subtree: true });
+  const stopChange = view.onChange(() => syncStage());
+  void view.requestThree().then(syncStage);
   renderLists();
-  return { element, update: () => keepFocus(renderLists) };
+  syncStage();
+  void stopChange;
+  return { element: root, update: () => keepFocus(renderLists) };
 }

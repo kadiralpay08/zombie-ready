@@ -148,12 +148,14 @@ export interface CameraGoal {
 
 /** Yaw (away from straight on, toward the porch lamp side) and pitch of the low three-quarter select view, in degrees. */
 export const SELECT_YAW_DEG = 24;
-export const SELECT_PITCH_DEG = 11;
+export const SELECT_PITCH_DEG = 14;
 /** Height of the point the camera looks at above the member's feet. */
 export const SELECT_LOOK_HEIGHT = 0.62;
 /** How much of the view width the camera wants around the selected member: about three members. */
-export const SELECT_VIEW_WIDTH = 3.3;
-export const SELECT_MIN_DISTANCE = 4.4;
+export const SELECT_VIEW_WIDTH = 5;
+/** On a tall, narrow view (a phone) the camera wants fewer members across. */
+export const SELECT_VIEW_WIDTH_NARROW = 2.8;
+export const SELECT_MIN_DISTANCE = 7;
 
 export interface HudInset {
   /** Fraction of the view width a side panel covers (0 on phones). */
@@ -164,7 +166,7 @@ export interface HudInset {
 
 /** What the HUD covers at this viewport: a side panel on desktop (900 px and wider), a bottom sheet on phones. */
 export function hudInsetFor(width: number): HudInset {
-  return width >= 900 ? { side: 0.3, bottom: 0.16 } : { side: 0, bottom: 0.46 };
+  return width >= 900 ? { side: 0.3, bottom: 0.16 } : { side: 0, bottom: 0.55 };
 }
 
 const RAD = Math.PI / 180;
@@ -176,7 +178,8 @@ const RAD = Math.PI / 180;
  */
 export function selectCamera(focus: Vec3, aspect: number, inset: HudInset): CameraGoal {
   const tan = Math.tan((CAMERA_FOV_DEG * RAD) / 2);
-  const distance = Math.max(SELECT_MIN_DISTANCE, SELECT_VIEW_WIDTH / (2 * tan * Math.max(0.3, aspect)));
+  const wanted = aspect >= 1.2 ? SELECT_VIEW_WIDTH : SELECT_VIEW_WIDTH_NARROW;
+  const distance = Math.max(SELECT_MIN_DISTANCE, wanted / (2 * tan * Math.max(0.3, aspect)));
   const yaw = SELECT_YAW_DEG * RAD;
   const pitch = SELECT_PITCH_DEG * RAD;
   const look: Vec3 = { x: focus.x, y: focus.y + SELECT_LOOK_HEIGHT, z: focus.z };
