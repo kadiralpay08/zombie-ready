@@ -295,8 +295,14 @@ body {
   gap: var(--space-4);
 }
 
+/* The Survival_Clock sticks to the top of the panel while the list scrolls (playtest fix 1). The aside is the sticky box:
+   the clock alone would have no room to move inside its own wrapper. */
 .hud-panel .supplies-aside {
-  position: static;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  align-self: stretch;
+  background: var(--night-900);
 }
 
 .hud-panel .supplies-aside .clock {
