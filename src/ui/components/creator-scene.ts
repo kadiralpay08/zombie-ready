@@ -17,7 +17,7 @@ const STARS = [
 ] as const;
 
 /** The house at night, seen from the front: purple roof, lit windows, and an open door pouring warm light. */
-function sceneMarkup(): string {
+export function sceneMarkup(): string {
   const stars = STARS.map(([x, y]) => `<circle cx="${x * 8}" cy="${y * 3}" r="2.5" class="cs-star"/>`).join("");
   return `<svg class="creator-scene__art" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" focusable="false" aria-hidden="true">
   <rect width="800" height="300" class="cs-sky"/>

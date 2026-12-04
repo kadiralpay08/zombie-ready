@@ -32,6 +32,9 @@ import { createQualityController } from "../quality-controller.ts";
 import type { QualityController } from "../quality-controller.ts";
 import { probeWebGL2 } from "../webgl.ts";
 
+/** The camera views of House_3D (the Title_Screen uses `hero`). */
+export type HouseViewMode = "room" | "hero" | "exterior";
+
 /** What a renderer reports after its last rendered frame (the Scene_Mirror counters). */
 export type RenderCounters = MirrorCounters;
 
@@ -57,6 +60,8 @@ export interface HouseRenderer {
   extras?(): RenderExtras | null;
   /** One Lightning_Flash event; only House_3D has lightning. */
   triggerLightning?(): void;
+  /** The camera view (task 4.7); only House_3D has views. */
+  setView?(view: HouseViewMode): void;
   /** The Scene_Panel is on screen or not; House_3D draws no frame while it is not. */
   setVisible?(on: boolean): void;
   unmount(): void;
@@ -107,6 +112,8 @@ export interface HouseView {
   tryAgain(): void;
   /** One Lightning_Flash event; nothing unless House_3D runs and motion is allowed. */
   triggerLightning(): void;
+  /** Choose the camera view; kept across a renderer switch. Simple draws the same picture for every view. */
+  setView(view: HouseViewMode): void;
   /** Called after the drawn renderer or the quality level changed, so screens can show their own text. */
   onChange(listener: () => void): () => void;
   dispose(): void;
@@ -185,6 +192,7 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
   let loading = false;
   let disposed = false;
   let three: ThreeModule | null = null;
+  let viewMode: HouseViewMode = "room";
   let logical: SceneState | null = null;
   let drawn: SceneState | null = null;
   let childrenSignature = "";
@@ -274,6 +282,7 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
     const previous = current;
     next.mount(scenePanel);
     next.setVisible?.(onScreenNow());
+    next.setView?.(viewMode);
     current = next;
     previous.unmount();
     scenePanel.append(status);
@@ -412,6 +421,10 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
     },
     activeRenderer: () => current.kind,
     wantedRenderer: wanted,
+    setView(view) {
+      viewMode = view;
+      current.setView?.(view);
+    },
     setGraphics(next) {
       if (next === choice) return;
       choice = next;

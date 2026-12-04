@@ -1011,5 +1011,8 @@
   "graphics.help": "3D draws the house with lights and depth. Simple draws a flat picture and works on every device.",
   "graphics.unavailable": "3D graphics are not available on this device.",
   "graphics.announce.3d": "Graphics: 3D",
-  "graphics.announce.simple": "Graphics: Simple"
+  "graphics.announce.simple": "Graphics: Simple",
+  "title.start": "Start",
+  "title.announce": "Zombie-Ready. Would your family survive 72 hours? Press Start to begin.",
+  "title.back": "Back to the title screen"
 }

@@ -1,0 +1,151 @@
+/*
+ * Title_Screen (showtime task 4.7). Tokens only. The scene fills the space above a solid night-blue panel
+ * that holds every word and the Start button, so text never sits on the house, glow or fog. The whole
+ * screen is one viewport tall with no page scroll. Wick's bob is a transform animation, off under
+ * prefers-reduced-motion. Print shows nothing of it.
+ */
+.title {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: var(--title-min-height);
+  overflow: hidden;
+  background: var(--night-950);
+  color: var(--night-text);
+}
+
+.title__scene {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.title__scene > .scene-panel {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+}
+
+/* The SVG house stands in for House_3D while the Three_Chunk loads and whenever Simple draws. */
+.title__fallback {
+  position: absolute;
+  inset: 0;
+  display: none;
+  background: var(--night-900);
+}
+
+.title[data-renderer="simple"] .title__fallback {
+  display: block;
+}
+
+.title__fallback .creator-scene__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.title__wick {
+  position: absolute;
+  left: 50%;
+  bottom: var(--title-wick-bottom);
+  width: var(--title-wick-width);
+  margin-left: var(--title-wick-offset);
+  animation: title-bob var(--motion-title-bob) ease-in-out infinite alternate;
+}
+
+.title__wick svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@keyframes title-bob {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(calc(var(--space-2) * -1));
+  }
+}
+
+.title__panel {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-5);
+  border-top: var(--border-width-thick) solid var(--night-700);
+  background: var(--night-900);
+  text-align: center;
+}
+
+.title__logo {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-display-lg);
+  font-weight: var(--font-weight-regular);
+  line-height: 1.1;
+  color: var(--ghost-green);
+}
+
+.title__question {
+  margin: 0;
+  font-size: var(--font-size-md);
+  color: var(--night-text);
+}
+
+.title .title__start {
+  min-width: var(--title-start-min-width);
+  min-height: var(--title-start-height);
+  padding: var(--space-2) var(--space-6);
+  border: var(--border-width-thick) solid var(--night-950);
+  border-radius: var(--radius-pill);
+  background: var(--candle-amber);
+  color: var(--night-950);
+  font-family: var(--font-display);
+  font-size: var(--font-size-display-md);
+  box-shadow: var(--shadow-soft);
+}
+
+.title .title__start:focus-visible {
+  outline: var(--focus-ring-width) solid var(--night-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.title .title__notice {
+  color: var(--color-ink);
+  margin: 0;
+  max-width: 40rem;
+  font-size: var(--font-size-sm);
+}
+
+.title-link {
+  margin-top: var(--space-2);
+  min-height: var(--tap-target-min);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title__wick {
+    animation: none;
+  }
+}
+
+@media (max-width: 30rem) {
+  .title__logo {
+    font-size: var(--font-size-display-md);
+  }
+
+  .title__question {
+    font-size: var(--font-size-base);
+  }
+}
+
+@media print {
+  .title {
+    display: none !important;
+  }
+}

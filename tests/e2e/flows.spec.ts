@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { addPet, addSurvivor, chooseThreat } from "./helpers.ts";
+import { addPet, addSurvivor, chooseThreat, skipTitle } from "./helpers.ts";
 
 async function balanceFamily(page: Page): Promise<void> {
   await addSurvivor(page, "adult", "Ana");
@@ -28,6 +28,7 @@ async function playWholeNightVerdicts(page: Page): Promise<string[]> {
 
 // 11.1 (Requirements 3.2 to 3.6, 1.7, 2.8, 2.10)
 test("screens come in order and lock until a threat and a survivor exist", async ({ page }) => {
+  await skipTitle(page);
   await page.goto("/");
   const steps = await page.locator(".steps button").allTextContents();
   expect(steps).toEqual(["1. Household", "2. Threat", "3. Supplies & Plan", "4. The Night", "5. Autopsy", "6. Field Manual"]);
@@ -68,6 +69,7 @@ test("screens come in order and lock until a threat and a survivor exist", async
 
 // 11.2 (Requirements 13.13, 13.16)
 test("an unprepared family is zombified, and later events appear only in the autopsy", async ({ page }) => {
+  await skipTitle(page);
   await page.goto("/");
   await balanceFamily(page);
   await chooseThreat(page, "hurricane");
@@ -98,6 +100,7 @@ test("an unprepared family is zombified, and later events appear only in the aut
 test("fixing everything in the autopsy gets the family to dawn", async ({ page }) => {
   // A whole night plus the go-bag game and report steps (task 12.3) runs close to the 30 s default.
   test.setTimeout(90_000);
+  await skipTitle(page);
   await page.goto("/");
   await balanceFamily(page);
   await chooseThreat(page, "hurricane");
@@ -124,6 +127,7 @@ test("fixing everything in the autopsy gets the family to dawn", async ({ page }
 // 11.4 (Requirements 13.15, 7.3, 7.5, 7.6)
 for (const size of [1, 3, 5]) {
   test(`the print view has one wallet card for each of ${size} survivors`, async ({ page }) => {
+    await skipTitle(page);
     await page.goto("/");
     for (let i = 0; i < size; i++) await addSurvivor(page, i === 0 ? "adult" : "child", i === 0 ? "Ana" : "");
     await addPet(page, "cat");
@@ -141,6 +145,7 @@ for (const size of [1, 3, 5]) {
 // Found while using the app through Playwright MCP: typing into a count field that shows "0"
 // used to give "30" or "03". Clicking or tabbing in now selects the value, so typing replaces it.
 test("typing a count replaces the 0 that is shown", async ({ page }) => {
+  await skipTitle(page);
   await page.goto("/");
   await addSurvivor(page, "adult");
   await chooseThreat(page, "powerOutage");

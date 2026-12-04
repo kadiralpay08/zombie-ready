@@ -2,7 +2,7 @@
 import { expect } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { addSurvivor, chooseThreat } from "./helpers.ts";
+import { addSurvivor, chooseThreat, skipTitle } from "./helpers.ts";
 
 interface Question {
   promptKey: string;
@@ -18,6 +18,7 @@ export const meterIn = (value: string): number => Number(/(\d+) of 100/.exec(val
 /** Open the app with an empty save, add adults, choose a Threat and start the night. Nothing is prepared. */
 export async function startNight(page: Page, options: { adults: number; threat: string; size?: { width: number; height: number } }): Promise<void> {
   await page.setViewportSize(options.size ?? { width: 1280, height: 800 });
+  await skipTitle(page);
   await page.goto("/");
   await page.evaluate(() => localStorage.clear());
   await page.reload();

@@ -1,12 +1,13 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { addSurvivor, chooseThreat } from "./helpers.ts";
+import { addSurvivor, chooseThreat, skipTitle } from "./helpers.ts";
 
 // Flashlight_Moment at "Lights out" (game-feel task 11.2; Requirements 9.1 to 9.11).
 
 /** Start a hurricane night for this many adults who hold this many flashlights. */
 async function startNight(page: Page, adults: number, flashlights: number, size = { width: 1280, height: 800 }): Promise<void> {
   await page.setViewportSize(size);
+  await skipTitle(page);
   await page.goto("/");
   await page.evaluate(() => localStorage.clear());
   await page.reload();
