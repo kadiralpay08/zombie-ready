@@ -15,6 +15,7 @@ import { qualitySettings } from "../../sim/quality.ts";
 import type { QualityLevel, QualitySettings, ThreeQualityLevel } from "../../sim/quality.ts";
 import type { QualityController } from "../quality-controller.ts";
 import { DECOR_IDLE_MS } from "./art/art-constants.ts";
+import { HERO_RESUME_MS } from "./art/hero-camera.ts";
 import { dressScene } from "./art/dress.ts";
 import { exteriorCameraAt, heroCameraAt, heroDistance } from "./art/hero-camera.ts";
 import { createPostPipeline, rendererName } from "./art/post.ts";
@@ -173,6 +174,9 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   let raf: number | null = null;
   let viewMode: House3DView = options.view ?? "room";
   let heroStart = performance.now();
+  /** Title orbit: input freezes the drift at this time until HERO_RESUME_MS pass without input. */
+  let heroFrozenAt: number | null = null;
+  let heroResume: ReturnType<typeof setTimeout> | null = null;
   /** Why an Ambient_Loop runs: rain, the Hero_View drift, the Ambient_Decor (art pass). */
   const ambient = new Set<string>();
   /** Ambient_Decor: wanted by the caller, and paused alone after DECOR_IDLE_MS without input. */
@@ -323,6 +327,26 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       feed("invalidate");
     }
   };
+  /** Interaction on the hero view stops the orbit where it is, and it carries on from there after a pause. */
+  const onHeroInput = (): void => {
+    if (disposed || viewMode !== "hero" || reduced) return;
+    if (heroFrozenAt === null) {
+      heroFrozenAt = performance.now();
+      setAmbient("hero", false);
+    }
+    if (heroResume !== null) clearTimeout(heroResume);
+    heroResume = setTimeout(() => {
+      heroResume = null;
+      if (heroFrozenAt === null) return;
+      heroStart += performance.now() - heroFrozenAt;
+      heroFrozenAt = null;
+      if (!disposed && viewMode === "hero") {
+        setAmbient("hero", true);
+        feed("invalidate");
+      }
+    }, HERO_RESUME_MS);
+  };
+  for (const name of ["pointerdown", "keydown", "wheel", "touchstart"] as const) window.addEventListener(name, onHeroInput, { passive: true });
   const INPUT_EVENTS = ["pointerdown", "pointermove", "keydown", "wheel"] as const;
   for (const name of INPUT_EVENTS) window.addEventListener(name, onInput, { passive: true });
 
@@ -334,7 +358,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
 
   /** Point the camera for the hero and exterior views; the room view belongs to the Camera_Rig. */
   function applyViewCamera(now: number): void {
-    if (viewMode === "hero") placeCamera(heroCameraAt(now - heroStart, rig.camera.aspect, reduced));
+    if (viewMode === "hero") placeCamera(heroCameraAt((heroFrozenAt ?? now) - heroStart, rig.camera.aspect, reduced));
     else if (viewMode === "exterior") placeCamera(exteriorCameraAt(rig.camera.aspect));
   }
 
@@ -523,6 +547,9 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     const now = performance.now();
     viewMode = next;
     if (next === "hero") heroStart = now;
+    heroFrozenAt = null;
+    if (heroResume !== null) clearTimeout(heroResume);
+    heroResume = null;
     if (next === "room") rig.focus(rig.room, false, now);
     if (panning) {
       panning = false;

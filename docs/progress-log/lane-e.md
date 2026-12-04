@@ -269,3 +269,7 @@ ight.ts presentNext called it. 	sc passed and the night specs passed (night-3d 1
 - Code read: the answer calls pushScene (setScene with a reaction and a Wick expression), then reverts after 900 ms. redraw/setState does not swap renderers (the swap needs a quality step or context loss), applySize draws at once when visible(), IntersectionObserver keeps the full-screen panel visible, no backdrop-filter or filter sits over the canvas. I found no path that clears the canvas without a redraw.
 - Not reproduced, so no source change. I could not test the Radeon 780M (choosing the adapter is a system setting). Likely only on a slow GPU: a quality step (pixel-ratio change clears the canvas; applyQuality redraws at once) or a first-use shader compile during the reaction.
 - Added tests/e2e/3d/hunt-answer.spec.ts: after three answers the frame count never falls and rises, data-renderer stays "3d" in every 40 ms sample; the longest flat run of the frame count is recorded as an annotation.
+
+## Game feel round, step 1: title orbit
+- The hero view already swayed 26 degrees either side over 70 s (still under reduced motion; the loop runs only in the hero view, so other screens idle). New: input (pointerdown, keydown, wheel, touchstart) freezes the orbit where it is and it carries on without a jump after HERO_RESUME_MS (4 s) without input; the ambient loop is released while frozen. house3d.ts, hero-camera.ts.
+- Tests: tests/e2e/3d/title-orbit.spec.ts (pixel difference: moving, frozen after a key, still under reduced motion) pass. tsc clean.
