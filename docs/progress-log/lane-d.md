@@ -22,3 +22,10 @@ Spec: `.kiro/specs/art-pass/`. Branch `lane-d`, worktree `C:\Users\Kadir Alpay\z
 - `art/soft.ts`: soft discs (flat cylinder caps with five alpha rings) merged into one mesh per kind.
 - `art/art-constants.ts`: art constants (frame budget 250, glow strengths, low-poly detail).
 - Tests: `tests/unit/ui/art-kit.test.ts` (new, 8 tests) and every `tests/unit/ui` test: pass. `tsc --noEmit`: clean.
+
+## Task 1.3: Baked_AO, footprints and art helpers
+
+- `art/ao.ts`: `aoFactor(point, room, footprints, { walls })` with floor, back wall, side wall, corner, ceiling and footprint contact terms; a term is skipped on its own surface; clamped to [0.55, 1].
+- `art/footprints.ts`: the floor rectangle of every showtime Prop, `familyClearZone(room)` and `rectsOverlap`.
+- `art/art-math.ts`: `seededRandom`, `scatter`, `sagPoints`, `flicker` (0.8 to 1, smooth), `cloudOffset`, `batPose`.
+- Tests: `tests/unit/ui/art-math.test.ts` (13 tests), `tests/property/art-ao.test.ts` (Properties 1 to 3, 300 runs each): pass.
