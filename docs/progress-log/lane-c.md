@@ -132,3 +132,9 @@ pm run build passes, Three_Chunk 202.70 kB gzip, main chunk has no three.js. Tar
 - Name tags over each figure (DOM overlay, aria-hidden, selected highlighted), ready pose (family cheers 0.8 s before the hunt; skipped under reduced motion, no stage or navigator.webdriver), dice flourish (400 ms spin plus sparkles; none under reduced motion). New stage hooks: `onPositions`, `spin`.
 - Tests: tsc, Vitest, avatars, flows, chromium-3d creator-stage (name tag assertion added). The draw-call budget test failed once at 155 under load, then passed twice, with and without my changes.
 - Review_Pass: 1280x800 good. 390x844: figures sit behind the bottom sheet after a resize in the spec (existing framing), so tags are not visible there. One pass, no refinement.
+
+### r3: porch feel (spawn pop, poof, greeting, phone framing)
+- New members pop in with a scale bounce, dust puff and soft pop sound; removed ones poof (shrink plus puff). Selecting a figure makes people wave and pets hop, nudges the stage camera 6% toward them, skipped on the first render and under reduced motion. Puffs are removed after 600 ms, so the draw-call budget holds.
+- Phone framing: insets are now measured against the Scene_Panel's real box (the shell already shrinks it above the sheet), and camera refits wait one frame so the host's aspect is current. Folded sheet at 390x844 now shows all figures and name tags centered above it.
+- Tests: creator-stage (chromium-3d), avatars, flows pass; new unit and e2e specs for the motions. Review_Pass: 1280x800 and 390x844 (open and folded), 1 refinement. Preparedness check: no safety text changed.
+- Note: strings.test fails on lane D's hunt.ts (hard-coded copy), not mine. The draw-call budget spec failed once under load and passed alone.

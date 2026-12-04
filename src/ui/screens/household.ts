@@ -534,15 +534,21 @@ export function householdScreen(ctx: ScreenContext): Screen {
   /** What the HUD covers now, from the page: the side panel on desktop, the sheet and member row on phones, the top bar. */
   function measureInset(): HudInset {
     const w = window.innerWidth;
-    const hgt = Math.max(1, window.innerHeight);
     const fallback = hudInsetFor(w);
+    // The shell already shrinks the Scene_Panel above a bottom sheet and left of a docked panel, so measure against its real box.
+    const box = view.scenePanel.getBoundingClientRect();
     const panel = root.querySelector<HTMLElement>(".creator__panel")?.getBoundingClientRect();
     const bar = root.querySelector<HTMLElement>(".creator__bar")?.getBoundingClientRect();
     const barSpace = Number.parseFloat(document.documentElement.style.getPropertyValue("--hud-bar-space"));
-    const top = Number.isFinite(barSpace) ? Math.min(0.4, barSpace / hgt) : 0;
+    if (box.width === 0 || box.height === 0) return { ...fallback, top: Number.isFinite(barSpace) ? Math.min(0.4, barSpace / Math.max(1, window.innerHeight)) : 0 };
+    const top = Number.isFinite(barSpace) ? Math.min(0.4, Math.max(0, (barSpace - box.top) / box.height)) : 0;
     if (panel === undefined || bar === undefined || panel.width === 0) return { ...fallback, top };
     const bottomEdge = Math.min(bar.top, w < 900 ? panel.top : bar.top);
-    return { side: w >= 900 ? Math.min(0.5, Math.max(0, (w - panel.left) / w)) : 0, bottom: Math.min(0.7, Math.max(0, (hgt - bottomEdge) / hgt)), top };
+    return {
+      side: w < 900 ? 0 : Math.min(0.5, Math.max(0, (box.right - panel.left) / box.width)),
+      bottom: Math.min(0.7, Math.max(0, (box.bottom - bottomEdge) / box.height)),
+      top,
+    };
   }
 
   /** Name tags float over each figure's head (decorative: the member row is the accessible list). */

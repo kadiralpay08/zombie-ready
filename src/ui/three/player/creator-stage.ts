@@ -499,7 +499,10 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
   const INPUTS = ["pointerdown", "pointermove", "keydown"] as const;
   for (const name of INPUTS) window.addEventListener(name, onInput, { passive: true });
   const onResize = (): void => {
-    if (!disposed) goTo(performance.now(), true);
+    // Wait a frame: the host updates the camera aspect for the new panel size in its own observer.
+    requestAnimationFrame(() => {
+      if (!disposed) goTo(performance.now(), true);
+    });
   };
   window.addEventListener("resize", onResize);
   const resizeWatch = new ResizeObserver(onResize);
@@ -549,7 +552,10 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
     walkOff,
     spin,
     refit: () => {
-      if (!disposed) goTo(performance.now(), false);
+      if (disposed) return;
+      requestAnimationFrame(() => {
+        if (!disposed) goTo(performance.now(), false);
+      });
     },
     get active() {
       return !disposed;
