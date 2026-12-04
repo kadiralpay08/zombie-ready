@@ -146,3 +146,74 @@ export function wickLine(prefix: string, count: number, n: number): string {
 
 /** Answers that put an item on the shopping list. */
 export const onList = (answers: HuntAnswers, itemId: string): boolean => answers[itemId] === "missing" || answers[itemId] === "unsure";
+
+/** Keep Tab inside a popup that asks a question (a focus trap). Escape is handled by `closeOnEscape`. */
+export function trapFocus(popup: HTMLElement): void {
+  popup.addEventListener("keydown", (event) => {
+    if (event.key !== "Tab") return;
+    const items = [...popup.querySelectorAll<HTMLElement>("a[href], button, input, select, textarea, [tabindex]")].filter(
+      (el) => !el.hasAttribute("disabled") && el.getAttribute("tabindex") !== "-1" && !el.closest("[hidden]") && el.offsetParent !== null,
+    );
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (first === undefined || last === undefined) return;
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || active === popup || !popup.contains(active))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (active === last || !popup.contains(active))) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+}
+
+/** How long a toast stays, in ms. */
+export const TOAST_MS = 4000;
+
+export interface Toaster {
+  show(text: string): void;
+  clear(): void;
+}
+
+/**
+ * One `.hud-toast` at a time in `host`. It is silent for screen readers on purpose: every message here is also
+ * sent through the live region by the caller, so a second announcement would only repeat it.
+ */
+export function createToaster(host: HTMLElement): Toaster {
+  let element: HTMLElement | null = null;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const clear = (): void => {
+    if (timer !== null) clearTimeout(timer);
+    timer = null;
+    element?.remove();
+    element = null;
+  };
+  return {
+    clear,
+    show(text) {
+      clear();
+      element = h("div", { class: "hud-toast hunt-toast", "aria-hidden": "true", text });
+      host.append(element);
+      timer = setTimeout(clear, TOAST_MS);
+    },
+  };
+}
+
+export interface KeyPrompt {
+  readonly element: HTMLElement;
+  /** Show the hint text, or hide the prompt with null. */
+  set(text: string | null): void;
+}
+
+/** A `.hud-prompt` key hint. Hidden when empty. The same action is always a DOM button, so it is aria-hidden. */
+export function createPrompt(): KeyPrompt {
+  const element = h("p", { class: "hud-prompt hunt-prompt", id: "hunt-prompt", "aria-hidden": "true", hidden: true });
+  return {
+    element,
+    set(text) {
+      element.hidden = text === null;
+      if (text !== null && element.textContent !== text) element.textContent = text;
+    },
+  };
+}

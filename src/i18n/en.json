@@ -1047,6 +1047,12 @@
   "hunt.spot.opened": "{spot} opened. {applicable} items to check.",
   "hunt.spot.close": "Close",
   "hunt.spot.heading": "{spot}",
+  "hunt.prompt.search": "Space: search {spot}",
+  "hunt.toast.found": "{item}: found ✓",
+  "hunt.toast.missing": "{item}: added to your list",
+  "hunt.toast.unsure": "{item}: added to your list (not sure)",
+  "hunt.toast.taken": "{item}: in your bag ✓",
+  "hunt.rooms.panel": "Rooms & spots",
   "hunt.item.why": "Why it matters: {text}",
   "hunt.answer.legend": "{label}: your answer",
   "hunt.answer.found": "Found",
@@ -1186,5 +1192,7 @@
   "hunt.fraction": "{done}/{total}",
   "title.start": "Start",
   "title.announce": "Zombie-Ready. Would your family survive 72 hours? Press Start to begin.",
-  "title.back": "Back to the title screen"
+  "title.back": "Back to the title screen",
+  "loading.status": "Loading the haunted house",
+  "loading.tipLabel": "Preparedness tip"
 }

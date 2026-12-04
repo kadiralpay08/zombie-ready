@@ -170,6 +170,7 @@
      Clothes, faces, pets and the ghost are decorative 3D colors. The floor fade lasts
      400 ms or less out and back (third-person Requirement 10.2). */
   --motion-walk-fade: 160ms;
+  --hud-popup-width: min(38rem, calc(100vw - 2rem));
   --playground-aside-width: 24rem;
   --playground-scene-height-wide: calc(100vh - 2rem);
   --playground-scene-height-narrow: 56vh;
