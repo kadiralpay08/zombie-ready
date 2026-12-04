@@ -43,7 +43,10 @@ describe("Lightning", () => {
         }
         expect(perEvent.size).toBeGreaterThanOrEqual(10);
         const starts: number[] = [];
+        const lastEvent = Math.max(...perEvent.keys());
         for (const [event, times] of perEvent) {
+          // The last event may be cut by the end of the run before its second flash.
+          if (event === lastEvent) continue;
           expect(times.length).toBe(lightningFlashCount(seed, event));
           starts.push(Math.min(...times));
         }
