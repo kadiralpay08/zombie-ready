@@ -321,6 +321,23 @@
   /* Night_Stage panels (task 3.9): the Scene_Panel keeps at least 160 CSS px; the Card_Panel sits beside it above 900 px. */
   --night-scene-min-height: 10rem;
   --night-card-panel-width: 38rem;
+  /* Lane B: Character_Creator (task 4.8). Sizes and motion of the scene, line-up, swatches and Trait_Cards. */
+  --creator-scene-min-height: 17rem;
+  --lineup-art-width: 4.5rem;
+  --lineup-art-height: 5.5rem;
+  --lineup-plate-max: 6.5rem;
+  --card-portrait-width: 5rem;
+  --card-portrait-height: 6.25rem;
+  --swatch-min-width: 6.25rem;
+  --swatch-chip-size: 2.25rem;
+  --swatch-thumb-width: 3.75rem;
+  --swatch-thumb-height: 3.25rem;
+  --trait-grid-min: 15rem;
+  --trait-icon-size: 1.75rem;
+  --motion-walk-in: 450ms;
+  --motion-exit: 250ms;
+  --motion-dice: 500ms;
+  --creator-wick-width: 3.5rem;
   /* Lane C: Checkpoint_Fixes 3.31 and 3.33 (lightning and the Stormy_Sky). */
   /* Sky color at the peak of a Lightning_Flash: a cool slate whose relative luminance stays less
      than 0.1 above the stormy sky, below the WCAG 2.3.1 general-flash step (Requirement 13.7). */

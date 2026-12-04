@@ -1,0 +1,556 @@
+/*
+ * Character_Creator (showtime task 4.8). Tokens only. The scene is decorative night art; every name, look
+ * and state sits on a solid surface (name plates, Speech_Bubble, paper cards). Motion uses transform and
+ * opacity only and is switched off under prefers-reduced-motion at the bottom.
+ */
+
+/* --- The night scene: house with an open door, the family line-up and Wick --- */
+.creator-scene {
+  position: relative;
+  min-height: var(--creator-scene-min-height);
+  margin: 0 0 var(--space-4);
+  overflow: hidden;
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-xl);
+  background: var(--night-900);
+  box-shadow: var(--shadow-soft);
+}
+
+.creator-scene__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cs-sky {
+  fill: var(--night-900);
+}
+
+.cs-star {
+  fill: var(--flashlight-yellow);
+  opacity: 0.8;
+}
+
+.cs-moon {
+  fill: var(--scene-moon);
+}
+
+.cs-hill {
+  fill: var(--night-950);
+}
+
+.cs-house rect:first-child {
+  fill: var(--night-800);
+  stroke: var(--night-700);
+  stroke-width: 4;
+}
+
+.cs-roof {
+  fill: var(--ghost-purple-deep);
+  stroke: var(--scene-outline);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.cs-chimney {
+  fill: var(--night-700);
+  stroke: var(--scene-outline);
+  stroke-width: 4;
+}
+
+.cs-window {
+  fill: var(--candle-amber);
+  stroke: var(--scene-outline);
+  stroke-width: 4;
+}
+
+.cs-spill {
+  fill: var(--candle-amber);
+  opacity: 0.35;
+}
+
+.cs-doorway {
+  fill: var(--flashlight-yellow);
+  stroke: var(--scene-outline);
+  stroke-width: 4;
+}
+
+.cs-door {
+  fill: var(--scene-wood-dark);
+  stroke: var(--scene-outline);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.cs-knob {
+  fill: var(--candle-amber);
+}
+
+.creator-scene__stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  min-height: var(--creator-scene-min-height);
+  padding: var(--space-3);
+}
+
+.creator-scene__wick {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.creator-scene__wick-art {
+  flex: none;
+  width: var(--creator-wick-width);
+}
+
+.creator-scene__wick-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Wick's Speech_Bubble: real text on a solid ghost-green surface (night-950 on ghost-green, checked in the contrast test). */
+.creator-scene__bubble {
+  margin: 0;
+  max-width: 28rem;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width-thick) solid var(--night-950);
+  border-radius: var(--radius-lg);
+  background: var(--ghost-green);
+  color: var(--night-950);
+}
+
+.lineup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lineup__member {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: var(--lineup-plate-max);
+}
+
+.lineup__art {
+  display: block;
+  width: var(--lineup-art-width);
+  height: var(--lineup-art-height);
+}
+
+.lineup__art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* The name plate: solid night surface, light text. */
+.lineup__plate,
+.lineup__more,
+.lineup__empty {
+  padding: 0 var(--space-2);
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-pill);
+  background: var(--night-900);
+  color: var(--night-text);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* --- Creator_Cards --- */
+.roster > li.creator-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-xl);
+  background: var(--color-paper-shade);
+  box-shadow: var(--shadow-soft);
+}
+
+.creator-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.creator-card__portrait {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: var(--card-portrait-width);
+  height: var(--card-portrait-height);
+  padding: var(--space-1);
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-lg);
+  background: var(--night-800);
+}
+
+.creator-card__portrait svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.creator-card__plate {
+  min-width: 0;
+}
+
+.creator-card__plate p {
+  margin: 0;
+}
+
+.creator-card__plate .label {
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+  overflow-wrap: anywhere;
+}
+
+.creator-card__type {
+  color: var(--color-ink-muted);
+  text-transform: capitalize;
+}
+
+.creator-card__look {
+  margin-top: var(--space-1) !important;
+}
+
+.creator-card__look-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.creator-card__look-actions button,
+.creator-card .actions button {
+  min-width: var(--tap-target-min);
+  min-height: var(--tap-target-min);
+  border-radius: var(--radius-pill);
+}
+
+.creator-card__dice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.dice__icon {
+  width: var(--trait-icon-size);
+  height: var(--trait-icon-size);
+}
+
+.creator-card__panel {
+  padding: var(--space-3);
+  border: var(--border-width-thin) dashed var(--color-ink-muted);
+  border-radius: var(--radius-lg);
+  background: var(--color-paper);
+}
+
+.creator-card__panel[hidden] {
+  display: none;
+}
+
+/* --- Look controls: swatches and thumbnails --- */
+.look-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.look-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.look-group legend {
+  padding: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.look-group__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--swatch-min-width), 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.swatch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--tap-target-min);
+  padding: var(--space-2);
+  border: var(--border-width-thick) solid var(--color-tape);
+  border-radius: var(--radius-lg);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  text-align: center;
+  cursor: pointer;
+}
+
+.swatch:hover {
+  border-color: var(--color-ink);
+}
+
+.swatch:has(.swatch__input:checked) {
+  border-color: var(--color-ink);
+  background: var(--color-paper-shade);
+  box-shadow: inset 0 0 0 var(--border-width-thin) var(--color-ink);
+  font-weight: var(--font-weight-bold);
+}
+
+.swatch:has(.swatch__input:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.swatch__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.swatch__chip {
+  display: block;
+  width: var(--swatch-chip-size);
+  height: var(--swatch-chip-size);
+  border: var(--border-width-thick) solid var(--scene-outline);
+  border-radius: var(--radius-pill);
+}
+
+.swatch__thumb {
+  display: block;
+  width: var(--swatch-thumb-width);
+  height: var(--swatch-thumb-height);
+  border-radius: var(--radius-lg);
+  background: var(--night-800);
+}
+
+.swatch__thumb svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.swatch__text {
+  font-size: var(--font-size-base);
+  overflow-wrap: break-word;
+}
+
+/* The check mark of the selected option: shape, not color alone. */
+.swatch__check {
+  position: absolute;
+  top: calc(var(--space-2) * -0.5);
+  right: calc(var(--space-2) * -0.5);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.swatch__input:checked ~ .swatch__check {
+  display: flex;
+}
+
+.swatch__check-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* --- Trait_Cards --- */
+.trait-set {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.trait-set legend {
+  padding: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.trait-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--trait-grid-min), 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.trait-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-target-min);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width-thick) solid var(--color-tape);
+  border-radius: var(--radius-lg);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.trait-card:has(.trait-card__input:checked) {
+  border-color: var(--color-ink);
+  background: var(--ghost-green);
+  color: var(--night-950);
+}
+
+.trait-card:has(.trait-card__input:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* The real checkbox covers the whole card, so a click or tap anywhere toggles it. */
+.trait-card__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.trait-card__icon {
+  width: var(--trait-icon-size);
+  height: var(--trait-icon-size);
+}
+
+.trait-card__label {
+  min-width: 0;
+}
+
+.trait-card__state {
+  display: inline-flex;
+  align-items: center;
+  font-weight: var(--font-weight-bold);
+}
+
+.trait-card__on,
+.trait-card__off {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.trait-card__on {
+  display: none;
+}
+
+.trait-card:has(.trait-card__input:checked) .trait-card__on {
+  display: inline-flex;
+}
+
+.trait-card:has(.trait-card__input:checked) .trait-card__off {
+  display: none;
+}
+
+.trait-card__check {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* --- Forms keep their layout; the add forms sit on the same paper --- */
+.creator-form fieldset {
+  border-radius: var(--radius-lg);
+}
+
+/* --- Motion: transform and opacity only, each 600 ms or less, no loops --- */
+.creator-card--enter {
+  animation: creator-walk-in var(--motion-walk-in) ease-out both;
+}
+
+.creator-card--exit {
+  opacity: 0;
+  transform: translateX(var(--space-5)) scale(0.96);
+  transition: opacity var(--motion-exit) ease-in, transform var(--motion-exit) ease-in;
+}
+
+.dice--rolling .dice__icon {
+  animation: dice-bounce var(--motion-dice) ease-out both;
+}
+
+@keyframes creator-walk-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--space-5) * -1)) scale(0.96, 1.04);
+  }
+
+  60% {
+    opacity: 1;
+    transform: translateX(var(--space-1)) scale(1.03, 0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dice-bounce {
+  0% {
+    transform: translateY(0) rotate(0) scale(1.15, 0.85);
+  }
+
+  40% {
+    transform: translateY(calc(var(--space-2) * -1)) rotate(180deg) scale(0.9, 1.15);
+  }
+
+  75% {
+    transform: translateY(0) rotate(330deg) scale(1.12, 0.9);
+  }
+
+  100% {
+    transform: translateY(0) rotate(360deg) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .creator-card--enter,
+  .dice--rolling .dice__icon {
+    animation: none;
+  }
+
+  .creator-card--exit {
+    transition: none;
+  }
+}
+
+@media (max-width: 30rem) {
+  .creator-card__head {
+    align-items: flex-start;
+  }
+
+  .look-group__options {
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--swatch-min-width) - var(--space-2)), 1fr));
+  }
+}
