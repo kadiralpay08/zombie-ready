@@ -66,7 +66,7 @@ export function createStage(options: StageOptions): Stage {
   // Decorative scene: hidden from screen readers, with an empty text alternative (Requirement 1.1).
   const scene = h("div", { class: "stage__scene", "aria-hidden": "true", role: "presentation" }, world);
   // The Scene_Panel: the art plus Wick and the family on it. The Card_Panel below or beside it is separate and solid (Requirement 1.1).
-  const scenePanel = h("div", { class: "stage__scenepanel" }, scene, options.guide ?? null, options.avatars ?? null);
+  const scenePanel = h("div", { class: "stage__scenepanel game-scene" }, scene, options.guide ?? null, options.avatars ?? null);
 
   const timeline = createTimelineTrack();
   const roomText = h("p", { class: "stage__room", "data-testid": "stage-room" });
@@ -78,7 +78,8 @@ export function createStage(options: StageOptions): Stage {
   );
 
   const mount = h("ol", { class: "cards", id: "cards", "data-testid": "card-mount" });
-  const cardArea = h("div", { class: "stage__card" }, mount);
+  // Game HUD: the card, and Next and skip under it, are one popup over the full-screen scene.
+  const cardArea = h("div", { class: "stage__card hud-popup" }, mount, options.controls);
   const notice = h("p", { class: "stage__notice", text: t("notice.unofficial") });
   const hint = h("p", { class: "visually-hidden", text: options.hint });
 
@@ -89,7 +90,6 @@ export function createStage(options: StageOptions): Stage {
     h("div", { class: "stage__body" }, scenePanel, cardArea),
     notice,
     hint,
-    options.controls,
   );
 
   // Enter or Space advances once. Focus on the card heading or on the stage itself counts;
@@ -121,6 +121,10 @@ export function createStage(options: StageOptions): Stage {
     },
     setTimeline(entries) {
       renderTimelineTrack(timeline, entries);
+      // The newest node stays in view in the slim top bar.
+      const nodes = timeline.element.querySelector<HTMLElement>(".timeline__nodes");
+      if (nodes !== null) nodes.scrollLeft = nodes.scrollWidth;
     },
   };
 }
+

@@ -248,3 +248,16 @@
     margin-bottom: 0;
   }
 }
+
+/* Hazard warning badge on a night card: a rounded label with an icon mark and the words. */
+.card__hazard {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--space-2);
+  border: var(--border-width-thick) solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  background: var(--candle-amber);
+  color: var(--night-950);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}

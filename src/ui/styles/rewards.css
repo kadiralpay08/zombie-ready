@@ -142,3 +142,209 @@
 .badge[data-state="locked"] .badge__status {
   color: var(--color-ink-muted);
 }
+
+/* ==== End_Screen (lane F): a full-screen layer over the 3D house. Dawn light if the family made it, dark and quiet if not. ==== */
+.end-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--space-4) var(--space-3) var(--space-6);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--night-text);
+}
+
+.end-screen[data-outcome="dawn"] {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--scene-sky-dawn) 70%, transparent),
+    color-mix(in srgb, var(--night-900) 82%, transparent) 55%
+  );
+}
+
+.end-screen[data-outcome="zombified"] {
+  background: color-mix(in srgb, var(--night-950) 86%, transparent);
+}
+
+.end-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: min(100%, var(--night-popup-width));
+  text-align: center;
+}
+
+/* The headline and its note sit on solid plates, never straight on the sky. */
+.end-kicker,
+.end-headline,
+.end-note {
+  margin: 0;
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--night-900);
+  color: var(--night-text);
+}
+
+.end-kicker {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.end-headline {
+  padding: var(--space-3) var(--space-5);
+  border: var(--border-width-thick) solid var(--candle-amber);
+  border-radius: var(--radius-xl);
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+  line-height: var(--line-height-tight);
+}
+
+.end-screen[data-outcome="zombified"] .end-headline {
+  border-color: var(--ghost-purple-deep);
+}
+
+.end-hero .avatars {
+  margin: 0;
+}
+
+.end-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  width: min(100%, var(--night-popup-width));
+  padding: var(--space-4);
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-xl);
+  background: var(--night-900);
+  box-shadow: var(--shadow-lift);
+}
+
+.end-panel h3 {
+  margin: var(--space-2) 0 0;
+  color: var(--night-text);
+  font-size: var(--font-size-lg);
+}
+
+.end-panel > p,
+.end-panel .gate,
+.end-panel .hint {
+  margin: 0;
+  color: var(--night-text);
+}
+
+.end-panel .end-buy a {
+  color: var(--ghost-green);
+}
+
+.end-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.end-actions button {
+  flex: 1 1 9rem;
+  min-height: 2.75rem;
+  border: var(--border-width-thick) solid var(--night-text);
+  border-radius: var(--radius-pill);
+  background: var(--night-800);
+  color: var(--night-text);
+}
+
+.end-actions button.primary {
+  border-color: var(--ghost-green);
+  background: var(--ghost-green);
+  color: var(--night-950);
+}
+
+.end-actions button:disabled {
+  opacity: 0.6;
+}
+
+.end-screen :focus-visible {
+  outline-color: var(--night-focus);
+}
+
+.end-panel .rating,
+.end-panel .roster,
+.end-panel .result-box {
+  color: var(--color-ink);
+}
+
+@media (max-width: 30rem) {
+  .end-headline {
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--font-size-lg);
+  }
+}
+
+@media print {
+  .end-screen {
+    position: static;
+    background: none;
+  }
+}
+
+/* The page chrome steps aside while the End_Screen shows, like during the night. */
+.app:has(.end-screen) > .masthead,
+.app:has(.end-screen) > .footer {
+  display: none;
+}
+
+.end-panel .rating .gate,
+.end-panel .rating .hint,
+.end-panel .rating .gain {
+  color: var(--color-ink);
+}
+
+.end-screen[data-outcome="zombified"] {
+  background: color-mix(in srgb, var(--night-950) 94%, transparent);
+}
+
+/* The step buttons stay reachable as a slim bar over the End_Screen (one row that scrolls sideways). */
+.app:has(.end-screen) > .steps {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 50;
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  overflow-x: auto;
+  background: var(--night-900);
+  border-bottom: var(--border-width-thick) solid var(--night-700);
+}
+
+.app:has(.end-screen) > .steps ol,
+.app:has(.end-screen) > .steps ul {
+  flex-wrap: nowrap;
+}
+
+.end-screen {
+  padding-top: calc(var(--space-7) + var(--space-3));
+}
+.app:has(.end-screen) > .steps button {
+  flex: none;
+  white-space: nowrap;
+}
+
+.end-screen {
+  padding-top: calc(var(--space-7) + var(--space-5));
+}
+
+.app > .end-screen.screen {
+  padding-top: calc(var(--space-7) + var(--space-5));
+}
+
+.end-screen.screen {
+  padding-top: calc(var(--space-7) + var(--space-5));
+}

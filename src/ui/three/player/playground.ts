@@ -39,6 +39,8 @@ export function mountWalkPlayground(shell: PlaygroundShell, onUnavailable: () =>
     mirror.dataset["triangles"] = String(c.triangles);
     mirror.dataset["particles"] = String(c.particles);
     mirror.dataset["dpr"] = String(c.dpr);
+    const lifted = c.liftedWalls.join(" ");
+    if (mirror.dataset["liftedWalls"] !== lifted) mirror.dataset["liftedWalls"] = lifted;
   };
   const house = createHouse3D(shell.scenePanel, {
     look,

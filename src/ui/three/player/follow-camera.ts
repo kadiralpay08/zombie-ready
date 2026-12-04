@@ -8,14 +8,10 @@ import type { StageRoomId } from "../../../data/loaders/room-map.loader.ts";
 import { damp } from "../../../sim/animation.ts";
 import { cameraTargetFor, viewDirection } from "../../../sim/camera.ts";
 import type { Vec3 } from "../../../sim/house-layout.ts";
-import { ZONE_EASE_MS } from "../../../sim/walk-camera.ts";
-import type { CameraTarget } from "../../../sim/camera.ts";
+import { FOLLOW_TARGET_SMOOTH_S, FOLLOW_YAW_SMOOTH_S, SmoothValue, followEyeInto, followGoalInto, newFollowGoal } from "../../../sim/walk-camera.ts";
 import { FOLLOW_DAMPING, FOLLOW_DISTANCE, FOLLOW_LOOK_HEIGHT, FOLLOW_NARROW_MAX, FOLLOW_PITCH_DEG, FOLLOW_WIDE_ASPECT, FOLLOW_YAW_DEG, SETTLE_EPSILON } from "./constants.ts";
 
 /** Pull the camera back on narrow panels (pure). */
-/** Damping rate of a zone change: 99.8 % of the way in 600 ms. */
-const ZONE_DAMPING = 10;
-
 export function followDistance(aspect: number): number {
   const a = Number.isFinite(aspect) && aspect > 0 ? aspect : 1;
   return FOLLOW_DISTANCE * Math.min(FOLLOW_NARROW_MAX, Math.max(1, FOLLOW_WIDE_ASPECT / a));
@@ -51,6 +47,7 @@ export class FollowCamera {
     this.target.set(g.target.x, g.target.y, g.target.z);
     this.position.set(g.position.x, g.position.y, g.position.z);
     this.settled = true;
+    this.fresh = true;
     this.apply();
   }
 
@@ -62,6 +59,7 @@ export class FollowCamera {
     this.target.set(t.target.x, t.target.y, t.target.z);
     this.position.set(t.position.x, t.position.y, t.position.z);
     this.settled = true;
+    this.fresh = true;
     this.apply();
   }
 
@@ -82,46 +80,53 @@ export class FollowCamera {
     this.apply();
   }
 
-  private goalKey = "";
-  private easeStart = 0;
+  private readonly goal = newFollowGoal();
+  private readonly eye = { x: 0, y: 0, z: 0 };
+  private readonly sx = new SmoothValue();
+  private readonly sy = new SmoothValue();
+  private readonly sz = new SmoothValue();
+  private readonly syaw = new SmoothValue();
+  private readonly sdist = new SmoothValue();
+  /** The follow yaw now, degrees (the Scene_Mirror shows it). */
+  yawDeg = 0;
 
   /**
-   * Camera_Zone framing (round 3 Requirement 24.2): ease to raming, arriving within ZONE_EASE_MS of
-   * the moment the framing changed; instant cuts at once (reduced motion, a Level change).
+   * The continuous follow (full motion): the look-at point follows the Player with critical damping,
+   * the yaw swings with the Player's place in the room and the manual nudge adds to it. A room
+   * change only moves the goal, so the camera eases through a doorway. `instant` cuts (start, Level change).
    */
-  toFraming(framing: CameraTarget, dtMs: number, nowMs: number, instant: boolean): void {
+  followRoom(room: StageRoomId, x: number, nudgeDeg: number, dtMs: number, instant: boolean): void {
     this.room = null;
-    const key = [framing.target.x, framing.target.y, framing.target.z, framing.position.x, framing.position.y, framing.position.z].map((n) => n.toFixed(3)).join(",");
-    if (key !== this.goalKey) {
-      this.goalKey = key;
-      this.easeStart = nowMs;
-      this.settled = false;
-    }
-    if (instant || this.settled) {
-      this.target.set(framing.target.x, framing.target.y, framing.target.z);
-      this.position.set(framing.position.x, framing.position.y, framing.position.z);
+    const g = followGoalInto(this.goal, room, x, this.camera.aspect, nudgeDeg);
+    if (instant || this.fresh) {
+      this.fresh = false;
+      this.sx.set(g.tx);
+      this.sy.set(g.ty);
+      this.sz.set(g.tz);
+      this.syaw.set(g.yawDeg);
+      this.sdist.set(g.distance);
       this.settled = true;
-      this.apply();
-      return;
+    } else {
+      this.sx.step(g.tx, FOLLOW_TARGET_SMOOTH_S, dtMs);
+      this.sy.step(g.ty, FOLLOW_TARGET_SMOOTH_S, dtMs);
+      this.sz.step(g.tz, FOLLOW_TARGET_SMOOTH_S, dtMs);
+      this.syaw.step(g.yawDeg, FOLLOW_YAW_SMOOTH_S, dtMs);
+      this.sdist.step(g.distance, FOLLOW_YAW_SMOOTH_S, dtMs);
+      this.settled =
+        this.sx.settledAt(g.tx, SETTLE_EPSILON) && this.sy.settledAt(g.ty, SETTLE_EPSILON) && this.sz.settledAt(g.tz, SETTLE_EPSILON) && this.syaw.settledAt(g.yawDeg, SETTLE_EPSILON * 5) && this.sdist.settledAt(g.distance, SETTLE_EPSILON);
     }
-    const rate = ZONE_DAMPING;
-    const gap = Math.max(
-      this.step(this.target, framing.target, rate, dtMs),
-      this.step(this.position, framing.position, rate, dtMs),
-    );
-    if (gap < SETTLE_EPSILON || nowMs - this.easeStart >= ZONE_EASE_MS) {
-      this.target.set(framing.target.x, framing.target.y, framing.target.z);
-      this.position.set(framing.position.x, framing.position.y, framing.position.z);
-      this.settled = true;
-    }
+    this.yawDeg = this.syaw.value;
+    this.target.set(this.sx.value, this.sy.value, this.sz.value);
+    followEyeInto(this.eye, this.sx.value, this.sy.value, this.sz.value, this.syaw.value, this.sdist.value);
+    this.position.set(this.eye.x, this.eye.y, this.eye.z);
     this.apply();
   }
 
-  private step(v: Vector3, goal: Vec3, rate: number, dtMs: number): number {
-    v.set(damp(v.x, goal.x, rate, dtMs), damp(v.y, goal.y, rate, dtMs), damp(v.z, goal.z, rate, dtMs));
-    return Math.hypot(v.x - goal.x, v.y - goal.y, v.z - goal.z);
+  /** Make the next followRoom call a cut (after the camera was used for something else). */
+  private fresh = true;
+  markStale(): void {
+    this.fresh = true;
   }
-
   private apply(): void {
     this.camera.position.copy(this.position);
     this.camera.lookAt(this.target);

@@ -41,8 +41,17 @@ export async function startHunt(page: Page, mode: "real" | "wick" = "real"): Pro
 
 /** Open a Search_Spot card, going to its room first when the room is given. */
 export async function openSpot(page: Page, spot: string, room?: string): Promise<void> {
+  await openRoomsPanel(page);
   if (room !== undefined) await page.click(`#hunt-room-${room}`);
   await page.click(`#hunt-spot-${spot}`);
+}
+
+/** "Rooms & spots" starts closed on a phone. Open it so its room and spot buttons can be clicked; a no-op when it is open. */
+export async function openRoomsPanel(page: Page): Promise<void> {
+  const panel = page.locator("#hunt-rooms-panel");
+  if ((await panel.count()) === 0) return;
+  const open = await panel.evaluate((el) => (el as HTMLDetailsElement).open);
+  if (!open) await page.click(".hunt-rooms-panel__title");
 }
 
 /** Answer one item in the open spot card: "found" (with a count for counted items), "missing" or "unsure". */

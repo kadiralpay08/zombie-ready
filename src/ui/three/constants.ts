@@ -149,6 +149,8 @@ export const RAIN_VOLUME = { width: 12, height: 9, nearZ: 0.4, farZ: 3.6 } as co
 // ---- Motion ----
 /** Camera_Pan duration: 600 ms or less (Requirement 45.3). */
 export const CAMERA_PAN_MS = 550;
+/** A wall that the view lifts drops (or rises again) over this long; 0 under reduced motion. */
+export const WALL_FADE_MS = 150;
 
 /** Shadow-map size for a viewport width (Requirement 47.3): 2048 above 480 CSS pixels, 1024 at 480 or less. */
 export function shadowMapSize(viewportWidth: number): number {

@@ -25,3 +25,13 @@
 
 ## Blockers
 None.
+
+## Game mode: the Night with popups and the End_Screen (Dec 4)
+
+**Step 1, Night as a full-screen scene.** `stage.ts`: the scene panel is a `.game-scene` filling the viewport; the card and the Next/skip buttons now live in one `.hud-popup` (bottom center, 44 rem, bottom sheet on phones, only the card scrolls). Slim top bar (title, room, settings, timeline, compact candle chip); timeline keeps the newest node in view. Wick sits top right and the family bottom left on desktop (top on phones) so neither sits under the popup. Popup edge is fail-colored or pass-colored next to the PASS/FAIL stamp text and icon. Hazard events (lights out, taps run dry, hiss in the kitchen, bad air, generator) show a "Hazard warning" badge with a "!" mark (new key `night.hazard`); sound cues and announcements unchanged. The popup itself has `animation: none` so Next/skip never move (night-stage spec); the card inside keeps its entrance. Added tokens `--night-popup-width`, `--hud-candle-*`, `--hud-warning-edge`.
+**Step 2, End_Screen.** `result.ts`, `rewards.css`: full-screen layer (`.end-screen`, dawn gradient or dark, translucent so the 3D house shows once Lane B mounts a scene behind it). Big headline "Your family made it 72 hours" / "Your family lasted N hours" (`#end-headline`). `#result-headline` keeps the old text under it because many specs read it. Then buttons Fix and replay (applies every listed fix, same live re-run), Field Manual, Play again (new night from the current household), Back to title (clicks the shell's `#back-to-title`). Then the meter, stars, "What went wrong" autopsy cards with their checkboxes, a "What to buy and learn" block with Ready.gov kit and plan links and the pointer to the Field Manual (shopping list), hunt invite, badges, share card. Step bar stays reachable as a slim bar on top (specs click `#nav-*` from the result).
+**Step 3, Simple renderer.** Same DOM and CSS; night-fallback.spec.ts passes.
+**Tests.** `npm test` 1290 passed; `tsc` clean; `npm run build` OK. e2e: night-stage, decision-card, decisions-flow, flashlight, candle, night-fallback, result-rewards, live-rerun, share-card all pass on port 5178. No spec was edited.
+**Review_Pass.** Screenshots in `.playwright-mcp/lane-f/` (night popup and End_Screen dawn and dark, 1280x800 and 390x844). One refinement pass: link color on paper cards, nav bar overlap, popup edge width.
+**Preparedness check.** Real-life lines and sources unchanged inside the popup; End_Screen links the Ready.gov kit and plan pages; no new advice text.
+**Not done / notes.** End_Screen shows the 3D house only when Lane B's app shell mounts a `.game-scene` behind it; until then the backdrop is the gradient. The "Hazard warning" badge uses no flashing.

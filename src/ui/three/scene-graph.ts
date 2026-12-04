@@ -30,6 +30,8 @@ import {
   floorSpanX,
   floorWallId,
   outerRightWallId,
+  hasOuterLeft,
+  outerLeftWallId,
   partitionWallId,
   roofStrips,
 } from "../../sim/house-layout.ts";
@@ -82,8 +84,10 @@ import { NO_SHADOW_PROPS } from "./art/art-constants.ts";
  * Big Props whose moonlight shadow is dropped to keep the dressed house with its figures within 150 draw
  * calls (a shadow caster is drawn twice, Requirement 47.1; merge task 3.41). They still receive shadows.
  */
-const BUDGET_NO_SHADOW_PROPS: ReadonlySet<string> = new Set(["trees", "car", "sofa"]);
+// "bed" joined the set when the outside left walls became their own groups (game step 3, draw-call budget).
+const BUDGET_NO_SHADOW_PROPS: ReadonlySet<string> = new Set(["trees", "car", "sofa", "bed"]);
 import { Decor } from "./art/decor-kit.ts";
+import type { DecorOptions } from "./art/decor-kit.ts";
 import { backgroundTrees, facadeRoom, grassTufts, plot, roofShingles } from "./art/exterior.ts";
 import { terraceMesh } from "./art/street.ts";
 import { LANTERNS, jackOLantern, lightPools, paperBats, porchLights, roofLights } from "./art/halloween.ts";
@@ -94,7 +98,7 @@ import { domeDirections } from "./kit-math.ts";
 import { roomToken } from "./palette.ts";
 import type { TokenName } from "./palette.ts";
 import { PartSet, box, capsule, cylinder, sphere } from "./primitives.ts";
-import type { Kit, Placement } from "./primitives.ts";
+import type { Kit, Placement, Shape } from "./primitives.ts";
 
 const W = WALL_THICKNESS;
 const F = FLOOR_THICKNESS;
@@ -143,14 +147,27 @@ const DOORWAY_ROOMS: readonly StageRoomId[] = ["kitchen", "frontDoor", "garage",
 /** Props that hang on their room's inside left partition, so they lift away with it. */
 const PROPS_ON_LEFT_WALL: readonly PropId[] = ["coat-hooks"];
 
+/** A Decor whose parts go into the `body` slot, so a wall with decor stays one mesh. */
+class BodyDecor extends Decor {
+  override obj(shape: Shape, token: TokenName, place: Placement, options: DecorOptions = {}): this {
+    return super.obj(shape, token, place, { ...options, slot: "body" });
+  }
+
+  override flat(shape: Shape, token: TokenName, place: Placement, options: DecorOptions = {}): this {
+    return super.flat(shape, token, place, { ...options, slot: "body" });
+  }
+}
+
 /** The parts of one room, one PartSet per Liftable_Wall group (Requirement 42.12). */
 interface RoomParts {
-  /** `floor:<room>`: floor slab and lip, back wall with its trim and windows, an outside left wall. */
+  /** `floor:<room>`: floor slab and lip, back wall with its trim and windows (and the basement's left wall). */
   readonly base: PartSet;
   /** `partition:<left>|<room>`: the inside left partition with its doorway and trim. */
   readonly partition: PartSet;
   /** `outer:<room>:right`: the outside right wall with its trim and window. */
   readonly outer: PartSet;
+  /** `outer:<room>:left`: an outside left wall with its trim, wallpaper and siding (living room and bedroom). */
+  readonly outerLeft: PartSet;
 }
 
 /** Floor, back wall, left wall (with doorway), outside right wall and trim of one room. */
@@ -171,9 +188,10 @@ function roomStructure(room: StageRoomId, b: RoomBox, parts: RoomParts): void {
   span(base, floor, x0, b.min.y - F, BACK_Z, x1, b.min.y, FLOOR_FRONT_LIP);
   span(base, wall, x0, b.min.y - F, BACK_Z - W, x1, b.max.y, BACK_Z);
   // Left wall: full height, or with a doorway at the front on the main floor. An outside left
-  // wall stays with the floor group (it never hides a Prop); an inside partition is its own group.
+  // wall and an inside partition are each their own group, so the walk sightline can lift them.
+  // The basement's left wall is under the ground and stays with the floor group.
   const exteriorLeft = isExteriorLeft(b);
-  const left = exteriorLeft ? base : parts.partition;
+  const left = exteriorLeft ? (hasOuterLeft(room) ? parts.outerLeft : base) : parts.partition;
   const lx0 = b.min.x - W / 2;
   const lx1 = b.min.x + W / 2;
   if (DOORWAY_ROOMS.includes(room)) {
@@ -581,15 +599,18 @@ export function buildHouse(kit: Kit): HouseBuild {
     const group = new Group();
     group.name = room;
     group.userData = { room };
-    const parts: RoomParts = { base: new PartSet(), partition: new PartSet(), outer: new PartSet() };
+    const parts: RoomParts = { base: new PartSet(), partition: new PartSet(), outer: new PartSet(), outerLeft: new PartSet() };
     roomStructure(room, b, parts);
     // Art pass: the room's Decor_Set joins its floor group (Requirements 1, 2), shaded by the Baked_AO (3);
     // the siding of an outside right wall joins that wall's group, so it lifts with the wall.
     const shade = roomShade(room, b);
     parts.base.setShade(shade);
     parts.outer.setShade(shade);
-    clutter.set(room, decorateRoom(room, b, parts.base));
-    facadeRoom(room, b, new Decor(parts.base, b.min.y), parts.base, new Decor(parts.outer, b.min.y));
+    // The outside left wall is one mesh (body only, no outline, no shadow): its decor joins the body slot, shaded the same.
+    parts.outerLeft.setShade(shade, { body: true });
+    const leftDecor = hasOuterLeft(room) ? new BodyDecor(parts.outerLeft, b.min.y) : undefined;
+    clutter.set(room, decorateRoom(room, b, parts.base, leftDecor));
+    facadeRoom(room, b, new Decor(parts.base, b.min.y), parts.base, new Decor(parts.outer, b.min.y), leftDecor);
     // Art pass (Requirement 12.3): the Props are built first, so their outlines join the outline mesh
     // of the piece they stand or hang on instead of one mesh each.
     const hasPartition = partitionWallId(room) !== undefined && parts.partition.size > 0;
@@ -605,7 +626,8 @@ export function buildHouse(kit: Kit): HouseBuild {
     }
     // The yard is open ground, never lifted. Every house room's floor group is a Liftable_Wall.
     const baseName = room === "yard" ? `${room}:structure` : floorWallId(room);
-    const base = parts.base.build(kit, baseName, { castShadow: room !== "yard", receiveShadow: true });
+    // The basement's own shadows fall under the ground, so it casts none (draw-call budget, game step 3).
+    const base = parts.base.build(kit, baseName, { castShadow: room !== "yard" && room !== "basement", receiveShadow: true });
     group.add(base);
     if (room !== "yard") walls.set(baseName, base);
     const partitionId = partitionWallId(room);
@@ -619,6 +641,12 @@ export function buildHouse(kit: Kit): HouseBuild {
       const outer = parts.outer.build(kit, outerRightWallId(room), solid);
       walls.set(outer.name, outer);
       group.add(outer);
+    }
+    if (parts.outerLeft.size > 0) {
+      // One draw call: no outline (its parts' outline is dropped) and no moonlight shadow (the wall stands at the edge of the house).
+      const outerLeft = parts.outerLeft.build(kit, outerLeftWallId(room), { receiveShadow: true, outlineInto: new PartSet() });
+      walls.set(outerLeft.name, outerLeft);
+      group.add(outerLeft);
     }
     // Each Prop is a child of the piece it stands or hangs on, so it lifts with that piece.
     for (const { group: propGroup, onPartition } of propGroups) (onPartition && partition !== undefined ? partition : base).add(propGroup);    rooms.set(room, group);

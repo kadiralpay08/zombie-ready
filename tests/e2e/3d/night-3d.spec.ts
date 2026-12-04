@@ -214,4 +214,27 @@ test.describe("Night_Stage on House_3D", () => {
     await page.waitForLoadState("networkidle");
     expect(foreign, "requests to other origins").toEqual([]);
   });
-});
+
+  test("a View_Drag keeps the focused room's floor and goes back to the Cutaway on release", async ({ page }, testInfo) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const mirror = await openNight(page);
+    const path = await rendererPath(page, testInfo);
+    if (path === "simple") return expectSimpleFallback(page, []);
+    await expect.poll(async () => Number(await mirror.getAttribute("data-frames")), { timeout: 30_000 }).toBeGreaterThan(0);
+    const lifted = async (): Promise<string> => (await mirror.getAttribute("data-lifted-walls")) ?? "";
+    await expect.poll(lifted).not.toBe("");
+    const before = await lifted();
+    const box = await page.locator("canvas").boundingBox();
+    if (box === null) throw new Error("no canvas");
+    const cx = box.x + box.width / 2;
+    const cy = box.y + box.height / 2;
+    await page.mouse.move(cx, cy);
+    await page.mouse.down();
+    await page.mouse.move(cx - 160, cy, { steps: 8 });
+    await page.waitForTimeout(400);
+    expect((await lifted()).split(" ")).not.toContain("floor:livingRoom");
+    await page.mouse.up();
+    await expect.poll(lifted, { timeout: 10_000 }).toBe(before);
+    expect(errors).toEqual([]);
+  });});

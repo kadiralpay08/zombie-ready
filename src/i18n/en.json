@@ -235,6 +235,7 @@
   "night.damage": "Damage: {damage}",
   "night.meter": "Survival meter: {meter} of 100",
   "night.realLife": "In real life:",
+  "night.hazard": "Hazard warning",
   "night.announce": "Hour {hour}, {title}: {outcome}. Survival meter {meter} of 100.",
   "night.zombified": "Your family was zombified at hour {hour}.",
   "night.seeResult": "See the autopsy",
@@ -1201,5 +1202,18 @@
   "title.announce": "Zombie-Ready. Would your family survive 72 hours? Press Start to begin.",
   "title.back": "Back to the title screen",
   "loading.status": "Loading the haunted house",
-  "loading.tipLabel": "Preparedness tip"
+  "loading.tipLabel": "Preparedness tip",
+  "end.madeIt": "Your family made it 72 hours",
+  "end.lasted": "Your family lasted {hours} hours",
+  "end.dawnNote": "The sun is up. Here is what to keep doing in real life.",
+  "end.darkNote": "The house is quiet. Every fix below is a real step you can take.",
+  "end.wentWrong": "What went wrong",
+  "end.wentWrongNone": "Nothing went wrong. Every hour was covered.",
+  "end.fixReplay": "Fix and replay",
+  "end.fieldManual": "Field Manual",
+  "end.playAgain": "Play again",
+  "end.backTitle": "Back to title",
+  "end.actions": "What next",
+  "end.buy.heading": "What to buy and learn",
+  "end.buy.text": "Open the Field Manual for your shopping list and your printable plan. Where each fix comes from:"
 }

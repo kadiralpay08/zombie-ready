@@ -99,6 +99,13 @@ export interface HouseViewOptions {
   readonly focusHeading?: () => void;
 }
 
+export interface FrameInset {
+  /** Pixels of the right edge covered by a docked panel. */
+  readonly right: number;
+  /** Pixels of the bottom edge covered by a bottom sheet or footer. */
+  readonly bottom: number;
+}
+
 export interface HouseView {
   /** The Scene_Panel element to place in each screen. It stays one element for the page session. */
   readonly scenePanel: HTMLElement;
@@ -131,6 +138,8 @@ export interface HouseView {
   triggerLightning(): void;
   /** Choose the camera view; kept across a renderer switch. Simple draws the same picture for every view. */
   setView(view: HouseViewMode): void;
+  /** Keep the house out from under a docked HUD panel: the free area is the Scene_Panel minus these pixels (right, bottom). */
+  setFrameInset(inset: FrameInset): void;
   /** Called after the drawn renderer or the quality level changed, so screens can show their own text. */
   onChange(listener: () => void): () => void;
   dispose(): void;
@@ -462,6 +471,11 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
     setView(view) {
       viewMode = view;
       current.setView?.(view);
+    },
+    setFrameInset(inset) {
+      // The Scene_Panel shrinks from the right and bottom, so both renderers centre the house in the free area.
+      scenePanel.style.setProperty("--frame-inset-right", `${Math.max(0, inset.right)}px`);
+      scenePanel.style.setProperty("--frame-inset-bottom", `${Math.max(0, inset.bottom)}px`);
     },
     setGraphics(next) {
       if (next === choice) return;

@@ -286,6 +286,34 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
     backdrop.remove();
   }
 
+  /** The docked HUD panel that the house keeps clear of (a right-docked panel on desktop, a bottom sheet on phones). */
+  let insetPanel: HTMLElement | null = null;
+  const insetObserver = typeof ResizeObserver === "function" ? new ResizeObserver(() => syncFrameInset()) : null;
+  /** Centers the house in the free area: the Scene_Panel stops at a right-docked panel's left edge, or above a bottom sheet. */
+  function syncFrameInset(): void {
+    const view = sharedHouseView(store.getState().settings.graphics);
+    const panel = insetPanel;
+    if (panel === null || !panel.isConnected) {
+      view.setFrameInset({ right: 0, bottom: 0 });
+      return;
+    }
+    const rect = panel.getBoundingClientRect();
+    const desktop = typeof matchMedia === "function" && matchMedia("(min-width: 900px)").matches;
+    if (desktop) {
+      // A panel docked on the left would need a left inset, which the scene does not offer: it stays uncovered.
+      const docksRight = rect.left > window.innerWidth / 2;
+      view.setFrameInset({ right: docksRight ? window.innerWidth - rect.left : 0, bottom: 0 });
+    } else {
+      view.setFrameInset({ right: 0, bottom: Math.max(0, window.innerHeight - rect.top) });
+    }
+  }
+  function watchInsetPanel(): void {
+    insetPanel = main.classList.contains("hud-panel") ? main : main.querySelector<HTMLElement>(".hud-panel");
+    insetObserver?.disconnect();
+    if (insetPanel !== null) insetObserver?.observe(insetPanel);
+    syncFrameInset();
+  }
+
   function renderScreen(): void {
     screen = FACTORIES[current](ctx);
     main.replaceChildren(screen.element);
@@ -295,6 +323,7 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
     appEl.classList.toggle("app--game", panel);
     if (panel) mountBackdrop();
     else unmountBackdrop();
+    watchInsetPanel();
     updateNav();
   }
 
@@ -347,13 +376,15 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
     updateNav();
   });
 
-  const noticeEl = h("p", { class: "notice", role: "note", "aria-label": t("notice.label"), text: t("notice.unofficial") });
-  tape(noticeEl);
+  // The Unofficial_Notice is a one-line footer under the game (no tape strip: it would cover the text).
+  const noticeEl = h("p", { class: "notice hud-notice", role: "note", "aria-label": t("notice.label"), text: t("notice.unofficial") });
   let title: TitleScreen | null = null;
   let loadingShown = false;
   // Back to the title: nothing is lost, because every change is already saved (Requirement 7.10).
-  const backToTitle = h("button", { type: "button", class: "title-link", id: "back-to-title", text: t("title.back"), onclick: () => showTitle() });
+  const backToTitle = h("button", { type: "button", class: "title-link", id: "back-to-title", text: t("title.back"), title: t("title.back"), onclick: () => showTitle() });
   const settings = createSettingsPanel({ store, update: (patch) => ctx.updateSettings(patch), idPrefix: "settings", variant: "page", houseView: currentHouseView });
+  // The bar shows icons for these three; the tooltip names them for sighted mouse users.
+  settings.opener.title = t("settings.open");
   revealSettings = () => settings.open();
   // Export, import and delete-all live in the settings panel, above its Close button.
   settings.panel.insertBefore(controls.element, settings.panel.lastElementChild);
@@ -365,13 +396,26 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
     settings.element,
     backToTitle,
     nav,
-    noticeEl,
   );
-  const appEl = h("div", { class: "app" }, bar, main);
-  // The bar's height is the HUD's top inset: panels, toasts and other lanes' HUD read --hud-bar-space.
-  const syncBarSpace = (): void => document.documentElement.style.setProperty("--hud-bar-space", `${bar.offsetHeight}px`);
-  if (typeof ResizeObserver === "function") new ResizeObserver(syncBarSpace).observe(bar);
+  const appEl = h("div", { class: "app" }, bar, main, noticeEl);
+  // The bar's height is the HUD's top inset: panels, toasts and other lanes' HUD read --hud-bar-space and --hud-bar-h.
+  // The footer's height is the HUD's bottom inset (--hud-footer-h). A height of 0 means the element is detached
+  // (the title screen), so the last measured value stays in place until the app is shown again.
+  const setHudMetric = (name: string, px: number): void => {
+    if (px > 0) document.documentElement.style.setProperty(name, `${px}px`);
+  };
+  const syncBarSpace = (): void => {
+    setHudMetric("--hud-bar-space", bar.offsetHeight);
+    setHudMetric("--hud-bar-h", bar.offsetHeight);
+  };
+  const syncFooterSpace = (): void => setHudMetric("--hud-footer-h", noticeEl.offsetHeight);
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(syncBarSpace).observe(bar);
+    new ResizeObserver(syncFooterSpace).observe(noticeEl);
+  }
   window.addEventListener("resize", syncBarSpace);
+  window.addEventListener("resize", syncFooterSpace);
+  window.addEventListener("resize", () => syncFrameInset());
   function showApp(): void {
     title?.close();
     title = null;
@@ -384,6 +428,9 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
 
   function showTitle(): void {
     store.flush();
+    // The title has no HUD panel, so the house takes the whole screen again.
+    insetPanel = null;
+    syncFrameInset();
     title = titleScreen({ catalogs, onStart: showApp, announce: announceText });
     root.replaceChildren(title.element, live);
     title.opened();

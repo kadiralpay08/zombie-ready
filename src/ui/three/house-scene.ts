@@ -5,7 +5,7 @@ import { Color, Group, Mesh, MeshBasicMaterial, Scene, Vector3 } from "three";
 import { STAGE_ROOM_IDS } from "../../data/loaders/room-map.loader.ts";
 import type { StageRoomId } from "../../data/loaders/room-map.loader.ts";
 import { BASE_YAW_DEG } from "../../sim/camera.ts";
-import { cutawayForRooms, floorWallId, roomBox } from "../../sim/house-layout.ts";
+import { LIFTABLE_WALLS, cutawayForRooms, floorWallId, roomBox } from "../../sim/house-layout.ts";
 import type { LiftableWallId, Vec3 } from "../../sim/house-layout.ts";
 
 /** Aspect used when a caller gives none (the 1280 by 800 proof panel is about this wide). */
@@ -59,6 +59,12 @@ export interface HouseScene {
   setCutaway(focus: readonly StageRoomId[], aspect?: number): void;
   /** Hide exactly these Liftable_Walls (Walk_Mode sightline lifts, third-person round 3). The next setCutaway applies its own set again. */
   setLiftedWalls(ids: readonly LiftableWallId[]): void;
+  /** Walls drop away and come back over this many ms (0, the default, switches them at once). */
+  setWallFade(ms: number): void;
+  /** Advance the wall fades by `dtMs`; true while any wall is still moving. */
+  tickWalls(dtMs: number): boolean;
+  /** True while a wall is between shown and hidden. */
+  readonly wallsAnimating: boolean;
   /** Rooms whose floor group (floor, back wall and Props) is lifted away now. */
   readonly liftedRooms: readonly StageRoomId[];
   /** The Lifted_Walls now: sorted Liftable_Wall ids (Requirement 42.16). */
@@ -114,20 +120,64 @@ export function createHouseScene(options: HouseSceneOptions): HouseScene {
   // The lamps of a lifted room keep their light (Requirement 44.3 lights every lamp until lights out).
   let lifted: readonly LiftableWallId[] = [];
   let cutKey = "";
+  // Wall fades: 0 = shown, 1 = hidden. A wall drops (its height scales to 0 about its base) while it fades.
+  let wallFadeMs = 0;
+  let wallsMoving = false;
+  const wallAmount = new Map<LiftableWallId, number>();
+  const wallBase = new Map<LiftableWallId, number>(LIFTABLE_WALLS.map((w) => [w.id, w.box.min.y]));
+  const placeWall = (id: LiftableWallId, group: Group, amount: number): void => {
+    wallAmount.set(id, amount);
+    group.visible = amount < 1;
+    if (amount <= 0 || amount >= 1) {
+      group.scale.y = 1;
+      group.position.y = 0;
+    } else {
+      group.scale.y = 1 - amount;
+      group.position.y = (wallBase.get(id) ?? 0) * amount;
+    }
+  };
+  const applyLifted = (): void => {
+    wallsMoving = false;
+    for (const [id, group] of house.walls) {
+      const hide = lifted.includes(id);
+      if (wallFadeMs <= 0) placeWall(id, group, hide ? 1 : 0);
+      else {
+        const amount = wallAmount.get(id) ?? 0;
+        // A hidden wall that is coming back must be drawn again from its first frame.
+        if (!hide && amount >= 1) placeWall(id, group, 0.999);
+        if ((wallAmount.get(id) ?? 0) !== (hide ? 1 : 0)) wallsMoving = true;
+      }
+    }
+  };
+  const tickWalls = (dtMs: number): boolean => {
+    if (!wallsMoving) return false;
+    const step = wallFadeMs > 0 ? Math.max(0, dtMs) / wallFadeMs : 1;
+    let any = false;
+    for (const [id, group] of house.walls) {
+      const goal = lifted.includes(id) ? 1 : 0;
+      const now = wallAmount.get(id) ?? 0;
+      if (now === goal) continue;
+      const next = goal > now ? Math.min(goal, now + step) : Math.max(goal, now - step);
+      placeWall(id, group, next);
+      if (next !== goal) any = true;
+    }
+    wallsMoving = any;
+    return any;
+  };
   const setCutaway = (focus: readonly StageRoomId[], aspect: number = DEFAULT_ASPECT): void => {
     const key = `${[...focus].sort().join(" ")}@${aspect}`;
     if (key === cutKey) return;
     cutKey = key;
     lifted = cutawayForRooms(focus, aspect);
     // Hide exactly the Lifted_Walls; their windows and Props are children and go with them.
-    for (const [id, group] of house.walls) group.visible = !lifted.includes(id);
+    applyLifted();
   };
   const setLiftedWalls = (ids: readonly LiftableWallId[]): void => {
     const key = `ids:${ids.join(" ")}`;
     if (key === cutKey) return;
     cutKey = key;
     lifted = ids;
-    for (const [id, group] of house.walls) group.visible = !lifted.includes(id);
+    applyLifted();
   };
   setCutaway([options.room]);
   const background = new Color();
@@ -189,6 +239,18 @@ export function createHouseScene(options: HouseSceneOptions): HouseScene {
     },
     setCutaway,
     setLiftedWalls,
+    setWallFade(ms) {
+      wallFadeMs = Math.max(0, ms);
+      if (wallFadeMs <= 0) {
+        // Under reduced motion every wall jumps to its place at once.
+        for (const [id, group] of house.walls) placeWall(id, group, lifted.includes(id) ? 1 : 0);
+        wallsMoving = false;
+      }
+    },
+    tickWalls,
+    get wallsAnimating() {
+      return wallsMoving;
+    },
     get liftedRooms() {
       return STAGE_ROOM_IDS.filter((room) => lifted.includes(floorWallId(room)));
     },
