@@ -567,7 +567,7 @@ Rules that apply to every task:
     - _Requirements: 28.12, 28.13, 28.14, 29.17, 58.7, 58.8, 58.12_
 
 - [ ] 5. Delivery Group 4 (Lane C): Search_Spot_Map, Supplies_Hunt, Family_Meeting, Shopping_List and found items
-  - [ ] 5.1 Add the Search_Spot_Map data and loader
+  - [x] 5.1 Add the Search_Spot_Map data and loader
     - Lane C, first task. Create `src/data/search-spots.json` with exactly the 16 spots and items of Requirement 35.3, and `src/data/loaders/search-spots.loader.ts`. It fails loudly with a `CatalogValidationError` naming the map and the item or spot if an item has zero or several spots, a Meeting_Item has a spot, a spot is empty, a room is unknown, or a room lacks an always-applicable item
     - Add the pure lookups `spotOf`, `itemsOf`, `roomOf` and `applicableItemsOf` (through `itemApplies`). Load the map in `src/data/catalogs.ts`. Add spot names and "go and check" lines under `spot.*` in `en.json` with no advice or quantities
     - _Requirements: 35.1, 35.2, 35.3, 35.4, 35.5, 35.6, 35.7, 35.8, 35.9, 27.7, 27.8_
