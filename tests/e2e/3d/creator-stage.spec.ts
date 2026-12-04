@@ -68,6 +68,21 @@ test.describe("Creator_Stage", () => {
     await expect(page.locator(".member-chip")).toHaveCount(1, { timeout: 10_000 });
   });
 
+  test("a tap on a figure in the 3D scene selects that member", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openCreator(page);
+    await addSurvivor(page, "adult", "Mia");
+    await addSurvivor(page, "child", "Leo");
+    await addPet(page, "dog");
+    const chips = page.locator(".member-chip");
+    await chips.nth(1).click();
+    await expect(chips.nth(1)).toHaveAttribute("aria-pressed", "true");
+    await page.waitForTimeout(2000);
+    // Mia stands to the left of Leo (slot 0 is at screen left), a little more than a body width away.
+    await page.mouse.click(250, 400);
+    await expect(chips.nth(0)).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("li.creator-card:visible .label")).toHaveText("Mia");
+  });
   test("under reduced motion the stage still runs, cuts instead of walking, and removes at once", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await openCreator(page);
