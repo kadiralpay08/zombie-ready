@@ -14,3 +14,11 @@ Spec: `.kiro/specs/art-pass/`. Branch `lane-d`, worktree `C:\Users\Kadir Alpay\z
 - Added 43 `--art-*` color tokens to `src/ui/styles/tokens.css` (one new block after the room tokens, nothing reordered) and listed them in `src/ui/three/art/art-tokens.ts`.
 - No text sits on any of them, so no contrast-test row is needed (same rule as the showtime `--scene-*` tokens).
 - Tests: `tests/unit/ui/art-tokens.test.ts` (new), `tokens.test.ts`, `three-palette.test.ts`: pass.
+
+## Task 1.2: kit and materials
+
+- `primitives.ts` (wiring only, defaults unchanged): sphere `rings` and capsule `segments` options, part `shade`, `PartSet.setShade(fn)` for Baked_AO, a `decor` slot (vertex colors, never casts a shadow), vertex colors for `bulb` parts, `BuildOptions.outlineInto` and `absorbOutlines` so a Prop's outline can join its room's outline mesh.
+- `materials.ts`: kinds `bulb`, `ember`, `pool`, `soft`, `halo`, `cloud`; `setWarmLightsOn` now also dims bulbs, darkens embers and hides Light_Pools (only materials already made are touched; later ones start in the current state); `setEmberLevel` for the candle flicker.
+- `art/soft.ts`: soft discs (flat cylinder caps with five alpha rings) merged into one mesh per kind.
+- `art/art-constants.ts`: art constants (frame budget 250, glow strengths, low-poly detail).
+- Tests: `tests/unit/ui/art-kit.test.ts` (new, 8 tests) and every `tests/unit/ui` test: pass. `tsc --noEmit`: clean.
