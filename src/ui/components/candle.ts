@@ -2,6 +2,7 @@
 // and need no DOM; createCandle() at the bottom is the DOM part.
 import { t } from "../../i18n/index.ts";
 import { h } from "../dom.ts";
+import { tickDown, tookDamage } from "./feel.ts";
 
 /** Requirement 5.5: at or below this value, and above 0, the candle is Low. */
 export const LOW_METER = 30;
@@ -59,7 +60,7 @@ export interface Candle {
 
 const reducedMotion = (): boolean => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export function createCandle(initial: number = METER_MAX): Candle {
+export function createCandle(initial: number = METER_MAX, onDamage?: () => void): Candle {
   const flame = h("span", { class: "candle__flame" });
   const wax = h("span", { class: "candle__wax" }, flame);
   const stick = h("span", { class: "candle__stick", "aria-hidden": "true" }, wax);
@@ -72,6 +73,8 @@ export function createCandle(initial: number = METER_MAX): Candle {
   const element = h("div", { class: "candle", role: "group", "data-testid": "courage-candle" }, stick, text);
   let current = initial;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let shakeTimer: ReturnType<typeof setTimeout> | undefined;
+  let cancelTick: (() => void) | undefined;
 
   function draw(meter: number): void {
     const state = candleState(meter);
@@ -91,8 +94,22 @@ export function createCandle(initial: number = METER_MAX): Candle {
     element,
     update(meter, options = {}) {
       const shown = options.silent === true ? "" : changeText(current, meter);
+      const before = current;
       current = meter;
+      cancelTick?.();
       draw(meter);
+      if (options.silent !== true && tookDamage(before, meter)) {
+        // The number ticks down, the candle shakes a little, and the scene gets a red pulse.
+        cancelTick = tickDown(before, meter, (v) => (label.textContent = candleLabel(v)));
+        if (!reducedMotion()) {
+          element.classList.remove("candle--shake");
+          void element.offsetWidth;
+          element.classList.add("candle--shake");
+          if (shakeTimer !== undefined) clearTimeout(shakeTimer);
+          shakeTimer = setTimeout(() => element.classList.remove("candle--shake"), 450);
+        }
+        onDamage?.();
+      }
       if (timer !== undefined) clearTimeout(timer);
       change.textContent = shown;
       change.dataset.kind = shown.startsWith("-") ? "lost" : shown === "" ? "" : "gained";

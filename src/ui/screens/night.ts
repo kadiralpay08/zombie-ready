@@ -33,6 +33,7 @@ import { currentHouseView } from "../components/house-view.ts";
 import { effectFor } from "../components/sound-plan.ts";
 import type { SoundMoment } from "../components/sound-plan.ts";
 import { sound } from "../components/sound.ts";
+import { HEARTBEAT_VOICES, createDamageFx, isHeartbeatMeter } from "../components/feel.ts";
 import { withHouseView, mountReadyScene } from "../components/night-scene.ts";
 import { createStage } from "../components/stage.ts";
 import type { AnyTimelineEntry } from "../components/stage.ts";
@@ -138,7 +139,8 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
 
   const avatars = createAvatars();
   const guide = createGhostGuide();
-  const candle = createCandle();
+  const damageFx = createDamageFx();
+  const candle = createCandle(undefined, () => damageFx.pulse());
   const settings = createSettingsPanel({ store: ctx.store, update: (patch) => ctx.updateSettings(patch), idPrefix: "stage-settings", variant: "stage", houseView: currentHouseView });
   // The scene behind the cards is the HouseView's Scene_Panel (House_3D, or Simple while it loads or when it is off).
   const stage = withHouseView(
@@ -154,6 +156,8 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
     }),
     { ctx },
   );
+  // The red edge pulse when the meter drops: decorative, over the scene, under the cards.
+  stage.element.append(damageFx.element);
   // The ending sits inside the popup (the Card_Panel), under the last card, so it never covers the app bar.
   (stage.element.querySelector(".stage__card") ?? stage.element).append(ending);
 
@@ -178,6 +182,10 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
     if (!animate || intro !== null || hour === bannerHour) return;
     bannerHour = hour;
     showHourBanner(hour);
+  }
+  /** While the meter stays low (under 25, above 0), a soft heartbeat plays on each hour. */
+  function heartbeat(meter: number, animate: boolean): void {
+    if (animate && isHeartbeatMeter(meter)) sound.playVoices(HEARTBEAT_VOICES);
   }
   function startIntro(threat: string): void {
     intro?.finish();
@@ -379,6 +387,7 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
     stage.setTimeline(timelineEntries(run));
     // The candle shows the meter after the card now shown, from the Current_Run (Requirement 5.1).
     candle.update(outcome.meterAfter, { silent: !animate });
+    heartbeat(outcome.meterAfter, animate);
     // The family reacts to this card (Requirements 3.4, 3.6, 3.7). The last card of a night that ends in dawn is a celebration.
     const lastCard = run.revealed >= cardsOf(run.currentRun).length;
     const reaction = lastCard && run.currentRun.outcome === "dawn" ? reactionForEnd(run.currentRun) : reactionForEvent(outcome);
@@ -465,6 +474,7 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
     stage.showCard(view.element);
     stage.setTimeline(timelineEntries(run));
     candle.update(given === undefined ? meterBefore : slot.meterAfter, { silent: !animate });
+    heartbeat(given === undefined ? meterBefore : slot.meterAfter, animate);
     avatars.update(household, given === undefined ? "idle" : reactionForDecision(given), { replay: animate });
     settle(view.element, animate);
     if (animate) focusHeading(view.element);
