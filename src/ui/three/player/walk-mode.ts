@@ -16,7 +16,9 @@ import {
   NAV_GRID,
   createWalker,
   findPath,
+  FLOOR_SURFACE,
   floorY,
+  footfallsAt,
   nearSpot,
   nearestWalkable,
   placeWalker,
@@ -33,6 +35,7 @@ import { YAW_NUDGE_DEG, zoneAt, zoneFraming, walkCutaway } from "../../../sim/wa
 import type { CameraZone } from "../../../sim/walk-camera.ts";
 import { ROOM_BOXES } from "../../../sim/house-layout.ts";
 import { TALK_MS, clampToBounds, spinAt, wickOffset, wickYaw } from "../../../sim/wick-flight.ts";
+import { playFootstep } from "../../audio/index.ts";
 import { announce } from "../../live-region.ts";
 import type { SurvivorFigure } from "../avatar3d.ts";
 import { FigureAnimator } from "../characters/animator.ts";
@@ -126,6 +129,7 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
   let transitioning = false;
   let zone: CameraZone | null = null;
   let nudge: -1 | 0 | 1 = 0;
+  let footfalls = 0;
   let talkUntil = -Infinity;
   let spinStart = -Infinity;
   let disposed = false;
@@ -144,6 +148,7 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
         lastInput = performance.now();
         walker = stepOnce(walker, input);
         afterMove();
+        stepSounds();
         host.invalidate();
       }
     },
@@ -188,6 +193,13 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
     mirror.dataset["nearSpot"] = near ?? "";
     mirror.dataset["cameraZone"] = zone?.id ?? "";
     mirror.dataset["cameraNudge"] = String(nudge);
+  }
+
+  /** One footstep sound per footfall, on the floor of the room the Player is in (Lane F request). */
+  function stepSounds(): void {
+    const n = footfallsAt(walker.distance);
+    if (n > footfalls) playFootstep(FLOOR_SURFACE[room]);
+    footfalls = n;
   }
 
   /** Everything that follows a change of the Player's position: Portals, room, Near_Spot, mirror. */
@@ -289,6 +301,7 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
       const before = walker;
       walker = stepWalker(walker, surface.held(), dt);
       if (walker.x !== before.x || walker.z !== before.z || walker.path.length !== before.path.length) afterMove();
+      stepSounds();
       if (surface.held().dx !== 0 || surface.held().dz !== 0 || walker.path.length > 0) lastInput = now;
     }
     host.running(place(now, dt, false));

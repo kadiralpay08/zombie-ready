@@ -93,3 +93,14 @@ describe("Prop collision (feedback Requirement 23)", () => {
     expect(CELL_SIZE).toBeLessThanOrEqual(PLAYER_RADIUS);
   });
 });
+
+describe("footsteps (Lane F request)", () => {
+  it("gives every room a surface the sound engine knows, and counts one footfall per half stride", async () => {
+    const { FOOTSTEP_SURFACES } = await import("../../../src/ui/components/sound-plan.ts");
+    const { FLOOR_SURFACE, FOOTSTEP_DISTANCE, footfallsAt } = await import("../../../src/sim/navigation.ts");
+    for (const room of STAGE_ROOM_IDS) expect(FOOTSTEP_SURFACES).toContain(FLOOR_SURFACE[room]);
+    expect(footfallsAt(0)).toBe(0);
+    expect(footfallsAt(FOOTSTEP_DISTANCE * 3.1)).toBe(3);
+    expect(footfallsAt(Number.NaN)).toBe(0);
+  });
+});

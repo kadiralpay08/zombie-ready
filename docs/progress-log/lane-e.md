@@ -153,3 +153,7 @@ OBSTACLES now takes each floor-standing Prop's footprint from PROP_BOXES and the
 ### Waiting
 - Lane F's playFootstep(surface): src/ui/audio/index.ts is not on main yet (checked at 01:25). To do after the merge that brings it.
 - Task 6.9 (Night_Stage wiring) still waits for showtime task 3.22; showtime tasks 3.12, 3.13 and 3.16 wait for showtime task 3.11, which is not on main yet.
+
+### Footsteps (Lane F request)
+Walk_Mode calls playFootstep(surface) from src/ui/audio/index.ts once per footfall (every 0.45 units walked, one per key press under reduced motion; sound is not motion). FLOOR_SURFACE in navigation.ts maps rooms to tile, carpet, wood, concrete or grass. Unit test added. The playground heading key fix was already in task 5.6.
+

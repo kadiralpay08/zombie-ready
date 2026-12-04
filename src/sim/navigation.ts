@@ -603,6 +603,28 @@ export function placeWalker(state: Walker, p: NavPoint): Walker {
   return { ...state, level: p.level, x: p.x, z: p.z, path: [] };
 }
 
+// ---- Footsteps ----
+
+/** The floor under each room, named as the sound engine names its footstep surfaces. */
+export const FLOOR_SURFACE: Readonly<Record<StageRoomId, "wood" | "tile" | "carpet" | "grass" | "concrete">> = {
+  kitchen: "tile",
+  bathroom: "tile",
+  livingRoom: "carpet",
+  bedroom: "carpet",
+  frontDoor: "wood",
+  garage: "concrete",
+  basement: "concrete",
+  yard: "grass",
+};
+
+/** Distance between two footfalls: one per leg, half a stride. */
+export const FOOTSTEP_DISTANCE = 0.45;
+
+/** The number of footfalls completed after walking `distance` (a step sound plays whenever it grows). */
+export function footfallsAt(distance: number): number {
+  return Number.isFinite(distance) && distance > 0 ? Math.floor(distance / FOOTSTEP_DISTANCE) : 0;
+}
+
 // ---- Search_Spots ----
 
 export interface SpotInput {
