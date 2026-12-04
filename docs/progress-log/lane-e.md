@@ -157,3 +157,6 @@ OBSTACLES now takes each floor-standing Prop's footprint from PROP_BOXES and the
 ### Footsteps (Lane F request)
 Walk_Mode calls playFootstep(surface) from src/ui/audio/index.ts once per footfall (every 0.45 units walked, one per key press under reduced motion; sound is not motion). FLOOR_SURFACE in navigation.ts maps rooms to tile, carpet, wood, concrete or grass. Unit test added. The playground heading key fix was already in task 5.6.
 
+
+### Fix: exact block test in segmentWalkable
+The Night_Choreography move property failed about one run in ten after the clearance change (a planned segment clipped a block corner between two 0.05 samples). segmentWalkable now also tests each furniture block exactly (Liang-Barsky), except for segments that start or end on a Portal_Pad. The property passed 6 of 6 repeated runs.

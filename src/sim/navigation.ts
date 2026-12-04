@@ -206,8 +206,36 @@ export function walkablePoint(level: Level, x: number, z: number): boolean {
   return !BLOCKS[level].some((b) => inRect(b, x, z));
 }
 
-/** True when every sample of the segment, every SAMPLE_STEP and both ends, is walkable. */
+/** True when the segment touches the rectangle (Liang-Barsky, borders included, like inRect). */
+function segmentTouchesRect(a: FloorPoint, b: FloorPoint, r: Rect): boolean {
+  let t0 = 0;
+  let t1 = 1;
+  const clip = (p: number, q: number): boolean => {
+    if (p === 0) return q >= 0;
+    const t = q / p;
+    if (p < 0) {
+      if (t > t1) return false;
+      if (t > t0) t0 = t;
+    } else {
+      if (t < t0) return false;
+      if (t < t1) t1 = t;
+    }
+    return true;
+  };
+  const dx = b.x - a.x;
+  const dz = b.z - a.z;
+  return clip(-dx, a.x - r.x0) && clip(dx, r.x1 - a.x) && clip(-dz, a.z - r.z0) && clip(dz, r.z1 - a.z);
+}
+
+/**
+ * True when every sample of the segment, every SAMPLE_STEP and both ends, is walkable, and the
+ * segment crosses no furniture block (an exact test, so a line cannot clip a block corner between two
+ * samples).
+ */
 export function segmentWalkable(level: Level, a: FloorPoint, b: FloorPoint): boolean {
+  // A Portal_Pad may overlap a block (the basement stairs); segments that start or end on a pad use the samples only.
+  const onPad = (p: FloorPoint): boolean => PORTALS.some((portal) => portal.ends.some((end) => end.level === level && inPad(end, p.x, p.z)));
+  if (!onPad(a) && !onPad(b)) for (const block of BLOCKS[level]) if (segmentTouchesRect(a, b, block)) return false;
   const len = Math.hypot(b.x - a.x, b.z - a.z);
   const n = Math.max(1, Math.ceil(len / SAMPLE_STEP));
   for (let i = 0; i <= n; i++) {
