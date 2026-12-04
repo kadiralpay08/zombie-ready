@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { addPet, addSurvivor, answerItem, finishHunt, openSpot, startHunt } from "./helpers";
+import { addPet, addSurvivor, answerItem, finishHunt, openSpot, skipTitle, startHunt } from "./helpers";
 
 test.describe("supplies hunt", () => {
   test.beforeEach(async ({ page }) => {
+    await skipTitle(page);
     await page.goto("/");
     await addSurvivor(page, "adult", "Sam");
     await addSurvivor(page, "infant");

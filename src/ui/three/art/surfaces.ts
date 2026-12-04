@@ -5,11 +5,12 @@
 import type { RoomBox } from "../../../sim/house-layout.ts";
 import { BACK_Z, WALL_THICKNESS } from "../constants.ts";
 import type { TokenName } from "../palette.ts";
+import { FLOOR_PATTERN_THICKNESS } from "./art-constants.ts";
 import { seededRandom } from "./art-math.ts";
 import { Decor, dBox, dCapsule, dCylinder, dSphere } from "./decor-kit.ts";
 
 const HALF_W = WALL_THICKNESS / 2;
-const PATTERN_THICKNESS = 0.02;
+const PATTERN_THICKNESS = FLOOR_PATTERN_THICKNESS;
 const WALLPAPER_THICKNESS = 0.012;
 
 /** The inside floor rectangle of a room: between the wall faces, from the back wall to the open front. */

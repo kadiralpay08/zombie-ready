@@ -85,6 +85,7 @@ import { NO_SHADOW_PROPS } from "./art/art-constants.ts";
 const BUDGET_NO_SHADOW_PROPS: ReadonlySet<string> = new Set(["trees", "car", "sofa"]);
 import { Decor } from "./art/decor-kit.ts";
 import { backgroundTrees, facadeRoom, grassTufts, plot, roofShingles } from "./art/exterior.ts";
+import { terraceMesh } from "./art/street.ts";
 import { LANTERNS, jackOLantern, lightPools, paperBats, porchLights, roofLights } from "./art/halloween.ts";
 import { hills, neighborhood } from "./art/neighborhood.ts";
 import { decorateRoom, roomShade } from "./art/rooms.ts";
@@ -236,10 +237,11 @@ function wallWindows(room: StageRoomId, b: RoomBox, parts: RoomParts, trim: Toke
 }
 
 /** A candle: wax, flame (drawn only while the house lights are on) and its warm light position. */
-function candle(parts: PartSet, lights: Vector3[], x: number, y: number, z: number): void {
+/** `lift` and `forward` place the warm light above and in front of the flame (a candle on a pale rim needs it farther away, or the rim blows out). */
+function candle(parts: PartSet, lights: Vector3[], x: number, y: number, z: number, lift = 0.45, forward = 0.2): void {
   parts.add(cylinder(0.05, 0.05, 0.18), "color-paper", { at: [x, y + 0.09, z] }, { shell: false });
   parts.add(sphere(0.045), "candle-amber", { at: [x, y + 0.23, z], scale: [1, 1.5, 1] }, { slot: "flame" });
-  lights.push(new Vector3(x, y + 0.45, z + 0.2));
+  lights.push(new Vector3(x, y + lift, z + forward));
 }
 
 type PropBuilder = (parts: PartSet, b: RoomBox, lights: Vector3[]) => void;
@@ -276,18 +278,23 @@ const PROP_BUILDERS: Readonly<Record<PropId, PropBuilder>> = {
     candle(p, lights, 6.4, 0.83, -2.6);
   },
   car(p) {
-    p.add(box(2.9, 0.6, 1.5, 0.22), "scene-car", { at: [13.7, 0.58, -2.8] });
-    p.add(box(1.6, 0.6, 1.3, 0.25), "scene-car", { at: [13.5, 1.12, -2.8] });
-    p.add(box(1.25, 0.34, 1.34, 0.06), "scene-glass", { at: [13.5, 1.16, -2.8] }, { shell: false });
-    p.add(box(1.66, 0.34, 1.06, 0.06), "scene-glass", { at: [13.5, 1.16, -2.8] }, { shell: false });
-    for (const [x, z] of [[12.75, -2.1], [14.65, -2.1], [12.75, -3.5], [14.65, -3.5]] as const) {
-      p.add(cylinder(0.3, 0.3, 0.24), "scene-tire", { at: [x, 0.3, z], rot: [HALF_PI, 0, 0] });
-      p.add(cylinder(0.12, 0.12, 0.26), "scene-metal", { at: [x, 0.3, z], rot: [HALF_PI, 0, 0] }, { shell: false });
+    // Polish: nose toward the garage door (the back wall, -z) with room to drive out. The car is built
+    // in (u, v) = (length toward the nose, across), then placed at x = CX + v, z = CZ - u.
+    const CX = 13.0;
+    const CZ = -3.15;
+    const s = 0.85;
+    const at = (u: number, v: number, y: number): [number, number, number] => [CX + v * s, y, CZ - u * s];
+    p.add(box(1.5 * s, 0.6, 2.9 * s, 0.22), "scene-car", { at: at(0, 0, 0.58) });
+    p.add(box(1.3 * s, 0.6, 1.6 * s, 0.25), "scene-car", { at: at(-0.2, 0, 1.12) });
+    p.add(box(1.34 * s, 0.34, 1.25 * s, 0.06), "scene-glass", { at: at(-0.2, 0, 1.16) }, { shell: false });
+    p.add(box(1.06 * s, 0.34, 1.66 * s, 0.06), "scene-glass", { at: at(-0.2, 0, 1.16) }, { shell: false });
+    for (const [u, v] of [[-0.95, -0.7], [-0.95, 0.7], [0.95, -0.7], [0.95, 0.7]] as const) {
+      p.add(cylinder(0.3, 0.3, 0.24), "scene-tire", { at: at(u, v, 0.3), rot: [0, 0, HALF_PI] });
+      p.add(cylinder(0.12, 0.12, 0.26), "scene-metal", { at: at(u, v, 0.3), rot: [0, 0, HALF_PI] }, { shell: false });
     }
-    p.add(sphere(0.09), "scene-glass", { at: [15.13, 0.66, -2.35] }, { shell: false });
-    p.add(sphere(0.09), "scene-glass", { at: [15.13, 0.66, -3.25] }, { shell: false });
-    p.add(capsule(0.06, 1.3), "scene-metal", { at: [15.18, 0.36, -2.8], rot: [HALF_PI, 0, 0] });
-    p.add(capsule(0.06, 1.3), "scene-metal", { at: [12.22, 0.36, -2.8], rot: [HALF_PI, 0, 0] });
+    for (const v of [-0.45, 0.45]) p.add(sphere(0.09), "scene-glass", { at: at(1.43, v, 0.66) }, { shell: false });
+    p.add(capsule(0.06, 1.3 * s), "scene-metal", { at: at(1.48, 0, 0.36), rot: [0, 0, HALF_PI] });
+    p.add(capsule(0.06, 1.3 * s), "scene-metal", { at: at(-1.48, 0, 0.36), rot: [0, 0, HALF_PI] });
   },
   generator(p) {
     // Back right, under the tool wall: no other Prop stands between it and the camera (Requirement 42.15).
@@ -431,7 +438,7 @@ const PROP_BUILDERS: Readonly<Record<PropId, PropBuilder>> = {
     for (const [x, z] of [[5.6, -4.1], [7.2, -4.1], [5.6, -4.8], [7.2, -4.8]] as const) p.add(sphere(0.07), "scene-metal", { at: [x, y + 0.08, z] }, { shell: false });
     p.add(capsule(0.03, 0.18), "scene-metal", { at: [5.6, y + 0.88, -4.8] }, { shell: false });
     p.add(capsule(0.025, 0.16), "scene-metal", { at: [5.66, y + 1.0, -4.72], rot: [HALF_PI, 0, 0] }, { shell: false });
-    candle(p, lights, 7.2, y + 0.72, -4.78);
+    candle(p, lights, 7.2, y + 0.72, -4.78, 0.9, 0.5);
   },
   fence(p, b) {
     // Art pass: flat pickets with round tops (cheaper than capsules, same rounded look).
@@ -645,7 +652,7 @@ export function buildHouse(kit: Kit): HouseBuild {
   // Halloween_Dressing (Requirement 4): jack-o'-lanterns, porch string lights, warm Light_Pools and paper bats.
   for (const lantern of LANTERNS) jackOLantern(plotParts, lantern);
   porchLights(plotParts);
-  exterior.add(plotParts.build(kit, "art:plot", { castShadow: false, receiveShadow: true }), backgroundTrees(kit), grassTufts(kit), hills(kit), lightPools(kit), paperBats(kit));
+  exterior.add(plotParts.build(kit, "art:plot", { castShadow: false, receiveShadow: true }), terraceMesh(kit), backgroundTrees(kit), grassTufts(kit), hills(kit), lightPools(kit), paperBats(kit));
   const fog = groundFog(kit);
   exterior.add(fog.back, fog.front);
   root.add(exterior);

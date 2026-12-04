@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  REACTION_HOLD_MS,
+  RELAX_MS,
+  WEIGHT_SHIFT,
+  idleVariant,
   ANTICIPATION_MS,
   DRAPE_SWAY,
   DRAPE_WALK_SWING,
@@ -23,13 +27,40 @@ const base: PoseInput = { timeMs: 0, seed: 11, reaction: "idle", reactionMs: Inf
 
 describe("Pose_Function (third-person Requirements 1 and 6)", () => {
   it("gives each reaction its Mouth_Shape (Requirement 1.2)", () => {
-    const mouth = (reaction: PoseInput["reaction"]) => poseAt({ ...base, reaction }).mouth;
+    const mouth = (reaction: PoseInput["reaction"]) => poseAt({ ...base, reaction, reactionMs: 1000 }).mouth;
     expect(mouth("idle")).toBe("smile");
     expect(mouth("cheer")).toBe("cheer");
     expect(mouth("celebrate")).toBe("cheer");
     expect(mouth("wince")).toBe("worried");
     expect(mouth("shrug")).toBe("worried");
     expect(mouth("zombified")).toBe("silly");
+  });
+
+  it("relaxes cheer, wince, shrug and celebrate to the calm pose after the hold, and keeps zombified (round 3 Requirement 27)", () => {
+    const late = (reaction: PoseInput["reaction"], ms: number) => poseAt({ ...base, reaction, reactionMs: ms });
+    for (const r of ["cheer", "wince", "shrug", "celebrate"] as const) {
+      expect(late(r, 1000).armLeft.raise, r).toBe(heldPose(r).armLeft.raise);
+      const calm = late(r, REACTION_MS + REACTION_HOLD_MS + RELAX_MS);
+      expect(calm.mouth, r).toBe("smile");
+      expect(calm.armLeft.raise, r).toBe(0);
+      expect(calm.browTilt, r).toBe(0);
+    }
+    expect(late("zombified", 60_000).mouth).toBe("silly");
+  });
+
+  it("idles differently per member: breath rate, weight shift and phase follow the seed (round 3 Requirement 27.1)", () => {
+    const seeds = [1, 2, 3, 4, 5, 6];
+    const variants = seeds.map((s) => idleVariant(s));
+    expect(new Set(variants.map((v) => v.breathMs.toFixed(0))).size).toBeGreaterThan(3);
+    expect(new Set(variants.map((v) => v.shiftMs.toFixed(0))).size).toBeGreaterThan(3);
+    const poses = seeds.map((s) => poseAt({ ...base, seed: s, reaction: "idle", reactionMs: Infinity, timeMs: 7777 }));
+    expect(new Set(poses.map((p) => p.squash.toFixed(5))).size).toBeGreaterThan(3);
+    for (const p of poses) {
+      expect(Math.abs(p.sway)).toBeLessThanOrEqual(WEIGHT_SHIFT + 1e-9);
+      expect(p.mouth).toBe("smile");
+      expect(p.armLeft.raise).toBe(0);
+      expect(p.browTilt).toBe(0);
+    }
   });
 
   it("lifts the brows for cheer and tilts them for wince (Requirement 1.4)", () => {

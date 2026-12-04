@@ -10,15 +10,18 @@ import { applyFixes, formatChange, summarize } from "../sim/fixes.ts";
 import { emptyMiniGames } from "../sim/minigames.ts";
 import { changeTemplates } from "./components/clock.ts";
 import { createSettingsPanel } from "./components/settings-panel.ts";
+import { currentHouseView } from "./components/house-view.ts";
 import { sound } from "./components/sound.ts";
 import { storageControls } from "./components/storage-controls.ts";
+import { titleScreen } from "./components/title-screen.ts";
+import type { TitleScreen } from "./components/title-screen.ts";
 import { SCREEN_IDS } from "./context.ts";
 import type { Screen, ScreenContext, ScreenId, Session } from "./context.ts";
 import { fromMarkup, h } from "./dom.ts";
 import { hauntedSkyline } from "./svg/art.ts";
 import { focusHeading } from "./focus.ts";
 import { decorateCard, decorateClock, decorateFix, tape } from "./identity.ts";
-import { createLiveRegion } from "./live-region.ts";
+import { announce as announceText, createLiveRegion } from "./live-region.ts";
 import { householdScreen } from "./screens/household.ts";
 import { huntScreen } from "./screens/hunt.ts";
 import { manualScreen } from "./screens/manual.ts";
@@ -45,6 +48,25 @@ function browserStorage(): StorageLike {
       setItem: (k, v) => void memory.set(k, v),
       removeItem: (k) => void memory.delete(k),
     };
+  }
+}
+
+/** The Title_Screen shows first until the user leaves it in this browser session (task 4.7). */
+export const TITLE_SEEN_KEY = "zombie-ready:title-seen";
+
+function titleSeen(): boolean {
+  try {
+    return window.sessionStorage.getItem(TITLE_SEEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function markTitleSeen(): void {
+  try {
+    window.sessionStorage.setItem(TITLE_SEEN_KEY, "1");
+  } catch {
+    // No session storage: the title shows again after a reload, which is harmless.
   }
 }
 
@@ -258,26 +280,49 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
 
   const noticeEl = h("p", { class: "notice", role: "note", "aria-label": t("notice.label"), text: t("notice.unofficial") });
   tape(noticeEl);
-  root.replaceChildren(
+  let title: TitleScreen | null = null;
+  // Back to the title: nothing is lost, because every change is already saved (Requirement 7.10).
+  const backToTitle = h("button", { type: "button", class: "title-link", id: "back-to-title", text: t("title.back"), onclick: () => showTitle() });
+  const appEl = h(
+    "div",
+    { class: "app" },
     h(
-      "div",
-      { class: "app" },
-      h(
-        "header",
-        { class: "masthead" },
-        h("div", { class: "masthead__scene", "aria-hidden": "true" }, fromMarkup(hauntedSkyline())),
-        h("h1", { text: t("app.title") }),
-        h("p", { class: "tagline", text: t("app.tagline") }),
-        noticeEl,
-        createSettingsPanel({ store, update: (patch) => ctx.updateSettings(patch), idPrefix: "settings", variant: "page" }).element,
-      ),
-      nav,
-      main,
-      controls.element,
-      live,
+      "header",
+      { class: "masthead" },
+      h("div", { class: "masthead__scene", "aria-hidden": "true" }, fromMarkup(hauntedSkyline())),
+      h("h1", { text: t("app.title") }),
+      h("p", { class: "tagline", text: t("app.tagline") }),
+      noticeEl,
+      createSettingsPanel({ store, update: (patch) => ctx.updateSettings(patch), idPrefix: "settings", variant: "page", houseView: currentHouseView }).element,
+      backToTitle,
     ),
+    nav,
+    main,
+    controls.element,
+    live,
   );
-  renderScreen();
+
+  function showApp(): void {
+    title?.close();
+    title = null;
+    markTitleSeen();
+    root.replaceChildren(appEl, live);
+    renderScreen();
+    focusHeading(main);
+  }
+
+  function showTitle(): void {
+    store.flush();
+    title = titleScreen({ catalogs, onStart: showApp, announce: announceText });
+    root.replaceChildren(title.element, live);
+    title.opened();
+    document.getElementById("title-start")?.focus();
+  }
+
+  if (titleSeen()) {
+    root.replaceChildren(appEl, live);
+    renderScreen();
+  } else showTitle();
   controls.showStatus();
   store.subscribe(() => {
     if (store.getStatus().saveFailed) controls.showStatus();

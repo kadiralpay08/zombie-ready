@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page, Request } from "@playwright/test";
-import { addSurvivor, chooseThreat, watchOutbound } from "./helpers.ts";
+import { addSurvivor, chooseThreat, watchOutbound, skipTitle } from "./helpers.ts";
 
 // Soundtrack spec (Lane F): Requirements 4, 7, 8, 10 and 11.
 interface Snapshot {
@@ -66,6 +66,7 @@ async function reachNight(page: Page, threat = "hurricane"): Promise<void> {
 
 test("no AudioContext and no music before the first gesture, even with Sound saved on (Requirement 7.1)", async ({ page }) => {
   await spyOnAudio(page);
+  await skipTitle(page);
   await page.goto("/");
   // Turn Sound on once, so the choice is saved, then reload.
   await page.click("#settings-sound-toggle");
@@ -86,6 +87,7 @@ test("no AudioContext and no music before the first gesture, even with Sound sav
 
 test("music starts when Sound turns on, follows the screen, and Sound off silences it (Requirements 4.1, 7.2 to 7.4)", async ({ page }) => {
   await spyOnAudio(page);
+  await skipTitle(page);
   await page.goto("/");
   expect((await snapshot(page))?.theme ?? null).toBeNull();
   await page.click("#settings-sound-toggle");
@@ -115,6 +117,7 @@ test("music starts when Sound turns on, follows the screen, and Sound off silenc
 });
 
 test("the Music_Toggle and Music_Volume work by keyboard, are saved and survive a reload (Requirements 8.1 to 8.6)", async ({ page }) => {
+  await skipTitle(page);
   await page.goto("/");
   await page.click("#settings-open");
   const music = page.getByRole("checkbox", { name: "Music" });
@@ -144,6 +147,7 @@ test("the Music_Toggle and Music_Volume work by keyboard, are saved and survive 
 });
 
 test("the music settings are part of the export file (Requirement 8.4)", async ({ page }) => {
+  await skipTitle(page);
   await page.goto("/");
   await page.click("#settings-open");
   await page.getByRole("checkbox", { name: "Music" }).uncheck();
@@ -156,6 +160,7 @@ test("the music settings are part of the export file (Requirement 8.4)", async (
 });
 
 test("the Music controls also sit in the Night_Stage settings panel", async ({ page }) => {
+  await skipTitle(page);
   await page.goto("/");
   await reachNight(page);
   await page.click("#stage-settings-open");
@@ -169,6 +174,7 @@ test("audio makes no network request and loads no audio file (Requirement 10.1)"
   page.on("request", (r: Request) => {
     if (r.resourceType() === "media" || /\.(mp3|wav|ogg|m4a|aac|flac|webm)(\?|$)/i.test(r.url())) audio.push(r.url());
   });
+  await skipTitle(page);
   await page.goto("/");
   await page.click("#settings-sound-toggle");
   await reachNight(page, "wildfire");

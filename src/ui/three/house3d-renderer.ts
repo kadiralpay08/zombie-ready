@@ -10,6 +10,8 @@ import type { HouseRenderer, RenderCounters, RenderExtras } from "../components/
 import { createHouse3D } from "./house3d.ts";
 import type { House3D, House3DCounters } from "./house3d.ts";
 import type { QualityController } from "../quality-controller.ts";
+import type { Pick, PickSpot } from "./picking.ts";
+import type { StageRoomId } from "../../data/loaders/room-map.loader.ts";
 
 export interface ThreeRendererOptions {
   /** The Scene_State to show from the first frame. */
@@ -21,6 +23,8 @@ export interface ThreeRendererOptions {
   readonly onContextLost: () => void;
   /** Once per Lightning_Flash, for the Soundtrack. */
   readonly onLightning?: () => void;
+  /** A tap on a room or Search_Spot of the 3D_Canvas (Requirement 45.10). */
+  readonly onPick?: (pick: Pick) => void;
 }
 
 export interface ThreeRenderer extends HouseRenderer {
@@ -43,11 +47,14 @@ export function createThreeRenderer(options: ThreeRendererOptions): ThreeRendere
   let scene = options.initial;
   /** Counts mounts, so a frame callback of a disposed House_3D is ignored. */
   let generation = 0;
+  let pickRooms: readonly StageRoomId[] = [];
+  let pickSpots: readonly PickSpot[] = [];
 
   function apply(next: SceneState): void {
     scene = next;
     if (house === null) return;
     house.setRoom(next.room);
+    house.setFigures(next.avatars, next.wick.expression);
     const lightsOut = next.lights === "off";
     if (house.lightsOut !== lightsOut) house.setLightsOut(lightsOut);
     const flashlight = next.flashlight === "on";
@@ -75,15 +82,22 @@ export function createThreeRenderer(options: ThreeRendererOptions): ThreeRendere
           options.onFrame(c);
         },
         onContextLost: options.onContextLost,
+        ...(options.onPick ? { onPick: options.onPick } : {}),
         ...(options.onLightning ? { onLightning: options.onLightning } : {}),
       });
       house = created;
+      created.setPickTargets(pickRooms, pickSpots);
       apply(scene);
     },
     moveTo(panel) {
       house?.moveTo(panel);
     },
     setState: apply,
+    setPickTargets(rooms, spots) {
+      pickRooms = rooms;
+      pickSpots = spots;
+      house?.setPickTargets(rooms, spots);
+    },
     setVisible(on) {
       house?.setScreenVisible(on);
     },
@@ -96,6 +110,9 @@ export function createThreeRenderer(options: ThreeRendererOptions): ThreeRendere
     },
     triggerLightning() {
       house?.triggerLightning();
+    },
+    setView(view) {
+      house?.setView(view);
     },
     unmount() {
       generation++;

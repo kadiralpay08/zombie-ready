@@ -57,3 +57,6 @@ export const FOG_DRIFT = 0.9;
 export const FOG_DRIFT_MS = 22000;
 /** With no input for this long, the Ambient_Decor loop pauses alone (showtime Requirement 46.5). */
 export const DECOR_IDLE_MS = 8000;
+
+/** Thickness of the flat floor patterns (planks, tiles, flags). Clutter that stands on the floor rests on top of them. */
+export const FLOOR_PATTERN_THICKNESS = 0.02;

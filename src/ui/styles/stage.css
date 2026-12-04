@@ -513,3 +513,16 @@
 .stage__card {
   overflow-x: clip;
 }
+
+/* The HouseView's Scene_Panel takes the place of the flat scene inside the Scene_Panel of the stage (task 4.7 fix of 3.9 with 3.11). */
+.stage__scenepanel > .scene-panel {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  pointer-events: none;
+}
+
+.stage__scenepanel > .scene-panel .scene-panel__status {
+  pointer-events: auto;
+}

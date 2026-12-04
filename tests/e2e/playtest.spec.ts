@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { addPet, addSurvivor, chooseThreat } from "./helpers.ts";
+import { addPet, addSurvivor, chooseThreat, skipTitle } from "./helpers.ts";
 
 // Regression tests for the playtest fixes found by using the app through Playwright MCP.
 
@@ -12,6 +12,7 @@ async function toSupplies(page: Page, threat = "hurricane"): Promise<void> {
 test("1. the survival clock stays visible while scrolling and flashes the change", async ({ page }) => {
   for (const size of [{ width: 1280, height: 800 }, { width: 390, height: 760 }]) {
     await page.setViewportSize(size);
+    await skipTitle(page);
     await page.goto("/");
     await page.evaluate(() => localStorage.clear());
     await page.reload();
@@ -41,6 +42,7 @@ test("1. the survival clock stays visible while scrolling and flashes the change
 
 test("2. each new card comes into view with focus on its heading, and Next stays put", async ({ page }) => {
   await page.setViewportSize({ width: 900, height: 700 });
+  await skipTitle(page);
   await page.goto("/");
   await addSurvivor(page, "adult");
   await toSupplies(page, "powerOutage");
@@ -59,6 +61,7 @@ test("2. each new card comes into view with focus on its heading, and Next stays
 });
 
 test("3. items that cannot apply are hidden, and appear when they do", async ({ page }) => {
+  await skipTitle(page);
   await page.goto("/");
   await addSurvivor(page, "adult");
   await toSupplies(page);
@@ -74,6 +77,7 @@ test("3. items that cannot apply are hidden, and appear when they do", async ({ 
 });
 
 test("4 and 5. a PASS card tells a passing story, and generated labels start sentences capitalized", async ({ page }) => {
+  await skipTitle(page);
   await page.goto("/");
   await addSurvivor(page, "adult");
   await expect(page.locator("[data-survivor] .label")).toHaveText("Adult 1");
@@ -87,6 +91,7 @@ test("4 and 5. a PASS card tells a passing story, and generated labels start sen
 });
 
 test("6. the autopsy shows only what is missing", async ({ page }) => {
+  await skipTitle(page);
   await page.goto("/");
   await addSurvivor(page, "adult");
   await toSupplies(page, "powerOutage");
@@ -103,6 +108,7 @@ test("6. the autopsy shows only what is missing", async ({ page }) => {
 });
 
 test("7. replays show the meter change once the hours stop moving", async ({ page }) => {
+  await skipTitle(page);
   await page.goto("/");
   await addSurvivor(page, "adult");
   await toSupplies(page, "powerOutage");
@@ -121,6 +127,7 @@ test("7. replays show the meter change once the hours stop moving", async ({ pag
 });
 
 test("8. the app has an original ghost favicon", async ({ page, request }) => {
+  await skipTitle(page);
   await page.goto("/");
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", "/favicon.svg");
   const res = await request.get("/favicon.svg");
@@ -129,6 +136,7 @@ test("8. the app has an original ghost favicon", async ({ page, request }) => {
 });
 
 test("9. lines that draw on two guidance sections link both", async ({ page }) => {
+  await skipTitle(page);
   await page.goto("/");
   await addSurvivor(page, "adult");
   await addSurvivor(page, "adult");

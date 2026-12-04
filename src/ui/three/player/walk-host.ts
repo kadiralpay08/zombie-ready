@@ -24,6 +24,8 @@ export interface WalkHost {
   readonly cameraClaimed: boolean;
   /** While claimed, a host room focus (a DOM room button) goes here instead of a Camera_Pan. */
   setFocusHandler(handler: ((room: StageRoomId) => void) | null): void;
+  /** Draw calls of the last rendered frame, shadow pass included (for the figure detail guard). */
+  drawCalls?(): number;
   /** Called once when the host is disposed or loses its WebGL context. */
   onDispose(callback: () => void): void;
 }

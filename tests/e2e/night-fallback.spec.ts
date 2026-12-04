@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { addSurvivor, chooseThreat } from "./helpers.ts";
+import { addSurvivor, chooseThreat, skipTitle } from "./helpers.ts";
 
 // The Night_Stage without WebGL2, in the default project (showtime tasks 1.14 and 3.11, Requirements 48.7, 49.1,
 // 51.6, 50.7). The default project launches Chromium with WebGL off (task 3.17), and an init script also makes
@@ -23,6 +23,7 @@ test("the Night_Stage shows Simple graphics and loads no Three_Chunk without Web
     if (THREE_CHUNK.test(new URL(request.url()).pathname)) threeRequests.push(request.url());
   });
 
+  await skipTitle(page);
   await page.goto("/");
   await addSurvivor(page, "adult");
   await chooseThreat(page, "hurricane");
@@ -41,7 +42,7 @@ test("the Night_Stage shows Simple graphics and loads no Three_Chunk without Web
   await expect(mirror).toBeHidden();
   await expect(page.locator("canvas")).toHaveCount(0);
   // The Simple renderer draws the cross-section, and the status area stays hidden: nothing was too slow.
-  await expect(page.locator(".stage__scene svg")).toHaveCount(8);
+  await expect(page.locator(".simple-stage__scene svg")).toHaveCount(8);
   await expect(page.locator("#quality-simple")).toBeHidden();
   await page.waitForLoadState("networkidle");
   expect(threeRequests, "Three_Chunk requests").toEqual([]);

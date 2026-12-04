@@ -149,6 +149,7 @@ export function mountLineup(shell: PlaygroundShell): void {
     });
     // Re-read the Wick float height after placing it.
     figures = figures.map((f) => (f.target.kind === "ghost" ? new FigureAnimator(f.target, 5) : f));
+    for (const f of figures) f.lasting = true;
     const width = perRow * gap + 0.4;
     const aspect = Math.max(0.3, camera.aspect);
     const focus = shell.params.has("focus") ? Number(shell.params.get("focus")) : null;

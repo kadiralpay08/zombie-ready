@@ -32,6 +32,15 @@ import { createSimpleStage } from "./simple-stage.ts";
 import { createQualityController } from "../quality-controller.ts";
 import type { QualityController } from "../quality-controller.ts";
 import { probeWebGL2 } from "../webgl.ts";
+import type { ThreeRenderer } from "../three/house3d-renderer.ts";
+import type { WalkHost } from "../three/player/walk-host.ts";
+import { createRoomList } from "./room-list.ts";
+import { createStageStatus } from "./stage-status.ts";
+import type { StageStatus } from "./stage-status.ts";
+import type { RoomList, RoomListSpot } from "./room-list.ts";
+
+/** The camera views of House_3D (the Title_Screen uses `hero`). */
+export type HouseViewMode = "room" | "hero" | "exterior";
 
 /** What a renderer reports after its last rendered frame (the Scene_Mirror counters). */
 export type RenderCounters = MirrorCounters;
@@ -58,8 +67,12 @@ export interface HouseRenderer {
   extras?(): RenderExtras | null;
   /** One Lightning_Flash event; only House_3D has lightning. */
   triggerLightning?(): void;
+  /** The camera view (task 4.7); only House_3D has views. */
+  setView?(view: HouseViewMode): void;
   /** The Scene_Panel is on screen or not; House_3D draws no frame while it is not. */
   setVisible?(on: boolean): void;
+  /** The rooms and Search_Spots a tap may pick (House_3D only; showtime task 3.13). */
+  setPickTargets?(rooms: readonly StageRoomId[], spots: readonly { readonly id: string; readonly room: StageRoomId }[]): void;
   unmount(): void;
   dispose(): void;
 }
@@ -92,6 +105,12 @@ export interface HouseView {
   /** The hidden #scene-mirror. Screens append it once, anywhere in the page. */
   readonly mirror: HTMLElement;
   readonly quality: QualityController;
+  /** The DOM room and Search_Spot lists (Requirement 53.2), mounted in the Scene_Panel for both renderers. */
+  readonly roomList: RoomList;
+  /** The visible stage status text (room, lights, windows, weather) for both renderers; screens add lines (Requirement 53.7). */
+  readonly stageStatus: StageStatus;
+  /** Offer Search_Spots on this screen: DOM buttons in the list, and picks on the 3D_Canvas that run the same handler. */
+  setSpots(spots: readonly RoomListSpot[], onActivate: (id: string) => void): void;
   /** Draw this Scene_State and write the Scene_Mirror from it in one update. */
   setScene(scene: SceneState): void;
   /** Bring a room into focus: a Camera_Pan, or an instant cut under reduced motion. */
@@ -100,6 +119,8 @@ export interface HouseView {
   activeRenderer(): ActiveRenderer;
   /** The renderer the Graphics_Setting, WebGL2, Context_Loss and quality ask for. */
   wantedRenderer(): ActiveRenderer;
+  /** The 3D house's Walk_Host for Walk_Mode, or null while the Simple renderer draws (the hunt then uses its lists). */
+  walkHost(): WalkHost | null;
   /** Switch the Graphics_Setting within 1 s and keep the scene (Requirement 48.2). */
   setGraphics(choice: RendererChoice): void;
   /** Start loading House_3D. Calls before the first house screen shows do nothing harmful and may repeat. */
@@ -108,9 +129,17 @@ export interface HouseView {
   tryAgain(): void;
   /** One Lightning_Flash event; nothing unless House_3D runs and motion is allowed. */
   triggerLightning(): void;
+  /** Choose the camera view; kept across a renderer switch. Simple draws the same picture for every view. */
+  setView(view: HouseViewMode): void;
   /** Called after the drawn renderer or the quality level changed, so screens can show their own text. */
   onChange(listener: () => void): () => void;
   dispose(): void;
+}
+
+/** The Walk_Host of a renderer: the running House_3D's, or null for the Simple renderer and before House_3D mounts. */
+export function walkHostOf(renderer: Pick<HouseRenderer, "kind">): WalkHost | null {
+  if (renderer.kind !== "3d") return null;
+  return (renderer as ThreeRenderer).house?.walkHost() ?? null;
 }
 
 /** Where each room sits in the Simple cross-section: column and row of the 4 x 2 grid. */
@@ -186,6 +215,7 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
   let loading = false;
   let disposed = false;
   let three: ThreeModule | null = null;
+  let viewMode: HouseViewMode = "room";
   let logical: SceneState | null = null;
   let drawn: SceneState | null = null;
   let childrenSignature = "";
@@ -199,6 +229,11 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
   const message = h("p", { class: "quality__message", id: "quality-running-simple", text: t("quality.runningSimple") });
   const tryButton = h("button", { type: "button", class: "quality__try", id: "quality-try-3d", "data-testid": "quality-try-3d", text: t("quality.tryAgain"), onclick: () => tryAgain() });
   const status = h("div", { class: "scene-panel__status quality__simple", id: "quality-simple", role: "status", hidden: true }, message, tryButton);
+
+  const roomList = createRoomList({ onRoom: (room) => view.focusRoom(room) });
+  scenePanel.append(roomList.element);
+  const stageStatus = createStageStatus();
+  scenePanel.append(stageStatus.element);
 
   let onScreen = true;
   const onScreenNow = (): boolean => onScreen;
@@ -262,6 +297,8 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
     if (disposed || logical === null) return;
     drawn = forRenderer(logical, current.kind, quality.level, aspect());
     current.setState(drawn);
+    roomList.setFocusedRoom(drawn.room);
+    stageStatus.setScene(logical);
     writeMirror();
   }
 
@@ -275,9 +312,11 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
     const previous = current;
     next.mount(scenePanel);
     next.setVisible?.(onScreenNow());
+    next.setView?.(viewMode);
     current = next;
     previous.unmount();
-    scenePanel.append(status);
+    scenePanel.append(roomList.element, stageStatus.element, status);
+    next.setPickTargets?.(STAGE_ROOM_IDS, roomList.spots);
   }
 
   function toSimple(): void {
@@ -291,7 +330,7 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
     if (three === null || current.kind === "3d" || disposed) return;
     try {
       const first = forRenderer(logical ?? emptyScene(), "3d", quality.level, aspect());
-      swap(three.createThreeRenderer({ initial: first, quality, onFrame, onContextLost: () => handleContextLost(), onLightning: flash }));
+      swap(three.createThreeRenderer({ initial: first, quality, onFrame, onContextLost: () => handleContextLost(), onLightning: flash, onPick: (pick) => roomList.activate(pick) }));
     } catch (error) {
       // No WebGL after all, or the renderer failed: Simple stays (Requirement 48.7).
       console.error(error);
@@ -398,10 +437,16 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
         });
   visibility?.observe(scenePanel);
 
-  return {
+  const view: HouseView = {
     scenePanel,
     mirror,
     quality,
+    roomList,
+    stageStatus,
+    setSpots(spots, onActivate) {
+      roomList.setSpots(spots, onActivate);
+      current.setPickTargets?.(STAGE_ROOM_IDS, spots);
+    },
     setScene(scene) {
       logical = scene;
       redraw();
@@ -412,7 +457,12 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
       redraw();
     },
     activeRenderer: () => current.kind,
+    walkHost: () => walkHostOf(current),
     wantedRenderer: wanted,
+    setView(view) {
+      viewMode = view;
+      current.setView?.(view);
+    },
     setGraphics(next) {
       if (next === choice) return;
       choice = next;
@@ -439,10 +489,13 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
       visibility?.disconnect();
       current.dispose();
       status.remove();
+      roomList.element.remove();
+      stageStatus.element.remove();
       scenePanel.remove();
       listeners.clear();
     },
   };
+  return view;
 }
 
 /** A neutral Scene_State for a 3D start before any screen has set one (the Title, before its first scene). */
@@ -475,8 +528,16 @@ function emptyScene(): SceneState {
 
 let shared: HouseView | null = null;
 
-/** The one HouseView of the page session, made on first use (the canvas and the Quality_Controller outlive screens). */
-export function sharedHouseView(): HouseView {
-  shared ??= createHouseView();
+/**
+ * The one HouseView of the page session, made on first use (the canvas and the Quality_Controller outlive screens).
+ * The first caller passes the saved Graphics_Setting, so a saved "Simple" never loads House_3D (Requirement 48.2).
+ */
+export function sharedHouseView(graphics?: RendererChoice): HouseView {
+  shared ??= createHouseView(graphics === undefined ? {} : { graphics });
+  return shared;
+}
+
+/** The page's HouseView if a screen already made it, else null: the settings panels use it to switch the renderer. */
+export function currentHouseView(): HouseView | null {
   return shared;
 }

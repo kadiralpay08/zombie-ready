@@ -45,6 +45,8 @@ export interface Settings {
   readonly musicOn?: boolean;
   /** Music_Volume in percent, a whole number from 0 to 100. Missing means the default: 35. */
   readonly musicVolume?: number;
+  /** The Graphics_Setting (showtime Requirement 48). Missing means "3D when WebGL2 is present", and nothing is written. */
+  readonly graphics?: "3d" | "simple";
 }
 
 export const DEFAULT_SETTINGS: Settings = { soundOn: false, noTimer: false };
@@ -216,7 +218,15 @@ function settings(raw: unknown): Settings {
     soundOn: s.soundOn === undefined ? false : bool(s.soundOn, "settings.soundOn"),
     noTimer: s.noTimer === undefined ? false : bool(s.noTimer, "settings.noTimer"),
     ...musicFields(s),
+    ...graphicsField(s),
   };
+}
+
+/** The Graphics_Setting: missing, "3d" or "simple"; any other value is a range problem at settings.graphics. */
+function graphicsField(s: Record<string, unknown>): Pick<Settings, "graphics"> {
+  if (s.graphics === undefined) return {};
+  if (s.graphics !== "3d" && s.graphics !== "simple") return fail("range", "settings.graphics");
+  return { graphics: s.graphics };
 }
 
 /** The music settings (soundtrack spec, Requirement 8.5): copied only when present, so older states round-trip unchanged. */

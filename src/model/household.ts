@@ -109,6 +109,11 @@ export function updatePet(household: Household, id: string, type: PetType): Hous
   return { ...household, pets: household.pets.map((p) => (p.id === id ? { ...p, type } : p)) };
 }
 
+/** Replace one Pet's Pet_Look. The type and every flag-like input stay as they are. */
+export function updatePetLook(household: Household, id: string, look: PetLook): Household {
+  return { ...household, pets: household.pets.map((p) => (p.id === id ? { ...p, look } : p)) };
+}
+
 export function removePet(household: Household, id: string): Household {
   return { ...household, pets: household.pets.filter((p) => p.id !== id) };
 }

@@ -23,6 +23,8 @@ export class FigureAnimator {
   private reactionStart = -Infinity;
   /** A still pose that replaces the reaction's held pose (a Night_Action), or null. */
   private held: Pose | null = null;
+  /** Keep a reaction pose for good (the lineup sheets) instead of relaxing to calm. */
+  lasting = false;
   /** Ghost float height at rest (its group's y when built). */
   private readonly baseY: number;
 
@@ -81,6 +83,7 @@ export class FigureAnimator {
       seated,
       reduced: options.reduced,
       held: this.held ?? undefined,
+      lasting: this.lasting,
     });
     switch (t.kind) {
       case "survivor":

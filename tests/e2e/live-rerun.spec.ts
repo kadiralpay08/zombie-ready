@@ -69,7 +69,9 @@ test("a bonus that carries the family past the baseline death hour keeps the nig
       if (hours[hours.length - 1] === 14) {
         await expect(card).toHaveAttribute("data-event", "the-taps-run-dry");
         await expect(card).toHaveAttribute("data-outcome", "fail");
-        await expect(card.locator("[data-testid=card-verdict]")).toHaveText("Survived");
+        // The meter is above 0, so the one Verdict_Stamp reads FAIL, never ZOMBIFIED.
+        await expect(card.locator("[data-testid=card-verdict]")).toHaveAttribute("data-verdict", "fail");
+        await expect(card.locator("[data-testid=card-verdict]")).toHaveText(/FAIL/);
         await expect(zombified).toHaveCount(0);
         await expect(page.locator("#see-result")).toHaveCount(0);
         await expect(page.locator("[data-testid=avatars] .avatar").first()).not.toHaveAttribute("data-reaction", "zombified");

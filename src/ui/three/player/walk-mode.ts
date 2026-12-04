@@ -16,7 +16,9 @@ import {
   NAV_GRID,
   createWalker,
   findPath,
+  FLOOR_SURFACE,
   floorY,
+  footfallsAt,
   nearSpot,
   nearestWalkable,
   placeWalker,
@@ -29,13 +31,18 @@ import {
   stepWalker,
 } from "../../../sim/navigation.ts";
 import type { FloorPoint, NavPoint, PlacedSpot, Portal, Walker, WalkInput } from "../../../sim/navigation.ts";
+import { YAW_NUDGE_DEG, zoneAt, zoneFraming, walkCutaway } from "../../../sim/walk-camera.ts";
+import type { CameraZone } from "../../../sim/walk-camera.ts";
+import { ROOM_BOXES } from "../../../sim/house-layout.ts";
+import { TALK_MS, clampToBounds, spinAt, wickOffset, wickYaw } from "../../../sim/wick-flight.ts";
+import { playFootstep } from "../../audio/index.ts";
 import { announce } from "../../live-region.ts";
 import type { SurvivorFigure } from "../avatar3d.ts";
 import { FigureAnimator } from "../characters/animator.ts";
 import type { GhostFigure } from "../characters/ghost.ts";
 import type { CharacterFigure } from "../characters/survivor.ts";
 import type { WickFigure } from "../wick3d.ts";
-import { FOLLOW_YAW_DEG, SETTLE_EPSILON, WICK_DAMPING, WICK_FOLLOW_BACK, WICK_FOLLOW_HEIGHT, WICK_FOLLOW_SIDE } from "./constants.ts";
+import { FOLLOW_YAW_DEG, SETTLE_EPSILON } from "./constants.ts";
 import { FollowCamera } from "./follow-camera.ts";
 import { WalkMarkers } from "./markers.ts";
 import type { WalkHost } from "./walk-host.ts";
@@ -78,9 +85,11 @@ export interface WalkMode {
 
 const hasRig = (f: SurvivorFigure | WickFigure): f is CharacterFigure | GhostFigure => "rig" in f;
 const WICK_REACTION: Readonly<Record<ReactionId, ReactionId>> = { idle: "idle", cheer: "cheer", celebrate: "cheer", wince: "wince", shrug: "wince", zombified: "idle" };
-const MIRROR_KEYS = ["playerRoom", "playerLevel", "playerX", "playerZ", "nearSpot"] as const;
+const MIRROR_KEYS = ["playerRoom", "playerLevel", "playerX", "playerZ", "nearSpot", "cameraZone", "cameraNudge"] as const;
 /** A tap within this many CSS pixels of a spot marker's ring or orb taps the spot. */
 const SPOT_TAP_PX = 36;
+/** How tightly Wick follows his flight goal, per second (maneuvers need more than the old plain follow). */
+const WICK_FLY_DAMPING = 7;
 
 export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMode {
   if (host.cameraClaimed) throw new Error("Walk_Mode: the host camera is already claimed");
@@ -118,6 +127,11 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
   let onPad = portalAt(walker) !== null;
   let pendingSearch: string | null = null;
   let transitioning = false;
+  let zone: CameraZone | null = null;
+  let nudge: -1 | 0 | 1 = 0;
+  let footfalls = 0;
+  let talkUntil = -Infinity;
+  let spinStart = -Infinity;
   let disposed = false;
   let lastInput = performance.now();
   let ambientTime = 0;
@@ -134,10 +148,17 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
         lastInput = performance.now();
         walker = stepOnce(walker, input);
         afterMove();
+        stepSounds();
         host.invalidate();
       }
     },
     onSearch: () => search(),
+    onNudge: (dir) => {
+      nudge = Math.max(-1, Math.min(1, nudge + dir)) as -1 | 0 | 1;
+      lastInput = performance.now();
+      writeMirror();
+      wake();
+    },
     onTap: (x, y) => tap(x, y),
   });
 
@@ -149,12 +170,17 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
    * Where Wick floats: beside the Player on the right of the picture and a little further from the
    * camera, so Wick never hides the Player whichever way the Player faces.
    */
-  function wickGoal(): Vector3 {
+  function wickGoal(now: number): Vector3 {
     const rx = Math.cos(yaw);
     const rz = -Math.sin(yaw);
     const fx = -Math.sin(yaw);
     const fz = -Math.cos(yaw);
-    return new Vector3(walker.x + rx * WICK_FOLLOW_SIDE + fx * WICK_FOLLOW_BACK, floorY(walker.level) + WICK_FOLLOW_HEIGHT, walker.z + rz * WICK_FOLLOW_SIDE + fz * WICK_FOLLOW_BACK);
+    // Wick floats at his slot, or flies a maneuver, kept inside the room (round 3 Requirement 26).
+    const o = wickOffset(ambientTime, 0x77, reduced());
+    const b = ROOM_BOXES[room];
+    const at = clampToBounds(walker.x + rx * o.r + fx * o.f, walker.z + rz * o.r + fz * o.f, { x0: b.min.x + 0.3, x1: b.max.x - 0.3, z0: b.min.z + 0.3, z1: Math.min(b.max.z, 0) - 0.3 });
+    const spin = reduced() ? null : spinAt(now - spinStart);
+    return new Vector3(at.x, floorY(walker.level) + o.u + (spin?.rise ?? 0), at.z);
   }
 
   function writeMirror(): void {
@@ -165,6 +191,15 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
     mirror.dataset["playerX"] = walker.x.toFixed(2);
     mirror.dataset["playerZ"] = walker.z.toFixed(2);
     mirror.dataset["nearSpot"] = near ?? "";
+    mirror.dataset["cameraZone"] = zone?.id ?? "";
+    mirror.dataset["cameraNudge"] = String(nudge);
+  }
+
+  /** One footstep sound per footfall, on the floor of the room the Player is in (Lane F request). */
+  function stepSounds(): void {
+    const n = footfallsAt(walker.distance);
+    if (n > footfalls) playFootstep(FLOOR_SURFACE[room]);
+    footfalls = n;
   }
 
   /** Everything that follows a change of the Player's position: Portals, room, Near_Spot, mirror. */
@@ -181,13 +216,15 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
     const n = nearSpot(spots, walker);
     if (n !== near) {
       near = n;
-      surface.setNear(n === null ? null : t("walk.near", { spot: spotName(n) }));
-      if (n !== null) announce(t("walk.announce.near", { spot: spotName(n) }));
+      surface.setResult(null);
+      const prompt = n === null ? null : spotName(n).toLowerCase();
+      surface.setNear(prompt === null ? null : t("walk.near", { spot: prompt }));
+      if (prompt !== null) announce(t("walk.announce.near", { spot: prompt }));
     }
     if (pendingSearch !== null && walker.path.length === 0) {
       const wanted = pendingSearch;
       pendingSearch = null;
-      if (near === wanted) options.onSearch(wanted);
+      if (near === wanted) searched(wanted);
     }
     writeMirror();
   }
@@ -201,23 +238,60 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
     wickAnim?.update(now, { reduced: r, ambientTime });
     family.position.set(walker.x, floorY(walker.level), walker.z);
     family.rotation.y = walker.heading;
-    const goal = wickGoal();
+    const goal = wickGoal(now);
+    const before = wickCarrier.position.clone();
     let wickGap = 0;
     if (snap || r) wickCarrier.position.copy(goal);
     else {
-      wickCarrier.position.set(damp(wickCarrier.position.x, goal.x, WICK_DAMPING, dt), damp(wickCarrier.position.y, goal.y, WICK_DAMPING, dt), damp(wickCarrier.position.z, goal.z, WICK_DAMPING, dt));
+      wickCarrier.position.set(damp(wickCarrier.position.x, goal.x, WICK_FLY_DAMPING, dt), damp(wickCarrier.position.y, goal.y, WICK_FLY_DAMPING, dt), damp(wickCarrier.position.z, goal.z, WICK_FLY_DAMPING, dt));
       wickGap = wickCarrier.position.distanceTo(goal);
     }
-    wickCarrier.rotation.y = yaw;
+    if (r) wickCarrier.rotation.y = yaw;
+    else {
+      const seconds = Math.max(dt, 1) / 1000;
+      const face = wickYaw((wickCarrier.position.x - before.x) / seconds, (wickCarrier.position.z - before.z) / seconds, walker.x - wickCarrier.position.x, walker.z - wickCarrier.position.z, now < talkUntil, yaw);
+      const spin = spinAt(now - spinStart);
+      const want = face + (spin?.yaw ?? 0);
+      const diff = Math.atan2(Math.sin(want - wickCarrier.rotation.y), Math.cos(want - wickCarrier.rotation.y));
+      wickCarrier.rotation.y += snap ? diff : diff * (1 - Math.exp((-10 * dt) / 1000));
+    }
+    const aspect = host.camera.aspect;
+    const here = zoneAt(room, walker.x, zone);
+    if (zone !== null && here.id !== zone.id) nudge = 0;
+    const changed = zone === null || here.id !== zone.id;
+    zone = here;
+    if (changed) writeMirror();
     if (r) follow.cutToRoom(room, snap);
-    else if (snap) follow.snap(pos3());
-    else follow.follow(pos3(), dt);
-    view.setCutaway([room], host.camera.aspect);
+    else {
+      const zoneSpots = spots.filter((s) => s.room === room);
+      follow.toFraming(zoneFraming(zone, aspect, zoneSpots, nudge * YAW_NUDGE_DEG), dt, now, snap || (changed && transitioning));
+    }
+    sightline(aspect);
     if (view.lights.flashlight.intensity > 0) view.aimFlashlight(room);
     markers.update(walker.level, near, now, r);
     const busy = walker.speed > 0 || walker.path.length > 0 || surface.held().dx !== 0 || surface.held().dz !== 0;
     const reacting = (playerAnim?.reacting(now) ?? false) || (wickAnim?.reacting(now) ?? false);
-    return !r && (busy || follow.moving || wickGap > SETTLE_EPSILON || reacting || transitioning || ambient);
+    return !r && (busy || follow.moving || wickGap > SETTLE_EPSILON || reacting || transitioning || ambient || spinAt(now - spinStart) !== null);
+  }
+
+  /** Lift the walls and slabs between the camera and the Player, the floor ahead and the room spots. */
+  function sightline(aspect: number): void {
+    const y0 = floorY(walker.level);
+    const ahead = { x: walker.x + Math.sin(walker.heading) * 1.2, y: y0 + 0.2, z: Math.min(-0.2, walker.z + Math.cos(walker.heading) * 1.2) };
+    const points = [{ x: walker.x, y: y0 + 0.1, z: walker.z }, { x: walker.x, y: y0 + 1.5, z: walker.z }, ahead];
+    for (const s of spots) if (s.room === room) points.push({ x: s.x, y: y0 + 0.5, z: s.z });
+    const eye = host.camera.position;
+    view.setLiftedWalls(walkCutaway(room, { x: eye.x, y: eye.y, z: eye.z }, points, aspect));
+  }
+
+  /** A search happened (key, tap or a walk that ended at the spot): the same onSearch as the DOM button, a visible line and one announcement. */
+  function searched(id: string): void {
+    options.onSearch(id);
+    talkUntil = performance.now() + TALK_MS;
+    spinStart = performance.now();
+    const text = t("walk.found", { spot: spotName(id).toLowerCase() });
+    surface.setResult(text);
+    announce(text);
   }
 
   function tick(now: number, dt: number): void {
@@ -227,6 +301,7 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
       const before = walker;
       walker = stepWalker(walker, surface.held(), dt);
       if (walker.x !== before.x || walker.z !== before.z || walker.path.length !== before.path.length) afterMove();
+      stepSounds();
       if (surface.held().dx !== 0 || surface.held().dz !== 0 || walker.path.length > 0) lastInput = now;
     }
     host.running(place(now, dt, false));
@@ -264,7 +339,7 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
   function search(): void {
     lastInput = performance.now();
     if (near !== null) {
-      options.onSearch(near);
+      searched(near);
       wake();
     }
   }
@@ -293,7 +368,7 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
       }
     }
     if (tapped !== null && tapped === near) {
-      options.onSearch(tapped);
+      searched(tapped);
       wake();
       return;
     }
@@ -377,6 +452,7 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
       const now = performance.now();
       playerAnim?.react(reaction, now);
       wickAnim?.react(WICK_REACTION[reaction], now);
+      talkUntil = now + TALK_MS;
       wake();
     },
     dispose,
