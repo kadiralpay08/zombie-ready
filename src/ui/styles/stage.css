@@ -873,3 +873,112 @@
 .night-stage .stage__card .stage__ending .outcome-line {
   border: var(--border-width-thick) solid var(--night-700);
 }
+
+/* ---- Game feel: the storm intro, the hour banner and the achievement toast ---- */
+/* During the intro the first card waits unseen behind the banner. It stays in the page and keeps its place. */
+.night-stage--intro .stage__card,
+.night-stage--intro .avatars {
+  opacity: 0;
+}
+
+.storm-intro,
+.hour-banner {
+  position: fixed;
+  z-index: 45;
+  left: 50%;
+  box-sizing: border-box;
+  max-width: calc(100vw - 1.5rem);
+  background: var(--night-900);
+  color: var(--night-text);
+  text-align: center;
+  pointer-events: none;
+}
+
+.storm-intro {
+  top: 28%;
+  transform: translateX(-50%);
+  padding: var(--space-4) var(--space-6);
+  border: var(--border-width-thick) solid var(--ghost-purple-deep);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lift);
+  animation: storm-intro-in var(--motion-duration) ease-out both;
+}
+
+.storm-intro__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+  line-height: var(--line-height-tight);
+}
+
+.storm-intro__hint {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--night-text-muted);
+}
+
+.hour-banner {
+  top: calc(var(--hud-bar-space, 4rem) + 4.5rem);
+  padding: var(--space-1) var(--space-5);
+  border: var(--border-width-thick) solid var(--candle-amber);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--glow-candle);
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  transform: translateX(-50%);
+  animation: hour-banner-in var(--motion-duration) ease-out both;
+}
+
+.achievement-toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  border-radius: var(--radius-xl);
+  text-align: left;
+}
+
+.achievement-toast__icon svg {
+  display: block;
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.achievement-toast__text {
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes storm-intro-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@keyframes hour-banner-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -1.5rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .storm-intro,
+  .hour-banner {
+    animation: none;
+  }
+}
+.night-stage--intro .ghost-guide,
+.night-stage--intro .speech-bubble {
+  opacity: 0;
+}

@@ -83,3 +83,10 @@ ight-stage.spec.ts and esult-rewards.spec.ts 21/21 pass; 	sc --noEmit and
 pm run build pass. Unit tests: one 	hree-scene.test.ts case timed out at 5 s under load from five parallel lanes; it passes alone (14/14). Not a code change.
 - Review_Pass: screenshots of the result screen with share preview and the Go_Bag_Game are in .playwright-mcp/lane-f/. The "390x844" shots came out 1280x800 wide, so the mobile viewport did not apply in that script. The change is color only, but the 390 layout of the share card is not verified in this round. Pass count: 0 refinements needed.
 - Blockers: none new. Open: the 390 px check of the share card (see above).
+
+## Round 5: game feel, night and end (Dec 4)
+- **Storm intro, hour banner, achievement toast, End_Screen reveal.** New components/night-banners.ts. The intro (3 s, any key or click skips, banner only under reduced motion) shows over the night; the first card stays in the page at opacity 0 so no control is blocked. The hour banner (1 s) shows for each new hour. Badge toasts (.hud-toast variant, aria-hidden because result.ts already announces new badges) queue one at a time. Stars fill in at 300 ms steps with a small synthesized sound, and #end-headline counts up in 1 s (screen readers get the final text; reduced motion shows it at once). Stars keep the filled class from the start, so tests are unchanged.
+- Tests: tsc, build, Vitest 1330/1330; night-stage, decision-card, decisions-flow, result-rewards, live-rerun, axe e2e 54/54.
+- Review_Pass: 1280x800 shots of intro, hour banner and End_Screen in .playwright-mcp/lane-f/. One refinement: Wick's bubble hidden during the intro. 390x844 not shot.
+- Preparedness check: no advice text changed.
+- Blocker: the intro asks for the exterior camera (hero view). In the Simple renderer the view stays the room tile, so the exterior view is only seen with House_3D.

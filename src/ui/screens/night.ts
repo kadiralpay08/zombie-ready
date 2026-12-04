@@ -39,6 +39,8 @@ import type { AnyTimelineEntry } from "../components/stage.ts";
 import { sourceLinks } from "../components/sources.ts";
 import { fillStory, labelOf, petLabel, storyName } from "../format.ts";
 import { announce } from "../live-region.ts";
+import { showHourBanner, showStormIntro } from "../components/night-banners.ts";
+import type { StormIntro } from "../components/night-banners.ts";
 
 /** The event whose hour is the Flashlight_Moment (events.json). */
 const LIGHTS_OUT_ID = "lights-out";
@@ -166,6 +168,26 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
   function cue(moment: SoundMoment): void {
     const effect = effectFor(moment);
     if (effect !== null) sound.play(effect);
+  }
+
+  /** The storm intro, while it shows. The first card waits (unseen) behind it. */
+  let intro: StormIntro | null = null;
+  /** The hour of the last hour banner, so one hour is announced once. */
+  let bannerHour: number | null = null;
+  function hourBanner(hour: number, animate: boolean): void {
+    if (!animate || intro !== null || hour === bannerHour) return;
+    bannerHour = hour;
+    showHourBanner(hour);
+  }
+  function startIntro(threat: string): void {
+    intro?.finish();
+    stage.element.classList.add("night-stage--intro");
+    currentHouseView()?.setView("hero");
+    intro = showStormIntro(t(`threat.${threat}.label`), () => {
+      intro = null;
+      stage.element.classList.remove("night-stage--intro");
+      currentHouseView()?.setView("room");
+    });
   }
 
   /** The Decision_Card on screen, while there is one. */
@@ -351,6 +373,7 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
 
   function showEvent(run: Run, outcome: EventOutcome, index: number, animate: boolean, prefix: string): void {
     const card = eventCard(ctx, outcome, index, decorate);
+    hourBanner(outcome.hour, animate);
     focusRoom(ctx.catalogs.roomMap[outcome.eventId] as StageRoomId);
     stage.showCard(card);
     stage.setTimeline(timelineEntries(run));
@@ -392,6 +415,7 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
 
   function presentDecision(run: Run, slot: DecisionSlotOutcome, animate: boolean): void {
     stage.element.classList.remove("night-stage--dark", "night-stage--beam", "night-stage--moment");
+    hourBanner(slot.hour, animate);
     const question = questionFor(run, slot.hour);
     const options = seededOptionOrder(ctx.seed, question.id, question.options);
     const given = run.decisionAnswers[slot.hour];
@@ -563,8 +587,13 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
     }
     // Rebuild the stage at the card the player had reached: the last revealed card, or the first.
     const shown = Math.max(run.revealed, 1);
+    const opening = run.revealed === 0;
     run.revealed = shown - 1;
     presentNext(false);
+    if (opening) {
+      bannerHour = 0;
+      startIntro(run.baseline.threat);
+    }
   }
 
   render();

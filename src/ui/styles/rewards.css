@@ -350,3 +350,38 @@
 .end-screen.screen {
   padding-top: calc(var(--hud-bar-space, 5rem) + var(--space-4));
 }
+
+/* ---- Game feel: the stars fill in one by one on the End_Screen ---- */
+.star-icon--pending .star-body {
+  fill: var(--color-paper);
+  stroke-dasharray: 5 4;
+}
+
+.star-icon--pending .star-eye,
+.star-icon--pending .star-smile {
+  opacity: 0;
+}
+
+.star-icon--pop {
+  animation: star-pop var(--motion-duration) ease-out both;
+}
+
+@keyframes star-pop {
+  0% {
+    transform: scale(0.6);
+  }
+
+  60% {
+    transform: scale(1.2);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star-icon--pop {
+    animation: none;
+  }
+}
