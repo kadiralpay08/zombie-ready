@@ -50,7 +50,7 @@ export interface Family3D {
   /** Place the members in the focused room, rebuild changed ones, start the new reactions at `now`. */
   sync(avatars: readonly SceneAvatar[], wick: WickExpression, now: number): { readonly rebuilt: readonly string[]; readonly reacting: boolean };
   /** Pose every figure for `now`. */
-  update(now: number, reduced: boolean, ambientTime?: number): void;
+  update(now: number, reduced: boolean, ambientTime?: number, walk?: (index: number) => { readonly distance: number; readonly walkAmount: number } | null): void;
   dispose(): void;
 }
 
@@ -199,9 +199,12 @@ export function createFamily3D(options: Family3DOptions): Family3D {
       if (rebuilt.length > 0 || old.size > 0) remakeShadow();
       return { rebuilt, reacting };
     },
-    update(now, reduced, ambientTime) {
+    update(now, reduced, ambientTime, walk) {
       const o = ambientTime === undefined ? { reduced } : { reduced, ambientTime };
-      for (const m of members) m.animator.update(now, o);
+      members.forEach((m, i) => {
+        const w = walk?.(i);
+        m.animator.update(now, w ? { ...o, distance: w.distance, walkAmount: w.walkAmount } : o);
+      });
       wickAnimator.update(now, o);
     },
     dispose() {

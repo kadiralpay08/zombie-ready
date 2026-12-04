@@ -340,6 +340,7 @@
   --motion-exit: 250ms;
   --motion-dice: 500ms;
   --creator-wick-width: 3.5rem;
+  --creator-bar-height: 6rem;
   /* Lane B: Title_Screen (task 4.7). */
   --title-min-height: 30rem;
   --title-start-min-width: 12rem;

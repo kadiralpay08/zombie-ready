@@ -6,7 +6,6 @@ import type { Household } from "../../model/household.ts";
 import { t } from "../../i18n/index.ts";
 import { fromMarkup, h } from "../dom.ts";
 import { labelOf, petLabel } from "../format.ts";
-import { wickSvg } from "../svg/art.ts";
 import { petPortrait, survivorPortrait } from "./look-portrait.ts";
 
 /** At most this many members stand in the line-up; the rest show as "+N more" (Requirement 8). */
@@ -46,22 +45,16 @@ export interface CreatorScene {
 
 export function creatorScene(): CreatorScene {
   const lineup = h("ul", { class: "lineup", "aria-label": t("creator.lineup.label") });
-  const bubble = h("p", { class: "creator-scene__bubble", id: "creator-wick-line" });
-  const wick = h(
-    "div",
-    { class: "creator-scene__wick" },
-    h("div", { class: "creator-scene__wick-art", "aria-hidden": "true" }, fromMarkup(wickSvg("neutral"))),
-    bubble,
-  );
+  // Wick and his speech bubble are HUD elements of the household screen (game mode), not part of this backdrop.
   const element = h(
     "div",
     { class: "creator-scene", "data-testid": "creator-scene" },
     fromMarkup(sceneMarkup()),
-    h("div", { class: "creator-scene__stage" }, lineup, wick),
+    h("div", { class: "creator-scene__stage" }, lineup),
   );
   return {
     element,
-    update(household, wickLine) {
+    update(household, _wickLine) {
       const members: { kind: "survivor" | "pet"; id: string; label: string; art: string }[] = [
         ...household.survivors.map((s) => ({ kind: "survivor" as const, id: s.id, label: labelOf(household, s, true), art: survivorPortrait(s.type, s.look) })),
         ...household.pets.map((p) => ({ kind: "pet" as const, id: p.id, label: petLabel(household, p), art: petPortrait(p.type, p.look) })),
@@ -79,7 +72,6 @@ export function creatorScene(): CreatorScene {
       );
       if (members.length > LINEUP_MAX) lineup.append(h("li", { class: "lineup__more", text: t("creator.lineup.more", { n: members.length - LINEUP_MAX }) }));
       if (members.length === 0) lineup.append(h("li", { class: "lineup__empty", text: t("creator.lineup.empty") }));
-      bubble.textContent = t(wickLine);
     },
   };
 }
