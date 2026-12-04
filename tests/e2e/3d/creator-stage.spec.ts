@@ -78,10 +78,23 @@ test.describe("Creator_Stage", () => {
     await chips.nth(1).click();
     await expect(chips.nth(1)).toHaveAttribute("aria-pressed", "true");
     await page.waitForTimeout(2000);
-    // Mia stands to the left of Leo (slot 0 is at screen left), a little more than a body width away.
-    await page.mouse.click(250, 400);
-    await expect(chips.nth(0)).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("li.creator-card:visible .label")).toHaveText("Mia");
+    // The stage publishes where each figure is on screen. Tap Mia (the first member) once the camera has settled.
+    const miaId = await page.locator(".member-chip").first().getAttribute("data-member");
+    const spot = async (): Promise<{ x: number; y: number }> => {
+      const all = (await page.locator("canvas").getAttribute("data-creator-figures")) ?? "";
+      const mine = all.split(";").find((entry) => entry.startsWith(`${miaId}:`)) ?? "";
+      const [x, y] = mine.slice(mine.indexOf(":") + 1).split(",").map(Number);
+      return { x: x ?? 0, y: y ?? 0 };
+    };
+    await expect(async () => {
+      const a = await spot();
+      await page.waitForTimeout(400);
+      const b = await spot();
+      expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeLessThan(1);
+    }).toPass({ timeout: 15_000 });
+    const at = await spot();
+    await page.mouse.click(at.x, at.y);
+    await expect(chips.nth(0)).toHaveAttribute("aria-pressed", "true");    await expect(page.locator("li.creator-card:visible .label")).toHaveText("Mia");
   });
   test("under reduced motion the stage still runs, cuts instead of walking, and removes at once", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });

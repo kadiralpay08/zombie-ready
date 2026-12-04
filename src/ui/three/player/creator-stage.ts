@@ -10,7 +10,7 @@
 // something moves or the idle bob is awake (8 s after the last input), and under reduced motion cuts the
 // camera, pops new members in place and removes leaving members at once. The 3D canvas stays aria-hidden;
 // nothing here is the only way to do anything.
-import { Group, Mesh, Raycaster, Vector2, CylinderGeometry } from "three";
+import { Group, Mesh, Raycaster, Vector2, Vector3, CylinderGeometry } from "three";
 import type { Object3D } from "three";
 import {
   LAWN_Y,
@@ -284,6 +284,22 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
     family.add(blob);
   }
 
+  // ---- where each figure is on screen (client pixels), for specs and tools: the canvas stays aria-hidden ----
+  const probe = new Vector3();
+  let probeKey = "";
+  function publishPositions(): void {
+    const rect = canvas.getBoundingClientRect();
+    const parts: string[] = [];
+    for (const s of states.values()) {
+      probe.set(s.at.x, s.at.y + 0.6, s.at.z).project(camera);
+      parts.push(`${s.id}:${Math.round(rect.left + ((probe.x + 1) / 2) * rect.width)},${Math.round(rect.top + ((1 - probe.y) / 2) * rect.height)}`);
+    }
+    const key = parts.join(";");
+    if (key === probeKey) return;
+    probeKey = key;
+    canvas.dataset.creatorFigures = key;
+  }
+
   // ---- the frame tick ----
   function tick(now: number): void {
     if (disposed) return;
@@ -325,6 +341,7 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
       }
     });
     updateBlob();
+    publishPositions();
     // Resizes and quality steps switch the shadow pass on again: keep it off while the stage runs.
     if (moon.castShadow) moon.castShadow = false;
     // Wick (12 meshes) stays in the 3D scene for small households; from three members on he gives up his place to the HUD Wick, to keep the frame inside the 150 draw call budget.
@@ -403,6 +420,7 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
     canvas.removeEventListener("pointerup", onUp);
     canvas.removeEventListener("pointermove", onMove);
     canvas.style.cursor = "";
+    delete canvas.dataset.creatorFigures;
     for (const name of INPUTS) window.removeEventListener(name, onInput);
     window.removeEventListener("resize", onResize);
     resizeWatch.disconnect();
