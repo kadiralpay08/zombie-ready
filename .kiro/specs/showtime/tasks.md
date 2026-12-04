@@ -140,7 +140,7 @@ Rules that apply to every task:
     - Reword the sentences that say Wick and the Family_Avatars are only inline SVG, and remove any sentence that contradicts this spec
     - _Requirements: 12.9, 24.1, 24.2, 24.3, 24.4, 24.5, 24.6, 24.7, 24.8, 24.9, 24.10, 24.11, 24.12, 26.2_
 
-  - [ ] 2.3 Reword the earlier spec criteria
+  - [x] 2.3 Reword the earlier spec criteria
     - Reword in place, without shifting numbers, in `.kiro/specs/zombie-ready/requirements.md` and `.kiro/specs/game-feel/requirements.md`:
       - game-feel 17.6 (Screen_Shake)
       - game-feel 1.5, 2.1 and 2.8 (Timeline_Track)
