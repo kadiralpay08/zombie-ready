@@ -111,6 +111,9 @@ export function createThreeRenderer(options: ThreeRendererOptions): ThreeRendere
     triggerLightning() {
       house?.triggerLightning();
     },
+    setView(view) {
+      house?.setView(view);
+    },
     unmount() {
       generation++;
       house?.dispose();

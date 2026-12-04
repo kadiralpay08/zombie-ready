@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { addPet, addSurvivor, chooseThreat, watchOutbound } from "./helpers.ts";
+import { addPet, addSurvivor, chooseThreat, watchOutbound, skipTitle } from "./helpers.ts";
 
 // Requirement 11.7, 11.8 and 9.11: a full session sends nothing to any other site.
 test("a full session makes no requests to other origins and needs no account", async ({ page, baseURL }) => {
   const outbound = watchOutbound(page, baseURL!);
+  await skipTitle(page);
   await page.goto("/");
   await expect(page.getByRole("note", { name: "Unofficial notice" })).toBeVisible();
   await addSurvivor(page, "adult", "Ana");

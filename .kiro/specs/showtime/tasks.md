@@ -531,7 +531,7 @@ Rules that apply to every task:
     - Generate states with looks, Hunt_Answers and every `settings.graphics` value
     - **Validates: Requirements 34.12, 48.6, 29.27, 55.1**
 
-  - [ ] 4.7 Build the Title_Screen
+  - [x] 4.7 Build the Title_Screen
     - Lane B, after task 4.17 (the Group 2 merge is in `lane-b`). Create `src/ui/components/title-screen.ts`. It is the first screen until the user leaves it in this browser session. It shows the House_View at night with lit windows (Simple SVG first, House_3D when the chunk is ready, with no shift), an h1 "Zombie-Ready" in real text, Wick floating with a gentle bob, the question text, the Unofficial_Notice and one large Start button first in the tab order with a 3:1 focus ring. Everything fits every Target_Viewport without scrolling. There is no motion under reduced motion, and the screen is announced in the polite live region and excluded from print
     - Set `performance.mark("title-interactive")` once the heading, text and enabled Start are rendered, then call `houseView.requestThree()` (task 3.11), so the Three_Chunk request starts only after the mark. Start works before the chunk is ready. With saved data it opens the Creator with the saved Household. The Title_Screen stays outside the nav, and returning to it keeps all data. Add its route to `src/ui/app.ts` as an addition
     - Add the shared `skipTitle` helper (an init script that marks the title as seen) to `tests/e2e/helpers.ts` (a Shared_File, additions only) and apply it once for the specs that assume the household form on load. List the adapted specs in `docs/progress-log/lane-b.md`

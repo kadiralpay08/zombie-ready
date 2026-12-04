@@ -83,7 +83,7 @@ test.describe("Adaptive quality", () => {
     // The Quality_Level is session-only and never stored (Requirement 56.12).
     const stored = await page.evaluate(() => ({
       local: JSON.stringify({ ...localStorage }),
-      session: Object.keys(sessionStorage),
+      session: Object.keys(sessionStorage).filter((k) => k !== "zombie-ready:title-seen"),
     }));
     expect(stored.local).not.toMatch(/quality|"medium"|"low"/i);
     expect(stored.session).toEqual([KEY]);

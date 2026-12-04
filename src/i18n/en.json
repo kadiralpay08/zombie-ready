@@ -1183,5 +1183,8 @@
 ,
   "wicksHouse.amountPlain": "{item} (x{amount})",
   "wicksHouse.takenButton": "Taken",
-  "hunt.fraction": "{done}/{total}"
+  "hunt.fraction": "{done}/{total}",
+  "title.start": "Start",
+  "title.announce": "Zombie-Ready. Would your family survive 72 hours? Press Start to begin.",
+  "title.back": "Back to the title screen"
 }

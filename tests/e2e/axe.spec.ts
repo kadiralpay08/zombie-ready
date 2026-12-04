@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { answer, nextUntilDecision, nextUntilEvent, prepareEverythingAndRestart, startNight } from "./decision-helpers.ts";
-import { addSurvivor, chooseThreat } from "./helpers.ts";
+import { addSurvivor, chooseThreat, skipTitle } from "./helpers.ts";
 
 // axe-core WCAG 2.1 A and AA scans of every Night_Stage state and the main screens
 // (game-feel task 17.1; Requirements 17.7 and 22.15). Zero violations are allowed.
@@ -28,6 +28,7 @@ async function scan(page: Page, label: string): Promise<void> {
 }
 
 test("main screens: household, threat, supplies", async ({ page }) => {
+  await skipTitle(page);
   await page.goto("/");
   await page.evaluate(() => localStorage.clear());
   await page.reload();
@@ -59,6 +60,7 @@ test("Night_Stage: event card, decision card before and after an answer, and the
 
 test("Night_Stage: Flashlight_Moment dark with beam, and nearly black without flashlights", async ({ page }) => {
   const start = async (adults: number, flashlights: number): Promise<void> => {
+    await skipTitle(page);
     await page.goto("/");
     await page.evaluate(() => localStorage.clear());
     await page.reload();
@@ -119,6 +121,7 @@ test("Result screen: dawn with stars and badges, share image preview", async ({ 
 });
 
 test("settings panel open on the main screen and on the Night_Stage", async ({ page }) => {
+  await skipTitle(page);
   await page.goto("/");
   await page.evaluate(() => localStorage.clear());
   await page.reload();

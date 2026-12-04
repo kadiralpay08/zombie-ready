@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import type { Locator, Page, TestInfo } from "@playwright/test";
-import { addSurvivor, chooseThreat } from "../helpers.ts";
+import { addSurvivor, chooseThreat, skipTitle } from "../helpers.ts";
 
 export type RendererPath = "3d" | "simple";
 
@@ -10,6 +10,7 @@ export type RendererPath = "3d" | "simple";
  */
 export async function openNight(page: Page, options: { threat?: string; adults?: number; flashlights?: number; size?: { width: number; height: number } } = {}): Promise<Locator> {
   await page.setViewportSize(options.size ?? { width: 1280, height: 800 });
+  await skipTitle(page);
   await page.goto("/");
   await page.evaluate(() => localStorage.clear());
   await page.reload();

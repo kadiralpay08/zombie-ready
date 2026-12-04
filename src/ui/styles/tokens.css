@@ -338,6 +338,14 @@
   --motion-exit: 250ms;
   --motion-dice: 500ms;
   --creator-wick-width: 3.5rem;
+  /* Lane B: Title_Screen (task 4.7). */
+  --title-min-height: 30rem;
+  --title-start-min-width: 12rem;
+  --title-start-height: 3.5rem;
+  --title-wick-width: 5rem;
+  --title-wick-bottom: 28%;
+  --title-wick-offset: 4rem;
+  --motion-title-bob: 1800ms;
   /* Lane C: Checkpoint_Fixes 3.31 and 3.33 (lightning and the Stormy_Sky). */
   /* Sky color at the peak of a Lightning_Flash: a cool slate whose relative luminance stays less
      than 0.1 above the stormy sky, below the WCAG 2.3.1 general-flash step (Requirement 13.7). */

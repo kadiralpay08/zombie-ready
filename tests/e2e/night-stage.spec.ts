@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { addSurvivor, chooseThreat } from "./helpers.ts";
+import { addSurvivor, chooseThreat, skipTitle } from "./helpers.ts";
 
 // Night_Stage and Timeline (game-feel Requirements 1 and 2). An unprepared adult in a hurricane
 // is zombified at the hiss-in-the-kitchen card (hour 30), so the night has a known shape.
 async function startNight(page: Page, size = { width: 1280, height: 800 }): Promise<void> {
   await page.setViewportSize(size);
+  await skipTitle(page);
   await page.goto("/");
   await addSurvivor(page, "adult");
   await chooseThreat(page, "hurricane");

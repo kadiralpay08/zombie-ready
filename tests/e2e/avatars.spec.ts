@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { addPet, addSurvivor, chooseThreat } from "./helpers.ts";
+import { addPet, addSurvivor, chooseThreat, skipTitle } from "./helpers.ts";
 
 // Family_Avatars on the Night_Stage and the Result screen (game-feel Requirement 3).
 async function startNight(page: Page, members: { survivors: number; pets: number }): Promise<void> {
   await page.setViewportSize({ width: 1280, height: 800 });
+  await skipTitle(page);
   await page.goto("/");
   for (let i = 0; i < members.survivors; i++) await addSurvivor(page, "adult");
   for (let i = 0; i < members.pets; i++) await addPet(page, "dog");
