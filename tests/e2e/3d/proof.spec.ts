@@ -1,6 +1,9 @@
 import { expect, test } from "./quality-hold.ts";
 import type { Locator, Page } from "@playwright/test";
 import { ROOM_PROPS } from "../../../src/sim/room-props.ts";
+// The counter is the whole frame: the scene and shadow passes keep 150 (checked in Node), and the Post_Pipeline passes
+// of the art pass add to it up to 250 (art-pass Requirement 12.2, showtime 47.1 refined).
+import { FRAME_DRAW_CALL_BUDGET } from "../../../src/ui/three/art/art-constants.ts";
 import { LIGHTNING_MIN_GAP_MS } from "../../../src/sim/lightning.ts";
 import { PARTICLE_BUDGET, particleBudget } from "../../../src/sim/weather.ts";
 
@@ -132,7 +135,7 @@ test.describe("3D_Proof", () => {
   // Requirements 44.15 to 44.18, 55.16: lights out with a flashlight shows the Flashlight_Beam
   // within the draw-call budget, in the kitchen and in the garage.
   for (const [width, height] of [[1280, 800], [390, 844]] as const) {
-    test(`lights out with a flashlight shows the Flashlight_Beam within 150 draw calls at ${width} px`, async ({ page }) => {
+    test(`lights out with a flashlight shows the Flashlight_Beam within the frame draw-call budget at ${width} px`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       const mirror = await openProof(page);
       await page.locator("#proof-lights").click();
@@ -141,7 +144,7 @@ test.describe("3D_Proof", () => {
       await expect(mirror).toHaveAttribute("data-windows", "dark");
       const drawCalls = async (): Promise<number> => Number(await mirror.getAttribute("data-draw-calls"));
       await expect.poll(drawCalls).toBeGreaterThan(0);
-      expect(await drawCalls()).toBeLessThanOrEqual(150);
+      expect(await drawCalls()).toBeLessThanOrEqual(FRAME_DRAW_CALL_BUDGET);
 
       await page.locator("#proof-garage").click();
       await expect(mirror).toHaveAttribute("data-room", "garage");
@@ -149,7 +152,7 @@ test.describe("3D_Proof", () => {
       // Let the Camera_Pan settle so the counters describe the garage view.
       await page.waitForTimeout(1_000);
       expect(await drawCalls()).toBeGreaterThan(0);
-      expect(await drawCalls()).toBeLessThanOrEqual(150);
+      expect(await drawCalls()).toBeLessThanOrEqual(FRAME_DRAW_CALL_BUDGET);
     });
   }
 
