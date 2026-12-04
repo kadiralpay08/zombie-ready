@@ -160,3 +160,13 @@ Walk_Mode calls playFootstep(surface) from src/ui/audio/index.ts once per footfa
 
 ### Fix: exact block test in segmentWalkable
 The Night_Choreography move property failed about one run in ten after the clearance change (a planned segment clipped a block corner between two 0.05 samples). segmentWalkable now also tests each furniture block exactly (Liang-Barsky), except for segments that start or end on a Portal_Pad. The property passed 6 of 6 repeated runs.
+
+### Task 7.10 Group gate (round 3)
+- git merge main (includes showtime task 3.41): one conflict in en.json, resolved by keeping main's additions and my walk.* strings. Footsteps added after the merge.
+- npx tsc and npm run build green (Three_Chunk 184.18 kB gzip). Unit and property tests: 1230 pass (339 in sim and property, repeated 6 times without a flake).
+- e2e through the lock script with port 5177: chromium and chromium-3d in full, 167 passed (20.4 min).
+- Not run: the webkit-3d @webkit-smoke subset. The lock stayed with another lane for 30 minutes and my wait timed out. Lane A's final gate covers every project.
+### Blockers
+- Showtime tasks 3.12, 3.13, 3.16: showtime task 3.11 is not on main (checked 01:25 and at the merge of 3.41). Not started.
+- Task 6.9 (Night_Stage wiring): waits for showtime task 3.22 on main.
+- Not measured: Walk_Mode frame time on the Radeon 780M (it needs a GPU preference change, which the owner forbids). The swiftshader runs show 89 to 99 draw calls and about 49k triangles in the walk mirror.

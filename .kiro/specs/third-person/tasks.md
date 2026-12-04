@@ -192,4 +192,4 @@ Rules that apply to every task:
   - [x] 7.9 Review_Pass of the walk playground
     - Kitchen counter, a zone change, a search, Wick's maneuvers and calm idles at 1280 and 390, up to two refinement passes
     - _Requirements: 28.2_
-  - [ ] 7.10 Group gate: merge main, build, unit tests and the e2e set, Lane_Log, commit
+  - [x] 7.10 Group gate: merge main, build, unit tests and the e2e set, Lane_Log, commit
