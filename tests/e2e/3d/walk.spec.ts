@@ -223,4 +223,74 @@ test.describe("Walk_Mode", () => {
     await page.keyboard.press("e");
     await expect.poll(yaw).toBeGreaterThan(20);
     await expect.poll(async () => (await lifted()).includes("partition:livingRoom|kitchen")).toBe(false);
-  });});
+  });  test("Shift walks about 1.6 times faster", async ({ page }) => {
+    const mirror = await openWalk(page);
+    await page.locator("#walk-surface").focus();
+    const x = async (): Promise<number> => Number(await mirror.getAttribute("data-player-x"));
+    const run = async (shift: boolean): Promise<number> => {
+      const start = await x();
+      if (shift) await page.keyboard.down("Shift");
+      await page.keyboard.down("ArrowRight");
+      const t0 = Date.now();
+      await page.waitForTimeout(900);
+      const end = await x();
+      const ms = Date.now() - t0;
+      await page.keyboard.up("ArrowRight");
+      if (shift) await page.keyboard.up("Shift");
+      return (end - start) / ms;
+    };
+    const slow = await run(false);
+    await page.keyboard.press("ArrowLeft");
+    await page.waitForTimeout(100);
+    const fast = await run(true);
+    expect(slow).toBeGreaterThan(0);
+    expect(fast / slow).toBeGreaterThan(1.25);
+  });
+
+  test("stands still while the pause menu is open", async ({ page }) => {
+    const mirror = await openWalk(page);
+    await page.locator("#walk-surface").focus();
+    await page.evaluate(() => document.documentElement.setAttribute("data-pause-open", ""));
+    const x0 = Number(await mirror.getAttribute("data-player-x"));
+    await page.keyboard.down("ArrowRight");
+    await page.waitForTimeout(800);
+    await page.keyboard.up("ArrowRight");
+    expect(Number(await mirror.getAttribute("data-player-x"))).toBe(x0);
+    await page.evaluate(() => document.documentElement.removeAttribute("data-pause-open"));
+    await holdUntil(page, "ArrowRight", async () => Number(await mirror.getAttribute("data-player-x")) > x0 + 0.5);
+    expect(Number(await mirror.getAttribute("data-player-x"))).toBeGreaterThan(x0 + 0.5);
+  });
+
+  test("a controller walks, searches and says Controller connected once", async ({ page }) => {
+    await page.addInitScript(() => {
+      const state = { axes: [0, 0, 0, 0], pressed: [] as number[], on: false };
+      (window as unknown as { __pad: typeof state }).__pad = state;
+      Object.defineProperty(navigator, "getGamepads", {
+        value: () => (state.on ? [{ connected: true, axes: state.axes, buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: state.pressed.includes(i) })) }] : [null]),
+      });
+    });
+    const mirror = await openWalk(page, "&room=frontDoor");
+    await page.evaluate(() => {
+      (window as unknown as { __pad: { on: boolean } }).__pad.on = true;
+      window.dispatchEvent(new Event("gamepadconnected"));
+    });
+    await expect(page.getByTestId("hud-toast")).toHaveText("Controller connected");
+    const x0 = Number(await mirror.getAttribute("data-player-x"));
+    await page.evaluate(() => {
+      (window as unknown as { __pad: { axes: number[] } }).__pad.axes = [1, 0, 0, 0];
+    });
+    await expect.poll(async () => Number(await mirror.getAttribute("data-player-x")), { timeout: 15_000 }).toBeGreaterThan(x0 + 0.3);
+    await page.evaluate(() => {
+      (window as unknown as { __pad: { axes: number[] } }).__pad.axes = [0, 0, 0, 0];
+    });
+    await page.locator("#walk-surface").focus();
+    await holdUntil(page, "ArrowRight", async () => Number(await mirror.getAttribute("data-player-x")) > 10.1);
+    await holdUntil(page, "ArrowUp", async () => (await mirror.getAttribute("data-near-spot")) === "hallShelf");
+    await expect(mirror).toHaveAttribute("data-near-spot", "hallShelf");
+    expect(await page.locator("[role=dialog],[aria-modal=true]").count()).toBe(0);
+    await page.evaluate(() => {
+      (window as unknown as { __pad: { pressed: number[] } }).__pad.pressed = [0];
+    });
+    await expect(page.locator("#playground-searched")).toHaveText("You searched: Hall shelf.");
+  });
+});

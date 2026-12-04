@@ -16,6 +16,8 @@ import type { RoomBox, Vec3 } from "../../../sim/house-layout.ts";
 
 /** One full sway cycle (left, back, right, back) takes seventy seconds. */
 export const HERO_SWAY_MS = 70_000;
+/** Input freezes the sway; it carries on after this long without input. */
+export const HERO_RESUME_MS = 4000;
 /** The sway reaches this many degrees of yaw to either side of the still frame. */
 export const HERO_SWAY_DEG = 26;
 /** One crane cycle (pitch up and down). */
