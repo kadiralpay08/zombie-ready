@@ -14,7 +14,7 @@ Rules for every task:
 
 ## Tasks
 
-- [ ] 1. Group 1: foundations
+- [x] 1. Group 1: foundations
   - [x] 1.1 Add the art Design_Tokens and their list
     - Add the new scene colors to `src/ui/styles/tokens.css` (additions only) and list them in `src/ui/three/art/art-tokens.ts`
     - Unit test: every art token exists in `tokens.css` and parses as a color
@@ -44,7 +44,7 @@ Rules for every task:
     - `src/ui/gallery-entry.ts`, `src/ui/three/art/gallery.ts`, the guarded branch in `app.ts`, the strings in `en.json`, the gallery styles
     - Room close-ups, Exterior, Title shot (placeholder until task 5.2), Lights, Ambient, Quality buttons; Scene_Mirror attributes
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5_
-  - [ ] 1.8 Group 1 gate: build, unit tests, e2e, merge main, progress log
+  - [x] 1.8 Group 1 gate: build, unit tests, e2e, merge main, progress log
     - _Requirements: 14.4, 14.5_
 
 - [ ] 2. Group 2: rooms
@@ -64,15 +64,15 @@ Rules for every task:
     - _Requirements: 12.1, 14.4, 14.5_
 
 - [ ] 3. Group 3: exterior, neighborhood and sky
-  - [ ] 3.1 Facade: siding, exterior windows with shutters and flower boxes, exterior door, garage door
+  - [x] 3.1 Facade: siding, exterior windows with shutters and flower boxes, exterior door, garage door
     - _Requirements: 5.1_
-  - [ ] 3.2 Porch, rear lawn, retaining wall, stoop, path stones, mailbox and fences
+  - [x] 3.2 Porch, rear lawn, retaining wall, stoop, path stones, mailbox and fences
     - _Requirements: 5.2, 5.3_
-  - [ ] 3.3 Yard trees, background trees and grass tufts (instanced)
+  - [x] 3.3 Yard trees, background trees and grass tufts (instanced)
     - _Requirements: 5.3, 5.4, 5.5_
-  - [ ] 3.4 Neighbor houses and distant hills
+  - [x] 3.4 Neighbor houses and distant hills
     - _Requirements: 6.1, 6.2_
-  - [ ] 3.5 Starfield, moon with halo, clouds and Ground_Fog
+  - [x] 3.5 Starfield, moon with halo, clouds and Ground_Fog
     - _Requirements: 6.3, 6.4, 6.5_
   - [ ] 3.6 Group 3 gate and Review_Pass of the exterior
     - _Requirements: 12.1, 14.4, 14.5_
