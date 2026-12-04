@@ -1,4 +1,4 @@
-import "./styles/index.css";
+﻿import "./styles/index.css";
 import { bundledCatalogs } from "../data/catalogs.ts";
 import type { Catalogs } from "../data/catalogs.ts";
 import { STRINGS, t } from "../i18n/index.ts";
@@ -13,6 +13,10 @@ import { createSettingsPanel } from "./components/settings-panel.ts";
 import { currentHouseView } from "./components/house-view.ts";
 import { sound } from "./components/sound.ts";
 import { storageControls } from "./components/storage-controls.ts";
+import { toast } from "./components/hud-toast.ts";
+import { buildSceneState } from "../sim/scene.ts";
+import type { SceneHousehold } from "../sim/scene.ts";
+import { sharedHouseView } from "./components/house-view.ts";
 import { titleScreen } from "./components/title-screen.ts";
 import type { TitleScreen } from "./components/title-screen.ts";
 import { SCREEN_IDS } from "./context.ts";
@@ -98,9 +102,9 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
   // True while the app itself changes the state for a fix or replay, so the run is kept.
   let keepRun = false;
 
-  const main = h("main", { id: "main" });
+  const main = h("main", { id: "main", class: "game-main" });
   const navButtons = new Map<ScreenId, HTMLButtonElement>();
-  const gate = h("p", { class: "gate", id: "nav-gate", role: "status" });
+  const gate = h("p", { class: "gate hud-gate", id: "nav-gate", role: "status" });
   const nav = h(
     "nav",
     { class: "steps", "aria-label": t("nav.label") },
@@ -131,7 +135,11 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
     session,
     seed,
     go(id) {
-      if (lockReason(id, store) !== null) return;
+      const blocked = lockReason(id, store);
+      if (blocked !== null) {
+        toast(t(blocked));
+        return;
+      }
       // Any trip other than Supplies ends the "come back to the night" window.
       if (id !== "supplies") session.returnToNight = false;
       current = id;
@@ -229,9 +237,63 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
     manual: manualScreen,
   };
 
+  /** Screens whose content is a HUD panel over the app's own 3D backdrop (the screen has no scene of its own). */
+  const PANEL_SCREENS: ReadonlySet<ScreenId> = new Set<ScreenId>(["threat", "supplies", "manual"]);
+  const backdrop = h("div", { class: "game-scene", "data-testid": "game-backdrop" });
+
+  /** The house at night seen from outside, with the weather of the chosen threat when the scene can draw it. */
+  function pushBackdrop(): void {
+    const view = sharedHouseView(store.getState().settings.graphics);
+    const state = store.getState();
+    const renderer = view.activeRenderer();
+    const base = buildSceneState({
+      renderer,
+      household: state.household as SceneHousehold,
+      inventory: state.inventory,
+      threat: state.threat ?? "hurricane",
+      roomMap: catalogs.roomMap,
+      card: null,
+      dawnCelebration: false,
+      hour: 0,
+      presentedEventIds: [],
+      fallHour: null,
+      reduced: typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches,
+      aspect: window.innerWidth / Math.max(1, window.innerHeight),
+      quality: view.quality.level === "simple" ? "high" : view.quality.level,
+      cameraMoving: false,
+      contextLost: false,
+    });
+    // Only the hurricane has a weather picture so far (the rain); other threats show the calm night.
+    view.setScene({ ...base, weather: current === "threat" && state.threat === "hurricane" ? ["rain"] : [] });
+  }
+
+  let backdropOff: (() => void) | null = null;
+  function mountBackdrop(): void {
+    const view = sharedHouseView(store.getState().settings.graphics);
+    if (backdrop.parentElement !== appEl) appEl.prepend(backdrop);
+    if (view.scenePanel.parentElement !== backdrop) backdrop.append(view.scenePanel);
+    view.setView("hero");
+    pushBackdrop();
+    backdropOff?.();
+    backdropOff = view.onChange(pushBackdrop);
+    void view.requestThree();
+  }
+
+  function unmountBackdrop(): void {
+    backdropOff?.();
+    backdropOff = null;
+    backdrop.remove();
+  }
+
   function renderScreen(): void {
     screen = FACTORIES[current](ctx);
     main.replaceChildren(screen.element);
+    const panel = PANEL_SCREENS.has(current);
+    const ownScene = screen.element.querySelector(".game-scene") !== null;
+    main.className = panel ? `hud-panel game-main game-main--panel game-main--${current}` : ownScene ? "game-main" : "game-main game-main--paper";
+    appEl.classList.toggle("app--game", panel);
+    if (panel) mountBackdrop();
+    else unmountBackdrop();
     updateNav();
   }
 
@@ -252,10 +314,16 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
     gate.hidden = messages.length === 0;
   }
 
-  const controls = storageControls(ctx, storage, () => {
-    current = "household";
-    renderScreen();
-  });
+  let revealSettings: () => void = () => undefined;
+  const controls = storageControls(
+    ctx,
+    storage,
+    () => {
+      current = "household";
+      renderScreen();
+    },
+    () => revealSettings(),
+  );
   const live = createLiveRegion();
   live.id = "app-live";
   const announceDelta = (text: string): void => {
@@ -283,30 +351,31 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
   let title: TitleScreen | null = null;
   // Back to the title: nothing is lost, because every change is already saved (Requirement 7.10).
   const backToTitle = h("button", { type: "button", class: "title-link", id: "back-to-title", text: t("title.back"), onclick: () => showTitle() });
-  const appEl = h(
-    "div",
-    { class: "app" },
-    h(
-      "header",
-      { class: "masthead" },
-      h("div", { class: "masthead__scene", "aria-hidden": "true" }, fromMarkup(hauntedSkyline())),
-      h("h1", { text: t("app.title") }),
-      h("p", { class: "tagline", text: t("app.tagline") }),
-      noticeEl,
-      createSettingsPanel({ store, update: (patch) => ctx.updateSettings(patch), idPrefix: "settings", variant: "page", houseView: currentHouseView }).element,
-      backToTitle,
-    ),
+  const settings = createSettingsPanel({ store, update: (patch) => ctx.updateSettings(patch), idPrefix: "settings", variant: "page", houseView: currentHouseView });
+  revealSettings = () => settings.open();
+  // Export, import and delete-all live in the settings panel, above its Close button.
+  settings.panel.insertBefore(controls.element, settings.panel.lastElementChild);
+  const bar = h(
+    "header",
+    { class: "hud-bar masthead no-print" },
+    h("h1", { class: "hud-bar__logo", text: t("app.title") }),
+    h("p", { class: "tagline visually-hidden", text: t("app.tagline") }),
+    settings.element,
+    backToTitle,
     nav,
-    main,
-    controls.element,
-    live,
+    noticeEl,
   );
-
+  const appEl = h("div", { class: "app" }, bar, main);
+  // The bar's height is the HUD's top inset: panels, toasts and other lanes' HUD read --hud-bar-space.
+  const syncBarSpace = (): void => document.documentElement.style.setProperty("--hud-bar-space", `${bar.offsetHeight}px`);
+  if (typeof ResizeObserver === "function") new ResizeObserver(syncBarSpace).observe(bar);
+  window.addEventListener("resize", syncBarSpace);
   function showApp(): void {
     title?.close();
     title = null;
     markTitleSeen();
     root.replaceChildren(appEl, live);
+    syncBarSpace();
     renderScreen();
     focusHeading(main);
   }
@@ -321,6 +390,7 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
 
   if (titleSeen()) {
     root.replaceChildren(appEl, live);
+    syncBarSpace();
     renderScreen();
   } else showTitle();
   controls.showStatus();

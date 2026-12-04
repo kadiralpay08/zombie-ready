@@ -218,3 +218,5 @@ pm test 903 passed (82 files). Full e2e through the lock script: 131 passed, 0 f
 
 ## Game mode
 - game shell core: game.css (no-scroll html/body, .game-scene, .hud-bar/panel/popup/toast/prompt, phone and reduced-motion rules, print), hud-toast.ts toast(). Interim: .app scrolls inside itself until step 2. tsc, unit and title.spec pass.
+
+- game app shell (step 2): masthead is now a fixed .hud-bar (h1 logo, nav-<id> pills, settings + sound, Back to title, Unofficial notice, #nav-gate). Threat, Supplies and Manual are .hud-panel over an app-mounted .game-scene (hero view, hurricane rain on Threat). Panel tokens flip to night palette inside .hud-panel. Storage controls moved into the settings panel (open on error) and toast. --hud-bar-space is measured. Screens without .game-scene keep a paper surface until their lanes land. Review: 1280/390 shots in .playwright-mcp/lane-b; 1 pass. Note: Simple renderer in the hero view is badly framed on Threat (swiftshader fell back to Simple); belongs to lane E/house view. Specs: title, smoke, flows, settings, stage-status, accessibility, axe pass (flows:75 and title:17 timed out once under load, pass alone).

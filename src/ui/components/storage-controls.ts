@@ -1,4 +1,4 @@
-// Export, import and delete-all (Requirement 9.4 to 9.10).
+﻿// Export, import and delete-all (Requirement 9.4 to 9.10).
 import { t } from "../../i18n/index.ts";
 import { emptyState } from "../../services/app-state.ts";
 import type { StateProblem } from "../../services/app-state.ts";
@@ -9,12 +9,13 @@ import type { ScreenContext } from "../context.ts";
 import { h } from "../dom.ts";
 import { focusError } from "../focus.ts";
 import { announce } from "../live-region.ts";
+import { toast } from "./hud-toast.ts";
 
 export function problemText(problem: StateProblem): string {
   return t(`storage.problem.${problem.code}`, { path: problem.path });
 }
 
-export function storageControls(ctx: ScreenContext, storage: StorageLike, onReset: () => void): { element: HTMLElement; showStatus(): void } {
+export function storageControls(ctx: ScreenContext, storage: StorageLike, onReset: () => void, reveal: () => void = () => undefined): { element: HTMLElement; showStatus(): void } {
   const { store } = ctx;
   const message = h("p", { id: "storage-message", class: "gate", role: "status" });
   let confirming = false;
@@ -23,7 +24,12 @@ export function storageControls(ctx: ScreenContext, storage: StorageLike, onRese
     message.textContent = text;
     message.classList.toggle("field-error", isError);
     announce(text);
-    if (isError) focusError(message);
+    toast(text);
+    if (isError) {
+      // The message lives in the settings panel: open it so the focus lands on something visible.
+      reveal();
+      focusError(message);
+    }
   };
 
   const exportButton = h("button", {
