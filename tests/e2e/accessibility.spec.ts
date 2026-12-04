@@ -87,8 +87,8 @@ test("reduced motion removes animations and transitions", async ({ page }) => {
   await chooseThreat(page, "tornado");
   await page.click("#nav-supplies");
   await page.click("#start-night");
-  await page.click("#next-hour");
-  const card = page.locator(".card");
+  // The first card is an Event_Card with its one Verdict_Stamp.
+  const card = page.locator(".card[data-event]");
   await expect(card).not.toHaveClass(/card--enter/);
   const timing = await card.evaluate((el) => {
     const s = getComputedStyle(el);

@@ -10,21 +10,24 @@ async function balanceFamily(page: Page): Promise<void> {
   await addPet(page, "dog");
 }
 
-/** Play the night one card at a time and return each card's verdict stamp. */
+/**
+ * Play the night one card at a time and return each Event_Card's Verdict_Stamp (pass, fail or zombified).
+ * Decision_Cards, the Flashlight_Moment and the Go_Bag_Game have no stamp: Next skips them (Requirement 4).
+ */
 async function playWholeNightVerdicts(page: Page): Promise<string[]> {
   const verdicts: string[] = [];
+  const card = page.locator(".card");
   for (;;) {
-    // The Go_Bag_Game and its report (task 12.3) have no verdict: Next skips the game, then goes on.
-    if (((await page.locator(".card").getAttribute("data-moment")) ?? "").startsWith("gobag")) {
+    const moment = (await card.getAttribute("data-moment")) ?? "";
+    if (moment.startsWith("gobag") || moment === "flashlight" || (await card.getAttribute("data-decision")) !== null) {
       await page.click("#next-hour");
       continue;
     }
-    verdicts.push((await page.locator("[data-testid=card-verdict]").textContent()) ?? "");
+    verdicts.push((await page.locator("[data-testid=card-verdict]").getAttribute("data-verdict")) ?? "");
     if (!(await page.locator("#next-hour").isVisible())) return verdicts;
     await page.click("#next-hour");
   }
 }
-
 
 // 11.1 (Requirements 3.2 to 3.6, 1.7, 2.8, 2.10)
 test("screens come in order and lock until a threat and a survivor exist", async ({ page }) => {
@@ -62,7 +65,9 @@ test("screens come in order and lock until a threat and a survivor exist", async
   });
   await page.reload();
   await expect(page.locator("#household-title")).toBeVisible();
-  await expect(page.locator("#nav-supplies")).toBeDisabled();
+  // The hunt and the supplies are open with a survivor; the night needs the threat (task 5.13).
+  await expect(page.locator("#nav-supplies")).toBeEnabled();
+  await expect(page.locator("#nav-night")).toBeDisabled();
 });
 
 // 11.2 (Requirements 13.13, 13.16)
@@ -78,9 +83,9 @@ test("an unprepared family is zombified, and later events appear only in the aut
   const shown = await page.locator("[data-testid=timeline] li[data-event]").evaluateAll((nodes) => nodes.map((n) => n.getAttribute("data-event")));
   expect(shown.at(-1)).toBe("the-taps-run-dry");
   expect(shown).not.toContain("evacuation-order");
-  // Every card but the last is stamped SURVIVED; the card where the meter hits 0 is stamped ZOMBIFIED.
-  expect(verdicts.at(-1)).toBe("Zombified");
-  expect(verdicts.slice(0, -1).every((v) => v === "Survived")).toBe(true);
+  // Every card but the last is stamped PASS or FAIL; the card where the meter hits 0 is stamped ZOMBIFIED.
+  expect(verdicts.at(-1)).toBe("zombified");
+  expect(verdicts.slice(0, -1).every((v) => v === "pass" || v === "fail")).toBe(true);
 
   await page.click("#see-result");
   await expect(page.locator("#result-headline")).toHaveText("Your family survived 14 of 72 hours");
@@ -115,7 +120,7 @@ test("fixing everything in the autopsy gets the family to dawn", async ({ page }
   await page.click("#nav-supplies");
   await expect(page.locator("#clock-value")).toHaveText("Your family would see dawn on day 3");
   await page.click("#start-night");
-  expect(new Set(await playWholeNightVerdicts(page))).toEqual(new Set(["Survived"]));
+  expect(new Set(await playWholeNightVerdicts(page))).toEqual(new Set(["pass"]));
   await page.click("#see-result");
   await expect(page.locator("#autopsy")).toContainText("No causes of death were found.");
 });
