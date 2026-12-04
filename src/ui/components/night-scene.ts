@@ -28,7 +28,7 @@ const isEvent = (e: AnyTimelineEntry): e is Exclude<AnyTimelineEntry, { kind: "d
 export function withHouseView(stage: Stage, options: NightSceneOptions): Stage {
   const { ctx } = options;
   const view = options.houseView ?? sharedHouseView();
-  const flat = stage.element.querySelector(":scope > .stage__scene");
+  const flat = stage.element.querySelector(".stage__scene");
   if (flat !== null) flat.replaceWith(view.scenePanel);
   else stage.element.prepend(view.scenePanel);
   stage.element.append(view.mirror);
