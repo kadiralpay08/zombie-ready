@@ -1,4 +1,4 @@
-﻿// A short game message at the top center. It also goes to the polite live region for screen readers.
+// A short game message at the top center. It also goes to the polite live region for screen readers.
 import { h } from "../dom.ts";
 import { announce } from "../live-region.ts";
 

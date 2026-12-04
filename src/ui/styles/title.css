@@ -144,6 +144,56 @@
   }
 }
 
+/* ---- Title as a game menu (lane B): the house fills the screen, a night menu card holds the words ---- */
+.title {
+  position: relative;
+  display: block;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.title__scene {
+  position: fixed;
+}
+
+.title__scene > .scene-panel,
+.title__scene .title__fallback {
+  position: absolute;
+  inset: 0;
+}
+
+/* The title shows no stage status box; the words stay in the DOM for screen readers. */
+.title .stage-status,
+.title .room-list {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.title__panel {
+  position: fixed;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  bottom: var(--space-5);
+  width: min(34rem, calc(100vw - 1.5rem));
+  margin-inline: auto;
+  padding: var(--space-4) var(--space-5) var(--space-4);
+  border: var(--border-width-thick) solid var(--ghost-purple-deep);
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--night-900) 92%, transparent);
+  box-shadow: var(--glow-ghost), var(--shadow-lift);
+}
+
+@media (max-width: 899.98px) {
+  .title__panel {
+    bottom: var(--space-2);
+    padding: var(--space-3);
+  }
+}
 @media print {
   .title {
     display: none !important;

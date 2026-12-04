@@ -1,4 +1,4 @@
-﻿// Screen 2: the threat (Requirement 3). Phase 2 adds the city search and Zombie radio here.
+// Screen 2: the threat (Requirement 3). Phase 2 adds the city search and Zombie radio here.
 import { t } from "../../i18n/index.ts";
 import { THREAT_IDS } from "../../model/threat.ts";
 import type { ScreenContext, Screen } from "../context.ts";

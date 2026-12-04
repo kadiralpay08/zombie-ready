@@ -1,4 +1,4 @@
-﻿// Export, import and delete-all (Requirement 9.4 to 9.10).
+// Export, import and delete-all (Requirement 9.4 to 9.10).
 import { t } from "../../i18n/index.ts";
 import { emptyState } from "../../services/app-state.ts";
 import type { StateProblem } from "../../services/app-state.ts";
