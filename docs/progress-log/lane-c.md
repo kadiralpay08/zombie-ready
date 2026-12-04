@@ -76,3 +76,8 @@
 - **Review_Pass:** all eight rooms at 1280x800, 1440x900 and 390x844 (`.playwright-mcp/lane-c/p38*`); 2 passes. Pass 1 fixed art cropped by `slice` (now `meet` with wall and floor continuing past the art), small avatars, tool wall overlapping the car, wheelchair overlay size, front door window clashing with the coat hooks. No horizontal overflow; 263 SVG elements for 8 rooms plus 7 avatars. Remaining: child and teen both show a wheelchair because the Default_Look picks it; that is the model's choice.
 - **Choices:** generated labels ("Adult 1") because the Scene_State holds no names (privacy); `setLabels` takes typed names when the screens wire it (Lane A, task 3.22). The renderer is not mounted in a screen yet, so the harness for the screenshots was a temporary page, removed.
 - **Preparedness check:** no safety text on this screen.
+
+## Showtime task 3.8-end: Lane C group-end for 5.10 and 3.8 (2026-12-04, Lane C)
+- **Merge:** `main` already merged (up to date). **Tests:** `npm run build` ok (Three_Chunk 184 kB gzip, main chunk has no three.js), `npm test` 1218 passed, full e2e through the lock script on port 5175: 168 passed, 0 failed, 0 skipped (chromium, chromium-3d, webkit-3d smoke).
+- **For Lane A (task 3.22):** `house-view.ts` now registers `createSimpleStage` as the Simple renderer; the Simple_Stage has `setLabels(labels)` for typed names, which screens should call after `setScene`. `createLegacySimpleRenderer` stays exported and unused.
+- **Open requests to other lanes:** none.
