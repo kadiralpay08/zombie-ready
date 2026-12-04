@@ -4,7 +4,10 @@
 // Markers of other Levels are scaled to 0. Under reduced motion the orbs do not bob.
 import { AdditiveBlending, Color, Group, InstancedMesh, Matrix4, MeshBasicMaterial, Quaternion, TorusGeometry, Vector3 } from "three";
 import type { BufferGeometry } from "three";
-import { floorY } from "../../../sim/navigation.ts";
+import { STAGE_ROOM_IDS } from "../../../data/loaders/room-map.loader.ts";
+import type { StageRoomId } from "../../../data/loaders/room-map.loader.ts";
+import { floorY, levelOfRoom } from "../../../sim/navigation.ts";
+import { roomExits } from "../../../sim/walk-camera.ts";
 import type { Level, PlacedSpot, Portal, PortalEnd } from "../../../sim/navigation.ts";
 import { PartSet, box, capsule, sphere } from "../primitives.ts";
 import type { Kit } from "../primitives.ts";
@@ -24,6 +27,18 @@ import {
   SPOT_RING_HEIGHT,
   SPOT_RING_RADIUS,
 } from "./constants.ts";
+
+/** The soft glowing floor marker at each doorway out of the current room (last round). */
+const EXIT_RADIUS = 0.42;
+const EXIT_PULSE_MS = 1800;
+const EXIT_GLOW = 0.8;
+
+interface ExitMark {
+  readonly room: StageRoomId;
+  readonly level: Level;
+  readonly x: number;
+  readonly z: number;
+}
 
 interface PadEnd {
   readonly end: PortalEnd;
@@ -45,6 +60,8 @@ export class WalkMarkers {
   private readonly orbs: InstancedMesh;
   private readonly pads: InstancedMesh;
   private readonly arrows: InstancedMesh;
+  private readonly exitMarks: readonly ExitMark[];
+  private readonly exits: InstancedMesh;
   private readonly yaws: readonly number[];
   private readonly glow: Color;
   private readonly geometries: BufferGeometry[] = [];
@@ -60,6 +77,7 @@ export class WalkMarkers {
     this.spots = spots.slice(0, MAX_SPOTS);
     this.ends = portals.flatMap((p) => p.ends.map((end) => ({ end })));
     this.yaws = portals.flatMap((p) => [arrowYaw(p.ends[0], p.ends[1]), arrowYaw(p.ends[1], p.ends[0])]);
+    this.exitMarks = STAGE_ROOM_IDS.flatMap((room) => roomExits(room).map((e) => ({ room, level: levelOfRoom(room), x: e.markerX, z: e.markerZ })));
     this.glow = kit.palette.color("ghost-green").clone();
     const additive = (token: string, opacity: number): MeshBasicMaterial => {
       const mat = new MeshBasicMaterial({ color: kit.palette.color(token).clone(), transparent: true, opacity, depthWrite: false, blending: AdditiveBlending });
@@ -87,7 +105,13 @@ export class WalkMarkers {
       .add(capsule(0.035, 0.22), "night-text", { at: [0.09, 0, -0.06], rot: [Math.PI / 2, 0, -0.8] })
       .add(capsule(0.035, 0.22), "night-text", { at: [-0.09, 0, -0.06], rot: [Math.PI / 2, 0, 0.8] });
     this.arrows = new InstancedMesh(geometry(chevron), additive("night-text", 0.9), Math.max(1, this.ends.length));
-    for (const mesh of [this.rings, this.orbs, this.pads, this.arrows]) {
+    const exitRing = new TorusGeometry(EXIT_RADIUS, SPOT_RING_HEIGHT * 1.6, 8, 32);
+    exitRing.rotateX(Math.PI / 2);
+    this.geometries.push(exitRing);
+    this.exits = new InstancedMesh(exitRing, white, Math.max(1, this.exitMarks.length));
+    this.exits.name = "walk-markers:exits";
+    this.exits.renderOrder = 3;
+    for (const mesh of [this.rings, this.orbs, this.pads, this.arrows, this.exits]) {
       mesh.castShadow = false;
       mesh.receiveShadow = false;
       mesh.frustumCulled = false;
@@ -103,7 +127,7 @@ export class WalkMarkers {
   }
 
   /** Show the markers of `level`, glow the Near_Spot and bob the orbs (not under reduced motion). */
-  update(level: Level, near: string | null, timeMs: number, reduced: boolean): void {
+  update(level: Level, near: string | null, timeMs: number, reduced: boolean, room: StageRoomId | null = null): void {
     const y0 = floorY(level);
     this.spots.forEach((spot, i) => {
       const on = spot.level === level;
@@ -130,7 +154,17 @@ export class WalkMarkers {
       this.m.compose(this.v.set(cx, y0 + MARKER_LIFT + ARROW_HEIGHT, cz), this.q, this.s.setScalar(on ? 1 : 0));
       this.arrows.setMatrixAt(i, this.m);
     });
-    for (const mesh of [this.rings, this.orbs, this.pads, this.arrows]) mesh.instanceMatrix.needsUpdate = true;
+    // A glowing ring at each doorway out of the room; steady under reduced motion.
+    const pulse = reduced ? 1 : 0.75 + 0.25 * Math.sin((2 * Math.PI * timeMs) / EXIT_PULSE_MS);
+    this.exitMarks.forEach((e, i) => {
+      const on = room !== null && e.room === room && e.level === level;
+      this.q.identity();
+      this.m.compose(this.v.set(e.x, y0 + MARKER_LIFT, e.z), this.q, this.s.set(on ? 1 : 0, 1, on ? 1 : 0));
+      this.exits.setMatrixAt(i, this.m);
+      this.exits.setColorAt(i, this.c.copy(this.glow).multiplyScalar(EXIT_GLOW * pulse));
+    });
+    for (const mesh of [this.rings, this.orbs, this.pads, this.arrows, this.exits]) mesh.instanceMatrix.needsUpdate = true;
+    if (this.exits.instanceColor) this.exits.instanceColor.needsUpdate = true;
     if (this.rings.instanceColor) this.rings.instanceColor.needsUpdate = true;
   }
 
@@ -153,6 +187,6 @@ export class WalkMarkers {
     this.group.removeFromParent();
     for (const g of this.geometries) g.dispose();
     for (const m of this.materials) m.dispose();
-    for (const mesh of [this.rings, this.orbs, this.pads, this.arrows]) mesh.dispose();
+    for (const mesh of [this.rings, this.orbs, this.pads, this.arrows, this.exits]) mesh.dispose();
   }
 }

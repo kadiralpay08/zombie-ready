@@ -7,7 +7,7 @@
 //   const walk = createWalkMode(house.walkHost(), { spots, startRoom: "kitchen", onSearch, onRoomChange });
 //   walk.dispose();
 import { Group, Vector2, Vector3 } from "three";
-import type { Object3D } from "three";
+import type { Mesh, Object3D } from "three";
 import type { StageRoomId } from "../../../data/loaders/room-map.loader.ts";
 import { hasString, t } from "../../../i18n/index.ts";
 import { IDLE_PAUSE_MS, damp } from "../../../sim/animation.ts";
@@ -31,7 +31,10 @@ import {
   stepWalker,
 } from "../../../sim/navigation.ts";
 import type { FloorPoint, NavPoint, PlacedSpot, Portal, Walker, WalkInput } from "../../../sim/navigation.ts";
-import { WallLifter, YAW_NUDGE_DEG, zoneAt } from "../../../sim/walk-camera.ts";
+import { WallLifter, YAW_NUDGE_DEG, nearbyExitWalls, zoneAt } from "../../../sim/walk-camera.ts";
+import { createCompanion, greetPose, stepCompanion } from "../../../sim/companions.ts";
+import type { Companion } from "../../../sim/companions.ts";
+import { softMesh } from "../art/soft.ts";
 import type { CameraZone } from "../../../sim/walk-camera.ts";
 import { ROOM_BOXES } from "../../../sim/house-layout.ts";
 import { TALK_MS, clampToBounds, spinAt, wickOffset, wickYaw } from "../../../sim/wick-flight.ts";
@@ -39,6 +42,7 @@ import { playFootstep } from "../../audio/index.ts";
 import { announce } from "../../live-region.ts";
 import type { SurvivorFigure } from "../avatar3d.ts";
 import { FigureAnimator } from "../characters/animator.ts";
+import type { AnimatedFigure } from "../characters/animator.ts";
 import type { GhostFigure } from "../characters/ghost.ts";
 import type { CharacterFigure } from "../characters/survivor.ts";
 import type { WickFigure } from "../wick3d.ts";
@@ -93,6 +97,19 @@ const SPOT_TAP_PX = 36;
 const WICK_FLY_DAMPING = 7;
 /** How far inside the walls of a room the watched floor and upper corners sit, world units. */
 const INTERIOR_INSET = 0.35;
+/** Floor shadow discs: at most this many companions get one (every disc is a draw call). */
+const MAX_COMPANION_BLOBS = 5;
+const BLOB_Y = 0.035;
+
+/** One household member or pet that lives in the house on its own while the Player walks. */
+interface Companion3D {
+  readonly animator: FigureAnimator;
+  readonly group: Group;
+  readonly parent: Object3D | null;
+  readonly position: Vector3;
+  readonly rotationY: number;
+  state: Companion;
+}
 
 export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMode {
   if (host.cameraClaimed) throw new Error("Walk_Mode: the host camera is already claimed");
@@ -120,6 +137,27 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
   wickCarrier.add(view.wick.group);
   view.wick.group.position.set(0, 0, 0);
   const playerAnim = hasRig(player) && "seated" in player ? new FigureAnimator({ kind: "survivor", figure: player }, 0x51) : null;
+  // The Player's own figure stands in the scene, not in the family group, so it turns around its own
+  // center. The other members and pets leave the group too and live in the house on their own.
+  const cast = new Group();
+  cast.name = "walk:cast";
+  view.scene.add(cast);
+  const playerParent: Object3D | null = player.group.parent;
+  const playerSavedYaw = player.group.rotation.y;
+  const blobs: Mesh[] = [];
+  const addBlob = (group: Group, r: number): void => {
+    const blob = softMesh(view.kit, "walk:blob", "soft", "scene-outline", [{ r, at: [0, BLOB_Y, 0], alpha: 0.55, stretch: [1, 0.85] }]);
+    blobs.push(blob);
+    group.add(blob);
+  };
+  const hiddenBlobs: Object3D[] = [];
+  for (const child of family.children) {
+    if (child.name.startsWith("family:blob-shadow") && child.visible) {
+      child.visible = false;
+      hiddenBlobs.push(child);
+    }
+  }
+  const companions: Companion3D[] = [];
   const wickFig = view.wick;
   const wickAnim = hasRig(wickFig) && "hem" in wickFig ? new FigureAnimator({ kind: "ghost", figure: wickFig }, 0x77) : null;
 
@@ -141,6 +179,31 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
   let ambientTime = 0;
   let lastNow = performance.now();
   let alive = true;
+
+  cast.add(player.group);
+  addBlob(player.group, 0.46);
+  const crew = host.creatorCrew?.();
+  family.updateWorldMatrix(true, false);
+  (crew?.figures ?? []).forEach((fig, i) => {
+    if (fig.figure.group === player.group) return;
+    const group = fig.figure.group;
+    const world = group.getWorldPosition(new Vector3());
+    const at = nearestWalkable(NAV_GRID, { level: start.level, x: world.x, z: world.z }, 2) ?? start;
+    const target: AnimatedFigure = fig.kind === "pet" ? { kind: "pet", figure: fig.figure } : { kind: "survivor", figure: fig.figure };
+    const item: Companion3D = {
+      animator: new FigureAnimator(target, 0xc0de + i * 977),
+      group,
+      parent: group.parent,
+      position: group.position.clone(),
+      rotationY: group.rotation.y,
+      state: createCompanion(at, 0xc0de + i * 977, performance.now()),
+    };
+    cast.add(group);
+    group.position.set(at.x, floorY(at.level), at.z);
+    group.rotation.y = 0;
+    if (companions.length < MAX_COMPANION_BLOBS) addBlob(group, fig.kind === "pet" ? 0.3 : 0.42);
+    companions.push(item);
+  });
 
   const markers = new WalkMarkers(view.kit, spots, NAV_GRID.portals);
   view.scene.add(markers.group);
@@ -275,8 +338,16 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
     if (ambient) ambientTime += dt;
     playerAnim?.update(now, { distance: walker.distance, walkAmount: r ? 0 : walker.speed, reduced: r, ambientTime });
     wickAnim?.update(now, { reduced: r, ambientTime });
+    // The rest of the family group (rain's anchor, the flashlight) follows the Player's place; only the Player's figure turns.
     family.position.set(walker.x, floorY(walker.level), walker.z);
-    family.rotation.y = walker.heading;
+    player.group.position.set(walker.x, floorY(walker.level), walker.z);
+    player.group.rotation.y = walker.heading;
+    for (const c of companions) {
+      const hop = r ? null : greetPose(now - c.state.greetStartMs);
+      c.group.position.set(c.state.x, floorY(c.state.level) + (hop?.lift ?? 0), c.state.z);
+      c.group.rotation.y = c.state.heading + (hop?.wiggle ?? 0);
+      c.animator.update(now, { distance: c.state.distance, walkAmount: r ? 0 : c.state.speed, reduced: r, ambientTime });
+    }
     const goal = wickGoal(now);
     const before = wickCarrier.position.clone();
     let wickGap = 0;
@@ -304,10 +375,10 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
     else follow.followRoom(room, walker.x, nudge * YAW_NUDGE_DEG, dt, snap);
     if (changed || (!r && Math.round(follow.yawDeg) !== mirrorYaw)) writeMirror();    sightline(aspect);
     if (view.lights.flashlight.intensity > 0) view.aimFlashlight(room);
-    markers.update(walker.level, near, now, r);
+    markers.update(walker.level, near, now, r, room);
     const busy = walker.speed > 0 || walker.path.length > 0 || surface.held().dx !== 0 || surface.held().dz !== 0;
     const reacting = (playerAnim?.reacting(now) ?? false) || (wickAnim?.reacting(now) ?? false);
-    return !r && (busy || follow.moving || wickGap > SETTLE_EPSILON || reacting || transitioning || ambient || spinAt(now - spinStart) !== null);
+    return !r && (busy || companions.length > 0 || follow.moving || wickGap > SETTLE_EPSILON || reacting || transitioning || ambient || spinAt(now - spinStart) !== null);
   }
 
   /**
@@ -334,6 +405,8 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
     lifter.addPoint(x1, y0 + 0.3, zFront);
     lifter.addPoint(x0, y0 + 2, zBack);
     lifter.addPoint(x1, y0 + 2, zBack);
+    // Near a doorway out, its wall and door frame stay shown so the way on can be seen.
+    lifter.keepVisible(nearbyExitWalls(room, walker.x, walker.z));
     const eye = host.camera.position;
     view.setLiftedWalls(lifter.compute(room, aspect, eye.x, eye.y, eye.z));
   }
@@ -358,6 +431,14 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
       if (walker.x !== before.x || walker.z !== before.z || walker.path.length !== before.path.length) afterMove();
       stepSounds();
       if (surface.held().dx !== 0 || surface.held().dz !== 0 || walker.path.length > 0) lastInput = now;
+    }
+    if (!reduced() && !pauseOpen()) {
+      const me: NavPoint = { level: walker.level, x: walker.x, z: walker.z };
+      for (const c of companions) {
+        const was = c.state.phase;
+        c.state = stepCompanion(c.state, dt, now, me);
+        if (was !== "greet" && c.state.phase === "greet") c.animator.react("cheer", now);
+      }
     }
     host.running(place(now, dt, false));
   }
@@ -469,6 +550,21 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
     wickAnim?.react("idle", -1e9);
     wickAnim?.update(lastNow, { reduced: true });
     family.rotation.y = saved.familyYaw;
+    for (const c of companions) {
+      c.animator.react("idle", -1e9);
+      c.animator.update(lastNow, { reduced: true });
+      (c.parent ?? family).add(c.group);
+      c.group.position.copy(c.position);
+      c.group.rotation.y = c.rotationY;
+    }
+    for (const blob of blobs) {
+      blob.removeFromParent();
+      blob.geometry.dispose();
+    }
+    for (const child of hiddenBlobs) child.visible = true;
+    cast.removeFromParent();
+    (playerParent ?? family).add(player.group);
+    player.group.rotation.y = playerSavedYaw;
     player.group.position.copy(saved.avatar);
     const parent: Object3D = saved.wickParent ?? family;
     parent.add(view.wick.group);
