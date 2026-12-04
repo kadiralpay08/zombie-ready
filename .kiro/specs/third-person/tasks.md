@@ -162,4 +162,4 @@ Rules that apply to every task:
   - [x] 6.10 Review_Pass and budgets of the choreography
     - Screenshots of several cards (pass, fail, zombified, a decision) at 1280 and 390 and under reduced motion; draw calls and triangles from the Scene_Mirror; up to two refinement passes
     - _Requirements: 21.4, 21.6_
-  - [ ] 6.11 Final gate: merge main, run `npm run build`, `npm test` and `npm run test:e2e` with `--workers=2`, fix failures, update the lane log, commit
+  - [x] 6.11 Final gate: merge main, run `npm run build`, `npm test` and `npm run test:e2e` with `--workers=2`, fix failures, update the lane log, commit
