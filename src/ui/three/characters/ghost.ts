@@ -71,8 +71,9 @@ function translucent(parts: PartSet, kit: Kit, material: Material, name: string)
 
 /** Wick's arms move less than a Survivor's: a stubby wave, never the lantern upside down. */
 export function ghostPose(pose: Pose): Pose {
-  const limb = (l: Pose["armLeft"]): Pose["armLeft"] => ({ swing: l.swing * 0.3, raise: l.raise * 0.35 });
-  return { ...pose, armLeft: limb(pose.armLeft), armRight: limb(pose.armRight), legLeft: 0, legRight: 0, lean: pose.lean * 0.5 };
+  const limb = (l: Pose["armLeft"], k: number): Pose["armLeft"] => ({ swing: l.swing * 0.3, raise: l.raise * k });
+  // The lantern arm (armLeft) lifts less than the free arm, so the lantern stays nearly upright.
+  return { ...pose, armLeft: limb(pose.armLeft, 0.18), armRight: limb(pose.armRight, 0.35), legLeft: 0, legRight: 0, lean: pose.lean * 0.5 };
 }
 
 export function buildGhost(kit: Kit, name = "wick"): GhostFigure {

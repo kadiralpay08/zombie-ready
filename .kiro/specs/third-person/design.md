@@ -69,6 +69,7 @@ export interface WalkHost {
   running(on: boolean): void;
   /** Walk_Mode owns the camera and the family placement while claimed; the host stops its pans and room placement. */
   claimCamera(claimed: boolean): void;
+  readonly cameraClaimed: boolean;
   /** While claimed, a host room focus (a DOM room button) is passed here instead of panning. */
   setFocusHandler(handler: ((room: StageRoomId) => void) | null): void;
   /** Called once when the host is disposed or loses its context. */
@@ -126,7 +127,7 @@ On creation, Walk_Mode claims the camera, takes Wick out of the family group int
 
 ### Walker loop
 
-Each tick: read the held keys, step the Walker (`stepWalker`), detect a Portal_Pad entry, update the Near_Spot, compute the Pose with `poseAt` and apply it, move Wick toward its follow point with `damp`, move the Follow_Camera, set the cutaway for the Player's room, aim the flashlight if it is on, update the marker glow and write the Scene_Mirror attributes that changed. The tick asks the host for continuous frames while any of these is true: a key is held, a path remains, the camera or Wick has not settled (distance above 0.01), a reaction is within its 600 ms, a Floor_Fade runs, or the idle Ambient_Loop runs (within 8 s of the last input, full motion only). Otherwise it releases them and the scene becomes an Idle_Scene.
+Each tick: read the held keys, step the Walker (`stepWalker`), detect a Portal_Pad entry, update the Near_Spot, compute the Pose with `poseAt` and apply it, move Wick toward its follow point (to the right of the Player as the camera sees it, a little further away, so Wick never hides the Player) with `damp`, move the Follow_Camera, set the cutaway for the Player's room, aim the flashlight if it is on, update the marker glow and write the Scene_Mirror attributes that changed. The tick asks the host for continuous frames while any of these is true: a key is held, a path remains, the camera or Wick has not settled (distance above 0.01), a reaction is within its 600 ms, a Floor_Fade runs, or the idle Ambient_Loop runs (within 8 s of the last input, full motion only). Otherwise it releases them and the scene becomes an Idle_Scene.
 
 Under the Reduced_Motion_Preference there is no continuous loop: a key press moves one step at once, a click places the Player at once, the camera cuts to the room target, and each change calls `invalidate()` once.
 
