@@ -47,7 +47,7 @@ Rules for every task:
   - [x] 1.8 Group 1 gate: build, unit tests, e2e, merge main, progress log
     - _Requirements: 14.4, 14.5_
 
-- [ ] 2. Group 2: rooms
+- [x] 2. Group 2: rooms
   - [x] 2.1 Floor patterns with Baked_AO
     - Planks, checker tiles, small tiles, concrete slabs and stone flags per room in the Decor_Set, shaded by `aoFactor` with the Prop footprints
     - _Requirements: 2.1, 2.5, 3.1, 3.2_
@@ -60,10 +60,10 @@ Rules for every task:
     - _Requirements: 1.1, 1.2, 1.4, 1.5_
   - [x] 2.5 Blob_Shadow under the family
     - _Requirements: 3.4, 3.5_
-  - [ ] 2.6 Group 2 gate and Review_Pass of every room close-up
+  - [x] 2.6 Group 2 gate and Review_Pass of every room close-up
     - _Requirements: 12.1, 14.4, 14.5_
 
-- [ ] 3. Group 3: exterior, neighborhood and sky
+- [x] 3. Group 3: exterior, neighborhood and sky
   - [x] 3.1 Facade: siding, exterior windows with shutters and flower boxes, exterior door, garage door
     - _Requirements: 5.1_
   - [x] 3.2 Porch, rear lawn, retaining wall, stoop, path stones, mailbox and fences
@@ -74,10 +74,10 @@ Rules for every task:
     - _Requirements: 6.1, 6.2_
   - [x] 3.5 Starfield, moon with halo, clouds and Ground_Fog
     - _Requirements: 6.3, 6.4, 6.5_
-  - [ ] 3.6 Group 3 gate and Review_Pass of the exterior
+  - [x] 3.6 Group 3 gate and Review_Pass of the exterior
     - _Requirements: 12.1, 14.4, 14.5_
 
-- [ ] 4. Group 4: Halloween dressing and lighting
+- [x] 4. Group 4: Halloween dressing and lighting
   - [x] 4.1 Jack-o'-lanterns with Light_Pools
     - _Requirements: 4.1, 4.6, 4.7, 7.2_
   - [x] 4.2 String lights, wreath, cobwebs and paper bats
@@ -86,10 +86,10 @@ Rules for every task:
     - _Requirements: 7.1, 7.2, 7.3, 7.4_
   - [x] 4.4 Ambient_Decor in House_3D with the idle pause and reduced motion
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5_
-  - [ ] 4.5 Group 4 gate and Review_Pass with lights on and out
+  - [x] 4.5 Group 4 gate and Review_Pass with lights on and out
     - _Requirements: 14.4, 14.5_
 
-- [ ] 5. Group 5: post-processing, quality, hero view and performance
+- [x] 5. Group 5: post-processing, quality, hero view and performance
   - [x] 5.1 Post_Pipeline and the Quality_Level in House_3D
     - `post.ts`; `house3d.ts` draws through it, counts every pass, applies `setQuality` level changes (no frame sampling); `renderer.ts` info reset
     - _Requirements: 8.1 to 8.7, 9.4, 9.5, 12.2_
@@ -100,5 +100,5 @@ Rules for every task:
     - _Requirements: 13.3, 13.5, 14.4_
   - [x] 5.4 Measure performance on the Radeon 780M and the RTX 4060 and tune
     - _Requirements: 12.5, 12.6_
-  - [ ] 5.5 Final gate: build, unit tests, e2e, merge main, final Review_Pass and progress log
+  - [x] 5.5 Final gate: build, unit tests, e2e, merge main, final Review_Pass and progress log
     - _Requirements: 12.1, 12.2, 14.1, 14.2, 14.4, 14.5_

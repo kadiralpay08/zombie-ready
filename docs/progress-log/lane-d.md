@@ -140,3 +140,19 @@ Temporary script (deleted); `requestAnimationFrame` gaps over 5 s per view and l
 - GPU strings: `ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 ...)` and `ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028E0) ...)`.
 - The 95th-percentile frame interval on the 780M is 7.8 ms at the worst view and level (limit 20 ms), so no setting had to be lowered. The draw-call allowance of 200 for views that lift no wall (Requirement 12.1) holds: the real count of the hero view is 168 with the whole Post_Pipeline.
 - Single spikes (max 59 ms on the 780M, first hero frames, and 83 ms once on the 4060) are shader compiles and GC; they do not show in p95.
+
+## Group 2 to 5 gates and Review_Pass (2026-12-04) - gate
+
+- `git merge main` (twice): second merge brought the pure Lighting_State and the Flashlight_Beam (`applyLighting`, `relight()` in `house3d.ts`); kept both sides: my views, quality and decor in `house3d.ts`, main's `relight()` and `flashlightBeam` counter. The lift of the hemisphere and moonlight is a color scale, so `applyLighting` (intensities only) does not undo it. `art-halloween.test.ts` now darkens the dressing through `view.applyLighting(lightingState(...))`.
+- `npm run build`: pass; Three_Chunk `proof-*.js` 175.00 kB gzip (target 300); the main entry has no three.js and no gallery code (only the i18n string table mentions "Art gallery").
+- `npm test`: 87 files, 867 tests, pass.
+- `npm run test:e2e` through the lock script, 2 workers: 138 passed, 0 failed, 0 skipped (20.1 min). The runner printed "3 errors not part of any test": the two default-project workers did not exit within 5 minutes after the project finished and were force-killed (the same hung-worker symptom as before, under a busy laptop). Re-running `art-gallery-fallback` and `smoke` alone exits in 29 s, so it is not from the art-pass specs.
+- Review_Pass (1280 by 800 and 390 by 844, `.playwright-mcp/lane-d/rp1-*`, `rp2-*`, `rp3-*`, `t*`): all eight rooms with lights on, kitchen and title shot with lights out, exterior, title shot, garage and bedroom at 390 px. Palette, rounded shapes, warm-inside and cool-outside contrast, no horizontal scroll. Two refinement passes were used on the title shot (neighbor row and camera side, then bloom threshold and strengths, moon disc token) and one on exposure (light lift, siding token, window spill). Remaining differences, accepted: the moon is bright (bloom plus halo) and the tub candle blooms white because Lane A's warm point light sits 0.45 above a close surface.
+- Screenshots worth looking at: `t5-view_hero-1280.png` (title shot), `t3-view_exterior-1280.png` (porch), `rp1-room_bedroom-1280.png`, `rp1-room_frontDoor-1280.png`, `t3-room_garage-1280.png`, `rp3-room_kitchen_Lightsout-1280.png`.
+
+## Notes for the other lanes
+
+- Lane A (lanes.md rule 10): `House3D.setQuality(level)` and the `quality` option take the showtime levels; nothing in `src/ui/three/art/**` measures frames. At merge, feed the level from `src/sim/quality.ts` (and call `setQuality("low")` or leave the Simple_Stage without House_3D). Draw-call limits: 150 for views that lift a wall, 200 for views that lift none (title shot, exterior view, yard focus), 250 for the whole frame; measured 168 at most. Requirement 47.1 of showtime is changed this way in the art-pass spec; `three-scene.test.ts` still passes unchanged.
+- Lane A: `renderer.ts` sets `info.autoReset = false`; `draw()` in `house3d.ts` resets it per frame.
+- Lane A: the yard Prop `trees` was moved and shrunk, and the yard moon post became yard Clutter, to fit `PROP_BOXES` in `src/sim/room-props.ts` (unchanged).
+- Lane B (Title_Screen): use `house.setView("hero")` (it hides the neighbor row across the street and runs the sway) or `heroCameraAt(timeMs, aspect, reduced)`, which now sways in front of the street side of the house. Under reduced motion it is one still frame.
