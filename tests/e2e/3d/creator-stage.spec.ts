@@ -47,7 +47,7 @@ test.describe("Creator_Stage", () => {
     }
   });
 
-  test("a tap on a figure selects it, and a changed look keeps the stage running", async ({ page }) => {
+  test("rolling the dice changes the look and keeps the stage running", async ({ page }) => {
     await openCreator(page);
     await addSurvivor(page, "adult", "Mia");
     await addSurvivor(page, "teen", "Zed");
@@ -66,5 +66,35 @@ test.describe("Creator_Stage", () => {
     await remove.click();
     await remove.click();
     await expect(page.locator(".member-chip")).toHaveCount(1, { timeout: 10_000 });
+  });
+
+  test("under reduced motion the stage still runs, cuts instead of walking, and removes at once", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openCreator(page);
+    await addSurvivor(page, "adult", "Mia");
+    await addSurvivor(page, "teen", "Zed");
+    await expect(page.locator(".member-chip")).toHaveCount(2);
+    await page.locator(".member-chip").first().click();
+    await expect(page.locator(".member-chip").first()).toHaveAttribute("aria-pressed", "true");
+    const remove = page.locator("li.creator-card:visible button[id^='remove-']");
+    await remove.click();
+    await remove.click();
+    await expect(page.locator(".member-chip")).toHaveCount(1);
+  });
+  test("stays inside the draw call and triangle budgets with four and with eight members", async ({ page }) => {
+    await openCreator(page);
+    const mirror = page.locator("#scene-mirror");
+    const within = async (): Promise<void> => {
+      await page.waitForTimeout(2500);
+      expect(Number(await mirror.getAttribute("data-draw-calls"))).toBeLessThanOrEqual(150);
+      expect(Number(await mirror.getAttribute("data-triangles"))).toBeLessThanOrEqual(150_000);
+    };
+    for (let i = 0; i < 4; i++) await addSurvivor(page, "adult");
+    await within();
+    for (let i = 0; i < 2; i++) await addSurvivor(page, "child");
+    await addPet(page, "dog");
+    await addPet(page, "cat");
+    await expect(page.locator(".member-chip")).toHaveCount(8);
+    await within();
   });
 });

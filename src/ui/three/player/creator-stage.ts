@@ -30,6 +30,7 @@ import type { CameraGoal, HudInset, SlotPlace, Vec3 } from "../../../sim/creator
 import { softMesh } from "../art/soft.ts";
 import { BLOB_ALPHA } from "../art/art-constants.ts";
 import { slotPosition } from "../family3d.ts";
+import { setFigureDetail } from "../characters/lod.ts";
 import type { Family3D } from "../family3d.ts";
 import type { WalkHost } from "./walk-host.ts";
 
@@ -62,9 +63,8 @@ const IDLE_MS = 8000;
 /** A tap that moves more than this many pixels is a drag, not a select. */
 const TAP_SLOP_PX = 8;
 /** Radius of the glowing puck under the selected member (survivor, pet). */
-const PUCK_R = [0.5, 0.36] as const;
+const PUCK_R = [0.58, 0.42] as const;
 const PUCK_HEIGHT = 0.04;
-const POOL_R = [1.1, 0.8] as const;
 const BLOB_Y = 0.035;
 const WICK_BESIDE = 0.62;
 
@@ -107,6 +107,10 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
   const { view, camera, canvas } = host;
   const family = view.family;
   const kit = view.kit;
+  // The exterior view sees the whole house: with the moonlight shadow pass the frame goes past the 150 draw call budget,
+  // so the stage turns the shadow pass off (the figures have blob shadows) and gives it back when it ends.
+  const moon = view.lights.moon;
+  const moonCast = moon.castShadow;
   const saved = { yaw: family.rotation.y, position: family.position.clone(), wick: view.wick.group.position.clone() };
 
   host.claimCamera(true);
@@ -156,17 +160,16 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
     const carrier = new Group();
     carrier.name = `creator:${m.id}`;
     const small = m.kind === "pet" ? 1 : 0;
-    const blob = softMesh(kit, `creator:blob:${m.id}`, "soft", "scene-outline", [{ r: small ? 0.3 : 0.44, at: [0, BLOB_Y, 0], alpha: BLOB_ALPHA, stretch: [1, 0.85] }]);
+
     const puck = new Group();
     puck.name = "creator:puck";
     puck.visible = false;
     const disc = new Mesh(new CylinderGeometry(PUCK_R[small] ?? 0.5, (PUCK_R[small] ?? 0.5) + 0.03, PUCK_HEIGHT, 24), kit.materials.get("warm", "candle-amber"));
     disc.position.y = PUCK_HEIGHT / 2 + 0.01;
     disc.castShadow = false;
-    const pool = softMesh(kit, "creator:pool", "pool", "candle-amber", [{ r: POOL_R[small] ?? 1, at: [0, BLOB_Y + 0.01, 0], alpha: 0.9 }]);
-    puck.add(pool, disc);
+    puck.add(disc);
     const turner = new Group();
-    carrier.add(blob, puck, turner);
+    carrier.add(puck, turner);
     family.add(carrier);
     return { id: m.id, kind: m.kind, carrier, turner, puck, at: { x: 0, y: LAWN_Y, z: -7.55 }, target: { x: 0, y: LAWN_Y, z: -7.55 }, heading: null, walked: 0, mover: null, leaving: false };
   }
@@ -231,6 +234,7 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
     // Move the camera when the selected member changed or the row moved under them.
     if (selected !== was || anyMoved) goTo(now, !cameraStarted);
     cameraStarted = true;
+    for (const f of crew.figures) setFigureDetail(f.figure.group, order.length >= 2 ? 2 : 0);
     wake();
   }
 
@@ -260,6 +264,24 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
     if (pan !== null) return true;
     for (const s of states.values()) if (s.mover !== null) return true;
     return !reduced() && now < awakeUntil;
+  }
+
+  // ---- one merged blob shadow for every member (one draw call, rebuilt only when someone moved) ----
+  let blob: Mesh | null = null;
+  let blobKey = "";
+  function updateBlob(): void {
+    const key = [...states.values()].map((s) => `${s.id}:${s.kind}:${s.at.x.toFixed(2)},${s.at.y.toFixed(2)},${s.at.z.toFixed(2)}`).join("|");
+    if (key === blobKey) return;
+    blobKey = key;
+    if (blob !== null) {
+      blob.removeFromParent();
+      blob.geometry.dispose();
+      blob = null;
+    }
+    if (states.size === 0) return;
+    const discs = [...states.values()].map((s) => ({ r: s.kind === "pet" ? 0.3 : 0.44, at: [s.at.x, s.at.y + BLOB_Y, s.at.z] as const, alpha: BLOB_ALPHA, stretch: [1, 0.85] as const }));
+    blob = softMesh(kit, "creator:blob-shadows", "soft", "scene-outline", discs);
+    family.add(blob);
   }
 
   // ---- the frame tick ----
@@ -292,12 +314,21 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
       s.carrier.position.set(s.at.x, s.at.y, s.at.z);
       s.turner.rotation.y = s.heading ?? facingYaw(s.at.x, s.at.z, camera.position.x, camera.position.z);
       if (fig !== undefined) {
-        if (fig.parent !== s.turner) s.turner.add(fig);
+        if (fig.parent !== s.turner) {
+          s.turner.add(fig);
+          // The family sync restores full detail for small households: the stage drops the outline shells from two members on.
+          setFigureDetail(fig, order.length >= 2 ? 2 : 0);
+        }
         fig.position.x = 0;
         fig.position.z = 0;
         fig.rotation.y = 0;
       }
     });
+    updateBlob();
+    // Resizes and quality steps switch the shadow pass on again: keep it off while the stage runs.
+    if (moon.castShadow) moon.castShadow = false;
+    // Wick (12 meshes) stays in the 3D scene for small households; from three members on he gives up his place to the HUD Wick, to keep the frame inside the 150 draw call budget.
+    view.wick.group.visible = order.length < 3;
     // Wick floats beside the selected member (or the middle of the row).
     const focus = selected === null ? undefined : states.get(selected);
     const base = focus !== undefined ? focus.at : focusPlace();
@@ -385,11 +416,17 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
       f.figure.group.rotation.y = 0;
     });
     for (const s of [...states.values()]) dropState(s);
+    if (blob !== null) {
+      blob.removeFromParent();
+      blob.geometry.dispose();
+      blob = null;
+    }
     for (const child of family.children) if (child instanceof Mesh && child.name.startsWith("family:blob-shadow")) child.visible = true;
     family.rotation.y = saved.yaw;
     family.position.copy(saved.position);
     view.wick.group.position.copy(saved.wick);
     view.wick.group.rotation.y = 0;
+    moon.castShadow = moonCast;
     host.claimCamera(false);
     host.invalidate();
   }
