@@ -778,3 +778,8 @@
   position: absolute;
   inset: 0;
 }
+
+/* The popup holds still (the card inside has its own entrance), so Next and skip never move. */
+.night-stage .stage__card.hud-popup {
+  animation: none;
+}

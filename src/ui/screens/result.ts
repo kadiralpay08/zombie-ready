@@ -47,9 +47,20 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
   let shownStars: StarRating | null = null;
   const avatars = createAvatars();
   const headlineBox = h("div", { class: "result-box" }, headline);
+  // The big game-style headline of the End_Screen; #result-headline stays under it as the plain status line.
+  const endHeadline = h("p", { class: "end-headline", id: "end-headline", "data-testid": "end-headline" });
+  const endNote = h("p", { class: "end-note", id: "end-note" });
+  const fixAll = h("button", { type: "button", class: "primary", id: "end-fix-replay", text: t("end.fixReplay"), onclick: () => fixEverything() });
   const delta = h("p", { class: "gate", id: "replay-delta", role: "status" });
   const failure = h("div", { id: "replay-failure" });
   const list = h("ul", { class: "roster", id: "autopsy", "aria-labelledby": "autopsy-title" });
+
+  /** Fix and replay: apply every fix the autopsy lists, then the night replays (the same live re-run as the check boxes). */
+  function fixEverything(): void {
+    const run = ctx.session.run;
+    if (run === null) return;
+    keepFocus(() => ctx.applyFixIds(run.autopsy.map((entry) => entry.eventId)));
+  }
 
   function row(entry: AutopsyEntry, done: boolean): HTMLLIElement {
     const unit = store.getState().unitSystem;
@@ -178,6 +189,10 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
     avatars.update(run.baseline.household, reactionForEnd(result));
     headline.textContent =
       result.outcome === "dawn" ? t("result.dawn") : t("result.zombified", { hours: result.hoursSurvived });
+    element.dataset["outcome"] = result.outcome;
+    endHeadline.textContent = result.outcome === "dawn" ? t("end.madeIt") : t("end.lasted", { hours: result.hoursSurvived });
+    endNote.textContent = t(result.outcome === "dawn" ? "end.dawnNote" : "end.darkNote");
+    fixAll.disabled = run.autopsy.length === 0 || run.autopsy.every((entry) => run.applied.includes(entry.eventId));
     finalMeter.hidden = false;
     finalMeter.textContent = t("result.finalMeter", { meter: result.finalMeter });
     renderRewards(run, result);
@@ -217,25 +232,61 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
     list.replaceChildren(...run.autopsy.map((entry) => row(entry, run.applied.includes(entry.eventId))));
   }
 
+  /** Play again: a fresh night from the household as it stands now. */
+  function playAgain(): void {
+    if (ctx.startNight()) ctx.go("night");
+  }
+
+  /** Back to title: the app shell's own button does it, so nothing is lost (every change is saved). */
+  function backToTitle(): void {
+    const shell = document.getElementById("back-to-title");
+    if (shell instanceof HTMLElement) shell.click();
+    else ctx.go("household");
+  }
+
   const element = h(
     "section",
-    { class: "screen", "aria-labelledby": "result-title" },
-    h("h2", { id: "result-title", text: t("result.heading") }),
-    avatars.element,
-    headlineBox,
-    finalMeter,
-    rating,
-    share.element,
-    newBadges,
-    delta,
-    failure,
-    h("h3", { id: "badge-shelf-title", text: t("badge.shelf.heading") }),
-    shelf,
-    huntInvite(ctx),
-    h("p", { text: t("result.intro") }),
-    h("h3", { id: "autopsy-title", text: t("autopsy.cause") }),
-    list,
-    h("button", { type: "button", class: "primary", text: t("nav.next", { screen: t("nav.manual") }), onclick: () => ctx.go("manual") }),
+    { class: "screen end-screen", "aria-labelledby": "result-title" },
+    h(
+      "div",
+      { class: "end-hero" },
+      h("h2", { id: "result-title", class: "end-kicker", text: t("result.heading") }),
+      endHeadline,
+      endNote,
+      avatars.element,
+    ),
+    h(
+      "div",
+      { class: "end-panel" },
+      h(
+        "div",
+        { class: "end-actions", role: "group", "aria-label": t("end.actions") },
+        fixAll,
+        h("button", { type: "button", id: "end-field-manual", text: t("end.fieldManual"), onclick: () => ctx.go("manual") }),
+        h("button", { type: "button", id: "end-play-again", text: t("end.playAgain"), onclick: () => playAgain() }),
+        h("button", { type: "button", id: "end-back-title", text: t("end.backTitle"), onclick: () => backToTitle() }),
+      ),
+      headlineBox,
+      finalMeter,
+      rating,
+      delta,
+      failure,
+      h("h3", { id: "autopsy-title", text: t("end.wentWrong") }),
+      h("p", { text: t("result.intro") }),
+      list,
+      h(
+        "section",
+        { class: "end-buy", "aria-labelledby": "end-buy-title" },
+        h("h3", { id: "end-buy-title", text: t("end.buy.heading") }),
+        h("p", { text: t("end.buy.text") }),
+        h("p", { class: "end-buy__links" }, sourceLinks(["https://www.ready.gov/kit", "https://www.ready.gov/plan"])),
+      ),
+      huntInvite(ctx),
+      newBadges,
+      h("h3", { id: "badge-shelf-title", text: t("badge.shelf.heading") }),
+      shelf,
+      share.element,
+    ),
   );
   tape(headlineBox);
   render();
