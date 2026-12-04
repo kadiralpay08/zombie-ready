@@ -3,8 +3,21 @@
 // every House_3D color still comes from the tokens (palette.ts / tokens.ts). Pure: no DOM, no three.
 // Units are world units (one Stage_Room floor is FLOOR_HEIGHT high). Axes follow
 // src/sim/house-layout.ts: x along the front, y up, z toward the viewer, front wall removed at z = 0.
-export { BASEMENT_HEIGHT, FLOOR_HEIGHT, HOUSE_DEPTH, ROOM_BOXES, YARD_HEIGHT } from "../../sim/house-layout.ts";
-import { BASEMENT_HEIGHT, HOUSE_DEPTH } from "../../sim/house-layout.ts";
+export {
+  BASEMENT_HEIGHT,
+  FLOOR_FRONT_LIP,
+  FLOOR_HEIGHT,
+  FLOOR_THICKNESS,
+  HOUSE_DEPTH,
+  ROOF_OVERHANG,
+  ROOF_RISE,
+  ROOF_RUN,
+  ROOF_THICKNESS,
+  ROOM_BOXES,
+  WALL_THICKNESS,
+  YARD_HEIGHT,
+} from "../../sim/house-layout.ts";
+import { BASEMENT_HEIGHT, FLOOR_THICKNESS, HOUSE_DEPTH } from "../../sim/house-layout.ts";
 export { CAMERA_FAR, CAMERA_FOV_DEG, CAMERA_NEAR, BASE_YAW_DEG, BASE_PITCH_DEG } from "../../sim/camera.ts";
 import { NARROW_MAX_WIDTH } from "../../sim/camera.ts";
 
@@ -15,11 +28,7 @@ export const MAX_POINT_LIGHTS = 8;
 export const AVATAR_MAX_MESHES = 16;
 export const WICK_MAX_MESHES = 12;
 
-// ---- Shell of the house ----
-export const WALL_THICKNESS = 0.25;
-export const FLOOR_THICKNESS = 0.2;
-/** Floor lip in front of the removed front wall. */
-export const FLOOR_FRONT_LIP = 0.12;
+// ---- Shell of the house (wall, floor and roof sizes live in src/sim/house-layout.ts for the Cutaway) ----
 export const TRIM_HEIGHT = 0.18;
 export const TRIM_DEPTH = 0.08;
 export const CORNICE_HEIGHT = 0.12;
@@ -31,11 +40,6 @@ export const STRUCTURE_BEVEL = 0.04;
 /** Top of the ground plane: the diorama base sits under the basement floor. */
 export const GROUND_Y = -(BASEMENT_HEIGHT + FLOOR_THICKNESS);
 export const BACK_Z = -HOUSE_DEPTH;
-/** Cut-away roof: a short back slope above each roofed block, rising toward the front. */
-export const ROOF_THICKNESS = 0.18;
-export const ROOF_RISE = 1.1;
-export const ROOF_RUN = 1.9;
-export const ROOF_OVERHANG = 0.3;
 
 // ---- Ground, street, far houses, sky (Parallax_Layers, Requirement 42.6) ----
 export const GROUND_RADIUS = 34;
@@ -82,7 +86,10 @@ export const WICK_OFFSET_X = 0.6;
 export const WICK_FLOAT_Y = 0.75;
 
 // ---- Lights (Requirement 44) ----
-export const MOONLIGHT_INTENSITY = 1.3;
+// The lights-out numbers live in the pure Lighting_State (src/sim/lighting.ts, task 3.27).
+export { AMBIENT_ON, BEAM_OPACITY, LIGHTS_OUT_AMBIENT_FACTOR, MOONLIGHT_ON, WARM_ON } from "../../sim/lighting.ts";
+import { AMBIENT_ON, MOONLIGHT_ON, WARM_ON } from "../../sim/lighting.ts";
+export const MOONLIGHT_INTENSITY = MOONLIGHT_ON;
 export const MOONLIGHT_OFFSET = { x: 13, y: 16, z: 14 } as const;
 export const MOONLIGHT_TARGET = { x: 11, y: 0, z: -3 } as const;
 export const SHADOW_MAP_WIDE = 2048;
@@ -93,19 +100,33 @@ export const SHADOW_CAMERA_FAR = 60;
 export const SHADOW_RADIUS = 3;
 export const SHADOW_BIAS = -0.0005;
 export const SHADOW_NORMAL_BIAS = 0.03;
-export const HEMISPHERE_INTENSITY = 1.1;
+export const HEMISPHERE_INTENSITY = AMBIENT_ON;
 /** Warm point lights of the house lamps and candles. */
-export const WARM_LIGHT_INTENSITY = 4;
+export const WARM_LIGHT_INTENSITY = WARM_ON;
 export const WARM_LIGHT_DISTANCE = 6;
 export const WARM_LIGHT_DECAY = 2;
 export const LANTERN_LIGHT_INTENSITY = 1.6;
 export const LANTERN_LIGHT_DISTANCE = 3;
 export const FLASHLIGHT_INTENSITY = 30;
 export const FLASHLIGHT_DISTANCE = 14;
+/** SpotLight half-angle in radians; the Flashlight_Beam cone uses the same half-angle. */
 export const FLASHLIGHT_ANGLE = 0.42;
-export const FLASHLIGHT_PENUMBRA = 0.55;
+export const FLASHLIGHT_PENUMBRA = 0.5;
 export const FLASHLIGHT_DECAY = 1.5;
+/** The family's hand height above the floor: the apex of the Flashlight_Beam. */
 export const FLASHLIGHT_HEIGHT = 1.1;
+/** How far in front of the family the beam starts, toward the room. */
+export const FLASHLIGHT_FORWARD = 0.3;
+/** The beam target sits on the room floor this far in front of the back wall. */
+export const FLASHLIGHT_TARGET_BACK = 1.6;
+/** Rooms whose floor target is hidden by a Prop (the garage car): the beam aims at the back wall instead. */
+export const FLASHLIGHT_WALL_ROOMS: readonly string[] = ["garage"];
+/** Height above the floor of the back-wall target. */
+export const FLASHLIGHT_WALL_HEIGHT = 1.5;
+/** Radial segments of the open-ended Flashlight_Beam cone. */
+export const BEAM_RADIAL_SEGMENTS = 20;
+/** The cone runs this much past its target, so the depth test trims it exactly at the floor or wall. */
+export const BEAM_OVERSHOOT = 1.25;
 /** Emissive strength of lit windows, lamp shades and Wick's glow. */
 export const WINDOW_EMISSIVE = 1;
 export const WARM_EMISSIVE = 0.9;

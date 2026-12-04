@@ -2,14 +2,19 @@
 // Wick), the lights, the rain and the sky state. It touches no DOM, so its structure and budgets
 // can be checked in Node; house3d.ts adds the WebGLRenderer, the loop and the API.
 import { Color, Group, Mesh, MeshBasicMaterial, Scene, Vector3 } from "three";
+import { STAGE_ROOM_IDS } from "../../data/loaders/room-map.loader.ts";
 import type { StageRoomId } from "../../data/loaders/room-map.loader.ts";
 import { BASE_YAW_DEG } from "../../sim/camera.ts";
-import { cutawayFor, roomBox } from "../../sim/house-layout.ts";
-import type { Cutaway, Vec3 } from "../../sim/house-layout.ts";
+import { cutawayForRooms, floorWallId, roomBox } from "../../sim/house-layout.ts";
+import type { LiftableWallId, Vec3 } from "../../sim/house-layout.ts";
+
+/** Aspect used when a caller gives none (the 1280 by 800 proof panel is about this wide). */
+const DEFAULT_ASPECT = 16 / 10;
 import type { SurvivorLook } from "../../model/look.ts";
 import { buildSurvivor } from "./avatar3d.ts";
 import type { SurvivorFigure } from "./avatar3d.ts";
-import { AVATAR_OFFSET_X, BACK_Z, FLASHLIGHT_HEIGHT, WICK_FLOAT_Y, WICK_OFFSET_X } from "./constants.ts";
+import type { LightingState } from "../../sim/lighting.ts";
+import { AVATAR_OFFSET_X, BACK_Z, FLASHLIGHT_FORWARD, FLASHLIGHT_HEIGHT, FLASHLIGHT_TARGET_BACK, FLASHLIGHT_WALL_HEIGHT, FLASHLIGHT_WALL_ROOMS, WICK_FLOAT_Y, WICK_OFFSET_X } from "./constants.ts";
 import { createLights } from "./lights.ts";
 import type { HouseLights } from "./lights.ts";
 import { MaterialCache } from "./materials.ts";
@@ -36,16 +41,22 @@ export interface HouseScene {
   readonly lightning: LightningFlash;
   /** Move the family (Survivor and Wick) to a floor position. */
   setFamilyPosition(p: Vec3): void;
-  /** Aim the flashlight from the family into a room's back half (Requirement 44.5). */
-  aimFlashlight(on: boolean, room: StageRoomId): void;
-  setLightsOut(out: boolean): void;
   /**
-   * Lift the floor above and the right partition off the focused rooms (both ends of a pan), so
-   * the three-quarter camera sees into them.
+   * Aim the flashlight and the Flashlight_Beam from the family's hand height at the target on the
+   * room's floor (Requirements 44.5, 44.16).
    */
-  setCutaway(focus: readonly StageRoomId[]): void;
-  /** Rooms lifted away by the cutaway now. */
+  aimFlashlight(room: StageRoomId): void;
+  /** Apply a Lighting_State: lights, window panes, lamp shades and flames (Requirements 44.3, 44.4, 44.14 to 44.16). */
+  applyLighting(state: LightingState): void;
+  /**
+   * Apply the Cutaway of the focused rooms (both ends of a pan) at the Scene_Panel aspect: hide
+   * exactly the Lifted_Walls, so the three-quarter camera sees every Prop (Requirement 42.12).
+   */
+  setCutaway(focus: readonly StageRoomId[], aspect?: number): void;
+  /** Rooms whose floor group (floor, back wall and Props) is lifted away now. */
   readonly liftedRooms: readonly StageRoomId[];
+  /** The Lifted_Walls now: sorted Liftable_Wall ids (Requirement 42.16). */
+  readonly liftedWalls: readonly LiftableWallId[];
   /** The still stormy sky and fog while it rains, the night sky otherwise. */
   setStormy(stormy: boolean): void;
   /** 1 while a Lightning_Flash is lit: sky color and the hemisphere light rise. */
@@ -89,16 +100,15 @@ export function createHouseScene(options: HouseSceneOptions): HouseScene {
   let stormy = false;
   let level = 0;
   // The lamps of a lifted room keep their light (Requirement 44.3 lights every lamp until lights out).
-  let cut: Cutaway = cutawayFor([options.room]);
+  let lifted: readonly LiftableWallId[] = [];
   let cutKey = "";
-  const setCutaway = (focus: readonly StageRoomId[]): void => {
-    const key = [...focus].sort().join(" ");
+  const setCutaway = (focus: readonly StageRoomId[], aspect: number = DEFAULT_ASPECT): void => {
+    const key = `${[...focus].sort().join(" ")}@${aspect}`;
     if (key === cutKey) return;
     cutKey = key;
-    cut = cutawayFor(focus);
-    for (const [room, group] of house.rooms) group.visible = !cut.rooms.includes(room);
-    for (const [room, parts] of house.leftWalls) for (const part of parts) part.visible = !cut.walls.includes(room);
-    house.roof.visible = !cut.roof;
+    lifted = cutawayForRooms(focus, aspect);
+    // Hide exactly the Lifted_Walls; their windows and Props are children and go with them.
+    for (const [id, group] of house.walls) group.visible = !lifted.includes(id);
   };
   setCutaway([options.room]);
   const background = new Color();
@@ -129,20 +139,25 @@ export function createHouseScene(options: HouseSceneOptions): HouseScene {
     rain,
     lightning,
     setFamilyPosition,
-    aimFlashlight(on, room) {
+    aimFlashlight(room) {
       const b = roomBox(room);
-      from.set(family.position.x, family.position.y + FLASHLIGHT_HEIGHT, family.position.z + 0.3);
-      to.set((b.min.x + b.max.x) / 2, b.min.y + 0.8, BACK_Z + 1.2);
-      lights.setFlashlight(on, from, to);
+      from.set(family.position.x, family.position.y + FLASHLIGHT_HEIGHT, family.position.z - FLASHLIGHT_FORWARD);
+      // The floor in front of the back wall, or the back wall where a Prop hides that floor.
+      if (FLASHLIGHT_WALL_ROOMS.includes(room)) to.set((b.min.x + b.max.x) / 2, b.min.y + FLASHLIGHT_WALL_HEIGHT, BACK_Z);
+      else to.set((b.min.x + b.max.x) / 2, b.min.y, BACK_Z + FLASHLIGHT_TARGET_BACK);
+      lights.aim(from, to);
+    },
+    applyLighting(state) {
+      lights.apply(state);
+      materials.setWindowsLit(state.windows === "lit");
+      materials.setWarmLightsOn(state.warmLightsOn);
     },
     setCutaway,
     get liftedRooms() {
-      return cut.rooms;
+      return STAGE_ROOM_IDS.filter((room) => lifted.includes(floorWallId(room)));
     },
-    setLightsOut(out) {
-      lights.setWarmLightsOn(!out);
-      materials.setWindowsLit(!out);
-      materials.setWarmLightsOn(!out);
+    get liftedWalls() {
+      return lifted;
     },
     setStormy(on) {
       stormy = on;
