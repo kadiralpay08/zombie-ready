@@ -106,3 +106,60 @@ Rules that apply to every task:
     - Read draw calls, triangles and frames from the Scene_Mirror in the playground at 1280 and 390, record them, and simplify if a limit is exceeded
     - _Requirements: 14.2, 14.3_
   - [x] 4.7 Final gate: merge main, run `npm run build`, `npm test` and `npm run test:e2e` with `--workers=2`, fix failures, update the lane log, commit
+
+- [ ] 5. Halloween costumes
+  - [ ] 5.1 Add the costume catalog, tokens and costume motion timing
+    - `characters/costumes.ts` (`COSTUMES`, `PET_COSTUMES`, guards, `costumeOfLook`, `COSTUME_PLANS`, `COSTUME_TOKENS`); the costume tokens in the Lane E block of `tokens.css`; `drapeSwayAt` and `wingFlapAt` in `src/sim/animation.ts` with unit tests
+    - _Requirements: 15.1, 18.1, 18.2_
+  - [ ] 5.2 Build the Survivor costumes
+    - `characters/costume-parts.ts`: head, body and Drape parts of the 8 Costumes; the `costume` option of `buildCharacter` with the hair, accessory and face rules; the arms without outline while a Drape is worn; seated capes and tails
+    - _Requirements: 15.2, 15.4, 16.1 to 16.6_
+  - [ ] 5.3 Build the pet costumes
+    - Pumpkin collar, bat wings and tiny witch hat in `pet.ts` through the new optional `costume` argument of `buildPet`
+    - _Requirements: 15.2, 17.1, 17.2_
+  - [ ] 5.4 Animate the costumes and add `applyCostume`
+    - Drape and wing parts in the Character_Rig, sway and flap in the FigureAnimator (still under reduced motion, paused with the idle loop); `applyCostume` and `applyPetCostume`
+    - _Requirements: 15.3, 18.1, 18.2, 18.3_
+  - [ ] 5.5 Write the costume tests
+    - `tests/unit/ui/three-costumes.test.ts` as the round 2 testing strategy lists
+    - _Requirements: 15.4, 16.3, 16.6, 17.2_
+  - [ ] 5.6 Add the costume sets to the lineup, the strings and the handoff
+    - `costumes` and `pet-costumes` sets in `characters/lineup.ts`; `costume.*` and `character.lineup.set.*` strings; fix the playground heading keys; the "Costume handoff" section in the Lane_Log
+    - _Requirements: 15.5, 19.1, 19.2_
+  - [ ] 5.7 Review_Pass of the costumes
+    - Screenshots of every Costume and Pet_Costume at 1280 and 390, close-ups of the pumpkin, sheet ghost, robot and the wheelchair and cane with capes, up to two refinement passes
+    - _Requirements: 16.1 to 17.2_
+  - [ ] 5.8 Group gate: merge main, run build, unit and e2e tests, commit
+
+- [ ] 6. The family acts out the night
+  - [ ] 6.1 Write the Night_Choreography tables
+    - `src/sim/night-choreography.ts`: actions, Formations, moods, `EVENT_CHOREO`, `DECISION_CHOREO`, `choreographyFor`
+    - _Requirements: 20.1, 20.2, 20.3_
+  - [ ] 6.2 Write the action poses
+    - `actionPose` and the optional `held` input of `poseAt`, still under reduced motion
+    - _Requirements: 20.3, 21.2, 21.6_
+  - [ ] 6.3 Write the Formation slots and the move plan
+    - `formationSlots`, `planMove`, `sampleMove`, `MAX_MOVE_MS`
+    - _Requirements: 20.4, 20.5_
+  - [ ] 6.4 Write the choreography tests
+    - `tests/unit/sim/night-choreography.test.ts` and `tests/property/night-choreography.test.ts` as the round 2 testing strategy lists
+    - _Requirements: 20.6_
+  - [ ] 6.5 Build the hand props
+    - `player/night-props.ts`: the seven prop shapes as instanced meshes placed on the hands
+    - _Requirements: 21.4_
+  - [ ] 6.6 Build the Choreo_Player
+    - `player/night-choreo.ts`: `createNightChoreography` with the walk, the action, Wick, the props, the frame requests, reduced motion and the Scene_Mirror attributes
+    - _Requirements: 21.1, 21.2, 21.3, 21.5, 21.6, 21.7_
+  - [ ] 6.7 Build the Night_Playground
+    - `player/night-playground.ts` at `/?playground=night` with the scripted cards, Next and Previous, the card titles and outcomes, and the `costume=` option
+    - _Requirements: 22.3_
+  - [ ] 6.8 Write the choreography end-to-end tests
+    - `tests/e2e/3d/night-choreo.spec.ts` in the chromium-3d project
+    - _Requirements: 22.2_
+  - [ ] 6.9 Wire the Choreo_Player into the Night_Stage
+    - Only after `showtime task 3.22:` is on `main`: additive `nightChoreography` in `house3d.ts` and at most one line in `night.ts`; otherwise record that the wiring waits
+    - _Requirements: 22.1_
+  - [ ] 6.10 Review_Pass and budgets of the choreography
+    - Screenshots of several cards (pass, fail, zombified, a decision) at 1280 and 390 and under reduced motion; draw calls and triangles from the Scene_Mirror; up to two refinement passes
+    - _Requirements: 21.4, 21.6_
+  - [ ] 6.11 Final gate: merge main, run `npm run build`, `npm test` and `npm run test:e2e` with `--workers=2`, fix failures, update the lane log, commit

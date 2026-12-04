@@ -288,3 +288,96 @@ For any current value, target, positive lambda and frame interval, `damp` return
 - The Walk_Mode runtime touches the DOM, and the test setup has no DOM environment, so its DOM part is covered end to end. Its pure parts (camera follow math, marker placement) are unit-tested in Node.
 - End-to-end (`tests/e2e/3d/walk.spec.ts`, chromium-3d project): the playground loads with `data-walk="on"`, the canvas stays `aria-hidden`, the Walk_Surface has the hint and a visible focus ring, holding the right arrow moves the Player from the kitchen into the front door hall with one room announcement, walking up to the hall shelf sets `data-near-spot` and E searches it, one reduced-motion key press moves the Player by 0.5 units at once, and the Frame_Counter stays flat while the walk is idle under reduced motion.
 - Review_Pass: playground screenshots at 1280 by 800 and 390 by 844 in `.playwright-mcp/lane-e/` (characters close up, walking, near a spot, the upper floor, the basement, the yard, reduced motion), at most two refinement passes.
+
+## Round 2: Costumes and the Night_Choreography
+
+### Costumes (`src/ui/three/characters/costumes.ts`, `costume-parts.ts`)
+
+```ts
+export const COSTUMES = ["none", "witch", "vampire", "pumpkin-head", "sheet-ghost", "superhero", "skeleton-pajamas", "cat", "robot-box"] as const;
+export const PET_COSTUMES = ["none", "pumpkin-collar", "bat-wings", "witch-hat"] as const;
+export type CostumeId = (typeof COSTUMES)[number];
+export type PetCostumeId = (typeof PET_COSTUMES)[number];
+export function isCostumeId(v: unknown): v is CostumeId;
+export function isPetCostumeId(v: unknown): v is PetCostumeId;
+/** The `costume` field of a look if it is a valid id, else "none" (Lane B adds the field to look.ts). */
+export function costumeOfLook(look: object): CostumeId;
+export function petCostumeOfLook(look: object): PetCostumeId;
+export function applyCostume(figure: CharacterFigure, costume: CostumeId, kit: Kit): CharacterFigure;
+export function applyPetCostume(figure: PetFigure, costume: PetCostumeId, kit: Kit): PetFigure;
+```
+
+Each Costume has a plan (`COSTUME_PLANS`) that the Survivor builder reads:
+
+| Costume | Head (merged into the head mesh) | Body (merged into the core mesh) | Drape | Hair | Accessories |
+|---|---|---|---|---|---|
+| witch | floppy pointed hat with a rounded tip, brim and band | none | cape | shown, hat lifted over tall styles | hat replaced, others shown |
+| vampire | none | bow tie | cape with a high rounded collar | shown | shown |
+| pumpkin-head | ribbed pumpkin helmet open at the front, stem and leaf | none | none | hidden | glasses shown, others under the helmet |
+| sheet-ghost | sheet dome; eyes in two eye holes, mouth and brows on the sheet | sheet that flares to a wavy hem (to the seat when seated) | none | hidden | shown on the sheet |
+| superhero | mask band across the eyes (the eyes show in front of it) | round chest badge | cape | shown | shown |
+| skeleton-pajamas | none | onesie in the suit token, ribs and spine; bones on the sleeves and legs | none | shown | shown |
+| cat | two rounded ears with pink insides, whiskers | none | tail | shown, ears lifted over tall styles | hat replaced, others shown |
+| robot-box | open-front box helmet with an antenna and ear bolts | rounded box with a screen, buttons and a dial; silver sleeves | none | hidden | glasses shown, others under the helmet |
+
+Mesh budget: the head and body parts merge into the existing head and core meshes, so they add no mesh. A Drape is its own pivot group (body mesh and outline, 2 meshes) so it can sway; while a Drape is worn the arms are built without their outline shells (the legs already have none). A standing Survivor stays at 15 meshes and a Survivor in a wheelchair at 16. Seated, the cape hangs behind the backrest, under the push handles, and the cat tail curls up beside the backrest.
+
+Pets: the pumpkin collar and the witch hat merge into the core and head meshes; the bat wings are two pivot groups that flap (2 meshes each), so a pet stays at 15 meshes or fewer.
+
+New tokens in the Lane E block: `costume-witch`, `costume-witch-band`, `costume-cape-dark`, `costume-cape-lining`, `costume-pumpkin`, `costume-pumpkin-dark`, `costume-stem`, `costume-sheet`, `costume-hero`, `costume-hero-mask`, `costume-suit`, `costume-bone`, `costume-cat`, `costume-robot`, `costume-robot-dark`, `costume-bat`. The list `COSTUME_TOKENS` is checked by a unit test. The pumpkin orange is a muted costume color, used only on costumes and never as a light.
+
+Motion: `drapeSwayAt(timeMs, seed, walkAmount, reduced)` returns `{ x, z }` radians (a sway of at most 0.06 at rest plus a swing back of up to 0.35 while walking, 0 under reduced motion); `wingFlapAt(timeMs, seed, reduced)` returns radians (0 under reduced motion). The Character_Rig gets the optional parts `drape`, `wingLeft` and `wingRight` and the extras `drapeX`, `drapeZ` and `wings`. The FigureAnimator feeds them from the ambient clock, so they pause with the idle loop.
+
+### Night_Choreography (`src/sim/night-choreography.ts`)
+
+```ts
+export const NIGHT_ACTIONS = ["checkRadio", "gatherClose", "lookAround", "shineFlashlights", "chargePhone", "rockBaby", "peekPantry", "carryWater", "firstAid", "searchGlasses", "checkMedicine", "shutValve", "packBags", "maskUp", "huddleBlankets", "washUp", "checkDetector", "waveWhistle", "crouchCover", "lookOutWindow", "holdPet", "cheer", "slump", "shrug", "zombieShuffle", "celebrate"] as const;
+export const FORMATIONS = ["huddle", "line", "arc", "scatter"] as const;
+export const MOODS = ["happy", "worried", "silly"] as const;
+export type NightCard =
+  | { readonly kind: "event"; readonly id: string; readonly outcome: "pass" | "fail" | "zombified" }
+  | { readonly kind: "decision"; readonly id: string; readonly answer: "correct" | "wrong" | "unanswered" };
+export interface Choreo {
+  readonly room: StageRoomId; readonly formation: Formation; readonly action: NightAction;
+  readonly mood: Mood; readonly prop: PropId | null; readonly reaction: ReactionId; // for Wick and pets
+}
+export function choreographyFor(card: NightCard, catalog: ChoreoCatalog, household?: { hasPet?: boolean }): Choreo;
+export function actionPose(action: NightAction, mood: Mood, seated: boolean): { pose: Pose; reaction: ReactionId };
+export function formationSlots(grid: NavGrid, room: StageRoomId, formation: Formation, count: number): readonly Slot[];
+export function planMove(grid: NavGrid, from: NavPoint, to: Slot, reduced: boolean): MovePlan;
+export function sampleMove(plan: MovePlan, ms: number): { level; x; z; heading; walking: boolean };
+export const MAX_MOVE_MS = 2000;
+```
+
+- `ChoreoCatalog` is `{ roomMap, decisions }` from `bundledCatalogs`, so the rooms come from the Room_Map and the questions.
+- `EVENT_CHOREO` gives each Event id a pass and a fail Night_Action and Formation. Zombified is always `zombieShuffle`, `scatter` and `silly`. Unknown Events fall back to `lookAround`.
+- `DECISION_CHOREO` gives each question id its correct Night_Action (for example `crouchCover` for the earthquake and tornado questions, `packBags` for the evacuation questions); questions without an entry fall back by threat. Wrong is `slump` (worried) and unanswered is `shrug` (worried).
+- The mood follows the outcome: pass and correct are `happy`; fail, wrong and unanswered are `worried`; zombified is `silly`.
+- `actionPose` builds a still Pose for the action and the mood from the reaction poses of round 1 and returns the reaction whose transient (anticipation, hop or flinch) plays when the action starts. `poseAt` gets an optional `held` input that replaces the reaction's held pose, so the timing rules of Requirement 6 hold for every action.
+- `formationSlots` places the slots around the room's stage mark in the camera's frame (the base yaw), keeps each slot walkable, inside the room and at least 0.4 apart, and gives each a heading toward the camera (the arc turns half toward its center).
+- `planMove` finds the walking route with `findPath`. When the room is on another Level or behind the yard door, the member pops at the start to the arrival point of the last Portal on the route. The speed is `max(WALK_SPEED, length / (MAX_MOVE_MS - stagger))`, so the move ends within 2 seconds. Under reduced motion the plan has zero duration.
+
+### Choreo_Player (`src/ui/three/player/night-choreo.ts`)
+
+```ts
+export type NightMember = AnimatedFigure; // { kind: "survivor" | "pet", figure }
+export interface NightChoreography {
+  play(card: NightCard, catalog?: ChoreoCatalog): Choreo;
+  readonly familyRoom: StageRoomId | null;
+  dispose(): void;
+}
+export function createNightChoreography(host: WalkHost, family?: readonly NightMember[], options?: { mirror?: HTMLElement | null; hasPet?: boolean }): NightChoreography;
+```
+
+It uses the Walk_Host loop (tick and `running`) and does not claim the camera: the Night_Stage keeps its Camera_Pan to the card's room. On creation it moves the members and Wick out of the host's family group into its own cast group, and `dispose()` puts them back. The default family is the host's avatar. Each tick it samples every member's move, applies the walk cycle (or the zombie shuffle) through a FigureAnimator, starts the action on arrival, floats Wick beside the family with damping, places the props on the hands, and asks for frames only while a member moves, a reaction runs or the idle loop runs. Under reduced motion it places everyone at once and draws one frame.
+
+Props (`night-props.ts`): radio, flashlight, phone, water jug, can, first aid kit and blanket, each one InstancedMesh with its outline (at most 2 draw calls per kind in use), placed every frame on the right hand of each member (the blanket over the shoulders).
+
+Wiring: after `showtime task 3.22:` is on `main`, `house3d.ts` gets an additive `nightChoreography(family)` that creates the Choreo_Player on its Walk_Host, and the Night_Stage calls `play` once where it shows a card. Until then the Night_Playground plays a scripted night.
+
+### Testing for round 2
+
+- `tests/unit/ui/three-costumes.test.ts`: every Costume on every hair style, accessory, mobility aid and Survivor_Type within 16 meshes; every Pet_Costume on every pet type within 16 meshes; each Costume changes the silhouette; `none` equals the round 1 figure; `applyCostume` keeps the name, look and transform; the cover rules (no hair under helmets); the tokens exist.
+- `tests/unit/sim/night-choreography.test.ts`: every bundled Event for every outcome and every bundled question for every answer maps to its Room_Map room, a valid Formation, Night_Action and mood; zombified is the shuffle; the earthquake and tornado questions crouch.
+- `tests/property/night-choreography.test.ts`: slots are walkable, in the room and apart for every room, Formation and family size from 1 to 8; every planned move lasts at most 2 seconds and samples only walkable points; reduced-motion plans have zero duration; drape sway and wing flap are 0 under reduced motion and bounded otherwise.
+- `tests/e2e/3d/night-choreo.spec.ts` (chromium-3d): the Night_Playground plays cards with Next, and `data-family-room` follows `data-choreo-room` within the move time; under reduced motion it matches right after each Next.

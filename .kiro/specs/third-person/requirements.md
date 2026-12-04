@@ -208,3 +208,106 @@ Terms of the main spec, the game-feel spec and the Showtime_Spec are reused unch
 2. THE Walk_Mode SHALL request frames only through the Walk_Host's single loop, only while Walk_Mode is active and the page is visible, and only while the Player moves, the camera settles, a reaction or Floor_Fade runs, or the idle Ambient_Loop of Requirement 6.7 runs.
 3. THE scene with Walk_Mode active SHALL stay within the Showtime limits of 150 draw calls and 150,000 triangles per frame and 8 point lights, with the spot markers and the Portal_Pads drawn as instanced meshes.
 4. THE Walk_Mode SHALL add no network request and no runtime dependency.
+
+## Round 2: Halloween costumes and the family acting out the night
+
+Round 2 adds two features. Their glossary terms:
+
+- **Costume**: A Halloween costume a Survivor wears on top of its Survivor_Look: `none`, `witch` (witch hat and cape), `vampire` (cape with a high collar), `pumpkin-head` (a carved jack-o'-lantern helmet with the face visible through the cut-out), `sheet-ghost` (a bedsheet with two eye holes), `superhero` (mask and cape), `skeleton-pajamas` (a onesie with cartoon bones), `cat` (cat ears and tail) or `robot-box` (a cardboard robot box).
+- **Pet_Costume**: A costume for a Pet: `none`, `pumpkin-collar`, `bat-wings` or `witch-hat`.
+- **Drape**: The part of a Costume that hangs from the body and sways: the cape of the witch, vampire and superhero, and the tail of the cat.
+- **Night_Choreography**: The pure module `src/sim/night-choreography.ts` that maps every Event and outcome and every Decision_Question and answer to a Stage_Room, a Formation, a Night_Action and a mood.
+- **Formation**: How the family gathers in the room: `huddle`, `line`, `arc` or `scatter`.
+- **Night_Action**: One action pose from a fixed list, such as `huddleBlankets`, `crouchCover`, `carryWater`, `checkRadio`, `shineFlashlights`, `lookOutWindow`, `peekPantry`, `holdPet`, `cheer`, `slump` and `zombieShuffle`.
+- **Choreo_Player**: The House_3D part `src/ui/three/player/night-choreo.ts` that walks the family to the card's room and plays the Night_Action.
+- **Night_Playground**: The development-only page at `/?playground=night` that plays a scripted sequence of cards.
+
+### Requirement 15: The costume catalog and API
+
+**User Story:** As the developer of the Character_Creator, I want a fixed list of costumes and a small API, so that I can add a costume control and save the choice.
+
+#### Acceptance Criteria
+
+1. THE module `src/ui/three/characters/costumes.ts` SHALL export `COSTUMES` (the 9 Costume ids in the order of the glossary), `PET_COSTUMES` (the 4 Pet_Costume ids) and type guards for both.
+2. THE builders SHALL take the Costume as a new optional input: `buildCharacter(look, kit, { name, type, costume })` and `buildPet(type, look, kit, name, costume)`, and WHEN no Costume is given they SHALL read an optional `costume` field of the look, and otherwise use `none`.
+3. THE module SHALL export `applyCostume(figure, costumeId, kit)` and `applyPetCostume(figure, costumeId, kit)`, which return a new figure with the same look, Survivor_Type or pet type, name and transform, put it in the old figure's place in its parent, and dispose the old figure's geometries.
+4. `buildSurvivor(look, kit, name)`, `buildWick(kit, name)` and their return types SHALL keep their signatures and fields, and a figure built with Costume `none` SHALL be the figure of round 1.
+5. Every Costume and Pet_Costume SHALL have a visible name in `src/i18n/en.json` under `costume.survivor.<id>` and `costume.pet.<id>`.
+
+### Requirement 16: Costumes that fit every Survivor
+
+**User Story:** As a player, I want my whole family to dress up, whatever they look like, so that everyone joins the costume party.
+
+#### Acceptance Criteria
+
+1. THE House_3D SHALL draw each Costume over every Survivor_Type, hair style, accessory, mobility aid and skin tone, with the same parts and detail for every skin tone and mobility aid.
+2. THE face (eyes, brows and mouth) SHALL stay visible with every Costume: through the cut-out of the pumpkin helmet, through the open front of the robot helmet, and on the sheet of the bedsheet ghost, whose eyes sit in two eye holes.
+3. WHEN a Costume covers the head (pumpkin, sheet ghost, robot), THE hair SHALL be hidden under it; WHEN a Costume sits on the head (witch hat, cat ears), it SHALL sit on top of the hair style; and each accessory SHALL either show on the Costume or be hidden under it, never cut through it.
+4. THE wheelchair and the cane SHALL stay complete and usable with every Costume: a cape falls behind the backrest, the cat tail curls up beside it, and the hands stay free to push the rims or hold the cane.
+5. Every Costume SHALL be friendly and silly: rounded shapes only, no sharp spikes, no fangs, no blood, no wounds and no gore (the skeleton pajamas show cartoon bones on a onesie, the vampire has a high collar and no fangs).
+6. THE costumed Survivor SHALL use at most 16 meshes (Showtime Requirement 43.8): head and body costume parts merge into the existing head and body meshes, and a Drape takes the arms' outline shells' place.
+
+### Requirement 17: Pet costumes
+
+**User Story:** As a family with a pet, I want our pet to dress up too, so that it is part of the party.
+
+#### Acceptance Criteria
+
+1. THE House_3D SHALL draw each Pet_Costume on the dog, the cat and the other pet: a pumpkin collar with a small pumpkin charm in place of the tag, two rounded bat wings with scalloped edges on the back, or a tiny floppy witch hat on the head.
+2. THE costumed pet SHALL use at most 16 meshes and SHALL keep its coat pattern visible.
+
+### Requirement 18: Costume motion
+
+**User Story:** As a player, I want capes and tails to sway and wings to flap gently, so that the costumes feel alive, and I want them still when I ask for less motion.
+
+#### Acceptance Criteria
+
+1. WHILE the Reduced_Motion_Preference is not set, THE Drape SHALL sway gently (at most 0.08 radians at rest) and swing back while the figure walks, and the bat wings SHALL flap slowly, computed by pure functions in `src/sim/animation.ts`.
+2. WHILE the Reduced_Motion_Preference is set, every Costume and Pet_Costume SHALL hold one still pose.
+3. THE Drape sway and the wing flap SHALL pause with the idle loop after 8 seconds without input (Requirement 6.7).
+
+### Requirement 19: Costume playground and handoff
+
+**User Story:** As a developer and reviewer, I want to see every costume on several characters, so that I can check them before the creator control exists.
+
+#### Acceptance Criteria
+
+1. WHERE the build is a development build, THE character lineup at `/?playground=characters` SHALL offer a `costumes` set with every Costume on several Survivor_Types, skin tones, hair styles, accessories and both mobility aids, and a `pet-costumes` set with every Pet_Costume on every pet type.
+2. THE Lane_Log SHALL contain a "Costume handoff" section with the exact API, the Costume ids and the i18n keys, so that Lane B can add the Character_Creator control and the saved field.
+
+### Requirement 20: Night_Choreography
+
+**User Story:** As a player, I want the family to act out each card of the night, so that the story feels like a cartoon.
+
+#### Acceptance Criteria
+
+1. THE Night_Choreography SHALL map every Event id with each outcome (`pass`, `fail`, `zombified`) and every Decision_Question with each answer (`correct`, `wrong`, `unanswered`) to a Stage_Room, a Formation, a Night_Action and a mood (`happy`, `worried` or `silly`), by a pure deterministic function with no DOM and no three.js.
+2. THE Stage_Room SHALL be the Room_Map room of the Event, or the `room` of the Decision_Question, so that the family is where the camera looks (Showtime Requirement 1.15).
+3. THE Night_Action SHALL fit the card: for example `checkRadio` for the warning, `shineFlashlights` when the lights go out, `carryWater` when the taps run dry, `huddleBlankets` on the cold night, `crouchCover` for earthquake and tornado questions, `zombieShuffle` with the `silly` mood whenever the family is zombified, and `cheer` or `slump` otherwise.
+4. THE Night_Choreography SHALL give each member a walkable floor slot of the Formation inside the Stage_Room, at least 0.4 world units from every other slot, and a heading that shows the faces to the camera.
+5. THE move plan SHALL bring every member from its place to its slot along walkable paths in at most 2 seconds, popping a member to the arrival point of the last Portal when the room is on another Level or behind the yard door, and under the Reduced_Motion_Preference SHALL place every member at its slot at once.
+6. THE test suite SHALL check with unit tests that every Event and Decision_Question of the bundled catalogs is covered for every outcome or answer, and with fast-check properties (at least 100 cases) that slots are walkable, inside the room and apart, and that every move lasts at most 2 seconds.
+
+### Requirement 21: The family acts out the card in 3D
+
+**User Story:** As a player, I want to see my family walk to the room and act out the card while I read it, without ever waiting for them.
+
+#### Acceptance Criteria
+
+1. THE module `src/ui/three/player/night-choreo.ts` SHALL export `createNightChoreography(host, family)` that returns `{ play(card, outcome), dispose() }`, where `family` lists the members to move (Survivors and Pets) and Wick floats beside them.
+2. WHEN `play` is called, THE Choreo_Player SHALL walk each member (with the walk cycle, the wheelchair push or the zombie shuffle) to its slot within 2 seconds, then play the Night_Action pose with its anticipation and follow-through, and SHALL return at once, so that the card text and the Next control are never delayed or blocked.
+3. WHEN `play` is called during a move, THE Choreo_Player SHALL start the new move from where each member is.
+4. THE Choreo_Player SHALL show a small hand prop for the actions that need one (radio, flashlight, phone, water jug, can, first aid kit, blanket), drawn as instanced meshes, and SHALL keep the scene within the Showtime draw-call and triangle limits.
+5. THE Choreo_Player SHALL announce nothing in the live region and SHALL draw no text in the 3D_Canvas; the card's own text already states what happens.
+6. WHILE the Reduced_Motion_Preference is set, THE family SHALL appear in the room at once in the still action pose, and THE Choreo_Player SHALL draw one frame per card.
+7. THE Choreo_Player SHALL write `data-choreo-card`, `data-choreo-room`, `data-choreo-action` and `data-family-room` to the Scene_Mirror, where `data-family-room` is the room every member stands in once the move ends.
+
+### Requirement 22: Wiring and tests
+
+**User Story:** As the lead developer, I want the choreography to plug into the Night_Stage with the smallest possible hook, and tests that prove it follows the cards.
+
+#### Acceptance Criteria
+
+1. WHERE the Group 2 House_View is on `main` (the commit `showtime task 3.22:`), THE Night_Stage SHALL call the Choreo_Player when it shows a card in 3D, through additive wiring in `house3d.ts` and at most one additive line in `src/ui/screens/night.ts`; until then the wiring waits, and the Night_Playground plays a scripted sequence of cards.
+2. THE `chromium-3d` end-to-end tests SHALL play a short sequence of cards and check through the Scene_Mirror that `data-family-room` follows each card's Stage_Room, that the Next control works at once, and that under the Reduced_Motion_Preference the family is in the room right after each card.
+3. WHERE the build is a development build, THE Night_Playground SHALL show House_3D with a family of two adults, a child and a dog plus Wick, the scripted cards with their visible titles and outcomes, Next and Previous buttons, and a query option to dress the family in a Costume.
