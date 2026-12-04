@@ -299,7 +299,7 @@ Rules that apply to every task:
     - Keep the Walk_Mode hooks working: while `walkHost()` has claimed the camera, the Camera_Rig does not place the camera. Do not edit Lane D's `src/ui/three/art/hero-camera.ts`; a needed change there is a request to Lane D
     - _Requirements: 58.5, 58.6, 3.2, 3.3, 3.5, 3.6, 45.1, 45.2, 45.3, 45.4, 45.5, 45.6, 45.7, 45.8, 45.9, 45.10, 45.11, 45.12, 53.2, 53.6_
 
-  - [ ] 3.14 Add the Graphics_Setting, the fallback and context-loss handling
+  - [x] 3.14 Add the Graphics_Setting, the fallback and context-loss handling
     - Lane B, on `lane-b`, after task 4.4 and before its group-end 4.18. Wait until Lane A's task 3.7 is on `main` (`git log main --oneline --grep "^showtime task 3.7:"`), then start with `git merge main`. Until 3.22, Lane B owns `graphics-setting.ts`, `settings-panel.ts`, `settings.css`, the `settings.graphics` check in `app-state.ts`, the graphics setting in `store.ts` and the `graphics.*` keys, and adds the renderer switch, chunk-failure and Context_Loss wiring to `house-view.ts` and `house3d.ts` additively (see `lanes.md`)
     - Create `src/ui/components/graphics-setting.ts` and add it to every settings panel: a radio group "Graphics" with "3D" and "Simple". Picking an option saves `settings.graphics`, switches within 1 s without a reload, keeps every game value and the focused control, and announces "Graphics: 3D" or "Graphics: Simple". Picking "3D" while the Active_Renderer is Simple sets the Quality_Level to `high` and opens a Warm_Up_Window
     - Put the "Try 3D again" button of task 3.38 next to the Graphics_Setting as well, with the text "Running Simple graphics because 3D was too slow." while the Quality_Controller is the reason for Simple. The saved choice stays selected

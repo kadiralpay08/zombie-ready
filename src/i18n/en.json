@@ -1020,5 +1020,12 @@
   "creator.group.coatPattern": "Pattern",
   "creator.group.collarColor": "Collar",
   "creator.joined": "{label} joined the family.",
-  "creator.left": "{label} left the family."
+  "creator.left": "{label} left the family.",
+  "graphics.label": "Graphics",
+  "graphics.3d": "3D",
+  "graphics.simple": "Simple",
+  "graphics.help": "3D draws the house with lights and depth. Simple draws a flat picture and works on every device.",
+  "graphics.unavailable": "3D graphics are not available on this device.",
+  "graphics.announce.3d": "Graphics: 3D",
+  "graphics.announce.simple": "Graphics: Simple"
 }
