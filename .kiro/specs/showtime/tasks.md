@@ -431,7 +431,7 @@ Rules that apply to every task:
     - Run the Review_Pass of the stormy proof sky at 1280 by 800 and 390 by 844
     - _Requirements: 44.20, 29.34_
 
-  - [ ] 3.34 Checkpoint_Fix 6a: add the pure adaptive-quality module (required)
+  - [x] 3.34 Checkpoint_Fix 6a: add the pure adaptive-quality module (required)
     - Lane B, on `lane-b`, after task 2.12. Lane B owns `src/sim/quality.ts`, `src/sim/renderer-choice.ts` and its tests, `src/ui/three/quality-controller.ts` and the quality message and "Try 3D again" UI temporarily, for tasks 3.34 to 3.38, until Lane A merges them in task 3.41; `house3d.ts`, `proof.ts` and the proof Scene_Mirror take only additive wiring (see `lanes.md`)
     - Create `src/sim/quality.ts` as the design states: `QualityLevel`, `QUALITY_ORDER`, `STEP_P95_MS = 25`, `SIMPLE_P95_MS = 40`, `WARM_UP_MS = 3000`, `MIN_SAMPLES = 20`, `p95` (nearest rank), `nextQualityLevel(samples, level)` (never steps up, deterministic), `qualitySettings(level, width, dpr)` (`high` = DPR_Cap, the 47.3 shadow map and the full budget; `medium` = pixel ratio at most 1, shadow map at most 1024, half budget, no point-light or spotlight shadow; `low` = `medium` with no shadow-casting light), the warm-up sampler `addFrame` and `windowReady`, and `parseQualityHold(raw)` (valid `hold` of `high`, `medium` or `low`, valid `frameMs` from 1 to 1000, anything else `null`)
     - Add the `quality` input to `activeRenderer` in `src/sim/renderer-choice.ts` (Simple at `simple`). Update `tests/property/renderer-choice.test.ts` and `tests/unit/sim/renderer-choice.test.ts` for the new input without dropping a case
