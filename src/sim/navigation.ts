@@ -227,20 +227,56 @@ function segmentTouchesRect(a: FloorPoint, b: FloorPoint, r: Rect): boolean {
   return clip(-dx, a.x - r.x0) && clip(dx, r.x1 - a.x) && clip(-dz, a.z - r.z0) && clip(dz, r.z1 - a.z);
 }
 
+/** The rectangles that bound the walkable floor of a Level: rooms, doorways, Portal_Pads and furniture. */
+const walkRectCache = new Map<Level, readonly Rect[]>();
+function walkRects(level: Level): readonly Rect[] {
+  const cached = walkRectCache.get(level);
+  if (cached) return cached;
+  const rooms = LEVEL_ROOMS[level].map((room) => INTERIORS.get(room)).filter((r): r is Rect => r !== undefined);
+  const pads = PORTALS.flatMap((portal) => portal.ends.filter((end) => end.level === level).map((end) => end.pad));
+  const all = [...rooms, ...DOORWAYS[level], ...pads, ...BLOCKS[level]];
+  walkRectCache.set(level, all);
+  return all;
+}
+
+/** The parameters t in (0, 1) where the segment a to b crosses an edge of the rectangle. */
+function edgeCrossings(a: FloorPoint, b: FloorPoint, r: Rect, out: number[]): void {
+  const dx = b.x - a.x;
+  const dz = b.z - a.z;
+  if (dx !== 0) {
+    for (const x of [r.x0, r.x1]) {
+      const t = (x - a.x) / dx;
+      if (t > 0 && t < 1) out.push(t);
+    }
+  }
+  if (dz !== 0) {
+    for (const z of [r.z0, r.z1]) {
+      const t = (z - a.z) / dz;
+      if (t > 0 && t < 1) out.push(t);
+    }
+  }
+}
+
 /**
- * True when every sample of the segment, every SAMPLE_STEP and both ends, is walkable, and the
- * segment crosses no furniture block (an exact test, so a line cannot clip a block corner between two
- * samples).
+ * True when every point of the segment is walkable and the segment crosses no furniture block. The
+ * walkable floor is a union of rectangles, so the segment is cut at every rectangle edge it crosses.
+ * Inside each piece, each rectangle either holds the whole piece or none of it, so testing the middle
+ * of each piece, and the cut points, covers every point of the segment exactly. (Fixed-step sampling
+ * missed slivers at doorway corners.)
  */
 export function segmentWalkable(level: Level, a: FloorPoint, b: FloorPoint): boolean {
-  // A Portal_Pad may overlap a block (the basement stairs); segments that start or end on a pad use the samples only.
+  // A Portal_Pad may overlap a block (the basement stairs); segments that start or end on a pad skip the block test.
   const onPad = (p: FloorPoint): boolean => PORTALS.some((portal) => portal.ends.some((end) => end.level === level && inPad(end, p.x, p.z)));
   if (!onPad(a) && !onPad(b)) for (const block of BLOCKS[level]) if (segmentTouchesRect(a, b, block)) return false;
-  const len = Math.hypot(b.x - a.x, b.z - a.z);
-  const n = Math.max(1, Math.ceil(len / SAMPLE_STEP));
-  for (let i = 0; i <= n; i++) {
-    const t = i / n;
-    if (!walkablePoint(level, a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t)) return false;
+  const cuts: number[] = [0, 1];
+  for (const r of walkRects(level)) edgeCrossings(a, b, r, cuts);
+  cuts.sort((p, q) => p - q);
+  const at = (t: number): boolean => walkablePoint(level, a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t);
+  for (let i = 0; i < cuts.length; i++) {
+    const t = cuts[i] ?? 0;
+    if (!at(t)) return false;
+    const next = cuts[i + 1];
+    if (next !== undefined && next > t && !at((t + next) / 2)) return false;
   }
   return true;
 }

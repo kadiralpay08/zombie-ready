@@ -233,3 +233,8 @@ ight.ts presentNext called it. 	sc passed and the night specs passed (night-3d 1
 
 ## Blockers
 - Back wall is not a separate Liftable_Wall (see step 3): not reachable by any camera angle the game allows.
+
+## Game round 2, step 1: flaky choreography property test
+- Cause: segmentWalkable checked the straight line only at 0.05 spacing. The move bathroom to kitchen (seed 41317763) ran along a 0.003-wide sliver beside the kitchen doorway corner (z = -1.42), between two samples, so the sampled point at 700 ms was outside the walkable floor.
+- Fix (src/sim/navigation.ts): segmentWalkable now cuts the segment at every crossing of a walkable-rectangle edge (rooms, doorways, Portal_Pads, furniture) and tests each cut point and the middle of each piece. That is exact for a union of rectangles. The block test and the public signature are unchanged. The test is unchanged.
+- Tests: the seeded replay (seed 41317763, path 23:1:1:1:7:7) and six random batches of 150 runs pass; night-choreography and navigation unit and property tests pass (26 tests); tsc clean.
