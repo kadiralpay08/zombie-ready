@@ -115,6 +115,8 @@ export interface House3D {
   counters(): House3DCounters;
   /** Move the one 3D_Canvas to another Scene_Panel: no new WebGL context, the same frame loop (Requirement 42.7). */
   moveTo(parent: HTMLElement): void;
+  /** The screen that shows House_3D is visible or not; hidden stops all frames until it shows again. */
+  setScreenVisible(on: boolean): void;
   sceneDescription(): SceneDescription;
   /** Lend the scene, camera and frame loop to Walk_Mode (third-person spec). Additive. */
   walkHost(): WalkHost;
@@ -219,7 +221,9 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   const post = createPostPipeline(renderer, view.scene, rig.camera, view.kit.palette, quality, window.innerWidth);
   post.setSize(first.width, first.height, renderer.getPixelRatio(), window.innerWidth);
 
-  const visible = (): boolean => !disposed && !lost && document.visibilityState !== "hidden";
+  /** False while the screen that shows House_3D is hidden or gone: no frame, no loop (Requirements 46.9, 11.15). */
+  let screenVisible = true;
+  const visible = (): boolean => !disposed && !lost && screenVisible && document.visibilityState !== "hidden";
   const ctx = () => ({ reduced, visible: visible() });
   function request(): void {
     if (raf === null && visible()) raf = requestAnimationFrame(onFrame);
@@ -408,7 +412,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   resizeObserver.observe(canvasParent);
   const onWindowResize = (): void => applySize();
   window.addEventListener("resize", onWindowResize);
-  const onVisibility = (): void => feed(document.visibilityState === "hidden" ? "hidden" : "visible");
+  const onVisibility = (): void => feed(document.visibilityState === "hidden" || !screenVisible ? "hidden" : "visible");
   document.addEventListener("visibilitychange", onVisibility);
   const onMotion = (event: MediaQueryListEvent): void => setReduced(event.matches);
   media?.addEventListener("change", onMotion);
@@ -560,6 +564,11 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       }
     },
     counters,
+    setScreenVisible(on) {
+      if (disposed || on === screenVisible) return;
+      screenVisible = on;
+      onVisibility();
+    },
     moveTo(next) {
       if (disposed || next === canvasParent) return;
       resizeObserver.disconnect();
