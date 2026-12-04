@@ -74,3 +74,12 @@ px vitest run passes 1314 of 1314. E2E on E2E_PORT 5178 with 2 workers: night-st
 **Blockers (open).**
 - At 390x844 the night card is taller than its popup. The last lines of "In real life" clip inside the popup's own scroll area. This was already true before round 3 and is not fixed.
 - At 390x844 the ready popup covers most of the house. The house is visible only above and around the popup.
+
+## Round 4: axe fixes (Dec 4, 13:15 to 13:40 EST)
+- **Result screen share card contrast.** The End_Screen's night rules (.end-panel h3, .end-panel .hint) set light text on the paper share card (1.21:1). share.css now sets ink text on .share, its heading, paragraphs and hints, with selectors that beat the end-panel rules. The card keeps its paper background.
+- **Go_Bag_Game scrollable region.** The Timeline's hour list (.timeline__nodes) scrolls sideways with no focusable content, so axe flagged it. The list is now a keyboard stop (	abindex="0", new label 	imeline.scroll in en.json), so the hidden hours can be reached with the arrow keys. It has a visible focus ring.
+- Tests: 	ests/e2e/axe.spec.ts 6/6 pass; 
+ight-stage.spec.ts and esult-rewards.spec.ts 21/21 pass; 	sc --noEmit and 
+pm run build pass. Unit tests: one 	hree-scene.test.ts case timed out at 5 s under load from five parallel lanes; it passes alone (14/14). Not a code change.
+- Review_Pass: screenshots of the result screen with share preview and the Go_Bag_Game are in .playwright-mcp/lane-f/. The "390x844" shots came out 1280x800 wide, so the mobile viewport did not apply in that script. The change is color only, but the 390 layout of the share card is not verified in this round. Pass count: 0 refinements needed.
+- Blockers: none new. Open: the 390 px check of the share card (see above).
