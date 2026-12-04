@@ -18,6 +18,8 @@ import { createPostPipeline, rendererName } from "./art/post.ts";
 import { defaultQuality } from "./art/quality.ts";
 import type { CameraTarget } from "../../sim/camera.ts";
 import { createCameraRig } from "./camera-rig.ts";
+import { attachPointer } from "./picking.ts";
+import type { Pick, PickSpot } from "./picking.ts";
 import { REACTION_SETTLE_MS, createFamily3D } from "./family3d.ts";
 import type { SceneAvatar, WickExpression } from "../../sim/scene.ts";
 import { FOG_FAR, FOG_NEAR } from "./constants.ts";
@@ -69,6 +71,8 @@ export interface House3DOptions {
   readonly seed?: number;
   readonly onContextLost?: () => void;
   readonly onContextRestored?: () => void;
+  /** A tap on a room or a Search_Spot that `setPickTargets` offers (Requirement 45.10). The caller runs the matching DOM button. */
+  readonly onPick?: (pick: Pick) => void;
   /** Called after every rendered frame, so the Scene_Mirror counters can update. */
   readonly onFrame?: (counters: House3DCounters) => void;
   /** Called once for each Lightning_Flash shown (the Soundtrack's `onLightning`). */
@@ -100,6 +104,8 @@ export interface House3D {
   setLightsOut(on: boolean): void;
   /** Whether the Inventory holds a flashlight; it and the Flashlight_Beam shine only after lights out (Requirements 44.5, 44.16). */
   setFlashlight(on: boolean): void;
+  /** The rooms and Search_Spots a tap may pick on this screen (none by default). */
+  setPickTargets(rooms: readonly StageRoomId[], spots: readonly PickSpot[]): void;
   /** Show one figure per Family_Avatar and Wick's expression (showtime task 3.12); only changed members are rebuilt. */
   setFigures(avatars: readonly SceneAvatar[], wick: WickExpression): void;
   /** Hurricane rain and the stormy sky; under reduced motion only the still stormy sky (0 drops). */
@@ -214,6 +220,11 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
 
   const first = handle.fit(qualityNow()?.dpr);
   const rig = createCameraRig(startRoom, first.width / first.height);
+  rig.setReduced(reduced);
+  // The 3D_Canvas takes only vertical page scrolling from touch; a horizontal touch drag is the yaw-only View_Drag (Requirement 45.6).
+  handle.canvas.style.touchAction = "pan-y";
+  let pickRooms: readonly StageRoomId[] = [];
+  let pickSpots: readonly PickSpot[] = [];
   // Art pass: the Post_Pipeline at the caller's Quality_Level (no frame sampling here, lanes.md rule 10).
   // The Post_Pipeline follows the controller's level (Simple only while this house shuts down, so low),
   // or the level the caller gave (Art_Gallery), or a default that reads no frame time.
@@ -358,9 +369,10 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
 
   function onFrame(now: number): void {
     raf = null;
-    if (panning) {
+    if (panning || (rig.dragging && !claimed)) {
       rig.update(now);
-      placeFamily();
+      if (panning) placeFamily();
+      if (!rig.dragging) setAmbient("drag", false);
     }
     if (viewMode !== "room") applyViewCamera(now);
     if (ambient.has("decor")) art.update(now, reduced);
@@ -429,6 +441,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   function setReduced(next: boolean): void {
     if (next === reduced) return;
     reduced = next;
+    rig.setReduced(next);
     if (reduced) {
       if (panning) {
         rig.focus(rig.room, false, performance.now());
@@ -468,6 +481,19 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   applyViewFog();
   applyViewCamera(performance.now());
   if (viewMode === "hero") setAmbient("hero", true);
+  const detachPointer = attachPointer({
+    canvas: handle.canvas,
+    rig,
+    offered: () => ({ rooms: pickRooms, spots: pickSpots }),
+    onCamera: () => {
+      setAmbient("drag", rig.dragging);
+      feed("invalidate");
+    },
+    onPick: (pick) => options.onPick?.(pick),
+    claimed: () => claimed || viewMode !== "room" || reduced,
+    now: () => performance.now(),
+  });
+
   armIdle();
   applyDecor();
   // Medium or low from a closed Warm_Up_Window: apply within this frame and draw once (Requirement 56.7).
@@ -548,6 +574,10 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       flashlightOn = on;
       relight();
       feed("invalidate");
+    },
+    setPickTargets(rooms, spots) {
+      pickRooms = rooms;
+      pickSpots = spots;
     },
     setFigures(avatars, wickExpression) {
       if (disposed || lost) return;
@@ -655,6 +685,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       media?.removeEventListener("change", onMotion);
       if (idleTimer !== null) clearTimeout(idleTimer);
       if (figuresTimer !== null) clearTimeout(figuresTimer);
+      detachPointer();
       crew.dispose();
       for (const name of INPUT_EVENTS) window.removeEventListener(name, onInput);
       post.dispose();

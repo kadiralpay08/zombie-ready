@@ -76,3 +76,66 @@
     display: none;
   }
 }
+
+/* The DOM room and Search_Spot lists (showtime task 3.13, Requirement 53.2): real buttons, hidden from
+   the eye until a keyboard user focuses one, then a solid night-blue panel over the top of the Scene_Panel. */
+.room-list {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline: var(--space-3);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-xl);
+  background: var(--night-900);
+  color: var(--night-text);
+  pointer-events: auto;
+}
+
+.room-list:not(:has(:focus-visible)) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.room-list ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.room-list ul[hidden] {
+  display: none;
+}
+
+.room-list__button {
+  min-block-size: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-pill);
+  background: var(--night-800);
+  color: var(--night-text);
+  font: inherit;
+}
+
+.room-list__button[aria-current="true"] {
+  border-color: var(--ghost-green);
+}
+
+/* The 3D_Canvas takes the pointer for the View_Drag and picks even where the Night_Stage panel lets
+   clicks through to the page; cards and controls sit above it and keep their own events (Requirement 53.5). */
+.scene-panel canvas {
+  pointer-events: auto;
+}

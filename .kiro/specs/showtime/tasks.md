@@ -291,7 +291,7 @@ Rules that apply to every task:
     - Run the Review_Pass of a Survivor of each type, each Pet type and a wheelchair user on both renderers
     - _Requirements: 58.5, 58.6, 32.1, 32.2, 32.3, 32.4, 32.6, 32.7, 32.8, 32.11, 43.1, 43.2, 43.3, 43.4, 43.5, 43.6, 43.7, 43.8, 43.9_
 
-  - [ ] 3.13 Build the Camera_Rig, View_Drag, picking and the DOM room and spot lists
+  - [x] 3.13 Build the Camera_Rig, View_Drag, picking and the DOM room and spot lists
     - Lane E, on `lane-e`, after task 3.12 (which waits for Lane A's 3.11). Until 3.22, Lane E owns `src/ui/three/camera-rig.ts`, the picking code, the new `src/ui/components/room-list.ts` and its additive mount in `house-view.ts`, with i18n keys under `stage.list.*` (see `lanes.md`). Commit as `showtime task 3.13: ...`
     - Complete `src/ui/three/camera-rig.ts`: tween to `cameraTargetFor` in 600 ms or less with ease-in-out, an instant cut under reduced motion, and `data-camera` `moving` or `still`. During a pan, apply the union of both rooms' Lifted_Walls, then the new room's set. Mouse and pen drag above 8 px is clamped by `clampDrag`. Touch is yaw-only with `touch-action: pan-y`. Spring-back takes 600 ms or less. Drags are ignored under reduced motion, a focus change ends a drag, and a Screen_Shake offset moves the position, not the target
     - Picking: a tap that moves 8 px or less on a room or Search_Spot runs the same action as the matching DOM button, with the same focus move and announcement

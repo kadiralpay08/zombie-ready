@@ -154,3 +154,12 @@ export const CAMERA_PAN_MS = 550;
 export function shadowMapSize(viewportWidth: number): number {
   return viewportWidth > NARROW_MAX_WIDTH ? SHADOW_MAP_WIDE : SHADOW_MAP_NARROW;
 }
+
+/** The View_Drag spring back to the base angle (Requirement 45.7: 600 ms or less). */
+export const VIEW_DRAG_SPRING_MS = 500;
+/** A press that moves more than this many CSS px is a drag, not a pick (Requirements 45.5, 45.10). */
+export const DRAG_THRESHOLD_PX = 8;
+/** Degrees of view turn per CSS px of drag. */
+export const DRAG_DEG_PER_PX = 0.1;
+/** A Search_Spot pick lands within this many CSS px of the spot's projected anchor. */
+export const PICK_SPOT_RADIUS_PX = 28;
