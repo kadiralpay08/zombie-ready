@@ -28,6 +28,8 @@ for (const size of [
   { width: 390, height: 760 },
 ]) {
   test(`the candle matches each card's meter and shows Low and Out at ${size.width} px`, async ({ page }) => {
+    // A walk through the whole night with a screenshot per state: 11 s alone, 31 s under parallel load.
+    test.setTimeout(90_000);
     await startNight(page, size);
     const seen = new Set<string>();
     for (let i = 0; i < 30; i++) {

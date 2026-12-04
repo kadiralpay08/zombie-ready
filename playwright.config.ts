@@ -14,8 +14,11 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [
-    // Default project: every spec except the 3D ones.
-    { name: "chromium", testIgnore: THREE_D_DIR, use: { ...devices["Desktop Chrome"] } },
+    // Default project: every spec except the 3D ones. Capped at 4 workers: the default of half the
+    // CPU threads (8 on the 16-thread dev machine), plus the SwiftShader worker and the Vite server,
+    // oversubscribed the CPU so long night walks and axe scans ran past their timeouts. Measured
+    // (showtime task 1.15): 8 workers took 8.1 min for the full suite, 4 workers took 5.9 min.
+    { name: "chromium", testIgnore: THREE_D_DIR, workers: 4, use: { ...devices["Desktop Chrome"] } },
     // WebGL through software rendering (SwiftShader). These tests read only the Scene_Mirror and
     // the DOM and make no pixel comparison. SwiftShader is CPU-bound, so the project runs on one
     // worker with longer timeouts, which keeps it stable and leaves the CPU to the default project

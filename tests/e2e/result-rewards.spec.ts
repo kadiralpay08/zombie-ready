@@ -24,6 +24,16 @@ async function prepareExcept(page: Page, except: readonly string[]): Promise<voi
   await page.click("#start-night");
 }
 
+// Every test plays or skips at least one night, and some prepare a household first. Under parallel load
+// they ran near the 30 s default and failed in context teardown (showtime 1.14), so they get the 90 s
+// budget of flows.spec.ts and go-bag.spec.ts. test.slow() on the longest test triples it.
+test.describe.configure({ timeout: 90_000 });
+
+/** Wait until every finite animation (stamps, star pops, fades) has finished. Looping idle bobs are ignored. */
+async function settled(page: Page): Promise<void> {
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.effect?.getTiming().iterations === Infinity || a.playState !== "running"));
+}
+
 const shelfState = (page: Page, badge: string) => page.locator(`[data-testid=badge-shelf] li[data-badge="${badge}"]`);
 
 const CASES = [
@@ -137,7 +147,7 @@ for (const size of [{ width: 1280, height: 800 }, { width: 390, height: 760 }]) 
     await prepareExcept(page, []);
     await page.click("#skip-night");
     await expect(page.getByTestId("star-text")).toHaveText("3 of 3 stars");
-    await page.waitForTimeout(500);
+    await settled(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     await page.screenshot({ path: `.playwright-mcp/review-14-5-dawn-3-stars-${size.width}.png`, fullPage: true });
   });
@@ -146,7 +156,7 @@ for (const size of [{ width: 1280, height: 800 }, { width: 390, height: 760 }]) 
     await startNight(page, { adults: 2, threat: "hurricane", size });
     await page.click("#skip-night");
     await expect(page.getByTestId("star-encourage")).toBeVisible();
-    await page.waitForTimeout(500);
+    await settled(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     await page.screenshot({ path: `.playwright-mcp/review-14-5-zombified-0-stars-${size.width}.png`, fullPage: true });
   });

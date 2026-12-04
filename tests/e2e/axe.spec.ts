@@ -6,7 +6,10 @@ import { addSurvivor, chooseThreat } from "./helpers.ts";
 
 // axe-core WCAG 2.1 A and AA scans of every Night_Stage state and the main screens
 // (game-feel task 17.1; Requirements 17.7 and 22.15). Zero violations are allowed.
-test.describe.configure({ timeout: 90_000 });
+// Each test walks a night and runs several full-page scans; the Night_Stage ones took up to 56 s with
+// 4 workers and hit 90 s under heavier parallel load (showtime 1.2), so they get the 180 s budget of
+// quality-gates.spec.ts.
+test.describe.configure({ timeout: 180_000 });
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
