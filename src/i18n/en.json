@@ -1220,5 +1220,8 @@
   "end.backTitle": "Back to title",
   "end.actions": "What next",
   "end.buy.heading": "What to buy and learn",
-  "end.buy.text": "Open the Field Manual for your shopping list and your printable plan. Where each fix comes from:"
+  "end.buy.text": "Open the Field Manual for your shopping list and your printable plan. Where each fix comes from:",
+  "intro.banner": "Hour 0 · The {threat} arrives",
+  "intro.skip": "Press any key or click to skip",
+  "achievement.unlocked": "Achievement unlocked"
 }

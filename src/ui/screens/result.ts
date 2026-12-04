@@ -17,10 +17,15 @@ import { fromMarkup, h, keepFocus } from "../dom.ts";
 import { announce } from "../live-region.ts";
 import { badgeIcon, starIcon } from "../svg/art.ts";
 import { createAvatars, reactionForEnd } from "../components/avatars.ts";
+import { achievementToasts, starPopSound } from "../components/night-banners.ts";
 import { createShareControl } from "../components/share-card.ts";
 import { mountEndScene } from "../components/end-scene.ts";
 import { sourceLinks } from "../components/sources.ts";
 import { missingText } from "../format.ts";
+
+/** The headline counts up for this long, and each star fills in this far after the one before. */
+const COUNT_MS = 1000;
+const STAR_MS = 300;
 
 export type FixDecorator = (row: HTMLElement, entry: AutopsyEntry, done: boolean) => void;
 
@@ -111,12 +116,51 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
     return li;
   }
 
+  const reducedMotion = (): boolean => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /** True once the reveal has played (or was skipped), so a live re-run never replays it. */
+  let revealed = false;
+
+  /** The big headline: the plain text for screen readers, and a picture of it that counts the hours up in about 1 s. */
+  function setEndHeadline(dawn: boolean, hours: number, count: boolean): void {
+    const final = dawn ? t("end.madeIt") : t("end.lasted", { hours });
+    const visible = (n: number): string => (dawn ? final.replace("72", String(n)) : t("end.lasted", { hours: n }));
+    if (!count) {
+      endHeadline.textContent = final;
+      return;
+    }
+    const shown = h("span", { "aria-hidden": "true", text: visible(0) });
+    endHeadline.replaceChildren(h("span", { class: "visually-hidden", text: final }), shown);
+    const target = dawn ? 72 : hours;
+    const began = performance.now();
+    const step = (now: number): void => {
+      const done = Math.min(1, (now - began) / COUNT_MS);
+      shown.textContent = visible(Math.round(target * done));
+      if (done < 1 && endHeadline.isConnected) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  /** The stars fill in one by one, about 300 ms apart, each with a small sound. */
+  function revealStars(): void {
+    const icons = Array.from(starRow.querySelectorAll<SVGElement>(".star-icon--filled"));
+    icons.forEach((icon) => icon.classList.add("star-icon--pending"));
+    icons.forEach((icon, i) => {
+      setTimeout(() => {
+        if (!starRow.isConnected) return;
+        icon.classList.remove("star-icon--pending");
+        icon.classList.add("star-icon--pop");
+        starPopSound(i);
+      }, STAR_MS * (i + 1));
+    });
+  }
+
   // Stars and Badges come from the Final_Run (Requirements 11.1, 12.7). Mini-game facts are session only.
   function renderRewards(run: Run, result: SimulationResult): void {
     const stars = starRating(result.finalMeter, result.outcome);
     starRow.replaceChildren(...[0, 1, 2].map((i) => fromMarkup(starIcon(i < stars))));
     starText.textContent = t("result.stars.text", { n: stars });
     starRow.setAttribute("data-stars", String(stars));
+    if (!revealed && !reducedMotion() && stars > 0) revealStars();
     encourage.hidden = stars !== 0;
     encourage.textContent = stars === 0 ? t("result.stars.encourage") : "";
     // One announcement for the rating change and any new Badge, so neither hides the other.
@@ -154,7 +198,10 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
     // Saving notifies the app, so it runs after this render has finished and the screen is mounted.
     // The delay also lets the replay change (app.ts) be announced first.
     setTimeout(() => {
-      if (fresh.length > 0) ctx.earnBadges(fresh);
+      if (fresh.length > 0) {
+        ctx.earnBadges(fresh);
+        achievementToasts(fresh.map((id) => ({ id, name: t(`badge.${id}.name`) })));
+      }
       announce(spoken.join(" "));
     }, 100);
   }
@@ -192,13 +239,14 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
     headline.textContent =
       result.outcome === "dawn" ? t("result.dawn") : t("result.zombified", { hours: result.hoursSurvived });
     element.dataset["outcome"] = result.outcome;
-    endHeadline.textContent = result.outcome === "dawn" ? t("end.madeIt") : t("end.lasted", { hours: result.hoursSurvived });
+    setEndHeadline(result.outcome === "dawn", result.hoursSurvived, !revealed && !reducedMotion());
     endNote.textContent = t(result.outcome === "dawn" ? "end.dawnNote" : "end.darkNote");
     endScene.update(result.outcome, result.hoursSurvived);
     fixAll.disabled = run.autopsy.length === 0 || run.autopsy.every((entry) => run.applied.includes(entry.eventId));
     finalMeter.hidden = false;
     finalMeter.textContent = t("result.finalMeter", { meter: result.finalMeter });
     renderRewards(run, result);
+    revealed = true;
     const key = `${result.outcome}|${result.hoursSurvived}|${result.finalMeter}`;
     if (key !== shareKey) {
       shareKey = key;
