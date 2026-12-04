@@ -279,3 +279,7 @@ ight.ts presentNext called it. 	sc passed and the night specs passed (night-3d 1
 - Pause: when <html> has data-pause-open the surface ignores keys and taps, held keys read as none, and Walk_Mode drops its path and stops (the loop idles). Walking resumes on the next key.
 - Step 5 (floor footsteps) was already done: FLOOR_SURFACE maps room to wood, tile or carpet and Walk_Mode plays it per footfall.
 - Tests: unit (Shift 1.6x) and walk.spec (Shift faster, stands still under pause) pass; whole walk.spec 14 passed in chromium-3d. tsc clean.
+
+## Game feel round, step 4: gamepad
+- src/sim/gamepad.ts (pure mapping: left stick or d-pad walk, triggers run, A search, B close, right stick or shoulders nudge, dead zone 0.4, edges fire once; tests/unit/sim/gamepad.test.ts, 7 tests). src/ui/three/player/gamepad-input.ts polls (33 ms) only while Walk_Mode lives and a pad is connected; toast "Controller connected" once per session (en.json walk.pad.connected, also announced by the toast). B sends Escape to the focused element only while a dialog is open; with a dialog open the pad does not walk, search or nudge. Reduced motion: a direction press is one step (stepOnce).
+- Test: walk.spec 'a controller walks, searches...' fakes navigator.getGamepads; passes in chromium-3d.

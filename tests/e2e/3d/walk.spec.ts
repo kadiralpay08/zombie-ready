@@ -261,4 +261,36 @@ test.describe("Walk_Mode", () => {
     expect(Number(await mirror.getAttribute("data-player-x"))).toBeGreaterThan(x0 + 0.5);
   });
 
+  test("a controller walks, searches and says Controller connected once", async ({ page }) => {
+    await page.addInitScript(() => {
+      const state = { axes: [0, 0, 0, 0], pressed: [] as number[], on: false };
+      (window as unknown as { __pad: typeof state }).__pad = state;
+      Object.defineProperty(navigator, "getGamepads", {
+        value: () => (state.on ? [{ connected: true, axes: state.axes, buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: state.pressed.includes(i) })) }] : [null]),
+      });
+    });
+    const mirror = await openWalk(page, "&room=frontDoor");
+    await page.evaluate(() => {
+      (window as unknown as { __pad: { on: boolean } }).__pad.on = true;
+      window.dispatchEvent(new Event("gamepadconnected"));
+    });
+    await expect(page.getByTestId("hud-toast")).toHaveText("Controller connected");
+    const x0 = Number(await mirror.getAttribute("data-player-x"));
+    await page.evaluate(() => {
+      (window as unknown as { __pad: { axes: number[] } }).__pad.axes = [1, 0, 0, 0];
+    });
+    await expect.poll(async () => Number(await mirror.getAttribute("data-player-x")), { timeout: 15_000 }).toBeGreaterThan(x0 + 0.3);
+    await page.evaluate(() => {
+      (window as unknown as { __pad: { axes: number[] } }).__pad.axes = [0, 0, 0, 0];
+    });
+    await page.locator("#walk-surface").focus();
+    await holdUntil(page, "ArrowRight", async () => Number(await mirror.getAttribute("data-player-x")) > 10.1);
+    await holdUntil(page, "ArrowUp", async () => (await mirror.getAttribute("data-near-spot")) === "hallShelf");
+    await expect(mirror).toHaveAttribute("data-near-spot", "hallShelf");
+    expect(await page.locator("[role=dialog],[aria-modal=true]").count()).toBe(0);
+    await page.evaluate(() => {
+      (window as unknown as { __pad: { pressed: number[] } }).__pad.pressed = [0];
+    });
+    await expect(page.locator("#playground-searched")).toHaveText("You searched: Hall shelf.");
+  });
 });

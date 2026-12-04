@@ -55,6 +55,7 @@ export class WalkSurface {
   private readonly handlers: WalkSurfaceHandlers;
   private readonly down = new Set<string>();
   private shift = false;
+  private pad: { dx: Axis; dz: Axis; run: boolean } = { dx: 0, dz: 0, run: false };
   private press: { x: number; y: number; id: number } | null = null;
   private fadeTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -98,12 +99,19 @@ export class WalkSurface {
         dz += m[1];
       }
     }
+    if (dx === 0) dx = this.pad.dx;
+    if (dz === 0) dz = this.pad.dz;
     return { dx: Math.sign(dx) as Axis, dz: Math.sign(dz) as Axis };
+  }
+
+  /** The controller held direction and run state (src/sim/gamepad.ts); keys win where both are held. */
+  setPad(dx: Axis, dz: Axis, run: boolean): void {
+    this.pad = { dx, dz, run };
   }
 
   /** True while Shift is held: the Player walks faster (WALK_RUN_SCALE). */
   running(): boolean {
-    return this.shift && !pauseOpen();
+    return (this.shift || this.pad.run) && !pauseOpen();
   }
 
   /** Show the Near_Spot line (visible text) or hide it. */

@@ -46,6 +46,7 @@ import { FOLLOW_YAW_DEG, SETTLE_EPSILON } from "./constants.ts";
 import { FollowCamera } from "./follow-camera.ts";
 import { WalkMarkers } from "./markers.ts";
 import type { WalkHost } from "./walk-host.ts";
+import { createGamepadInput } from "./gamepad-input.ts";
 import { WalkSurface, pauseOpen } from "./walk-surface.ts";
 
 export type { WalkHost } from "./walk-host.ts";
@@ -147,23 +148,55 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
   const lifter = new WallLifter();
   const surface = new WalkSurface(host.panel, {
     onKeys: () => wake(),
-    onStep: (input) => {
-      if (host.reducedMotion() && !transitioning && !pauseOpen()) {
-        lastInput = performance.now();
-        walker = stepOnce(walker, input);
-        afterMove();
-        stepSounds();
-        host.invalidate();
-      }
-    },
+    onStep: (input) => stepReduced(input),
     onSearch: () => search(),
-    onNudge: (dir) => {
-      nudge = Math.max(-1, Math.min(1, nudge + dir)) as -1 | 0 | 1;
-      lastInput = performance.now();
-      writeMirror();
-      wake();
-    },
+    onNudge: (dir) => nudgeBy(dir),
     onTap: (x, y) => tap(x, y),
+  });
+
+  /** One reduced-motion step in the key direction (no walk blend). */
+  function stepReduced(input: { dx: -1 | 0 | 1; dz: -1 | 0 | 1 }): void {
+    if (host.reducedMotion() && !transitioning && !pauseOpen()) {
+      lastInput = performance.now();
+      walker = stepOnce(walker, input);
+      afterMove();
+      stepSounds();
+      host.invalidate();
+    }
+  }
+  /** Turn the view one notch (Q and E, the shoulder buttons, the right stick). */
+  function nudgeBy(dir: -1 | 1): void {
+    if (pauseOpen()) return;
+    nudge = Math.max(-1, Math.min(1, nudge + dir)) as -1 | 0 | 1;
+    lastInput = performance.now();
+    writeMirror();
+    wake();
+  }
+
+  // Controller: A searches, B closes the open popup (Escape), the left stick or d-pad walks, the right stick or shoulders turn the view.
+  let padDx = 0;
+  let padDz = 0;
+  const pad = createGamepadInput({
+    onPoll: (o) => {
+      const dialog = document.querySelector("[role=\"dialog\"],[aria-modal=\"true\"]") !== null;
+      // A popup has the controller: the Player stands still until it closes.
+      surface.setPad(dialog ? 0 : o.dx, dialog ? 0 : o.dz, o.run);
+      const changed = o.dx !== padDx || o.dz !== padDz;
+      padDx = o.dx;
+      padDz = o.dz;
+      if (changed && (o.dx !== 0 || o.dz !== 0) && !dialog) {
+        if (reduced()) stepReduced({ dx: o.dx, dz: o.dz });
+        else wake();
+      }
+      if (o.close && dialog) (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true, cancelable: true }));
+      else if (o.search && !dialog) search();
+      if (o.nudge !== 0 && !dialog) nudgeBy(o.nudge);
+    },
+    onLost: () => {
+      padDx = 0;
+      padDz = 0;
+      surface.setPad(0, 0, false);
+    },
   });
 
   const reduced = (): boolean => host.reducedMotion();
@@ -428,6 +461,7 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
     host.setTick(null);
     host.setFocusHandler(null);
     host.running(false);
+    pad.dispose();
     surface.dispose();
     markers.dispose();
     playerAnim?.react("idle", -1e9);
