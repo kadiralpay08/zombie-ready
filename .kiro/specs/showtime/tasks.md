@@ -710,7 +710,7 @@ Rules that apply to every task:
     - _Requirements: 28.12, 28.14, 28.16, 58.4, 58.5, 58.7_
 
 - [ ] 6. Delivery Group 5 (Lane C: Timeline_Track; Lane B: Finale)
-  - [ ] 6.1 Add the timeline positions, lanes and Dawn_Mix
+  - [x] 6.1 Add the timeline positions, lanes and Dawn_Mix
     - Lane C, pure part. Create `src/sim/timeline.ts` with `hourPosition(hour)` (clamp(hour / 72) × 100) and `assignLanes(markers, minGapPercent)`
     - Dawn_Mix: Lane A delivers `dawnMix(hour)` in `src/sim/lighting.ts` in task 3.5, because Lane A owns that file. This task does not add it; task 6.5 imports it after the Group 2 merge
     - _Requirements: 10.1, 10.12, 10.14, 27.1_
