@@ -44,6 +44,8 @@ export interface CreatorStage {
   setMembers(members: readonly StageMember[], selectedId: string | null): void;
   /** The member walks off to the gate, then `done` runs (at once under reduced motion or for an unknown id). */
   walkOff(id: string, done: () => void): void;
+  /** The member spins once (about 400 ms). Nothing happens under reduced motion or for an unknown id. */
+  spin(id: string): void;
   /** Ease the camera again after the HUD changed size (a collapsed sheet, a resize). */
   refit(): void;
   /** True once the stage owns the camera (false after dispose). */
@@ -56,6 +58,8 @@ export interface CreatorStageOptions {
   onSelect(id: string): void;
   /** What the HUD covers right now, measured from the page; the sim's guess for the width when absent. */
   insets?(): HudInset;
+  /** Where each member's head is on screen (client pixels), whenever a figure moves. For the name tags and sparkles. */
+  onPositions?(heads: readonly { id: string; x: number; y: number }[]): void;
 }
 
 /** The idle bob stays awake this long after the last input (Art_Addendum: ambient loops pause after 8 seconds). */
@@ -67,6 +71,10 @@ const PUCK_R = [0.58, 0.42] as const;
 const PUCK_HEIGHT = 0.04;
 const BLOB_Y = 0.035;
 const WICK_BESIDE = 0.62;
+/** One dice spin lasts this long (600 ms or less). */
+const SPIN_MS = 400;
+/** Height above the lawn of the name tag: over a survivor's head, over a pet's head. */
+const TAG_Y = [1.55, 0.95] as const;
 
 interface Mover {
   readonly path: readonly Vec3[];
@@ -90,6 +98,8 @@ interface Placed {
   walked: number;
   mover: Mover | null;
   leaving: boolean;
+  /** When the dice spin began, or null. */
+  spinT0: number | null;
 }
 
 /** The HUD's insets now: the sim's share for this width, plus the top bar's real height (the shell sets --hud-bar-space). */
@@ -171,7 +181,7 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
     const turner = new Group();
     carrier.add(puck, turner);
     family.add(carrier);
-    return { id: m.id, kind: m.kind, carrier, turner, puck, at: { x: 0, y: LAWN_Y, z: -7.55 }, target: { x: 0, y: LAWN_Y, z: -7.55 }, heading: null, walked: 0, mover: null, leaving: false };
+    return { id: m.id, kind: m.kind, carrier, turner, puck, at: { x: 0, y: LAWN_Y, z: -7.55 }, target: { x: 0, y: LAWN_Y, z: -7.55 }, heading: null, walked: 0, mover: null, leaving: false, spinT0: null };
   }
 
   function dropState(s: Placed): void {
@@ -259,8 +269,16 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
     wake();
   }
 
+  function spin(id: string): void {
+    const s = states.get(id);
+    if (disposed || s === undefined || reduced()) return;
+    s.spinT0 = performance.now();
+    wake();
+  }
+
   function wantsFrames(now: number): boolean {
     if (disposed) return false;
+    for (const s of states.values()) if (s.spinT0 !== null) return true;
     if (pan !== null) return true;
     for (const s of states.values()) if (s.mover !== null) return true;
     return !reduced() && now < awakeUntil;
@@ -290,7 +308,10 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
   function publishPositions(): void {
     const rect = canvas.getBoundingClientRect();
     const parts: string[] = [];
+    const heads: { id: string; x: number; y: number }[] = [];
     for (const s of states.values()) {
+      probe.set(s.at.x, s.at.y + TAG_Y[s.kind === "pet" ? 1 : 0], s.at.z).project(camera);
+      heads.push({ id: s.id, x: Math.round(rect.left + ((probe.x + 1) / 2) * rect.width), y: Math.round(rect.top + ((1 - probe.y) / 2) * rect.height) });
       probe.set(s.at.x, s.at.y + 0.6, s.at.z).project(camera);
       parts.push(`${s.id}:${Math.round(rect.left + ((probe.x + 1) / 2) * rect.width)},${Math.round(rect.top + ((1 - probe.y) / 2) * rect.height)}`);
     }
@@ -298,6 +319,7 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
     if (key === probeKey) return;
     probeKey = key;
     canvas.dataset.creatorFigures = key;
+    options.onPositions?.(heads);
   }
 
   // ---- the frame tick ----
@@ -328,7 +350,13 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
         }
       }
       s.carrier.position.set(s.at.x, s.at.y, s.at.z);
-      s.turner.rotation.y = s.heading ?? facingYaw(s.at.x, s.at.z, camera.position.x, camera.position.z);
+      let turn = s.heading ?? facingYaw(s.at.x, s.at.z, camera.position.x, camera.position.z);
+      if (s.spinT0 !== null) {
+        const k = (now - s.spinT0) / SPIN_MS;
+        if (k >= 1) s.spinT0 = null;
+        else turn += Math.PI * 2 * (k * k * (3 - 2 * k));
+      }
+      s.turner.rotation.y = turn;
       if (fig !== undefined) {
         if (fig.parent !== s.turner) {
           s.turner.add(fig);
@@ -453,6 +481,7 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
   return {
     setMembers,
     walkOff,
+    spin,
     refit: () => {
       if (!disposed) goTo(performance.now(), false);
     },
