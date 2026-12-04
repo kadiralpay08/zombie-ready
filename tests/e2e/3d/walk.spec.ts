@@ -120,19 +120,26 @@ test.describe("Walk_Mode", () => {
     expect(z).toBeGreaterThan(-4.0);
   });
 
-  test("eases to another Camera_Zone when the Player crosses the middle of a wide room, and Q and E turn the view", async ({ page }) => {
-    const mirror = await openWalk(page, "&room=livingRoom");
-    await expect(mirror).toHaveAttribute("data-camera-zone", /^livingRoom:(left|right)$/);
+  test("the view turns by itself as the Player crosses a room, and Q and E turn it on top", async ({ page }) => {
+    const mirror = await openWalk(page);
+    await expect(mirror).toHaveAttribute("data-player-room", "kitchen");
+    const yaw = async (): Promise<number> => Number(await mirror.getAttribute("data-camera-yaw"));
+    const x = async (): Promise<number> => Number(await mirror.getAttribute("data-player-x"));
     await page.locator("#walk-surface").focus();
-    await holdUntil(page, "ArrowLeft", async () => (await mirror.getAttribute("data-camera-zone")) === "livingRoom:left");
-    await expect(mirror).toHaveAttribute("data-camera-zone", "livingRoom:left");
+    const start = await yaw();
+    // Walk to the right side of the kitchen (4.5 to 8.5): the view swings to the right, with no key press for the camera.
+    await holdUntil(page, "ArrowRight", async () => (await x()) > 7.7 || (await mirror.getAttribute("data-player-room")) !== "kitchen", 12_000);
+    await expect(mirror).toHaveAttribute("data-player-room", "kitchen");
+    await expect.poll(yaw).toBeLessThan(Math.min(start, 0) - 5);
+    // Through the doorway into the front door hall: the view swings back to the left edge of the next room, eased.
+    await holdUntil(page, "ArrowRight", async () => (await mirror.getAttribute("data-player-room")) === "frontDoor" && (await x()) > 9.0, 12_000);
+    await expect.poll(yaw).toBeGreaterThan(5);
+    // The manual turn is an offset on top of the follow.
+    const before = await yaw();
     await page.keyboard.press("e");
     await expect(mirror).toHaveAttribute("data-camera-nudge", "1");
-    await holdUntil(page, "ArrowRight", async () => (await mirror.getAttribute("data-camera-zone")) === "livingRoom:right");
-    await expect(mirror).toHaveAttribute("data-camera-zone", "livingRoom:right");
-    await expect(mirror).toHaveAttribute("data-camera-nudge", "0");
+    await expect.poll(yaw).toBeGreaterThan(before + 30);
   });
-
   test("the DOM buttons still work: a room button moves the Player, a spot button searches", async ({ page }) => {
     const mirror = await openWalk(page);
     await page.locator("#playground-go-bedroom").click();
@@ -160,4 +167,60 @@ test.describe("Walk_Mode", () => {
     await page.waitForTimeout(2_000);
     await expect(mirror).toHaveAttribute("data-frames", frames ?? "");
   });
-});
+
+  test("Space and the walk keys never scroll the page, even when the focus has slipped to the page", async ({ page }) => {
+    const mirror = await openWalk(page, "&room=frontDoor");
+    // Make the page tall enough to scroll, so a leaked Space would move it.
+    await page.evaluate(() => {
+      document.body.style.minHeight = "4000px";
+      const seen: boolean[] = [];
+      (window as unknown as { __prevented: boolean[] }).__prevented = seen;
+      window.addEventListener("keydown", (e) => seen.push(e.defaultPrevented));
+      (document.activeElement as HTMLElement | null)?.blur();
+    });
+    await expect(page.locator("#walk-surface")).not.toBeFocused();
+    await page.keyboard.press("Space");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("PageDown");
+    await expect(page.locator("#walk-surface")).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    const prevented = await page.evaluate(() => (window as unknown as { __prevented: boolean[] }).__prevented);
+    expect(prevented.slice(0, 2)).toEqual([true, true]);
+    // With the focus on the Walk_Surface the same keys do not scroll either.
+    await page.keyboard.press("Space");
+    await page.keyboard.press("ArrowUp");
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(mirror).toHaveAttribute("data-walk", "on");
+  });
+
+  test("a key on a button outside the scene is left to the button", async ({ page }) => {
+    await openWalk(page);
+    await page.locator("#playground-go-bedroom").focus();
+    await page.evaluate(() => {
+      const seen: boolean[] = [];
+      (window as unknown as { __prevented: boolean[] }).__prevented = seen;
+      window.addEventListener("keydown", (e) => seen.push(e.defaultPrevented));
+    });
+    await page.keyboard.press("Space");
+    expect(await page.evaluate(() => (window as unknown as { __prevented: boolean[] }).__prevented)).toEqual([false]);
+    await expect(page.locator("#walk-surface")).not.toBeFocused();
+  });
+
+  test("walls follow the view: the wall the camera swings behind is hidden, and it comes back", async ({ page }) => {
+    const mirror = await openWalk(page);
+    await expect(mirror).toHaveAttribute("data-player-room", "kitchen");
+    const lifted = async (): Promise<string[]> => ((await mirror.getAttribute("data-lifted-walls")) ?? "").split(" ").filter((s) => s !== "");
+    const yaw = async (): Promise<number> => Number(await mirror.getAttribute("data-camera-yaw"));
+    await page.locator("#walk-surface").focus();
+    // The floor group of the room the Player is in never hides.
+    expect(await lifted()).not.toContain("floor:kitchen");
+    // Turn the view to the left (Q): the camera moves left of the kitchen and its left partition stands in the way.
+    await page.keyboard.press("q");
+    await expect.poll(yaw).toBeLessThan(-20);
+    await expect.poll(async () => (await lifted()).join(" ")).toContain("partition:livingRoom|kitchen");
+    expect(await lifted()).not.toContain("floor:kitchen");
+    await page.keyboard.press("e");
+    await page.keyboard.press("e");
+    await expect.poll(yaw).toBeGreaterThan(20);
+    await expect.poll(async () => (await lifted()).includes("partition:livingRoom|kitchen")).toBe(false);
+  });});

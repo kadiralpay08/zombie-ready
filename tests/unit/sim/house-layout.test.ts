@@ -81,3 +81,21 @@ describe("dollhouse cutaway (showtime tasks 1.13 and 3.25, Requirements 3.5, 42.
     expect(segmentCrossesBox({ x: -1, y: 2, z: 0.5 }, { x: 2, y: 1.5, z: 0.5 }, b)).toBe(false);
   });
 });
+
+describe("outside left walls (game camera step)", () => {
+  it("gives the living room and the bedroom a Liftable_Wall on the outside left, and does not lift it for its own focus", () => {
+    const ids = LIFTABLE_WALLS.map((w) => w.id);
+    expect(ids).toContain("outer:livingRoom:left");
+    expect(ids).toContain("outer:bedroom:left");
+    expect(ids).not.toContain("outer:basement:left");
+    // The room in focus keeps its own outside left wall (the camera is on the right); only a swung view lifts it.
+    expect(cutawayFor("livingRoom", 1.6)).not.toContain("outer:livingRoom:left");
+    expect(cutawayFor("bedroom", 1.6)).not.toContain("outer:bedroom:left");
+  });
+
+  it("keeps the left wall box on the room's left edge and the full height", () => {
+    const wall = LIFTABLE_WALLS.find((w) => w.id === "outer:bedroom:left");
+    expect(wall?.box.min.x).toBeLessThan(ROOM_BOXES.bedroom.min.x);
+    expect(wall?.box.max.y).toBe(ROOM_BOXES.bedroom.max.y);
+  });
+});

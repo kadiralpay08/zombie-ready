@@ -33,8 +33,16 @@ const MOVE_KEYS: Readonly<Record<string, readonly [Axis, Axis]>> = {
   d: [1, 0],
 };
 const SEARCH_KEYS = new Set(["f", " ", "enter", "spacebar"]);
+const NUDGE_KEYS = new Set(["q", "e"]);
+/** Elements that use these keys for themselves: the page guard never takes a key from them. */
+const OWN_KEYS_SELECTOR = [
+  "input", "textarea", "select", "button", "summary", "a[href]", "[contenteditable]:not([contenteditable=\"false\"])",
+  "[role=\"button\"]", "[role=\"slider\"]", "[role=\"listbox\"]", "[role=\"menu\"]", "[role=\"tablist\"]", "[role=\"radiogroup\"]", "[role=\"dialog\"]", "[aria-modal=\"true\"]",
+].join(",");
 
 let surfaceCount = 0;
+/** The newest Walk_Surface still alive; only it guards the page keys. */
+let active: WalkSurface | null = null;
 
 export class WalkSurface {
   readonly element: HTMLDivElement;
@@ -70,6 +78,8 @@ export class WalkSurface {
     this.element.addEventListener("pointerdown", this.onPointerDown);
     this.element.addEventListener("pointerup", this.onPointerUp);
     this.element.addEventListener("pointercancel", this.onPointerCancel);
+    active = this;
+    document.addEventListener("keydown", this.onPageKeyDown);
   }
 
   /** The held movement axes. Opposite keys cancel out. */
@@ -121,6 +131,8 @@ export class WalkSurface {
   }
 
   dispose(): void {
+    if (active === this) active = null;
+    document.removeEventListener("keydown", this.onPageKeyDown);
     if (this.fadeTimer !== null) clearTimeout(this.fadeTimer);
     this.element.removeEventListener("keydown", this.onKeyDown);
     this.element.removeEventListener("keyup", this.onKeyUp);
@@ -131,6 +143,23 @@ export class WalkSurface {
     this.element.remove();
     this.fade.remove();
   }
+
+  /**
+   * The page guard: when the keyboard focus has slipped to the page itself (after a click on the
+   * background or a closed popup), a walk key must not scroll the page. The key goes to the surface
+   * instead, which takes the focus back. Keys on inputs, buttons, links and dialogs are left alone.
+   */
+  private readonly onPageKeyDown = (event: KeyboardEvent): void => {
+    if (active !== this || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
+    const target = event.target;
+    if (target instanceof Node && this.element.contains(target)) return;
+    const key = event.key.toLowerCase();
+    if (!(key in MOVE_KEYS) && !SEARCH_KEYS.has(key) && !NUDGE_KEYS.has(key)) return;
+    if (target instanceof Element && target.closest(OWN_KEYS_SELECTOR) !== null) return;
+    if (document.querySelector("[role=\"dialog\"],[aria-modal=\"true\"]") !== null) return;
+    this.focus();
+    this.onKeyDown(event);
+  };
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
     if (event.ctrlKey || event.altKey || event.metaKey) return;
@@ -144,7 +173,7 @@ export class WalkSurface {
       if (fresh) this.handlers.onKeys();
       return;
     }
-    if (key === "q" || key === "e") {
+    if (NUDGE_KEYS.has(key)) {
       event.preventDefault();
       if (!event.repeat) this.handlers.onNudge(key === "q" ? -1 : 1);
       return;
