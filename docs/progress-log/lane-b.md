@@ -240,3 +240,9 @@ pm test 903 passed (82 files). Full e2e through the lock script: 131 passed, 0 f
 - Tests: playtest, game-shell and flows (17 tests) pass on E2E_PORT 5174 with --workers=2.
 - Review_Pass: 2 refinement shots, 1 refinement pass. The first 1280 shot showed the clock at content width, with list text beside it. Fixed with align-self stretch. Reshoot is clean. Shots: .playwright-mcp/lane-b/supplies-scrolled-r2-1280x800.png and supplies-scrolled-r2-390x844.png. At 390 the sticky clock covers a band of the panel, which is expected for sticky. Check on 44 px controls and the panel no-scroll rule: unchanged.
 - Preparedness check: no safety text changed.
+
+## Feel round: chapter cards, pause menu, controls
+- Added chapter-card.ts (1.2 s title card on step change; skipped under reduced motion and navigator.webdriver unless ?chapters=on), pause-menu.ts (Escape or bar Pause button: Resume, Controls, Settings, Back to title; focus trap; sets data-pause-open on html while open; Escape yields to other open popups; ? or H opens the key map), game.css additions, en.json additions, tests/e2e/pause-menu.spec.ts.
+- Tests: tsc, Vitest, pause-menu, game-shell, title, smoke, flows, settings specs pass. Review_Pass: pause and controls at 1280 and 390; fixed dim layer under the bar and a one-column key list on phones (1 refinement).
+- Choice: the dim layer covers the bar; the 3D keeps rendering behind it.
+
