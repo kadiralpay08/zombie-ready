@@ -318,7 +318,7 @@ Rules that apply to every task:
     - The 3D_Canvas has `aria-hidden="true"` and `role="presentation"`, no `tabindex` and no fallback content. It sits below the Card_Panel and every control and gets no pointer events there. No text is drawn into the canvas. The Scene_Mirror and canvas are hidden in print. The lights, windows (also while a lifted wall hides them) and focused room are stated in visible stage status text for both renderers, in a status area that other screens can add a line to
     - _Requirements: 2.14, 13.4, 22.5, 22.12, 32.9, 42.15, 44.19, 50.10, 53.1, 53.3, 53.5, 53.7_
 
-  - [ ] 3.17 Turn off WebGL in the default project and adapt the existing tests (required)
+  - [x] 3.17 Turn off WebGL in the default project and adapt the existing tests (required)
     - Lane A, inside task 3.22, on the trial branch `merge-3.22`, once Lane B's group-end 4.18 (with 3.9) and Lane C's group-end `3.8-end` (with 3.8) are merged there. Also fix the failures that Lanes B, C and E listed in their Lane_Logs under the rule 7 exception of `lanes.md`. Commit on `merge-3.22` as `showtime task 3.17: ...`; it reaches `main` with the fast-forward of task 3.22
     - Launch the default `chromium` project with `--disable-webgl` and `--disable-3d-apis`, so every existing spec runs on the Simple_Stage. Remove the init-script stub of task 1.14. Keep the `chromium-3d` and `webkit-3d` projects as tasks 1.14 and 3.39 set them up
     - Adapt only these, as Requirement 26 lists:
@@ -351,7 +351,7 @@ Rules that apply to every task:
     - With Simple: Event_Card, Decision_Card before and after the answer, Flashlight_Moment including the Still_Kit_Choice, Go_Bag_Game and report. With `chromium-3d`: an Event_Card and a Decision_Card before and after the answer
     - _Requirements: 22.8, 55.4_
 
-  - [ ] 3.22 Lane A merge gate for Group 2 and production redeploy (required)
+  - [x] 3.22 Lane A merge gate for Group 2 and production redeploy (required)
     - Lane A, after task 3.11. Wait until Lane B's group-end 4.18 (covering 3.9, 4.1, 4.4 and 3.14) is on `lane-b`, Lane C's group-end `showtime task 3.8-end:` (covering 5.10 and 3.8) is on `lane-c`, and Lane E's `showtime task 3.16:` is on `lane-e` (`git log lane-e --oneline --grep "^showtime task 3.16:"`). Lane C's screens need task 4.4 from this merge. Until then, stop and report that Lane A is waiting
     - This task holds the merge procedure that tasks 3.41, 7.19 and 7.18 repeat. Do the merges on a trial branch made from `main` (`git switch -c merge-<task id> main`), so a failing lane can be left out without resetting `main`
     - Lanes B and C: merge the latest group-end commit of each branch that is not merged yet. The group-end tasks are 2.14, 4.18, 4.15 and 6.9 on `lane-b` and 5.26, `3.8-end` and 5.25 on `lane-c`. Find the newest with `git log lane-b --format="%H %s" --grep "^showtime task \(2\.14\|4\.18\|4\.15\|6\.9\):"` (on `lane-c`: `--grep "^showtime task \(5\.26\|3\.8-end\|5\.25\):"`) and merge it with `git merge <hash>`. Never merge a lane commit that comes after its newest group-end
