@@ -398,10 +398,23 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
     nav,
   );
   const appEl = h("div", { class: "app" }, bar, main, noticeEl);
-  // The bar's height is the HUD's top inset: panels, toasts and other lanes' HUD read --hud-bar-space.
-  const syncBarSpace = (): void => document.documentElement.style.setProperty("--hud-bar-space", `${bar.offsetHeight}px`);
-  if (typeof ResizeObserver === "function") new ResizeObserver(syncBarSpace).observe(bar);
+  // The bar's height is the HUD's top inset: panels, toasts and other lanes' HUD read --hud-bar-space and --hud-bar-h.
+  // The footer's height is the HUD's bottom inset (--hud-footer-h). A height of 0 means the element is detached
+  // (the title screen), so the last measured value stays in place until the app is shown again.
+  const setHudMetric = (name: string, px: number): void => {
+    if (px > 0) document.documentElement.style.setProperty(name, `${px}px`);
+  };
+  const syncBarSpace = (): void => {
+    setHudMetric("--hud-bar-space", bar.offsetHeight);
+    setHudMetric("--hud-bar-h", bar.offsetHeight);
+  };
+  const syncFooterSpace = (): void => setHudMetric("--hud-footer-h", noticeEl.offsetHeight);
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(syncBarSpace).observe(bar);
+    new ResizeObserver(syncFooterSpace).observe(noticeEl);
+  }
   window.addEventListener("resize", syncBarSpace);
+  window.addEventListener("resize", syncFooterSpace);
   window.addEventListener("resize", () => syncFrameInset());
   function showApp(): void {
     title?.close();
