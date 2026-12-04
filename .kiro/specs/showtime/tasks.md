@@ -715,7 +715,7 @@ Rules that apply to every task:
     - **No deploy** and no `npm run test:perf`
     - _Requirements: 28.12, 28.13, 28.14, 29.17, 58.7, 58.8, 58.12_
 
-  - [ ] 5.26 Lane C group-end check for the pure Group 4 modules and the timeline positions (required)
+  - [x] 5.26 Lane C group-end check for the pure Group 4 modules and the timeline positions (required)
     - After tasks 5.1, 5.3, 5.7, 6.1 and the Checkpoint_Fixes 3.29 to 3.33 and 3.39. This group-end covers both; Lane A merges it in task 3.41. In `../zombie-ready-lane-c`: merge `main` into `lane-c`, resolving conflicts as task 2.14 states
     - Run `npm run build`, `npm test` and `$env:E2E_PORT=5175; npm run test:e2e` (every project on the branch) with 0 failed and 0 skipped tests
     - Write a `docs/progress-log/lane-c.md` entry: the date, "Group 4 pure modules and timeline positions complete", the test results and every request to another Lane. Commit as `showtime task 5.26: Lane C group-end for the pure modules`. Lane A merges exactly this commit
