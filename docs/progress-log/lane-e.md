@@ -299,3 +299,9 @@ ight.ts presentNext called it. 	sc passed and the night specs passed (night-3d 1
 
 ### r3 fix: Shift walk spec
 Cause: a test assumption, not a game bug. Walking works; in headless software GL the Player moved only about 0.5 units in 900 ms from the kitchen start (slow frames), so the x-only measure read 0 or hit a wall. The spec now goes to the Garage (open floor) and compares floor distance (x and z) per ms, ratio check 1.25 kept. No UI change, so no Review_Pass; no safety text touched.
+
+### last: walking feel
+- Only the Player's figure moves and turns now (its own center, in the scene, not in the family group). Other members and pets leave the family group and live in the house: src/sim/companions.ts picks a point every 4 to 8 s (seeded) in the room or a neighbouring room through findPath, walks at 1.1 units/s, hops and turns to the Player within 1.2 units (once per 10 s). Still under reduced motion. Everything is put back on dispose. The family's shared floor shadows are hidden during the walk; the Player and up to 5 companions get their own disc.
+- Doorways: WallLifter.keepVisible keeps the partition of a doorway within 1.5 units shown; markers.ts draws a glowing floor ring at each exit of the current room (steady under reduced motion). roomExits and nearbyExitWalls in src/sim/walk-camera.ts.
+- Tests: Vitest (companions, walk-camera exits), tsc, build pass. Walk e2e after 16:15. No safety text touched; no screenshots taken (video recording).
+- walk.spec (chromium-3d, 1 worker): 15 of 15 pass.
