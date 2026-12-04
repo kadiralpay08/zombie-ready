@@ -41,16 +41,17 @@ describe("animation properties (third-person)", () => {
   it("Property 6: a blink is in [0, 1], lasts at most 180 ms and is the same for the same seed", () => {
     fc.assert(
       fc.property(seed, fc.integer({ min: 0, max: 1e7 }), (s, start) => {
+        // Plain checks in the loop (thousands of samples per case), one assertion at the end.
         let run = 0;
         let longest = 0;
+        let bad = 0;
         for (let t = start; t < start + 4000; t += 2) {
           const v = blinkAt(t, s);
-          expect(v).toBeGreaterThanOrEqual(0);
-          expect(v).toBeLessThanOrEqual(1);
-          expect(blinkAt(t, s)).toBe(v);
+          if (!(v >= 0 && v <= 1) || blinkAt(t, s) !== v) bad++;
           run = v > 0 ? run + 2 : 0;
           longest = Math.max(longest, run);
         }
+        expect(bad).toBe(0);
         expect(longest).toBeLessThanOrEqual(Math.min(180, BLINK_MS + 2));
       }),
       { numRuns: 100 },

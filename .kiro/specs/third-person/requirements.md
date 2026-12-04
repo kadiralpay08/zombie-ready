@@ -119,7 +119,7 @@ Terms of the main spec, the game-feel spec and the Showtime_Spec are reused unch
 #### Acceptance Criteria
 
 1. THE App SHALL build the Nav_Grid by a pure function in `src/sim/navigation.ts` from the room boxes of `src/sim/house-layout.ts`, with one grid per Level, square cells of 0.25 world units, and no DOM and no three.js.
-2. THE Nav_Grid SHALL mark a cell walkable WHEN a circle of the Player radius around its center lies inside a room's floor or a doorway, away from the walls, and outside every furniture block.
+2. THE Nav_Grid SHALL mark a cell walkable WHEN a circle of the Player radius around its center lies inside a room's floor or a doorway and clear of the walls, and its center keeps 0.2 world units from every furniture block (furniture is low and soft-edged, so the Player may brush it).
 3. THE Nav_Grid SHALL open the doorways between the living room and the kitchen, the kitchen and the front door hall, the front door hall and the garage, and the bedroom and the bathroom.
 4. THE Nav_Grid SHALL join the Levels with three Portals: the basement stairs (basement and living room), the upper stairs (living room and bedroom) and the yard door (garage and yard), so that every Stage_Room can be reached from every other Stage_Room.
 5. THE path function SHALL return, for two walkable points on one Level that are connected, a path of walkable points whose straight segments cross only walkable cells, and SHALL return null WHEN no path exists.
