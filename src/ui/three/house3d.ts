@@ -22,7 +22,7 @@ import { attachPointer } from "./picking.ts";
 import type { Pick, PickSpot } from "./picking.ts";
 import { REACTION_SETTLE_MS, createFamily3D } from "./family3d.ts";
 import type { SceneAvatar, WickExpression } from "../../sim/scene.ts";
-import { FOG_FAR, FOG_NEAR } from "./constants.ts";
+import { FOG_FAR, FOG_NEAR, WALL_FADE_MS } from "./constants.ts";
 import { createHouseScene } from "./house-scene.ts";
 import type { SceneDescription } from "./scene-graph.ts";
 import { familyPosition } from "./kit-math.ts";
@@ -192,6 +192,9 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
 
   const startRoom = options.room ?? "kitchen";
   const view = createHouseScene({ tokens: cssTokenSource(), look: options.look, room: startRoom, viewportWidth: window.innerWidth, seed: options.seed ?? DEFAULT_SEED });
+  // Walls drop away and return over WALL_FADE_MS; under reduced motion they switch at once.
+  view.setWallFade(reduced ? 0 : WALL_FADE_MS);
+  let wallsLast = 0;
   // Art pass: Blob_Shadow, moonlight aim and Ambient_Decor (art-pass Requirements 3.4, 7.1, 10).
   const art = dressScene(view);
   const handle = createRenderer(canvasParent, {
@@ -375,6 +378,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     // Both ends of a pan stay uncovered while it runs; the cutaway settles on the new room after.
     // The hero and exterior views show the whole house, so they lift nothing.
     view.setCutaway(viewMode !== "room" ? [] : rig.moving ? [rig.fromRoom, rig.room] : [rig.room], rig.camera.aspect);
+    syncWalls();
     view.setFamilyPosition(familyPosition(rig.fromRoom, rig.room, rig.progress));
     view.aimFlashlight(rig.room);
   }
@@ -384,8 +388,17 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     view.applyLighting(lightingState({ hour: 0, lightsOutPresented: lightsOut, flashlights: flashlightOn ? 1 : 0, threat: "hurricane", fallHour: null, reduced, lightning: lightningLevel, warmLightCount: view.lights.warm.length }));
   }
 
+  /** Keep frames coming while a wall is still dropping or rising (a fade is an animation, not an ambient loop). */
+  function syncWalls(): void {
+    setAmbient("walls", view.wallsAnimating);
+  }
+
   function onFrame(now: number): void {
     raf = null;
+    if (view.wallsAnimating) {
+      view.tickWalls(wallsLast > 0 ? Math.min(50, now - wallsLast) : 16);
+      wallsLast = now;
+    } else wallsLast = 0;
     if (panning || (rig.dragging && !claimed)) {
       rig.update(now);
       if (panning) placeFamily();
@@ -405,6 +418,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       walkTick(now, walkLast > 0 ? Math.min(100, now - walkLast) : 16);
       walkLast = now;
     }
+    syncWalls();
     if (raining && view.rain.count > 0) view.rain.update(now, view.family.position);
     const wasRunning = sched.mode === "running";
     const r = step(sched, "frame", ctx());
@@ -458,6 +472,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   function setReduced(next: boolean): void {
     if (next === reduced) return;
     reduced = next;
+    view.setWallFade(next ? 0 : WALL_FADE_MS);
     rig.setReduced(next);
     if (reduced) {
       if (panning) {

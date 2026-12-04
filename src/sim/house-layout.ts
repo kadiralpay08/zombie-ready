@@ -109,8 +109,9 @@ const F = FLOOR_THICKNESS;
 export type Box3 = RoomBox;
 
 /**
- * A Liftable_Wall id: `floor:<room>` (the floor slab with the room's back wall, outside left wall,
- * back windows and floor Props), `partition:<left room>|<right room>`, `outer:<room>:right` (an
+ * A Liftable_Wall id: `floor:<room>` (the floor slab with the room's back wall, back windows and
+ * floor Props), `outer:<room>:left` (an outside left wall with its wallpaper and siding),
+ * `partition:<left room>|<right room>`, `outer:<room>:right` (an
  * outside right wall with its window) or `roof:upper` / `roof:garage`.
  */
 export type LiftableWallId = string;
@@ -149,6 +150,13 @@ export function partitionWallId(room: StageRoomId): LiftableWallId | undefined {
   return left === undefined ? undefined : `partition:${left}|${room}`;
 }
 export const outerRightWallId = (room: StageRoomId): LiftableWallId => `outer:${room}:right`;
+export const outerLeftWallId = (room: StageRoomId): LiftableWallId => `outer:${room}:left`;
+/**
+ * True when the room's left side is an outside wall of the house that has its own `outer:<room>:left`
+ * group. The basement's left wall is under the ground: no sightline reaches it, so it stays in the
+ * floor group (three more groups would also pass the draw-call budget).
+ */
+export const hasOuterLeft = (room: StageRoomId): boolean => isHouseRoom(room) && hasExteriorLeft(room) && room !== "basement";
 export const ROOF_UPPER_ID: LiftableWallId = "roof:upper";
 export const ROOF_GARAGE_ID: LiftableWallId = "roof:garage";
 
@@ -169,6 +177,12 @@ function floorBox(room: StageRoomId): Box3 {
 function partitionBox(room: StageRoomId): Box3 {
   const b = ROOM_BOXES[room];
   return box(b.min.x - W / 2, b.min.y - F, BACK, b.min.x + W / 2, b.max.y, FRONT_TRIM_FRONT);
+}
+
+/** An outside left wall with its front trim. */
+function outerLeftBox(room: StageRoomId): Box3 {
+  const b = ROOM_BOXES[room];
+  return box(b.min.x - W / 2 - FRONT_TRIM_OVERHANG, b.min.y - F, BACK, b.min.x + W / 2 + FRONT_TRIM_OVERHANG, b.max.y, FRONT_TRIM_FRONT);
 }
 
 /** An outside right wall with its front trim and, on the garage, the window on its outside face. */
@@ -218,6 +232,7 @@ function buildLiftableWalls(): LiftableWall[] {
   for (const room of STAGE_ROOM_IDS) {
     if (!isHouseRoom(room)) continue;
     out.push({ id: floorWallId(room), box: floorBox(room), ownerRoom: room, kind: "floor" });
+    if (hasOuterLeft(room)) out.push({ id: outerLeftWallId(room), box: outerLeftBox(room), ownerRoom: room, kind: "outer" });
     const partition = partitionWallId(room);
     if (partition !== undefined) out.push({ id: partition, box: partitionBox(room), ownerRoom: room, kind: "partition" });
     if (EXTERIOR_RIGHT_ROOMS.includes(room)) out.push({ id: outerRightWallId(room), box: outerRightBox(room), ownerRoom: room, kind: "outer" });
@@ -243,22 +258,31 @@ const SEGMENT_EPS = 1e-9;
  * positive length. A segment that only touches a face (for example, ends on it) does not count.
  */
 export function segmentCrossesBox(a: Vec3, b: Vec3, bx: Box3): boolean {
+  return segmentCrossesBoxXYZ(a.x, a.y, a.z, b.x, b.y, b.z, bx);
+}
+
+/** The same slab test on plain numbers: it allocates nothing, so a frame loop can run it for every wall. */
+export function segmentCrossesBoxXYZ(ax: number, ay: number, az: number, bx_: number, by: number, bz: number, bx: Box3): boolean {
   let t0 = 0;
   let t1 = 1;
-  for (const axis of ["x", "y", "z"] as const) {
-    const o = a[axis];
-    const d = b[axis] - o;
-    const lo = bx.min[axis];
-    const hi = bx.max[axis];
+  for (let axis = 0; axis < 3; axis++) {
+    const o = axis === 0 ? ax : axis === 1 ? ay : az;
+    const d = (axis === 0 ? bx_ : axis === 1 ? by : bz) - o;
+    const lo = axis === 0 ? bx.min.x : axis === 1 ? bx.min.y : bx.min.z;
+    const hi = axis === 0 ? bx.max.x : axis === 1 ? bx.max.y : bx.max.z;
     if (Math.abs(d) < SEGMENT_EPS) {
       if (o <= lo || o >= hi) return false;
       continue;
     }
     let ta = (lo - o) / d;
     let tb = (hi - o) / d;
-    if (ta > tb) [ta, tb] = [tb, ta];
-    t0 = Math.max(t0, ta);
-    t1 = Math.min(t1, tb);
+    if (ta > tb) {
+      const swap = ta;
+      ta = tb;
+      tb = swap;
+    }
+    if (ta > t0) t0 = ta;
+    if (tb < t1) t1 = tb;
     if (t1 - t0 <= SEGMENT_EPS) return false;
   }
   return true;

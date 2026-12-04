@@ -141,7 +141,7 @@ function cornerTrim(d: Decor, x: number, y0: number, y1: number): void {
  * The facade parts of one room: siding on its outer faces, its street-side windows and doors.
  * `d` writes into the room's structure PartSet, `windows` is the room's window PartSet.
  */
-export function facadeRoom(room: StageRoomId, b: RoomBox, d: Decor, windows: PartSet, dRight: Decor = d): void {
+export function facadeRoom(room: StageRoomId, b: RoomBox, d: Decor, windows: PartSet, dRight: Decor = d, dLeft: Decor = d): void {
   const y0 = b.min.y - F;
   const y1 = b.max.y;
   const left = b.min.x === 0 ? b.min.x - W / 2 : b.min.x;
@@ -159,12 +159,12 @@ export function facadeRoom(room: StageRoomId, b: RoomBox, d: Decor, windows: Par
       break;
   }
   siding(d, "x", left, right, Math.max(y0, LAWN_Y), y1, FACADE_Z, -1);
-  if (b.min.x === 0) siding(d, "z", FACADE_Z, 0, y0, y1, left, -1);
+  if (b.min.x === 0) siding(dLeft, "z", FACADE_Z, 0, y0, y1, left, -1);
   if (room === "garage" || room === "bathroom") siding(dRight, "z", FACADE_Z, 0, y0, y1, right, 1);
   switch (room) {
     case "livingRoom":
       facadeWindow(d, windows, 1.5, 1.95, 1.3, 0.9, flowersA);
-      cornerTrim(d, left - 0.02, y0, y1);
+      cornerTrim(dLeft, left - 0.02, y0, y1);
       return;
     case "kitchen":
       facadeWindow(d, windows, 6.75, 1.9, 0.9, 0.8, flowersB);
@@ -178,7 +178,7 @@ export function facadeRoom(room: StageRoomId, b: RoomBox, d: Decor, windows: Par
       return;
     case "bedroom":
       facadeWindow(d, windows, 3.6, b.min.y + 1.6, 1.0, 0.9, flowersB);
-      cornerTrim(d, left - 0.02, y0, y1);
+      cornerTrim(dLeft, left - 0.02, y0, y1);
       return;
     case "bathroom":
       facadePorthole(d, windows, 7.6, b.min.y + 1.8, 0.3);

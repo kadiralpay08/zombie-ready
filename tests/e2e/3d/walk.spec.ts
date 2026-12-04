@@ -204,4 +204,23 @@ test.describe("Walk_Mode", () => {
     await page.keyboard.press("Space");
     expect(await page.evaluate(() => (window as unknown as { __prevented: boolean[] }).__prevented)).toEqual([false]);
     await expect(page.locator("#walk-surface")).not.toBeFocused();
+  });
+
+  test("walls follow the view: the wall the camera swings behind is hidden, and it comes back", async ({ page }) => {
+    const mirror = await openWalk(page);
+    await expect(mirror).toHaveAttribute("data-player-room", "kitchen");
+    const lifted = async (): Promise<string[]> => ((await mirror.getAttribute("data-lifted-walls")) ?? "").split(" ").filter((s) => s !== "");
+    const yaw = async (): Promise<number> => Number(await mirror.getAttribute("data-camera-yaw"));
+    await page.locator("#walk-surface").focus();
+    // The floor group of the room the Player is in never hides.
+    expect(await lifted()).not.toContain("floor:kitchen");
+    // Turn the view to the left (Q): the camera moves left of the kitchen and its left partition stands in the way.
+    await page.keyboard.press("q");
+    await expect.poll(yaw).toBeLessThan(-20);
+    await expect.poll(async () => (await lifted()).join(" ")).toContain("partition:livingRoom|kitchen");
+    expect(await lifted()).not.toContain("floor:kitchen");
+    await page.keyboard.press("e");
+    await page.keyboard.press("e");
+    await expect.poll(yaw).toBeGreaterThan(20);
+    await expect.poll(async () => (await lifted()).includes("partition:livingRoom|kitchen")).toBe(false);
   });});

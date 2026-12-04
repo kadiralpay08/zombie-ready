@@ -81,13 +81,13 @@ function jar(d: Decor, x: number, y: number, z: number, fill: string): void {
   d.flat(dCylinder(0.058, 0.058, 0.03), "scene-metal", { at: [x, y + 0.155, z] });
 }
 
-function livingRoom(d: Decor, b: RoomBox): void {
+function livingRoom(d: Decor, b: RoomBox, left: Decor = d): void {
   const y = b.min.y;
   const floor = roomToken("livingRoom", "floor");
   const wall = roomToken("livingRoom", "wall");
   planks(d, b, floor, "x", 0.32, 1.4, 11);
   wallpaper(d, b, wall, { stripe: 0.3, shades: [1.0, 0.86], dado: { height: 0.95, token: roomToken("livingRoom", "trim"), shade: 0.62 } });
-  leftWallpaper(d, b, wall, 0.3, [1.0, 0.86]);
+  leftWallpaper(left, b, wall, 0.3, [1.0, 0.86]);
   // A big rug with a coffee table, a mug and a book in front of the sofa.
   rug(d, 1.55, y, -3.25, 2.5, 1.5, "art-rug-1", "art-rug-3");
   d.obj(dCylinder(0.36, 0.36, 0.06), "scene-wood", { at: [1.55, y + 0.36, -3.25] });
@@ -229,11 +229,11 @@ function garage(d: Decor, b: RoomBox): void {
   cardboard(d, 15.62, y + 0.77, -4.05, 0.3, 0.26, 0.3);
 }
 
-function bedroom(d: Decor, b: RoomBox): void {
+function bedroom(d: Decor, b: RoomBox, left: Decor = d): void {
   const y = b.min.y;
   planks(d, b, roomToken("bedroom", "floor"), "x", 0.3, 1.3, 31);
   wallpaper(d, b, roomToken("bedroom", "wall"), { stripe: 0.28, shades: [1.0, 0.85] });
-  leftWallpaper(d, b, roomToken("bedroom", "wall"), 0.28, [1.0, 0.85]);
+  leftWallpaper(left, b, roomToken("bedroom", "wall"), 0.28, [1.0, 0.85]);
   rug(d, 2.85, y, -3.3, 1.3, 1.3, "art-rug-2", "art-rug-3");
   // A teddy bear on the bed (round and friendly).
   const tx = 1.5;
@@ -283,7 +283,7 @@ function bathroom(d: Decor, b: RoomBox): void {
   d.flat(dSphere(0.04), "ghost-green", { at: [7.0, y + 0.82, -4.08] });
 }
 
-function basement(d: Decor, b: RoomBox): void {
+function basement(d: Decor, b: RoomBox, left: Decor = d): void {
   const y = b.min.y;
   flags(d, b, roomToken("basement", "floor"), 41);
   // Brick back wall: rows of bricks of seeded shade, offset every other row.
@@ -299,7 +299,7 @@ function basement(d: Decor, b: RoomBox): void {
       d.flat(dBox(s1 - s0 - 0.025, h, 0.012), roomToken("basement", "wall"), { at: [(s0 + s1) / 2, by + h / 2 + 0.01, BACK_Z + 0.008] }, { shade });
     }
   }
-  leftWallpaper(d, b, roomToken("basement", "wall"), 0.5, [1.0, 0.9]);
+  leftWallpaper(left, b, roomToken("basement", "wall"), 0.5, [1.0, 0.9]);
   // Jars on the shelves.
   for (const [x, fill] of [[2.75, "art-jam"], [2.9, "art-pickle"], [3.05, "art-jam"], [3.2, "art-pickle"]] as const) jar(d, x, y + 0.825, -4.74, fill);
   for (const [x, fill] of [[3.45, "art-pickle"], [3.6, "art-jam"], [3.75, "art-jam"], [3.9, "art-pickle"]] as const) jar(d, x, y + 1.375, -4.74, fill);
@@ -348,7 +348,7 @@ const COBWEBS: Readonly<Partial<Record<StageRoomId, readonly (readonly [-1 | 1, 
   basement: [[-1, 0.9, true], [1, 0.65, false]],
 };
 
-const ROOM_DECOR: Readonly<Record<StageRoomId, (d: Decor, b: RoomBox) => void>> = {
+const ROOM_DECOR: Readonly<Record<StageRoomId, (d: Decor, b: RoomBox, left?: Decor) => void>> = {
   livingRoom,
   kitchen,
   frontDoor,
@@ -363,9 +363,9 @@ const ROOM_DECOR: Readonly<Record<StageRoomId, (d: Decor, b: RoomBox) => void>> 
  * Add the Decor_Set of a room to its structure PartSet (Requirements 1, 2) and return the floor
  * footprints of its Clutter items (for tests of the family's clear zone, Requirement 1.5).
  */
-export function decorateRoom(room: StageRoomId, b: RoomBox, parts: PartSet): readonly Rect[] {
+export function decorateRoom(room: StageRoomId, b: RoomBox, parts: PartSet, leftDecor?: Decor): readonly Rect[] {
   const d = new Decor(parts, b.min.y);
-  ROOM_DECOR[room](d, b);
+  ROOM_DECOR[room](d, b, leftDecor ?? d);
   // Soft cobwebs in upper corners (Requirement 4.2) and the wreath on the inside of the front door (4.4).
   for (const [side, size, spider] of COBWEBS[room] ?? []) cobweb(d, b, side, size, spider);
   if (room === "frontDoor") wreath(d, 9.8, 1.6, -4.83, 1);

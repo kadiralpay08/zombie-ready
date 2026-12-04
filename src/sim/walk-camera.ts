@@ -4,7 +4,7 @@
 import type { StageRoomId } from "../data/loaders/room-map.loader.ts";
 import { CAMERA_FOV_DEG } from "./camera.ts";
 import type { CameraTarget } from "./camera.ts";
-import { ROOM_BOXES, LIFTABLE_WALLS, boxCorners, cutawayForRooms, floorWallId, segmentCrossesBox } from "./house-layout.ts";
+import { ROOM_BOXES, LIFTABLE_WALLS, boxCorners, cutawayForRooms, floorWallId, segmentCrossesBoxXYZ } from "./house-layout.ts";
 import type { LiftableWallId, RoomBox, Vec3 } from "./house-layout.ts";
 
 /** Yaw and pitch of the walk camera, degrees (the values of Requirement 9.1, kept here as the single source). */
@@ -124,14 +124,90 @@ export function zoneFraming(zone: CameraZone, aspect: number, spots: readonly Zo
  * The room's own floor group (floor, back wall and Props) is never lifted. Sorted ids.
  */
 export function walkCutaway(room: StageRoomId, eye: Vec3, points: readonly Vec3[], aspect: number): readonly LiftableWallId[] {
-  const lifted = new Set<LiftableWallId>(cutawayForRooms([room], aspect));
-  for (const p of points) {
-    for (const wall of LIFTABLE_WALLS) {
-      if (!lifted.has(wall.id) && segmentCrossesBox(eye, p, wall.box)) lifted.add(wall.id);
-    }
+  const lifter = new WallLifter();
+  for (const p of points) lifter.addPoint(p.x, p.y, p.z);
+  return lifter.compute(room, aspect, eye.x, eye.y, eye.z);
+}
+
+/** Most points a WallLifter tests per frame. */
+const LIFTER_MAX_POINTS = 32;
+
+/**
+ * Which Liftable_Walls the walk view must hide (game step 3). A wall is hidden when the Cutaway of the
+ * Player's room lifts it, or when a segment from the camera to any watched point (the Player, the floor
+ * ahead, the room's Search_Spots and corners) runs through it. The room's own floor group (its floor
+ * and Props) is never hidden. Every frame the same few segment-box tests run on plain numbers and
+ * typed arrays, so nothing is allocated; a new id list is made only when the set of hidden walls changes.
+ */
+export class WallLifter {
+  private readonly points = new Float64Array(LIFTER_MAX_POINTS * 3);
+  private count = 0;
+  private readonly baseMask = new Uint8Array(LIFTABLE_WALLS.length);
+  private readonly mask = new Uint8Array(LIFTABLE_WALLS.length);
+  private readonly last = new Uint8Array(LIFTABLE_WALLS.length);
+  private readonly order: readonly number[];
+  private baseKey = "";
+  private ownFloor = -1;
+  private ids: readonly LiftableWallId[] = [];
+
+  constructor() {
+    this.order = LIFTABLE_WALLS.map((_, i) => i).sort((a, b) => ((LIFTABLE_WALLS[a]?.id ?? "") < (LIFTABLE_WALLS[b]?.id ?? "") ? -1 : 1));
+    this.last.fill(2);
   }
-  lifted.delete(floorWallId(room));
-  return [...lifted].sort();
+
+  /** Forget the watched points (call at the start of a frame). */
+  clearPoints(): void {
+    this.count = 0;
+  }
+
+  /** Watch a point: the camera must see it. */
+  addPoint(x: number, y: number, z: number): void {
+    if (this.count >= LIFTER_MAX_POINTS) return;
+    const i = this.count * 3;
+    this.points[i] = x;
+    this.points[i + 1] = y;
+    this.points[i + 2] = z;
+    this.count++;
+  }
+
+  /** The hidden walls (sorted ids) for the camera at (ex, ey, ez); the same array while the set does not change. */
+  compute(room: StageRoomId, aspect: number, ex: number, ey: number, ez: number): readonly LiftableWallId[] {
+    const key = `${room}@${aspect}`;
+    if (key !== this.baseKey) {
+      this.baseKey = key;
+      this.baseMask.fill(0);
+      const base = cutawayForRooms([room], aspect);
+      LIFTABLE_WALLS.forEach((wall, i) => {
+        if (base.includes(wall.id)) this.baseMask[i] = 1;
+      });
+      this.ownFloor = LIFTABLE_WALLS.findIndex((w) => w.id === floorWallId(room));
+    }
+    this.mask.set(this.baseMask);
+    for (let w = 0; w < LIFTABLE_WALLS.length; w++) {
+      if (this.mask[w] === 1) continue;
+      const box = (LIFTABLE_WALLS[w] as (typeof LIFTABLE_WALLS)[number]).box;
+      for (let p = 0; p < this.count; p++) {
+        const i = p * 3;
+        if (segmentCrossesBoxXYZ(ex, ey, ez, this.points[i] as number, this.points[i + 1] as number, this.points[i + 2] as number, box)) {
+          this.mask[w] = 1;
+          break;
+        }
+      }
+    }
+    if (this.ownFloor >= 0) this.mask[this.ownFloor] = 0;
+    let changed = false;
+    for (let w = 0; w < this.mask.length; w++) {
+      if (this.mask[w] !== this.last[w]) {
+        changed = true;
+        break;
+      }
+    }
+    if (changed) {
+      this.last.set(this.mask);
+      this.ids = this.order.filter((i) => this.mask[i] === 1).map((i) => (LIFTABLE_WALLS[i] as (typeof LIFTABLE_WALLS)[number]).id);
+    }
+    return this.ids;
+  }
 }
 
 // ---- The continuous follow (game camera step): no zone snaps ----

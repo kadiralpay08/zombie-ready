@@ -31,7 +31,7 @@ import {
   stepWalker,
 } from "../../../sim/navigation.ts";
 import type { FloorPoint, NavPoint, PlacedSpot, Portal, Walker, WalkInput } from "../../../sim/navigation.ts";
-import { YAW_NUDGE_DEG, zoneAt, walkCutaway } from "../../../sim/walk-camera.ts";
+import { WallLifter, YAW_NUDGE_DEG, zoneAt } from "../../../sim/walk-camera.ts";
 import type { CameraZone } from "../../../sim/walk-camera.ts";
 import { ROOM_BOXES } from "../../../sim/house-layout.ts";
 import { TALK_MS, clampToBounds, spinAt, wickOffset, wickYaw } from "../../../sim/wick-flight.ts";
@@ -90,6 +90,8 @@ const MIRROR_KEYS = ["playerRoom", "playerLevel", "playerX", "playerZ", "nearSpo
 const SPOT_TAP_PX = 36;
 /** How tightly Wick follows his flight goal, per second (maneuvers need more than the old plain follow). */
 const WICK_FLY_DAMPING = 7;
+/** How far inside the walls of a room the watched floor and upper corners sit, world units. */
+const INTERIOR_INSET = 0.35;
 
 export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMode {
   if (host.cameraClaimed) throw new Error("Walk_Mode: the host camera is already claimed");
@@ -142,6 +144,7 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
   const markers = new WalkMarkers(view.kit, spots, NAV_GRID.portals);
   view.scene.add(markers.group);
   const follow = new FollowCamera(host.camera);
+  const lifter = new WallLifter();
   const surface = new WalkSurface(host.panel, {
     onKeys: () => wake(),
     onStep: (input) => {
@@ -274,16 +277,33 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
     return !r && (busy || follow.moving || wickGap > SETTLE_EPSILON || reacting || transitioning || ambient || spinAt(now - spinStart) !== null);
   }
 
-  /** Lift the walls and slabs between the camera and the Player, the floor ahead and the room spots. */
+  /**
+   * Hide every wall between the camera and the Player, the floor ahead, the room's spots or the room's
+   * inside (so a swung view never looks through an outside wall or a partition), and show the rest again.
+   * It runs on every frame the camera moves and allocates nothing.
+   */
   function sightline(aspect: number): void {
     const y0 = floorY(walker.level);
-    const ahead = { x: walker.x + Math.sin(walker.heading) * 1.2, y: y0 + 0.2, z: Math.min(-0.2, walker.z + Math.cos(walker.heading) * 1.2) };
-    const points = [{ x: walker.x, y: y0 + 0.1, z: walker.z }, { x: walker.x, y: y0 + 1.5, z: walker.z }, ahead];
-    for (const s of spots) if (s.room === room) points.push({ x: s.x, y: y0 + 0.5, z: s.z });
+    const b = ROOM_BOXES[room];
+    lifter.clearPoints();
+    lifter.addPoint(walker.x, y0 + 0.1, walker.z);
+    lifter.addPoint(walker.x, y0 + 1.5, walker.z);
+    lifter.addPoint(walker.x + Math.sin(walker.heading) * 1.2, y0 + 0.2, Math.min(-0.2, walker.z + Math.cos(walker.heading) * 1.2));
+    for (const s of spots) if (s.room === room) lifter.addPoint(s.x, y0 + 0.5, s.z);
+    // The inside of the room: its four floor corners and its two upper back corners, a little in from the walls.
+    const x0 = b.min.x + INTERIOR_INSET;
+    const x1 = b.max.x - INTERIOR_INSET;
+    const zBack = b.min.z + INTERIOR_INSET;
+    const zFront = Math.min(b.max.z, 0) - INTERIOR_INSET;
+    lifter.addPoint(x0, y0 + 0.3, zBack);
+    lifter.addPoint(x1, y0 + 0.3, zBack);
+    lifter.addPoint(x0, y0 + 0.3, zFront);
+    lifter.addPoint(x1, y0 + 0.3, zFront);
+    lifter.addPoint(x0, y0 + 2, zBack);
+    lifter.addPoint(x1, y0 + 2, zBack);
     const eye = host.camera.position;
-    view.setLiftedWalls(walkCutaway(room, { x: eye.x, y: eye.y, z: eye.z }, points, aspect));
+    view.setLiftedWalls(lifter.compute(room, aspect, eye.x, eye.y, eye.z));
   }
-
   /** A search happened (key, tap or a walk that ended at the spot): the same onSearch as the DOM button, a visible line and one announcement. */
   function searched(id: string): void {
     options.onSearch(id);
