@@ -103,3 +103,93 @@ export function toggleView(soundOn: boolean, unavailable: boolean): { readonly p
   if (unavailable) return { pressed: false, textKey: "sound.toggle.unavailable" };
   return soundOn ? { pressed: true, textKey: "sound.toggle.on" } : { pressed: false, textKey: "sound.toggle.off" };
 }
+
+// ---- Soundtrack spec (Lane F), Requirement 6: Game_Effects and footsteps. Additions only. ----
+
+/** Short game sounds of the soundtrack spec. Wick's giggle is the existing "giggle" effect. */
+export const GAME_EFFECT_IDS = ["cupboard", "drawer", "itemFound", "bagPop", "door", "cardFlip", "stamp", "drip", "sparkle"] as const;
+export type GameEffectId = (typeof GAME_EFFECT_IDS)[number];
+/** Every effect the engine can play by id. */
+export type AnyEffectId = SoundEffectId | GameEffectId;
+
+/** The Game_Effects, built from plain oscillators and noise like the five Sound_Effects. */
+export const GAME_SOUND_PLANS: Readonly<Record<GameEffectId, readonly Voice[]>> = {
+  // A wooden door swings, then settles with a soft knock.
+  cupboard: [tone("sawtooth", 240, 170, 0, 0.35, 0.22, 900), noise(0.3, 0.12, 0.45, 500), tone("sine", 110, 70, 0.3, 0.18, 0.5, 400)],
+  // A drawer slides out and stops.
+  drawer: [noise(0, 0.35, 0.35, 1500), tone("triangle", 160, 150, 0, 0.35, 0.15, 600), noise(0.33, 0.08, 0.5, 700)],
+  // A bright little arpeggio: you found it.
+  itemFound: [
+    tone("sine", 880, 880, 0, 0.5, 0.4),
+    tone("sine", 1108.73, 1108.73, 0.08, 0.5, 0.4),
+    tone("sine", 1318.51, 1318.51, 0.16, 0.5, 0.4),
+    tone("sine", 1760, 1760, 0.24, 0.6, 0.35),
+  ],
+  // A round pop as an item drops into the go-bag.
+  bagPop: [tone("sine", 300, 900, 0, 0.09, 0.5), noise(0, 0.06, 0.35, 3000), tone("triangle", 600, 500, 0.06, 0.2, 0.3)],
+  // A long, friendly door creak and the latch.
+  door: [tone("sawtooth", 140, 230, 0, 0.7, 0.28, 800), tone("sawtooth", 230, 160, 0.55, 0.5, 0.22, 800), noise(1.05, 0.06, 0.5, 4000)],
+  // Paper flipping over.
+  cardFlip: [noise(0, 0.12, 0.5, 5000), noise(0.06, 0.1, 0.3, 2500)],
+  // A rubber stamp landing: a soft thunk.
+  stamp: [tone("sine", 160, 60, 0, 0.25, 0.7, 500), noise(0, 0.1, 0.5, 900)],
+  // One drop of candle wax: a gentle plip.
+  drip: [tone("sine", 1400, 2400, 0, 0.09, 0.4), tone("sine", 900, 700, 0.1, 0.25, 0.2)],
+  // A rising twinkle for a correct answer.
+  sparkle: [
+    tone("sine", 1568, 1568, 0, 0.4, 0.3),
+    tone("sine", 2093, 2093, 0.06, 0.4, 0.3),
+    tone("sine", 2637, 2637, 0.12, 0.45, 0.3),
+    tone("triangle", 3136, 3136, 0.18, 0.5, 0.25),
+  ],
+};
+
+export function isGameEffectId(value: unknown): value is GameEffectId {
+  return typeof value === "string" && (GAME_EFFECT_IDS as readonly string[]).includes(value);
+}
+
+/** The Voices of any effect id. */
+export function voicesFor(effect: AnyEffectId): readonly Voice[] {
+  return isGameEffectId(effect) ? GAME_SOUND_PLANS[effect] : SOUND_PLANS[effect];
+}
+
+/** Footstep_Surfaces for Walk_Mode (Requirement 6.2). */
+export const FOOTSTEP_SURFACES = ["wood", "tile", "carpet", "grass", "concrete"] as const;
+export type FootstepSurface = (typeof FOOTSTEP_SURFACES)[number];
+/** Consecutive footsteps cycle through this many variants. */
+export const FOOTSTEP_VARIANTS = 4;
+
+interface StepSound {
+  /** The body of the step: a low thump in Hz and its level. */
+  readonly thumpHz: number;
+  readonly thumpGain: number;
+  /** The surface noise: low-pass cutoff in Hz and its level. */
+  readonly noiseLowpass: number;
+  readonly noiseGain: number;
+  readonly dur: number;
+}
+
+const STEP_SOUNDS: Readonly<Record<FootstepSurface, StepSound>> = {
+  wood: { thumpHz: 180, thumpGain: 0.5, noiseLowpass: 1800, noiseGain: 0.35, dur: 0.14 },
+  tile: { thumpHz: 260, thumpGain: 0.25, noiseLowpass: 7000, noiseGain: 0.45, dur: 0.08 },
+  carpet: { thumpHz: 110, thumpGain: 0.35, noiseLowpass: 500, noiseGain: 0.3, dur: 0.12 },
+  grass: { thumpHz: 140, thumpGain: 0.15, noiseLowpass: 4500, noiseGain: 0.3, dur: 0.18 },
+  concrete: { thumpHz: 150, thumpGain: 0.3, noiseLowpass: 3200, noiseGain: 0.4, dur: 0.09 },
+};
+
+const VARIANT_PITCH = [-0.04, 0.03, -0.01, 0.05] as const;
+
+/** One footstep on a surface. Variants 0 to 3 shift pitch and level a little, so a walk never sounds mechanical. */
+export function footstepVoices(surface: FootstepSurface, variant: number): readonly Voice[] {
+  const s = STEP_SOUNDS[surface];
+  const v = ((Math.floor(variant) % FOOTSTEP_VARIANTS) + FOOTSTEP_VARIANTS) % FOOTSTEP_VARIANTS;
+  const f = 1 + (VARIANT_PITCH[v] as number);
+  const level = 1 - 0.06 * (v % 2);
+  const voices: Voice[] = [
+    noise(0, s.dur, s.noiseGain * level, s.noiseLowpass * f),
+    tone("sine", s.thumpHz * f, s.thumpHz * f * 0.7, 0, s.dur + 0.04, s.thumpGain * level, 600),
+  ];
+  // Grass rustles twice.
+  if (surface === "grass") voices.push(noise(0.05, s.dur * 0.8, s.noiseGain * 0.6 * level, s.noiseLowpass * 0.8));
+  return voices;
+}
