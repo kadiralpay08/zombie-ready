@@ -12,7 +12,8 @@ import { sourceLinks } from "./sources.ts";
 export const BUBBLE_MIN = 1;
 export const BUBBLE_MAX = 120;
 
-export const GHOST_OUTCOMES = ["pass", "fail", "zombified", "correct", "wrong", "unanswered"] as const;
+/** The lists of lines: the outcomes, the question lines of a waiting Decision_Card, and the moments (showtime Requirement 6). */
+export const GHOST_OUTCOMES = ["pass", "fail", "zombified", "question", "correct", "wrong", "unanswered", "flashlight", "gobag", "gobagReport"] as const;
 export type GhostOutcome = (typeof GHOST_OUTCOMES)[number];
 
 /** Requirement 4.2: pass, fail or zombified for an Event_Card. */
@@ -24,7 +25,7 @@ export function ghostOutcomeForEvent(outcome: { readonly passed: boolean; readon
 /** Requirements 4.3 and 4.4: cheer on pass or correct, wince on the rest, neutral when unanswered. */
 export function expressionFor(outcome: GhostOutcome): WickExpression {
   if (outcome === "pass" || outcome === "correct") return "cheer";
-  return outcome === "unanswered" ? "neutral" : "wince";
+  return outcome === "fail" || outcome === "wrong" || outcome === "zombified" ? "wince" : "neutral";
 }
 
 /** Every line key written for an outcome, in order. */
@@ -45,14 +46,20 @@ export function pickGhostLineKey(outcome: GhostOutcome, variant: number, id: str
 }
 
 export interface GhostLine {
+  /** The I18n_Catalog key of the line, shown as `data-line` on the bubble. */
+  readonly key: string;
+  /** The id of the card the line belongs to, shown as `data-card` on the bubble. */
+  readonly card: string;
   readonly expression: WickExpression;
   readonly text: string;
   /** Guidance sections a hint draws on. The lines written so far give no advice, so this is empty. */
   readonly sourceUrls: readonly string[];
 }
 
+/** `id` is the card id: the Seed (variant) and the id choose the line, so the same night gives the same lines (Requirement 6.10). */
 export function ghostLine(outcome: GhostOutcome, variant: number, id: string): GhostLine {
-  return { expression: expressionFor(outcome), text: t(pickGhostLineKey(outcome, variant, id)), sourceUrls: [] };
+  const key = pickGhostLineKey(outcome, variant, id);
+  return { key, card: id, expression: expressionFor(outcome), text: t(key), sourceUrls: [] };
 }
 
 /** Requirement 4.7: the card announcement and the bubble go out as one message. */
@@ -89,6 +96,8 @@ export function createGhostGuide(): GhostGuide {
         shown = line.expression;
       }
       element.dataset.expression = line.expression;
+      bubble.dataset.card = line.card;
+      bubble.dataset.line = line.key;
       lineText.textContent = line.text;
       sources.replaceChildren(...(line.sourceUrls.length > 0 ? [" ", sourceLinks(line.sourceUrls)] : []));
       // One short pop per line; none at all under reduced motion (Requirement 4.9).

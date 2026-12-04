@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { bundledCatalogs } from "../../../src/data/catalogs.ts";
 import { STAGE_ROOM_IDS } from "../../../src/data/loaders/room-map.loader.ts";
 import { THREAT_IDS } from "../../../src/model/threat.ts";
+import { BASE_YAW_DEG } from "../../../src/sim/camera.ts";
 import { ANTICIPATION_MS, REACTION_IDS, REACTION_MS, REST_POSE, heldPose, poseAt } from "../../../src/sim/animation.ts";
 import {
   ACTION_PROP,
@@ -171,15 +172,24 @@ describe("formations and moves (Requirements 20.4, 20.5)", () => {
     }
   });
 
-  it("turns the faces to the camera: line and huddle face it, the arc turns its ends toward the middle", () => {
-    for (const s of formationSlots(NAV_GRID, "livingRoom", "line", 4)) expect(s.heading).toBe(0);
+  it("turns the faces to the camera (the base yaw): line and huddle face it, the arc turns its ends toward the middle", () => {
+    const yaw = (BASE_YAW_DEG * Math.PI) / 180;
+    for (const s of formationSlots(NAV_GRID, "livingRoom", "line", 4)) expect(s.heading).toBeCloseTo(yaw, 10);
     const arc = formationSlots(NAV_GRID, "kitchen", "arc", 5);
-    expect(arc[0]?.heading ?? 0).toBeGreaterThan(0);
-    expect(arc[4]?.heading ?? 0).toBeLessThan(0);
-    expect(Math.abs(arc[2]?.heading ?? 1)).toBeLessThan(1e-9);
-    for (const s of formationSlots(NAV_GRID, "garage", "scatter", 6)) expect(Math.abs(s.heading)).toBeLessThan(0.5);
+    expect(arc[0]?.heading ?? 0).toBeGreaterThan(yaw + 0.1);
+    expect(arc[4]?.heading ?? 0).toBeLessThan(yaw - 0.1);
+    expect(Math.abs((arc[2]?.heading ?? 9) - yaw)).toBeLessThan(1e-9);
+    for (const s of formationSlots(NAV_GRID, "garage", "scatter", 6)) expect(Math.abs(s.heading - yaw)).toBeLessThan(0.5);
   });
 
+  it("spreads a line across the screen: members differ along the camera's right axis, not its depth axis", () => {
+    const yaw = (BASE_YAW_DEG * Math.PI) / 180;
+    const slots = formationSlots(NAV_GRID, "livingRoom", "line", 3);
+    const across = slots.map((s) => s.x * Math.cos(yaw) - s.z * Math.sin(yaw));
+    const depth = slots.map((s) => s.x * Math.sin(yaw) + s.z * Math.cos(yaw));
+    expect(Math.max(...across) - Math.min(...across)).toBeGreaterThan(1.2);
+    expect(Math.max(...depth) - Math.min(...depth)).toBeLessThan(0.3);
+  });
   it("assigns members to slots left to right", () => {
     expect(assignSlots([{ x: 5, z: 0 }, { x: 1, z: 0 }, { x: 3, z: 0 }], [{ x: 10, z: 0 }, { x: 20, z: 0 }, { x: 15, z: 0 }])).toEqual([1, 0, 2]);
   });

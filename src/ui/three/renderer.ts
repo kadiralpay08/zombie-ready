@@ -13,6 +13,8 @@ export interface RendererHandle {
    * pixel ratio further for the adaptive Quality_Levels (Requirement 56.4); without it only the cap applies.
    */
   fit(maxRatio?: number): { width: number; height: number };
+  /** Move the one canvas to another Scene_Panel without a second WebGL context (Requirement 42.7). */
+  moveTo(next: HTMLElement): void;
   dispose(): void;
 }
 
@@ -23,15 +25,13 @@ export interface RendererHooks {
 
 export const CANVAS_CLASS = "house3d-canvas";
 
-export function createRenderer(parent: HTMLElement, hooks: RendererHooks = {}): RendererHandle {
+export function createRenderer(first: HTMLElement, hooks: RendererHooks = {}): RendererHandle {
+  let parent = first;
   const canvas = document.createElement("canvas");
   canvas.className = CANVAS_CLASS;
   canvas.setAttribute("aria-hidden", "true");
   canvas.setAttribute("role", "presentation");
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
-  // Art pass: the Post_Pipeline draws several passes per frame, so House_3D resets the info counters itself
-  // and they report the whole frame (art-pass Requirement 8.7).
-  renderer.info.autoReset = false;
   // Art pass: the Post_Pipeline draws several passes per frame, so House_3D resets the info counters itself
   // and they report the whole frame (art-pass Requirement 8.7).
   renderer.info.autoReset = false;
@@ -62,6 +62,10 @@ export function createRenderer(parent: HTMLElement, hooks: RendererHooks = {}): 
     renderer,
     canvas,
     fit,
+    moveTo(next) {
+      parent = next;
+      next.append(canvas);
+    },
     dispose() {
       canvas.removeEventListener("webglcontextlost", lost);
       canvas.removeEventListener("webglcontextrestored", restored);

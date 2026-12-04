@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { QualityHold, QualityLevel, ThreeQualityLevel } from "../../../src/sim/quality.ts";
-import { createQualityController } from "../../../src/ui/three/quality-controller.ts";
-import type { QualityController } from "../../../src/ui/three/quality-controller.ts";
+import { createQualityController } from "../../../src/ui/quality-controller.ts";
+import type { QualityController } from "../../../src/ui/quality-controller.ts";
 
 // The Quality_Controller's logic over frame callbacks (showtime task 3.38, Requirement 56). The
 // browser path, with House_3D applying each level, is in tests/e2e/3d/adaptive-quality.spec.ts.

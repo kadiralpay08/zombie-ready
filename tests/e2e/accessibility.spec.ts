@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { addSurvivor, chooseThreat } from "./helpers.ts";
+import { addSurvivor, chooseThreat, skipTitle } from "./helpers.ts";
 
 // Requirement 11.1 to 11.6.
 test("the whole flow works with the keyboard alone", async ({ page }) => {
+  await skipTitle(page);
   await page.goto("/");
   await page.focus("#new-name");
   await page.keyboard.type("Ana");
@@ -47,6 +48,7 @@ test("the whole flow works with the keyboard alone", async ({ page }) => {
 });
 
 test("every control has an accessible name and the focus ring is visible", async ({ page }) => {
+  await skipTitle(page);
   await page.goto("/");
   await addSurvivor(page, "child");
   await chooseThreat(page, "flood");
@@ -70,6 +72,7 @@ test("every control has an accessible name and the focus ring is visible", async
 });
 
 test("status is shown as text, not color alone", async ({ page }) => {
+  await skipTitle(page);
   await page.goto("/");
   await expect(page.locator("#nav-supplies")).toBeDisabled();
   await expect(page.locator("#nav-gate")).toContainText("A threat is required");
@@ -82,13 +85,14 @@ test("status is shown as text, not color alone", async ({ page }) => {
 
 test("reduced motion removes animations and transitions", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await skipTitle(page);
   await page.goto("/");
   await addSurvivor(page, "adult");
   await chooseThreat(page, "tornado");
   await page.click("#nav-supplies");
   await page.click("#start-night");
-  await page.click("#next-hour");
-  const card = page.locator(".card");
+  // The first card is an Event_Card with its one Verdict_Stamp.
+  const card = page.locator(".card[data-event]");
   await expect(card).not.toHaveClass(/card--enter/);
   const timing = await card.evaluate((el) => {
     const s = getComputedStyle(el);

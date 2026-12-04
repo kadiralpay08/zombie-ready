@@ -156,10 +156,40 @@ Rules that apply to every task:
   - [x] 6.8 Write the choreography end-to-end tests
     - `tests/e2e/3d/night-choreo.spec.ts` in the chromium-3d project
     - _Requirements: 22.2_
-  - [ ] 6.9 Wire the Choreo_Player into the Night_Stage
+  - [x] 6.9 Wire the Choreo_Player into the Night_Stage
     - Only after `showtime task 3.22:` is on `main`: additive `nightChoreography` in `house3d.ts` and at most one line in `night.ts`; otherwise record that the wiring waits
     - _Requirements: 22.1_
-  - [ ] 6.10 Review_Pass and budgets of the choreography
+  - [x] 6.10 Review_Pass and budgets of the choreography
     - Screenshots of several cards (pass, fail, zombified, a decision) at 1280 and 390 and under reduced motion; draw calls and triangles from the Scene_Mirror; up to two refinement passes
     - _Requirements: 21.4, 21.6_
-  - [ ] 6.11 Final gate: merge main, run `npm run build`, `npm test` and `npm run test:e2e` with `--workers=2`, fix failures, update the lane log, commit
+  - [x] 6.11 Final gate: merge main, run `npm run build`, `npm test` and `npm run test:e2e` with `--workers=2`, fix failures, update the lane log, commit
+
+- [ ] 7. Owner playtest fixes (round 3)
+  - [x] 7.1 Collision from the Prop footprints
+    - `OBSTACLES` from `PROP_BOXES`, clearance equal to the Player radius, `navigation-collision.test.ts`
+    - _Requirements: 23.1 to 23.3_
+  - [x] 7.2 Camera_Zones and sightline lifts (pure)
+    - `src/sim/walk-camera.ts`: `zonesOf`, `zoneAt`, `zoneFraming`, `walkCutaway`, with unit and property tests
+    - _Requirements: 24.1, 24.3, 24.5_
+  - [x] 7.3 The House_Scene lift hook and the zone camera
+    - Additive `setLiftedWalls`; `FollowCamera` zones, the 600 ms ease, the instant cut under reduced motion, the Q and E yaw nudge
+    - _Requirements: 24.2, 24.4, 24.5, 24.6_
+  - [x] 7.4 Search keys, prompt, focus and result line
+    - F, Space and Enter; the visible prompt and the result line; focus on create and on pointerdown; update every string and the existing tests
+    - _Requirements: 25.1 to 25.4_
+  - [x] 7.5 Wick's flight (pure)
+    - `src/sim/wick-flight.ts` with unit and property tests
+    - _Requirements: 26.1, 26.3, 26.4_
+  - [x] 7.6 Wick's flight in Walk_Mode
+    - Place and turn Wick from the flight; spin on a found item; a still hold under reduced motion
+    - _Requirements: 26.1 to 26.4_
+  - [x] 7.7 Calm idles
+    - `idleVariant`, the scared poses only on the scary moments, the audit of the playgrounds and the lineup, tests
+    - _Requirements: 27.1 to 27.3_
+  - [x] 7.8 End-to-end tests
+    - Walk to a spot by keyboard and search with F and Space; a zone change in the Scene_Mirror (`data-camera-zone`); both playgrounds resolve every string
+    - _Requirements: 25.5, 28.1_
+  - [x] 7.9 Review_Pass of the walk playground
+    - Kitchen counter, a zone change, a search, Wick's maneuvers and calm idles at 1280 and 390, up to two refinement passes
+    - _Requirements: 28.2_
+  - [x] 7.10 Group gate: merge main, build, unit tests and the e2e set, Lane_Log, commit

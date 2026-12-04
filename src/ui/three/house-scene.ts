@@ -26,7 +26,7 @@ import type { TokenSource } from "./tokens.ts";
 import { createRain, createLightningFlash } from "./weather3d.ts";
 import type { LightningFlash, Rain } from "./weather3d.ts";
 import { buildWick } from "./wick3d.ts";
-import type { WickFigure } from "./wick3d.ts";
+import type { GhostFigure } from "./wick3d.ts";
 import { skyToken, stageMark } from "./kit-math.ts";
 import { lightningLook } from "../../sim/lightning.ts";
 
@@ -36,8 +36,11 @@ export interface HouseScene {
   readonly house: HouseBuild;
   readonly lights: HouseLights;
   readonly family: Group;
+  /** The first Survivor's figure (follows `replaceAvatar`). */
   readonly avatar: SurvivorFigure;
-  readonly wick: WickFigure;
+  /** Swap the first Survivor's figure for a rebuilt one (showtime task 3.12); disposes the old one. */
+  replaceAvatar(next: SurvivorFigure): void;
+  readonly wick: GhostFigure;
   readonly rain: Rain;
   readonly lightning: LightningFlash;
   /** Move the family (Survivor and Wick) to a floor position. */
@@ -54,6 +57,8 @@ export interface HouseScene {
    * exactly the Lifted_Walls, so the three-quarter camera sees every Prop (Requirement 42.12).
    */
   setCutaway(focus: readonly StageRoomId[], aspect?: number): void;
+  /** Hide exactly these Liftable_Walls (Walk_Mode sightline lifts, third-person round 3). The next setCutaway applies its own set again. */
+  setLiftedWalls(ids: readonly LiftableWallId[]): void;
   /** Rooms whose floor group (floor, back wall and Props) is lifted away now. */
   readonly liftedRooms: readonly StageRoomId[];
   /** The Lifted_Walls now: sorted Liftable_Wall ids (Requirement 42.16). */
@@ -86,7 +91,7 @@ export function createHouseScene(options: HouseSceneOptions): HouseScene {
   const family = new Group();
   family.name = "family";
   family.rotation.y = (BASE_YAW_DEG * Math.PI) / 180;
-  const avatar = buildSurvivor(options.look, kit, "survivor");
+  let avatar: SurvivorFigure = buildSurvivor(options.look, kit, "survivor");
   avatar.group.position.set(AVATAR_OFFSET_X, 0, 0);
   const wick = buildWick(kit, "wick");
   wick.group.position.set(WICK_OFFSET_X, WICK_FLOAT_Y, 0);
@@ -117,6 +122,13 @@ export function createHouseScene(options: HouseSceneOptions): HouseScene {
     // Hide exactly the Lifted_Walls; their windows and Props are children and go with them.
     for (const [id, group] of house.walls) group.visible = !lifted.includes(id);
   };
+  const setLiftedWalls = (ids: readonly LiftableWallId[]): void => {
+    const key = `ids:${ids.join(" ")}`;
+    if (key === cutKey) return;
+    cutKey = key;
+    lifted = ids;
+    for (const [id, group] of house.walls) group.visible = !lifted.includes(id);
+  };
   setCutaway([options.room]);
   const background = new Color();
   // The sky of the current state (night or stormy), mixed toward --scene-sky-flash by the lightning
@@ -144,7 +156,18 @@ export function createHouseScene(options: HouseSceneOptions): HouseScene {
     house,
     lights,
     family,
-    avatar,
+    get avatar() {
+      return avatar;
+    },
+    replaceAvatar(next) {
+      if (next === avatar) return;
+      const old = avatar;
+      avatar = next;
+      old.group.removeFromParent();
+      old.group.traverse((o) => {
+        if (o instanceof Mesh) o.geometry.dispose();
+      });
+    },
     wick,
     rain,
     lightning,
@@ -165,6 +188,7 @@ export function createHouseScene(options: HouseSceneOptions): HouseScene {
       materials.setWarmLightsOn(state.warmLightsOn);
     },
     setCutaway,
+    setLiftedWalls,
     get liftedRooms() {
       return STAGE_ROOM_IDS.filter((room) => lifted.includes(floorWallId(room)));
     },

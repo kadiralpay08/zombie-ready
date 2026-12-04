@@ -1,12 +1,13 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { addSurvivor, chooseThreat } from "./helpers.ts";
+import { addSurvivor, chooseThreat, skipTitle } from "./helpers.ts";
 
 // Courage_Candle (game-feel Requirement 5). An unprepared adult in a hurricane loses courage card
 // by card until "Out", so one night shows high, middle, Low and Out. Screenshots for the
 // Review_Pass go to the git-ignored .playwright-mcp folder.
 async function startNight(page: Page, size: { width: number; height: number }): Promise<void> {
   await page.setViewportSize(size);
+  await skipTitle(page);
   await page.goto("/");
   await addSurvivor(page, "adult");
   await chooseThreat(page, "hurricane");

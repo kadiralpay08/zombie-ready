@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { ANTICIPATION_MS, BLINK_MS, FOLLOW_DAMPING, REACTION_IDS, REACTION_MS, blinkAt, damp, poseAt, reactionCurve } from "../../src/sim/animation.ts";
+import { ANTICIPATION_MS, BLINK_MS, FOLLOW_DAMPING, REACTION_IDS, REACTION_HOLD_MS, REACTION_MS, RELAX_MS, blinkAt, damp, poseAt, reactionCurve } from "../../src/sim/animation.ts";
 import type { PoseInput } from "../../src/sim/animation.ts";
 
 const reaction = fc.constantFrom(...REACTION_IDS);
@@ -10,13 +10,13 @@ const seed = fc.integer({ min: 0, max: 0xffffffff });
 describe("animation properties (third-person)", () => {
   // Feature: third-person, Property 4: Reactions are short and settle
   // **Validates: Requirements 6.4, 6.5**
-  it("Property 4: reactions last 600 ms or less and settle into the held pose", () => {
+  it("Property 4: reactions last 600 ms or less and settle into the held pose, and the passing ones relax to calm", () => {
     fc.assert(
       fc.property(reaction, fc.option(reaction, { nil: undefined }), fc.double({ min: -1000, max: 5000, noNaN: true }), time, seed, fc.boolean(), (r, prev, ms, t, s, seated) => {
         const c = reactionCurve(ms);
         if (ms < 0 || ms >= REACTION_MS) expect(c).toEqual({ anticipation: 0, action: 0 });
         if (ms >= ANTICIPATION_MS) expect(c.anticipation).toBe(0);
-        const input: PoseInput = { timeMs: t, seed: s, reaction: r, previous: prev, reactionMs: Math.max(ms, REACTION_MS), walkPhase: 0, walkAmount: 0, seated, reduced: false };
+        const input: PoseInput = { timeMs: t, seed: s, reaction: r, previous: prev, reactionMs: Math.max(ms, REACTION_MS + REACTION_HOLD_MS + RELAX_MS), walkPhase: 0, walkAmount: 0, seated, reduced: false };
         expect(poseAt(input)).toEqual(poseAt({ ...input, reactionMs: Infinity }));
       }),
       { numRuns: 200 },

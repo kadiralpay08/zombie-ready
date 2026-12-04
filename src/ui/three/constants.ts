@@ -157,3 +157,11 @@ export function shadowMapSize(viewportWidth: number): number {
 
 /** Boxes with at least this bevel get a rounded outline shell; smaller bevels keep the cheaper plain box shell. */
 export const SHELL_ROUND_MIN_BEVEL = 0.06;
+/** The View_Drag spring back to the base angle (Requirement 45.7: 600 ms or less). */
+export const VIEW_DRAG_SPRING_MS = 500;
+/** A press that moves more than this many CSS px is a drag, not a pick (Requirements 45.5, 45.10). */
+export const DRAG_THRESHOLD_PX = 8;
+/** Degrees of view turn per CSS px of drag. */
+export const DRAG_DEG_PER_PX = 0.1;
+/** A Search_Spot pick lands within this many CSS px of the spot's projected anchor. */
+export const PICK_SPOT_RADIUS_PX = 28;

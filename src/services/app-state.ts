@@ -4,6 +4,10 @@ import { EMPTY_HOUSEHOLD, SURVIVOR_FLAGS, isPetType, isSurvivorType } from "../m
 import { BADGE_IDS, isBadgeId } from "../sim/badges.ts";
 import type { BadgeId } from "../sim/badges.ts";
 import type { Household, Pet, Survivor, SurvivorFlags } from "../model/household.ts";
+import { PET_LOOK_OPTIONS, SURVIVOR_LOOK_OPTIONS, defaultPetLook, defaultSurvivorLook } from "../model/look.ts";
+import type { PetLook, SurvivorLook } from "../model/look.ts";
+import { HUNT_ANSWERS } from "../sim/hunt.ts";
+import type { HuntAnswers } from "../sim/hunt.ts";
 import { BOOLEAN_ITEM_IDS, MAX_COUNT, emptyInventory } from "../model/inventory.ts";
 import type { Inventory } from "../model/inventory.ts";
 import { PLAN_ITEM_IDS, PLAN_NOTE_MAX_LENGTH, emptyPlan } from "../model/plan.ts";
@@ -14,7 +18,9 @@ import type { UnitSystem } from "../model/units.ts";
 import { NAME_MAX_LENGTH } from "../model/validation.ts";
 import { DEFAULT_MUSIC_ON, DEFAULT_MUSIC_VOLUME } from "../sim/music-mix.ts";
 
-export const STATE_VERSION = 1;
+export const STATE_VERSION = 2;
+/** Version 1 states (no looks, no hunt) are still read and migrated silently (showtime Requirement 34.9, 34.10). */
+export const OLDEST_STATE_VERSION = 1;
 
 export interface AppState {
   readonly v: typeof STATE_VERSION;
@@ -28,6 +34,8 @@ export interface AppState {
   /** Earned Badges, a sorted list without duplicates. */
   readonly badges: readonly BadgeId[];
   readonly settings: Settings;
+  /** Hunt_Answers: at most one answer per Physical_Item id (showtime Requirement 34.11). */
+  readonly hunt: HuntAnswers;
 }
 
 export interface Settings {
@@ -37,6 +45,8 @@ export interface Settings {
   readonly musicOn?: boolean;
   /** Music_Volume in percent, a whole number from 0 to 100. Missing means the default: 35. */
   readonly musicVolume?: number;
+  /** The Graphics_Setting (showtime Requirement 48). Missing means "3D when WebGL2 is present", and nothing is written. */
+  readonly graphics?: "3d" | "simple";
 }
 
 export const DEFAULT_SETTINGS: Settings = { soundOn: false, noTimer: false };
@@ -52,6 +62,7 @@ export function emptyState(): AppState {
     lastResult: null,
     badges: [],
     settings: DEFAULT_SETTINGS,
+    hunt: {},
   };
 }
 
@@ -87,7 +98,18 @@ function wholeNumber(v: unknown, path: string, max: number): number {
   return v;
 }
 
-function survivor(raw: unknown, path: string): Survivor {
+/** A saved look: every field must be in its option list. The problem path names the field, for example `household.survivors[1].look.hairStyle`. */
+function lookFields<T extends object>(raw: unknown, path: string, options: Readonly<Record<string, readonly string[]>>): T {
+  const l = obj(raw, path);
+  for (const [field, list] of Object.entries(options)) {
+    const v = l[field];
+    if (typeof v !== "string") fail("shape", `${path}.${field}`);
+    if (!list.includes(v as string)) fail("range", `${path}.${field}`);
+  }
+  return Object.fromEntries(Object.keys(options).map((k) => [k, l[k]])) as T;
+}
+
+function survivor(raw: unknown, path: string, version: number): Survivor {
   const s = obj(raw, path);
   const id = str(s.id, `${path}.id`);
   if (id === "") fail("range", `${path}.id`);
@@ -100,15 +122,20 @@ function survivor(raw: unknown, path: string): Survivor {
   const f = obj(s.flags, `${path}.flags`);
   const flags = Object.fromEntries(SURVIVOR_FLAGS.map((k) => [k, bool(f[k], `${path}.flags.${k}`)])) as SurvivorFlags;
   if (flags.medicationNeedsRefrigeration && !flags.takesMedication) fail("range", `${path}.flags.takesMedication`);
-  return { id, type: s.type, name, flags };
+  // Version 1 has no looks: every member gets its Default_Look. Version 2 needs a valid one.
+  if (version < 2) return { id, type: s.type, name, flags, look: defaultSurvivorLook(id, s.type) };
+  const look = lookFields<SurvivorLook>(s.look, `${path}.look`, SURVIVOR_LOOK_OPTIONS);
+  if (s.type === "infant" && look.mobilityAid !== "none") fail("range", `${path}.look.mobilityAid`);
+  return { id, type: s.type, name, flags, look };
 }
 
-function pet(raw: unknown, path: string): Pet {
+function pet(raw: unknown, path: string, version: number): Pet {
   const p = obj(raw, path);
   const id = str(p.id, `${path}.id`);
   if (id === "") fail("range", `${path}.id`);
   if (!isPetType(p.type)) return fail("range", `${path}.type`);
-  return { id, type: p.type };
+  if (version < 2) return { id, type: p.type, look: defaultPetLook(id, p.type) };
+  return { id, type: p.type, look: lookFields<PetLook>(p.look, `${path}.look`, PET_LOOK_OPTIONS) };
 }
 
 function list<T>(raw: unknown, path: string, item: (v: unknown, p: string) => T & { id: string }): T[] {
@@ -122,9 +149,24 @@ function list<T>(raw: unknown, path: string, item: (v: unknown, p: string) => T 
   return out;
 }
 
-function household(raw: unknown): Household {
+function household(raw: unknown, version: number): Household {
   const h = obj(raw, "household");
-  return { survivors: list(h.survivors, "household.survivors", survivor), pets: list(h.pets, "household.pets", pet) };
+  return {
+    survivors: list(h.survivors, "household.survivors", (v, p) => survivor(v, p, version)),
+    pets: list(h.pets, "household.pets", (v, p) => pet(v, p, version)),
+  };
+}
+
+/** Hunt_Answers: a missing field is empty; every value must be a known answer (version 1 states have none). */
+function hunt(raw: unknown): HuntAnswers {
+  if (raw === undefined) return {};
+  const h = obj(raw, "hunt");
+  const out: Record<string, (typeof HUNT_ANSWERS)[number]> = {};
+  for (const [id, answer] of Object.entries(h)) {
+    if (!(HUNT_ANSWERS as readonly unknown[]).includes(answer)) fail("range", `hunt.${id}`);
+    out[id] = answer as (typeof HUNT_ANSWERS)[number];
+  }
+  return out;
 }
 
 function inventory(raw: unknown): Inventory {
@@ -176,7 +218,15 @@ function settings(raw: unknown): Settings {
     soundOn: s.soundOn === undefined ? false : bool(s.soundOn, "settings.soundOn"),
     noTimer: s.noTimer === undefined ? false : bool(s.noTimer, "settings.noTimer"),
     ...musicFields(s),
+    ...graphicsField(s),
   };
+}
+
+/** The Graphics_Setting: missing, "3d" or "simple"; any other value is a range problem at settings.graphics. */
+function graphicsField(s: Record<string, unknown>): Pick<Settings, "graphics"> {
+  if (s.graphics === undefined) return {};
+  if (s.graphics !== "3d" && s.graphics !== "simple") return fail("range", "settings.graphics");
+  return { graphics: s.graphics };
 }
 
 /** The music settings (soundtrack spec, Requirement 8.5): copied only when present, so older states round-trip unchanged. */
@@ -196,7 +246,8 @@ export function musicSettings(settings: Settings): { readonly musicOn: boolean; 
 export function checkState(raw: unknown): StateCheck {
   try {
     const s = obj(raw, "(root)");
-    if (s.v !== STATE_VERSION) fail("version", "v");
+    if (s.v !== STATE_VERSION && s.v !== OLDEST_STATE_VERSION) fail("version", "v");
+    const version = s.v as number;
     if (s.threat !== null && !isThreatId(s.threat)) fail("range", "threat");
     if (s.unitSystem !== "us" && s.unitSystem !== "metric") fail("range", "unitSystem");
     let lastResult: AppState["lastResult"] = null;
@@ -206,7 +257,7 @@ export function checkState(raw: unknown): StateCheck {
     }
     const state: AppState = {
       v: STATE_VERSION,
-      household: household(s.household),
+      household: household(s.household, version),
       inventory: inventory(s.inventory),
       plan: plan(s.plan),
       threat: s.threat as ThreatId | null,
@@ -214,6 +265,8 @@ export function checkState(raw: unknown): StateCheck {
       lastResult,
       badges: badges(s.badges),
       settings: settings(s.settings),
+      // Version 1 states migrate silently: hunt starts empty and everything else is equal.
+      hunt: version < 2 ? {} : hunt(s.hunt),
     };
     return { ok: true, state };
   } catch (e) {

@@ -69,12 +69,18 @@ export interface PoseInput {
    * hold for every action, and under reduced motion this pose is shown at once.
    */
   readonly held?: Pose;
+  /** Keep the reaction pose for good instead of relaxing to calm after the hold (the lineup sheets). */
+  readonly lasting?: boolean;
 }
 
 export const REACTION_MS = 600;
 export const ANTICIPATION_MS = 120;
 /** The held pose has fully blended in by this time, well before REACTION_MS. */
 const HOLD_BLEND_MS = 300;
+/** A reaction pose that is not a lasting state (cheer, wince, shrug, celebrate) is held this long after its 600 ms, then relaxes to the calm pose (round 3 Requirement 27). */
+export const REACTION_HOLD_MS = 1500;
+export const RELAX_MS = 800;
+const RELAXING: readonly ReactionId[] = ["cheer", "wince", "shrug", "celebrate"];
 export const BLINK_MS = 150;
 export const BLINK_PERIOD_MS = 3600;
 /** Blinks start at least this far from a period edge, so two blinks never touch. */
@@ -328,16 +334,34 @@ function walkMotion(pose: Pose, input: PoseInput): Pose {
   };
 }
 
-/** Breathing, blinking, the glance and the zombified wobble. */
+/**
+ * How one member idles (round 3 Requirement 27.1): the breath rate, the slow weight shift and its
+ * phase differ per seed, so a family never moves in step. Pure.
+ */
+export function idleVariant(seed: number): { readonly breathMs: number; readonly shiftMs: number; readonly shiftPhase: number; readonly breathPhase: number } {
+  return {
+    breathMs: BREATH_MS * (0.85 + 0.35 * hash01(seed, 5)),
+    shiftMs: 5200 + 4200 * hash01(seed, 21),
+    shiftPhase: hash01(seed, 22) * TAU,
+    breathPhase: hash01(seed, 3) * TAU,
+  };
+}
+
+/** Largest sideways weight shift of the calm idle, radians of sway. */
+export const WEIGHT_SHIFT = 0.025;
+
+/** Breathing, blinking, the glance, small weight shifts and the zombified wobble. */
 function idleMotion(pose: Pose, input: PoseInput): Pose {
   const t = input.timeMs;
-  const breath = 1 + BREATH_SQUASH * Math.sin((TAU * t) / BREATH_MS + hash01(input.seed, 3) * TAU);
+  const v = idleVariant(input.seed);
+  const breath = 1 + BREATH_SQUASH * Math.sin((TAU * t) / v.breathMs + v.breathPhase);
   const looking = clamp01(1 - input.walkAmount);
   let p: Pose = {
     ...pose,
     squash: pose.squash * breath,
     blink: Math.max(pose.blink, blinkAt(t, input.seed)),
     headYaw: pose.headYaw + glanceAt(t, input.seed) * looking,
+    sway: pose.sway + WEIGHT_SHIFT * looking * Math.sin((TAU * t) / v.shiftMs + v.shiftPhase),
   };
   if (input.reaction === "zombified") p = { ...p, sway: p.sway + WOBBLE * Math.sin((TAU * t) / WOBBLE_MS) };
   return p;
@@ -355,6 +379,10 @@ export function poseAt(input: PoseInput): Pose {
   const hold = smooth((ms - ANTICIPATION_MS) / HOLD_BLEND_MS);
   const from = heldPose(input.previous ?? "idle", input.seated);
   let pose = hold >= 1 ? target : mixPose(from, target, hold);
+  if (input.held === undefined && input.lasting !== true && RELAXING.includes(input.reaction)) {
+    const relax = smooth((ms - REACTION_MS - REACTION_HOLD_MS) / RELAX_MS);
+    if (relax > 0) pose = mixPose(pose, REST_POSE, relax);
+  }
   pose = reactionMotion(pose, input.reaction, ms);
   pose = walkMotion(pose, input);
   return idleMotion(pose, input);

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { addSurvivor, chooseThreat } from "./helpers.ts";
+import { addSurvivor, chooseThreat, skipTitle } from "./helpers.ts";
 
 // Decision_Card in the Night_Stage (game-feel task 9.4; Requirements 7, 2.3, 3.5, 4.4, 8.16 to 8.19).
 // One unprepared adult in a hurricane: the first quick question comes at hour 4, after "Lights out".
@@ -17,6 +17,7 @@ const text = read<Record<string, string>>("../../src/i18n/en.json");
 
 async function reachFirstDecision(page: Page, size = { width: 1280, height: 800 }): Promise<Locator> {
   await page.setViewportSize(size);
+  await skipTitle(page);
   await page.goto("/");
   await addSurvivor(page, "adult");
   await chooseThreat(page, "hurricane");

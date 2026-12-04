@@ -10,7 +10,7 @@ import type { SchedulerInput, SchedulerState } from "../../sim/render-scheduler.
 import { lightingState } from "../../sim/lighting.ts";
 import { qualitySettings } from "../../sim/quality.ts";
 import type { QualityLevel, QualitySettings, ThreeQualityLevel } from "../../sim/quality.ts";
-import type { QualityController } from "./quality-controller.ts";
+import type { QualityController } from "../quality-controller.ts";
 import { DECOR_IDLE_MS } from "./art/art-constants.ts";
 import { dressScene } from "./art/dress.ts";
 import { EXTERIOR_VIEW, heroCameraAt, heroDistance } from "./art/hero-camera.ts";
@@ -18,6 +18,10 @@ import { createPostPipeline, rendererName } from "./art/post.ts";
 import { defaultQuality } from "./art/quality.ts";
 import type { CameraTarget } from "../../sim/camera.ts";
 import { createCameraRig } from "./camera-rig.ts";
+import { attachPointer } from "./picking.ts";
+import type { Pick, PickSpot } from "./picking.ts";
+import { REACTION_SETTLE_MS, createFamily3D } from "./family3d.ts";
+import type { SceneAvatar, WickExpression } from "../../sim/scene.ts";
 import { FOG_FAR, FOG_NEAR } from "./constants.ts";
 import { createHouseScene } from "./house-scene.ts";
 import type { SceneDescription } from "./scene-graph.ts";
@@ -26,6 +30,10 @@ import { createRenderer } from "./renderer.ts";
 import { cssTokenSource } from "./tokens.ts";
 import { rainDropCount } from "./weather3d.ts";
 import type { WalkHost } from "./player/walk-host.ts";
+import { createNightChoreography } from "./player/night-choreo.ts";
+import type { NightChoreography } from "./player/night-choreo.ts";
+import type { NightCard } from "../../sim/night.ts";
+import type { NightCard as ChoreoNightCard } from "../../sim/night-choreography.ts";
 
 export interface House3DCounters {
   /** Frames rendered since creation (the Frame_Counter). */
@@ -67,6 +75,8 @@ export interface House3DOptions {
   readonly seed?: number;
   readonly onContextLost?: () => void;
   readonly onContextRestored?: () => void;
+  /** A tap on a room or a Search_Spot that `setPickTargets` offers (Requirement 45.10). The caller runs the matching DOM button. */
+  readonly onPick?: (pick: Pick) => void;
   /** Called after every rendered frame, so the Scene_Mirror counters can update. */
   readonly onFrame?: (counters: House3DCounters) => void;
   /** Called once for each Lightning_Flash shown (the Soundtrack's `onLightning`). */
@@ -98,6 +108,10 @@ export interface House3D {
   setLightsOut(on: boolean): void;
   /** Whether the Inventory holds a flashlight; it and the Flashlight_Beam shine only after lights out (Requirements 44.5, 44.16). */
   setFlashlight(on: boolean): void;
+  /** The rooms and Search_Spots a tap may pick on this screen (none by default). */
+  setPickTargets(rooms: readonly StageRoomId[], spots: readonly PickSpot[]): void;
+  /** Show one figure per Family_Avatar and Wick's expression (showtime task 3.12); only changed members are rebuilt. */
+  setFigures(avatars: readonly SceneAvatar[], wick: WickExpression): void;
   /** Hurricane rain and the stormy sky; under reduced motion only the still stormy sky (0 drops). */
   startRain(): void;
   stopRain(): void;
@@ -113,6 +127,10 @@ export interface House3D {
   readonly quality: QualityLevel;
   setQuality(level: QualityLevel): void;
   counters(): House3DCounters;
+  /** Move the one 3D_Canvas to another Scene_Panel: no new WebGL context, the same frame loop (Requirement 42.7). */
+  moveTo(parent: HTMLElement): void;
+  /** The screen that shows House_3D is visible or not; hidden stops all frames until it shows again. */
+  setScreenVisible(on: boolean): void;
   sceneDescription(): SceneDescription;
   /** Lend the scene, camera and frame loop to Walk_Mode (third-person spec). Additive. */
   walkHost(): WalkHost;
@@ -121,6 +139,17 @@ export interface House3D {
 
 const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
 const DEFAULT_SEED = 0x2b1d;
+
+/** The Night_Stage's card as the Choreo_Player plays it: an event is zombified once its meter is 0 (or it came after death), otherwise pass or fail; a decision plays its answer as given. */
+function toChoreoCard(card: NightCard, questionId: string | undefined): ChoreoNightCard | null {
+  if (card.kind === "event") {
+    const e = card.event;
+    const outcome = e.isPostDeath || e.meterAfter <= 0 ? "zombified" : e.passed ? "pass" : "fail";
+    return { kind: "event", id: e.eventId, outcome };
+  }
+  if (questionId === undefined) return null;
+  return { kind: "decision", id: questionId, answer: card.decision.outcome };
+}
 
 /** Create House_3D inside `canvasParent`. Throws if WebGL or a design token is missing. */
 export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions): House3D {
@@ -155,6 +184,8 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   let focusHandler: ((room: StageRoomId) => void) | null = null;
   const disposeCallbacks: (() => void)[] = [];
   let host: WalkHost | null = null;
+  /** The Choreo_Player, while the Night_Stage acts out a card: it owns the family's figures (third-person Requirement 22). */
+  let night: NightChoreography | null = null;
   const runDisposeCallbacks = (): void => {
     for (const cb of disposeCallbacks.splice(0)) cb();
   };
@@ -206,6 +237,11 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
 
   const first = handle.fit(qualityNow()?.dpr);
   const rig = createCameraRig(startRoom, first.width / first.height);
+  rig.setReduced(reduced);
+  // The 3D_Canvas takes only vertical page scrolling from touch; a horizontal touch drag is the yaw-only View_Drag (Requirement 45.6).
+  handle.canvas.style.touchAction = "pan-y";
+  let pickRooms: readonly StageRoomId[] = [];
+  let pickSpots: readonly PickSpot[] = [];
   // Art pass: the Post_Pipeline at the caller's Quality_Level (no frame sampling here, lanes.md rule 10).
   // The Post_Pipeline follows the controller's level (Simple only while this house shuts down, so low),
   // or the level the caller gave (Art_Gallery), or a default that reads no frame time.
@@ -217,7 +253,13 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   const post = createPostPipeline(renderer, view.scene, rig.camera, view.kit.palette, quality, window.innerWidth);
   post.setSize(first.width, first.height, renderer.getPixelRatio(), window.innerWidth);
 
-  const visible = (): boolean => !disposed && !lost && document.visibilityState !== "hidden";
+  // The family: one figure per Family_Avatar (task 3.12); the scene's vatar follows the first Survivor.
+  const crew = createFamily3D({ kit: view.kit, parent: view.family, wick: view.wick, onPrimary: (figure) => view.replaceAvatar(figure) });
+  let figuresTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /** False while the screen that shows House_3D is hidden or gone: no frame, no loop (Requirements 46.9, 11.15). */
+  let screenVisible = true;
+  const visible = (): boolean => !disposed && !lost && screenVisible && document.visibilityState !== "hidden";
   const ctx = () => ({ reduced, visible: visible() });
   function request(): void {
     if (raf === null && visible()) raf = requestAnimationFrame(onFrame);
@@ -344,12 +386,14 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
 
   function onFrame(now: number): void {
     raf = null;
-    if (panning) {
+    if (panning || (rig.dragging && !claimed)) {
       rig.update(now);
-      placeFamily();
+      if (panning) placeFamily();
+      if (!rig.dragging) setAmbient("drag", false);
     }
     if (viewMode !== "room") applyViewCamera(now);
     if (ambient.has("decor")) art.update(now, reduced);
+    if (!claimed && crew.count > 0 && night === null) crew.update(now, reduced);
     if (flashing) {
       const before = view.lightning.flashes;
       lightningLevel = view.lightning.tick(now, reduced);
@@ -406,7 +450,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   resizeObserver.observe(canvasParent);
   const onWindowResize = (): void => applySize();
   window.addEventListener("resize", onWindowResize);
-  const onVisibility = (): void => feed(document.visibilityState === "hidden" ? "hidden" : "visible");
+  const onVisibility = (): void => feed(document.visibilityState === "hidden" || !screenVisible ? "hidden" : "visible");
   document.addEventListener("visibilitychange", onVisibility);
   const onMotion = (event: MediaQueryListEvent): void => setReduced(event.matches);
   media?.addEventListener("change", onMotion);
@@ -414,6 +458,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   function setReduced(next: boolean): void {
     if (next === reduced) return;
     reduced = next;
+    rig.setReduced(next);
     if (reduced) {
       if (panning) {
         rig.focus(rig.room, false, performance.now());
@@ -453,6 +498,19 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   applyViewFog();
   applyViewCamera(performance.now());
   if (viewMode === "hero") setAmbient("hero", true);
+  const detachPointer = attachPointer({
+    canvas: handle.canvas,
+    rig,
+    offered: () => ({ rooms: pickRooms, spots: pickSpots }),
+    onCamera: () => {
+      setAmbient("drag", rig.dragging);
+      feed("invalidate");
+    },
+    onPick: (pick) => options.onPick?.(pick),
+    claimed: () => claimed || viewMode !== "room" || reduced,
+    now: () => performance.now(),
+  });
+
   armIdle();
   applyDecor();
   // Medium or low from a closed Warm_Up_Window: apply within this frame and draw once (Requirement 56.7).
@@ -534,6 +592,26 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       relight();
       feed("invalidate");
     },
+    setPickTargets(rooms, spots) {
+      pickRooms = rooms;
+      pickSpots = spots;
+    },
+    setFigures(avatars, wickExpression) {
+      if (disposed || lost) return;
+      const now = performance.now();
+      if (night !== null) return; // the Choreo_Player owns the family while it plays the night
+      const { reacting } = crew.sync(avatars, wickExpression, now);
+      crew.update(now, reduced);
+      if (reacting && !reduced) {
+        setAmbient("figures", true);
+        if (figuresTimer !== null) clearTimeout(figuresTimer);
+        figuresTimer = setTimeout(() => {
+          figuresTimer = null;
+          setAmbient("figures", false);
+        }, REACTION_SETTLE_MS);
+      }
+      feed("invalidate");
+    },
     startRain() {
       raining = true;
       view.setStormy(true);
@@ -558,6 +636,19 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       }
     },
     counters,
+    setScreenVisible(on) {
+      if (disposed || on === screenVisible) return;
+      screenVisible = on;
+      onVisibility();
+    },
+    moveTo(next) {
+      if (disposed || next === canvasParent) return;
+      resizeObserver.disconnect();
+      canvasParent = next;
+      handle.moveTo(next);
+      resizeObserver.observe(next);
+      applySize();
+    },
     sceneDescription: () => view.describe(),
     walkHost() {
       host ??= {
@@ -567,6 +658,21 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
         canvas: handle.canvas,
         reducedMotion: () => reduced,
         invalidate: () => feed("invalidate"),
+        drawCalls: () => last.drawCalls,
+        nightCard(card, questionId) {
+          if (host === null || disposed || lost) return;
+          if (card === null) {
+            night?.dispose();
+            night = null;
+            feed("invalidate");
+            return;
+          }
+          const choreo = toChoreoCard(card, questionId);
+          if (choreo === null || crew.count === 0) return;
+          night ??= createNightChoreography(host, crew.figures, { hasPet: crew.figures.some((f) => f.kind === "pet") });
+          night.play(choreo);
+          feed("invalidate");
+        },
         setTick(tick) {
           walkTick = tick;
           walkLast = 0;
@@ -610,6 +716,11 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       document.removeEventListener("visibilitychange", onVisibility);
       media?.removeEventListener("change", onMotion);
       if (idleTimer !== null) clearTimeout(idleTimer);
+      if (figuresTimer !== null) clearTimeout(figuresTimer);
+      detachPointer();
+      night?.dispose();
+      night = null;
+      crew.dispose();
       for (const name of INPUT_EVENTS) window.removeEventListener(name, onInput);
       post.dispose();
       art.dispose();

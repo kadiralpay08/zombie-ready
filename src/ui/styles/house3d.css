@@ -12,3 +12,219 @@
     display: none;
   }
 }
+
+/* On the Night_Stage the Scene_Panel is the scene behind the cards: the whole stage, below its other parts,
+   and out of the way of clicks (the status area keeps its own). */
+.night-stage > .scene-panel {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  pointer-events: none;
+}
+
+/* The Night_Stage keeps the HouseView inside its Scene_Panel, behind Wick and the family (showtime task 3.22). */
+.stage__scenepanel > .scene-panel {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  pointer-events: none;
+}
+
+.stage__scenepanel > .scene-panel .scene-panel__status,
+.night-stage > .scene-panel .scene-panel__status {
+  pointer-events: auto;
+}
+
+/* The Scene_Panel of the HouseView (showtime task 3.7): one element for the page session, placed by each
+   screen. It fills its slot and holds the one 3D_Canvas or the Simple renderer. The status area (Simple
+   because 3D was too slow, with "Try 3D again") sits on a solid night-blue surface, never on glow. */
+.scene-panel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--night-900);
+}
+
+.scene-panel__status {
+  position: absolute;
+  inset-inline: var(--space-3);
+  bottom: var(--space-3);
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-xl);
+  background: var(--night-900);
+  color: var(--night-text);
+}
+
+.scene-panel__status[hidden] {
+  display: none;
+}
+
+.scene-panel__status .quality__try {
+  min-height: var(--tap-target-min);
+  min-width: var(--tap-target-min);
+  border-color: var(--ghost-green);
+}
+
+.scene-mirror {
+  display: none;
+}
+
+@media print {
+  .scene-panel,
+  .scene-mirror {
+    display: none;
+  }
+}
+
+/* The DOM room and Search_Spot lists (showtime task 3.13, Requirement 53.2): real buttons, hidden from
+   the eye until a keyboard user focuses one, then a solid night-blue panel over the top of the Scene_Panel. */
+.room-list {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline: var(--space-3);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-xl);
+  background: var(--night-900);
+  color: var(--night-text);
+  pointer-events: auto;
+}
+
+.room-list:not(:has(:focus-visible)) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.room-list ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.room-list ul[hidden] {
+  display: none;
+}
+
+.room-list__button {
+  min-block-size: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-pill);
+  background: var(--night-800);
+  color: var(--night-text);
+  font: inherit;
+}
+
+.room-list__button[aria-current="true"] {
+  border-color: var(--ghost-green);
+}
+
+/* The 3D_Canvas takes the pointer for the View_Drag and picks even where the Night_Stage panel lets
+   clicks through to the page; cards and controls sit above it and keep their own events (Requirement 53.5). */
+.scene-panel canvas {
+  pointer-events: auto;
+}
+
+/* The stage status (showtime task 3.16, Requirement 53.7): the room, lights, windows and weather as visible
+   text on a solid night-blue panel, above the 3D_Canvas and clear of the pointer (the canvas keeps its picks). */
+.stage-status {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline-start: var(--space-3);
+  z-index: 1;
+  max-inline-size: 11rem;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-xl);
+  background: var(--night-900);
+  color: var(--night-text);
+  font-size: var(--font-size-base);
+  pointer-events: none;
+}
+
+.stage-status__line {
+  margin: 0;
+}
+
+.stage-status__extra:empty {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .stage-status {
+    inset-inline-end: var(--space-3);
+    max-inline-size: 9rem;
+  }
+}
+
+/* On a narrow Night_Stage the status sits in its own strip along the bottom of the Scene_Panel, so it never
+   covers Wick, his Speech_Bubble or the family (showtime task 7.19, Review_Pass). The scene gets the strip's
+   height on top of its minimum, and the family stands above it. */
+@media (max-width: 480px) {
+  .stage__scenepanel {
+    --stage-status-strip: calc(var(--space-7) + var(--space-5));
+    min-height: calc(var(--night-scene-min-height) + var(--stage-status-strip));
+    padding-block-end: var(--stage-status-strip);
+  }
+
+  .stage__scenepanel .stage-status {
+    inset-block: auto var(--space-2);
+    inset-inline: var(--space-2);
+    max-inline-size: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--space-3);
+    padding-block: var(--space-1);
+  }
+
+  .stage__scenepanel .stage-status__extra:not(:empty) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media print {
+  .stage-status,
+  .room-list,
+  .house3d-canvas {
+    display: none;
+  }
+}
+
+/* The stage status already states the room in visible text. The Simple_Stage's own room pill would sit under it,
+   so it stays for screen readers only (showtime task 7.19, found in the Title_Screen Review_Pass). */
+.scene-panel .simple-stage__room {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: calc(var(--border-width-thin) * -1);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

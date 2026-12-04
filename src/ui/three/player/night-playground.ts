@@ -2,7 +2,7 @@
 // family of two adults, a child and a dog plus Wick, a scripted night of cards with their visible
 // titles and outcomes, Next and Previous buttons, and the Choreo_Player acting each card out. Query
 // options: card=<start index>, costume=<Costume id> (dresses the three Survivors),
-// petcostume=<Pet_Costume id> (dresses the dog). Loaded only by dynamic import() from
+// petcostume=<Pet_Costume id> (dresses the dog), survivors=<0 to 3> and dog=0 (a smaller family, for\n// measuring the draw calls). Loaded only by dynamic import() from
 // src/ui/playground-entry.ts in development builds. It stands in for the Night_Stage until the
 // Choreo_Player is wired into it.
 import { bundledCatalogs } from "../../../data/catalogs.ts";
@@ -78,14 +78,18 @@ export function mountNightPlayground(shell: PlaygroundShell, onUnavailable: () =
   view.avatar.group.visible = false;
   const types = ["adult", "adult", "child"] as const;
   const names = ["mum", "dad", "kid"];
-  const members: NightMember[] = looks.map((look, i) => {
+  const survivors = Math.max(0, Math.min(looks.length, Number(params.get("survivors") ?? looks.length)));
+  const members: NightMember[] = looks.slice(0, survivors).map((look, i) => {
     const figure = buildCharacter(look, view.kit, { name: names[i] ?? "member", type: types[i] ?? "adult", costume });
     view.scene.add(figure.group);
     return { kind: "survivor", figure };
   });
+  const withDog = params.get("dog") !== "0";
   const dog = buildPet("dog", { coatColor: "brown", coatPattern: "patches", collarColor: "collar-2" }, view.kit, "dog", petCostume);
-  view.scene.add(dog.group);
-  members.push({ kind: "pet", figure: dog });
+  if (withDog) {
+    view.scene.add(dog.group);
+    members.push({ kind: "pet", figure: dog });
+  }
   const night = createNightChoreography(walkHost, members, { mirror, hasPet: true });
 
   const titleLine = h("p", { id: "night-card-title" });

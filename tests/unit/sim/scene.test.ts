@@ -7,8 +7,9 @@ import type { SurvivorLook } from "../../../src/model/look.ts";
 import { cutawayFor } from "../../../src/sim/house-layout.ts";
 import { dawnMix } from "../../../src/sim/lighting.ts";
 import { ROOM_PROPS } from "../../../src/sim/room-props.ts";
-import { DEFAULT_ROOM, buildSceneState } from "../../../src/sim/scene.ts";
+import { DEFAULT_ROOM, buildSceneState, forRenderer } from "../../../src/sim/scene.ts";
 import type { SceneInput } from "../../../src/sim/scene.ts";
+import { stageItemProps } from "../../../src/sim/stage-items.ts";
 import { parseScene, serializeScene } from "../../../src/sim/scene-mirror.ts";
 
 const savedLook: SurvivorLook = { skinTone: "skin-5", hairStyle: "curly", hairColor: "auburn", outfitColor: "outfit-3", accessory: "glasses", mobilityAid: "wheelchair" };
@@ -18,9 +19,9 @@ const base: SceneInput = {
   household: {
     survivors: [
       { id: "s1", type: "adult", name: "Secret Name", flags: noFlags(), look: savedLook },
-      { id: "s2", type: "infant", name: null, flags: noFlags() },
+      { id: "s2", type: "infant", name: null, flags: noFlags(), look: defaultSurvivorLook("s2", "infant") },
     ],
-    pets: [{ id: "p1", type: "dog" }],
+    pets: [{ id: "p1", type: "dog", look: defaultPetLook("p1", "dog") }],
   },
   inventory: { ...emptyInventory(), flashlights: 2 },
   threat: "hurricane",
@@ -90,9 +91,10 @@ describe("buildSceneState", () => {
     expect(s.quality).toBe("simple");
   });
 
-  it("starts weather, items, particles and preview at their neutral values and holds dawn at the Fall_Hour", () => {
+  it("starts weather, particles and preview at their neutral values and takes items from stageItemProps and holds dawn at the Fall_Hour", () => {
     const s = buildSceneState({ ...base, hour: 72, fallHour: 50, reduced: true, cameraMoving: true });
-    expect([s.weather, s.items, s.particles, s.shakeCount, s.waterLevel, s.preview]).toEqual([[], [], 0, 0, 0, null]);
+    expect([s.weather, s.particles, s.shakeCount, s.waterLevel, s.preview]).toEqual([[], 0, 0, 0, null]);
+    expect(s.items).toEqual(stageItemProps(base.household, base.inventory));
     expect(s.dawnMix).toBe(Math.round(dawnMix(50) * 100) / 100);
     expect([s.motion, s.camera]).toEqual(["reduced", "still"]);
   });
@@ -156,5 +158,33 @@ describe("Scene_Mirror", () => {
   it("rejects an invalid mirror loudly", () => {
     const m = serializeScene(buildSceneState(base));
     expect(() => parseScene({ ...m, attrs: { ...m.attrs, "data-quality": "ultra" } })).toThrow(/data-quality/);
+  });
+});
+
+describe("forRenderer (the switch keeps every value, Requirement 48.2)", () => {
+  const card = { kind: "event", eventId: "the-generator-in-the-garage", passed: true, meterAfter: 80 } as const;
+  const lit = { ...base, card, presentedEventIds: ["lights-out"] };
+
+  it("matches buildSceneState for the other renderer, field by field", () => {
+    const threeD = buildSceneState({ ...lit, renderer: "3d" });
+    const simple = buildSceneState({ ...lit, renderer: "simple" });
+    expect(forRenderer(threeD, "simple", "high", base.aspect)).toEqual(simple);
+    expect(forRenderer(simple, "3d", "high", base.aspect)).toEqual(threeD);
+  });
+
+  it("applies the Simple rules: no lifted wall, no beam, Quality_Level simple", () => {
+    const s = forRenderer(buildSceneState({ ...lit, renderer: "3d" }), "simple", "medium", 1.6);
+    expect(s.liftedWalls).toEqual([]);
+    expect(s.flashlightBeam).toBe("off");
+    expect(s.quality).toBe("simple");
+    expect(s.flashlight).toBe("on");
+  });
+
+  it("gives the 3D renderer the Cutaway of the focus and the level it runs at (simple counts as high)", () => {
+    const simple = buildSceneState({ ...lit, renderer: "simple" });
+    expect(forRenderer(simple, "3d", "low", 1.6).quality).toBe("low");
+    expect(forRenderer(simple, "3d", "simple", 1.6).quality).toBe("high");
+    expect(forRenderer(simple, "3d", "high", 1.6).liftedWalls).toEqual([...cutawayFor("garage", 1.6)]);
+    expect(forRenderer(simple, "3d", "high", 1.6).flashlightBeam).toBe("on");
   });
 });

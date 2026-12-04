@@ -1,0 +1,15 @@
+{
+  "v": 1,
+  "household": {
+    "survivors": [
+      { "id": "s1", "type": "adult", "name": "Ana", "flags": { "wearsGlassesOrContacts": true, "takesMedication": false, "medicationNeedsRefrigeration": false, "usesPoweredMedicalDevice": false } },
+      { "id": "s2", "type": "infant", "name": null, "flags": { "wearsGlassesOrContacts": false, "takesMedication": false, "medicationNeedsRefrigeration": false, "usesPoweredMedicalDevice": false } }
+    ],
+    "pets": [{ "id": "p1", "type": "dog" }]
+  },
+  "inventory": { "waterGallons": 6, "flashlights": 1, "daysOfFood": 2, "blankets": 1, "has": {} },
+  "plan": { "items": { "carHalfFull": false, "coDetectorsEveryLevel": false, "emergencyAlertsOn": true, "familyMeetingPlace": true, "knowsShutoffs": false, "outOfAreaContact": false, "petFriendlyDestination": false }, "notes": { "meetingPlace": "The oak tree", "outOfAreaContact": "" } },
+  "threat": "hurricane",
+  "unitSystem": "us",
+  "lastResult": { "hoursSurvived": 14 }
+}

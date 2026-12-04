@@ -149,9 +149,8 @@ export function createDecisionCard(input: DecisionCardInput): DecisionCardView {
     ...optionButtons,
   );
 
-  const verdict = h("span", { class: "stamp verdict stamp--pass", "data-testid": "card-verdict", text: t("card.survived") });
   const meterText = document.createTextNode(t("night.meter", { meter: input.meter }));
-  const numbers = h("p", { class: "card__numbers" }, verdict, meterText);
+  const numbers = h("p", { class: "card__numbers" }, meterText);
   const revealBox = h("div", { class: "decision__reveal", "data-testid": "decision-reveal", hidden: true });
 
   const card = h(

@@ -7,6 +7,7 @@
 import type { StageRoomId } from "../data/loaders/room-map.loader.ts";
 import type { ThreatId } from "../model/threat.ts";
 import { REST_POSE, heldPose } from "./animation.ts";
+import { BASE_YAW_DEG } from "./camera.ts";
 import type { Limb, Pose, ReactionId } from "./animation.ts";
 import { PORTALS, WALK_SPEED, findPath, isWalkable, levelOfRoom, portalArrival, roomAt, stageMarkOf } from "./navigation.ts";
 import type { FloorPoint, Level, NavGrid, NavPoint, Portal } from "./navigation.ts";
@@ -363,14 +364,14 @@ function idealSlot(formation: Formation, i: number, n: number, cx: number, cz: n
       return { x: cx + (i - mid) * 0.7, z: cz, heading: 0 };
     case "huddle": {
       if (i === 0) return { x: cx, z: cz, heading: 0 };
-      // Rings around the middle, each member 0.45 or more from the next on its ring.
+      // Rings around the middle, each member well over MIN_SLOT_GAP from the next on its ring.
       let ring = 1;
       let index = i - 1;
       for (;;) {
-        const capacity = 5 * ring;
+        const capacity = 4 * ring;
         if (index < capacity) {
           const a = ((index + (ring % 2) * 0.5) / capacity) * Math.PI * 2;
-          return { x: cx + Math.sin(a) * 0.5 * ring, z: cz + Math.cos(a) * 0.38 * ring, heading: 0 };
+          return { x: cx + Math.sin(a) * 0.66 * ring, z: cz + Math.cos(a) * 0.5 * ring, heading: 0 };
         }
         index -= capacity;
         ring++;
@@ -390,6 +391,8 @@ function idealSlot(formation: Formation, i: number, n: number, cx: number, cz: n
     }
   }
 }
+
+const YAW = (BASE_YAW_DEG * Math.PI) / 180;
 
 /** Offsets around a point, nearest first, for the walkable search. */
 const SEARCH_OFFSETS: readonly (readonly [number, number])[] = (() => {
@@ -412,7 +415,10 @@ export function formationSlots(grid: NavGrid, room: StageRoomId, formation: Form
   const level = levelOfRoom(room);
   const placed: Slot[] = [];
   for (let i = 0; i < n; i++) {
-    const ideal = idealSlot(formation, i, n, mark.x, mark.z);
+    // The formation is laid out facing the viewer, then turned into the stage camera's frame (the base yaw): its
+    // width runs across the screen and the faces turn toward the camera.
+    const local = idealSlot(formation, i, n, 0, 0);
+    const ideal = { x: mark.x + local.x * Math.cos(YAW) + local.z * Math.sin(YAW), z: mark.z - local.x * Math.sin(YAW) + local.z * Math.cos(YAW), heading: local.heading + YAW };
     let chosen: Slot | null = null;
     for (const [dx, dz] of SEARCH_OFFSETS) {
       const x = ideal.x + dx;

@@ -130,3 +130,69 @@ export function isValidSurvivorLook(v: unknown, type?: SurvivorType): v is Survi
 export function isValidPetLook(v: unknown): v is PetLook {
   return isRecord(v) && fieldsValid(v, PET_LOOK_OPTIONS);
 }
+
+// --- Look_Roll and describeLook (showtime Requirements 34.5, 34.7, 33.11) ---
+
+/** A roll counter makes each press of "Roll the dice" give a new look; the same inputs always give the same look. */
+function rolled<T>(list: readonly T[], seed: number | string, id: string, roll: number, field: string): T {
+  return list[lookHash(`${String(seed)}:${id}:${roll}:${field}`) % list.length]!;
+}
+
+/** A valid Survivor_Look drawn from the Seed, the member id and the roll counter. An infant gets no mobility aid. Deterministic. */
+export function rollSurvivorLook(seed: number | string, id: string, type: SurvivorType, roll: number): SurvivorLook {
+  return {
+    skinTone: rolled(SKIN_TONES, seed, id, roll, "skinTone"),
+    hairStyle: rolled(HAIR_STYLES, seed, id, roll, "hairStyle"),
+    hairColor: rolled(HAIR_COLORS, seed, id, roll, "hairColor"),
+    outfitColor: rolled(OUTFIT_COLORS, seed, id, roll, "outfitColor"),
+    accessory: rolled(ACCESSORIES, seed, id, roll, "accessory"),
+    mobilityAid: type === "infant" ? "none" : rolled(MOBILITY_AIDS, seed, id, roll, "mobilityAid"),
+  };
+}
+
+/** A valid Pet_Look drawn from the Seed, the member id and the roll counter. Deterministic. */
+export function rollPetLook(seed: number | string, id: string, _type: PetType, roll: number): PetLook {
+  return {
+    coatColor: rolled(COAT_COLORS, seed, id, roll, "coatColor"),
+    coatPattern: rolled(COAT_PATTERNS, seed, id, roll, "coatPattern"),
+    collarColor: rolled(COLLAR_COLORS, seed, id, roll, "collarColor"),
+  };
+}
+
+/** The translate function of `src/i18n`, passed in because `model` imports nothing from other layers. */
+export type LookTranslate = (key: string, params?: Readonly<Record<string, string | number>>) => string;
+
+function isSurvivorLook(look: SurvivorLook | PetLook): look is SurvivorLook {
+  return "skinTone" in look;
+}
+
+/**
+ * One capitalized sentence that names every look field, from the strings under `look.*`
+ * ("Adult 1 has brown skin, black curly hair and a purple outfit, with glasses and a wheelchair.").
+ * The same text is the visible look text of the Creator_Card.
+ */
+export function describeLook(label: string, look: SurvivorLook | PetLook, t: LookTranslate): string {
+  // The first letter only; a typed name keeps the rest as typed (the layers rule keeps `model` from importing `sim`).
+  const name = label.length === 0 ? label : label[0]!.toUpperCase() + label.slice(1);
+  if (!isSurvivorLook(look)) {
+    return t("look.describe.pet", {
+      label: name,
+      color: t(`look.coat.${look.coatColor}`),
+      pattern: t(`look.pattern.${look.coatPattern}`),
+      collar: t(`look.collar.${look.collarColor}`),
+    });
+  }
+  const extras = [look.accessory, look.mobilityAid]
+    .map((value, i) => (value === "none" ? "" : t(`look.${i === 0 ? "accessory" : "mobility"}.${value}`)))
+    .filter((s) => s !== "");
+  return t(extras.length === 0 ? "look.describe.survivor" : "look.describe.survivorWith", {
+    label: name,
+    skin: t(`look.skin.${look.skinTone}`),
+    hair:
+      look.hairStyle === "bald"
+        ? t("look.hairStyle.bald")
+        : t("look.describe.hair", { hairColor: t(`look.hairColor.${look.hairColor}`), hairStyle: t(`look.hairStyle.${look.hairStyle}`) }),
+    outfit: t(`look.outfit.${look.outfitColor}`),
+    extras: extras.join(t("look.describe.and")),
+  });
+}

@@ -2,6 +2,7 @@
 // calls requestAnimationFrame itself; it runs a tick inside the host's single frame loop (Showtime
 // Requirement 15.5) and asks for continuous frames only while something moves.
 import type { PerspectiveCamera } from "three";
+import type { NightCard } from "../../../sim/night.ts";
 import type { StageRoomId } from "../../../data/loaders/room-map.loader.ts";
 import type { HouseScene } from "../house-scene.ts";
 
@@ -22,8 +23,12 @@ export interface WalkHost {
   /** While claimed, the host leaves the camera, the family placement and the cutaway to Walk_Mode. */
   claimCamera(claimed: boolean): void;
   readonly cameraClaimed: boolean;
+  /** The Night_Stage shows a card in the 3D house (a card; a decision also passes its question id) or gives the family back to its own placement (null). Only House_3D has it. */
+  nightCard?(card: NightCard | null, questionId?: string): void;
   /** While claimed, a host room focus (a DOM room button) goes here instead of a Camera_Pan. */
   setFocusHandler(handler: ((room: StageRoomId) => void) | null): void;
+  /** Draw calls of the last rendered frame, shadow pass included (for the figure detail guard). */
+  drawCalls?(): number;
   /** Called once when the host is disposed or loses its WebGL context. */
   onDispose(callback: () => void): void;
 }

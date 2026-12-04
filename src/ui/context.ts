@@ -12,7 +12,7 @@ import type { GoBagOutcome } from "../sim/go-bag.ts";
 import type { MiniGameRecord } from "../sim/minigames.ts";
 import type { Store } from "./store.ts";
 
-export const SCREEN_IDS = ["household", "threat", "supplies", "night", "result", "manual"] as const;
+export const SCREEN_IDS = ["household", "hunt", "threat", "supplies", "night", "result", "manual"] as const;
 export type ScreenId = (typeof SCREEN_IDS)[number];
 
 /** One night and its autopsy, kept in memory while the user fixes and replays. */
