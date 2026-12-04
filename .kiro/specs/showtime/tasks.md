@@ -181,7 +181,7 @@ Rules that apply to every task:
     - **Property 13: No giveaway in the options**
     - **Validates: Requirements 18.15, 18.16, 29.19**
 
-  - [ ] 2.9 Write unit tests for length balance and shortened options (required)
+  - [x] 2.9 Write unit tests for length balance and shortened options (required)
     - `tests/unit/decision-content.test.ts`: the correct option is the strictly longest in at most half the questions and the strictly shortest in at most half. Every Shortened_Correct_Option is a contiguous, same-order excerpt of its guidance sentence, keeps its `explanationKey`, `correctOptionId` and `sourceUrls`, and is listed with question id, old text, new text and sentence in `docs/progress-log.md` or in a Lane_Log under `docs/progress-log/` (the test reads all of them, because Lane A folds the Lane_Log later, Requirement 58.8). Every source URL of the rewritten questions is in `docs/official-guidance.md`
     - _Requirements: 18.2, 18.3, 29.2, 29.15, 29.20_
 
