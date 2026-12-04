@@ -32,6 +32,8 @@ export interface House3DCounters {
   readonly lightningFlashes: number;
   /** Moonlight shadow map edge in pixels, 0 while no light casts a shadow (Requirements 47.3, 56.4). */
   readonly shadowMap: number;
+  /** The Lifted_Walls of the last frame: sorted Liftable_Wall ids (Requirement 42.16). */
+  readonly liftedWalls: readonly string[];
 }
 
 export interface House3DOptions {
@@ -155,7 +157,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
 
   function counters(): House3DCounters {
     const moon = view.lights.moon;
-    return { frames, ...last, dpr: renderer.getPixelRatio(), lightningFlashes: view.lightning.flashes, shadowMap: moon.castShadow && renderer.shadowMap.enabled ? moon.shadow.mapSize.x : 0 };
+    return { frames, ...last, dpr: renderer.getPixelRatio(), lightningFlashes: view.lightning.flashes, liftedWalls: view.liftedWalls, shadowMap: moon.castShadow && renderer.shadowMap.enabled ? moon.shadow.mapSize.x : 0 };
   }
 
   function draw(): void {
@@ -168,7 +170,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   /** Family and flashlight follow the camera during a pan. */
   function placeFamily(): void {
     // Both ends of a pan stay uncovered while it runs; the cutaway settles on the new room after.
-    view.setCutaway(rig.moving ? [rig.fromRoom, rig.room] : [rig.room]);
+    view.setCutaway(rig.moving ? [rig.fromRoom, rig.room] : [rig.room], rig.camera.aspect);
     view.setFamilyPosition(familyPosition(rig.fromRoom, rig.room, rig.progress));
     view.aimFlashlight(flashlightOn, rig.room);
   }

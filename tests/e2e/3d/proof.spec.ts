@@ -80,6 +80,21 @@ test.describe("3D_Proof", () => {
     await expect(mirror).toHaveAttribute("data-room", "kitchen");
   });
 
+  // Requirements 42.15, 42.16, 55.16: the garage Cutaway lifts the garage's outside right wall.
+  for (const [width, height] of [[1280, 800], [390, 844]] as const) {
+    test(`the garage in focus lifts the garage's outside right wall at ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      const mirror = await openProof(page);
+      await expect(mirror).toHaveAttribute("data-lifted-walls", /(^| )partition:kitchen\|frontDoor( |$)/);
+      await page.locator("#proof-garage").click();
+      await expect(mirror).toHaveAttribute("data-room", "garage");
+      await expect(mirror).toHaveAttribute("data-lifted-walls", /(^| )outer:garage:right( |$)/);
+      const ids = ((await mirror.getAttribute("data-lifted-walls")) ?? "").split(" ").filter((id) => id !== "");
+      expect(ids).toEqual([...ids].sort());
+      expect(ids).not.toContain("floor:garage");
+    });
+  }
+
   test("lights out darkens the house and turns the flashlight on, then back", async ({ page }) => {
     const mirror = await openProof(page);
     const lights = page.locator("#proof-lights");
