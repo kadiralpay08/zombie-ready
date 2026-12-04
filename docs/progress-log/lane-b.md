@@ -215,3 +215,6 @@ pm test 903 passed (82 files). Full e2e through the lock script: 131 passed, 0 f
 - **Still failing, all in Lane A's 3.17 list, not from 4.7:** `accessibility.spec.ts` reduced-motion (`.stamp`), `flows.spec.ts` 71 and 100 and `live-rerun.spec.ts` 50 (old verdict text), `night-stage.spec.ts` 20 (`.stage__scene` aria-hidden and size; the flat scene is now replaced by the HouseView panel). Same failures without 4.7 (checked with a stash).
 - webkit-3d `@webkit-smoke` was not re-run (no change to those specs; passed at 4.18). 
 - Not done by budget rule: 6.6, 4.9, 4.11.
+
+## Game mode
+- game shell core: game.css (no-scroll html/body, .game-scene, .hud-bar/panel/popup/toast/prompt, phone and reduced-motion rules, print), hud-toast.ts toast(). Interim: .app scrolls inside itself until step 2. tsc, unit and title.spec pass.
