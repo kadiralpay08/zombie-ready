@@ -304,7 +304,7 @@ export function householdScreen(ctx: ScreenContext): Screen {
     petList,
     petForm,
     status,
-    h("button", { type: "button", class: "primary", text: t("nav.next", { screen: t("nav.threat") }), onclick: () => ctx.go("threat") }),
+    h("button", { type: "button", class: "primary", text: t("nav.next", { screen: t("nav.hunt") }), onclick: () => ctx.go("hunt") }),
   );
   renderLists();
   return { element, update: () => keepFocus(renderLists) };

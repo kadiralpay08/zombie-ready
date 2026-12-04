@@ -228,3 +228,21 @@ export function shoppingGroups(entries: readonly ShoppingEntry[]): readonly { ro
 
 /** Every Physical_Item id, re-exported for the screens. */
 export { PHYSICAL_ITEM_IDS };
+
+/**
+ * One answer in Real_House_Mode (Requirements 37.3 to 37.7): the new answer replaces the earlier one
+ * and its Inventory effect. `found` and `missing` write as `applyHuntAnswer` does; `unsure` writes
+ * nothing, but takes back the effect of an earlier `found` (the item goes back to 0 or no).
+ */
+export function recordAnswer(
+  inv: Inventory,
+  answers: HuntAnswers,
+  itemId: string,
+  answer: HuntAnswer,
+  count?: number,
+): { readonly inventory: Inventory; readonly hunt: HuntAnswers } {
+  const before = answers[itemId];
+  const inventory =
+    answer === "unsure" ? (before === "found" ? applyHuntAnswer(inv, itemId, "missing") : inv) : applyHuntAnswer(inv, itemId, answer, count);
+  return { inventory, hunt: setHuntAnswer(answers, itemId, answer) };
+}
