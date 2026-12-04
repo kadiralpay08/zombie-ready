@@ -17,6 +17,7 @@ import { batPose, sagPoints } from "./art-math.ts";
 import type { BatPose } from "./art-math.ts";
 import { Decor, dBox, dCapsule, dCylinder, dSphere } from "./decor-kit.ts";
 import { FACADE_Z, LAWN_Y, PORCH, PORCH_LAMP_Y } from "./exterior.ts";
+import { DRIVEWAY, drivewayY } from "./street.ts";
 import { softMesh } from "./soft.ts";
 import type { SoftDisc } from "./soft.ts";
 
@@ -33,9 +34,9 @@ const pumpkinBody = (r: number): Shape => ({ kind: "sphere", r, segments: 8, rin
 const bulbShape: Shape = { kind: "sphere", r: BULB_RADIUS, segments: 5, rings: 3 };
 /** Window spill on the lawn: x of the lit ground-floor windows, the pool radius and its stretch along x. */
 const WINDOW_SPILL: readonly (readonly [number, number, number])[] = [
-  [1.5, 1.5, 1.3],
-  [6.75, 1.4, 1.2],
-  [13.55, 2.0, 1.9],
+  [1.5, 1.9, 1.3],
+  [6.75, 1.8, 1.2],
+  [13.55, 2.4, 1.9],
 ];
 
 /** Where a jack-o'-lantern stands, its size and which way its face looks (+z toward the camera, -z toward the street). */
@@ -49,9 +50,9 @@ export interface Lantern {
 
 /** Porch steps and deck (face the street) and the yard pumpkin patch (faces the camera). */
 export const LANTERNS: readonly Lantern[] = [
-  { at: [9.22, PORCH.top - 0.15, -6.5], r: 0.2, face: -1, lit: true },
-  { at: [10.42, PORCH.top - 0.3, -6.74], r: 0.17, face: -1, lit: true },
-  { at: [10.45, PORCH.top, -5.64], r: 0.21, face: -1, lit: true },
+  { at: [9.22, PORCH.top - 0.15, -6.5], r: 0.27, face: -1, lit: true },
+  { at: [10.42, PORCH.top - 0.3, -6.74], r: 0.23, face: -1, lit: true },
+  { at: [10.5, PORCH.top, -5.64], r: 0.26, face: -1, lit: true },
   { at: [16.8, LAWN_Y, -8.15], r: 0.15, face: -1, lit: false },
   { at: [16.95, 0, -0.75], r: 0.24, face: 1, lit: true },
   { at: [17.45, 0, -1.25], r: 0.17, face: 1, lit: false },
@@ -99,7 +100,12 @@ export function lightPools(kit: Kit): Mesh {
   discs.push({ r: 2.6, at: [GARAGE_LIGHT.x, 0.03, GARAGE_LIGHT.z], alpha: POOL_ALPHA * 0.7, stretch: [1.35, 1] });
   // Warm light from the lit ground-floor windows spills onto the lawn in front of them (strong
   // warm-inside, cool-outside contrast, Requirement 7.4); the garage door windows are a wide strip.
-  for (const [x, r, sx] of WINDOW_SPILL) discs.push({ r, at: [x, LAWN_Y + 0.03, FACADE_Z - 0.55 - r * 0.25], alpha: POOL_ALPHA * 0.5, stretch: [sx, 0.7] });
+  for (const [x, r, sx] of WINDOW_SPILL) {
+    const z = FACADE_Z - 0.55 - r * 0.25;
+    // The garage door window light lands on the driveway slab, which stands above the lawn.
+    const onDriveway = x >= DRIVEWAY.x0 && x <= DRIVEWAY.x1;
+    discs.push({ r, at: [x, (onDriveway ? drivewayY(z) : LAWN_Y) + 0.03, z], alpha: POOL_ALPHA * 0.75, stretch: [sx, 0.7] });
+  }
   const mesh = softMesh(kit, "art:light-pools", "pool", "candle-amber", discs);
   return mesh;
 }

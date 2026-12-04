@@ -156,4 +156,4 @@ export function shadowMapSize(viewportWidth: number): number {
 }
 
 /** Boxes with at least this bevel get a rounded outline shell; smaller bevels keep the cheaper plain box shell. */
-export const SHELL_ROUND_MIN_BEVEL = 0.08;
+export const SHELL_ROUND_MIN_BEVEL = 0.06;

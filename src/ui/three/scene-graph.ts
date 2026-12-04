@@ -230,10 +230,11 @@ function wallWindows(room: StageRoomId, b: RoomBox, parts: RoomParts, trim: Toke
 }
 
 /** A candle: wax, flame (drawn only while the house lights are on) and its warm light position. */
-function candle(parts: PartSet, lights: Vector3[], x: number, y: number, z: number): void {
+/** `lift` and `forward` place the warm light above and in front of the flame (a candle on a pale rim needs it farther away, or the rim blows out). */
+function candle(parts: PartSet, lights: Vector3[], x: number, y: number, z: number, lift = 0.45, forward = 0.2): void {
   parts.add(cylinder(0.05, 0.05, 0.18), "color-paper", { at: [x, y + 0.09, z] }, { shell: false });
   parts.add(sphere(0.045), "candle-amber", { at: [x, y + 0.23, z], scale: [1, 1.5, 1] }, { slot: "flame" });
-  lights.push(new Vector3(x, y + 0.45, z + 0.2));
+  lights.push(new Vector3(x, y + lift, z + forward));
 }
 
 type PropBuilder = (parts: PartSet, b: RoomBox, lights: Vector3[]) => void;
@@ -430,7 +431,7 @@ const PROP_BUILDERS: Readonly<Record<PropId, PropBuilder>> = {
     for (const [x, z] of [[5.6, -4.1], [7.2, -4.1], [5.6, -4.8], [7.2, -4.8]] as const) p.add(sphere(0.07), "scene-metal", { at: [x, y + 0.08, z] }, { shell: false });
     p.add(capsule(0.03, 0.18), "scene-metal", { at: [5.6, y + 0.88, -4.8] }, { shell: false });
     p.add(capsule(0.025, 0.16), "scene-metal", { at: [5.66, y + 1.0, -4.72], rot: [HALF_PI, 0, 0] }, { shell: false });
-    candle(p, lights, 7.2, y + 0.72, -4.78);
+    candle(p, lights, 7.2, y + 0.72, -4.78, 0.9, 0.5);
   },
   fence(p, b) {
     // Art pass: flat pickets with round tops (cheaper than capsules, same rounded look).

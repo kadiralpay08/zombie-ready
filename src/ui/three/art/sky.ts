@@ -10,6 +10,7 @@ import { PartSet } from "../primitives.ts";
 import type { Kit } from "../primitives.ts";
 import { FOG_ALPHA } from "./art-constants.ts";
 import { seededRandom } from "./art-math.ts";
+import { LAWN_Y } from "./exterior.ts";
 import { STREET_SIDE_Z, TERRACE_LIFT } from "./street.ts";
 import { softMesh } from "./soft.ts";
 import type { SoftDisc } from "./soft.ts";
@@ -19,7 +20,7 @@ import type { SoftDisc } from "./soft.ts";
  * still frame (yaw 148, looking toward +z and -x) sees it in the upper left above the roof. The\n * moonlight comes from the same side, which also lights the open fronts of the rooms.
  */
 export const MOON_POSITION: Vec3 = { x: -4, y: 7, z: 74 };
-export const MOON_RADIUS = 5.8;
+export const MOON_RADIUS = 3.0;
 /** The point the halo and the craters face. */
 const LOOK_AT = new Vector3(11, 2, -4);
 export const STARFIELD_COUNT = 170;
@@ -90,8 +91,9 @@ export function moonAndHalo(kit: Kit): Group {
   const e = new Euler().setFromQuaternion(faceHouse(at));
   const rot: [number, number, number] = [e.x, e.y, e.z];
   const halo = softMesh(kit, "sky:moon:halo", "halo", "art-moon-halo", [
-    { r: MOON_RADIUS * 2.3, at: [at.x, at.y, at.z], rot, alpha: 0.5 },
-    { r: MOON_RADIUS * 4.4, at: [at.x, at.y, at.z], rot, alpha: 0.22 },
+    { r: MOON_RADIUS * 2.0, at: [at.x, at.y, at.z], rot, alpha: 0.6 },
+    { r: MOON_RADIUS * 3.4, at: [at.x, at.y, at.z], rot, alpha: 0.32 },
+    { r: MOON_RADIUS * 5.4, at: [at.x, at.y, at.z], rot, alpha: 0.16 },
   ]);
   halo.frustumCulled = false;
   group.add(moon, halo);
@@ -147,9 +149,10 @@ function fogDiscs(front: boolean): SoftDisc[] {
   const y = GROUND_Y + 0.12;
   const rows: readonly (readonly [number, number, number])[] = front
     ? [[-4, 2.6, 4.5], [3, 3.2, 5], [10, 2.4, 4.6], [17, 3.4, 5.2], [24, 2.8, 4.8], [-1, 6.2, 5.5], [13, 6.6, 6], [26, 6, 5.5]]
-    : [[-8, -10.5, 5.5], [0, -11.2, 5], [8, -10.2, 6], [16, -11, 5.5], [24, -10.4, 5.8], [32, -11.2, 5], [-6, -14, 5], [28, -14.5, 5.5], [-6, -4, 4.5], [27, -1, 4.5]];
+    : [[3, -7.4, 3.6], [11, -7.9, 3.4], [19, -7.4, 3.6], [-8, -10.5, 5.5], [0, -11.2, 5], [8, -10.2, 6], [16, -11, 5.5], [24, -10.4, 5.8], [32, -11.2, 5], [-6, -14, 5], [28, -14.5, 5.5], [-6, -4, 4.5], [27, -1, 4.5]];
   for (const [x, z, r] of rows) {
-    const lift = z < STREET_SIDE_Z ? TERRACE_LIFT : 0;
+    // The street side stands on the raised terrace; rows on the lot fog the base of the house on the lawn.
+    const lift = z < STREET_SIDE_Z ? TERRACE_LIFT : z < -5.3 ? LAWN_Y + 0.3 - y : 0;
     out.push({ r, at: [x + (rand() - 0.5) * 1.5, y + lift + rand() * 0.25, z], stretch: [1.4, 0.8], alpha: FOG_ALPHA * (0.75 + rand() * 0.25), rot: [0, rand() * Math.PI, 0] });
     out.push({ r: r * 0.7, at: [x + 1.5, y + lift + 0.35 + rand() * 0.2, z + 0.4], stretch: [1.3, 0.8], alpha: FOG_ALPHA * 0.6, rot: [0, rand() * Math.PI, 0] });
   }
