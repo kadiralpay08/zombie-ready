@@ -177,19 +177,19 @@ Rules that apply to every task:
   - [x] 7.4 Search keys, prompt, focus and result line
     - F, Space and Enter; the visible prompt and the result line; focus on create and on pointerdown; update every string and the existing tests
     - _Requirements: 25.1 to 25.4_
-  - [ ] 7.5 Wick's flight (pure)
+  - [x] 7.5 Wick's flight (pure)
     - `src/sim/wick-flight.ts` with unit and property tests
     - _Requirements: 26.1, 26.3, 26.4_
-  - [ ] 7.6 Wick's flight in Walk_Mode
+  - [x] 7.6 Wick's flight in Walk_Mode
     - Place and turn Wick from the flight; spin on a found item; a still hold under reduced motion
     - _Requirements: 26.1 to 26.4_
-  - [ ] 7.7 Calm idles
+  - [x] 7.7 Calm idles
     - `idleVariant`, the scared poses only on the scary moments, the audit of the playgrounds and the lineup, tests
     - _Requirements: 27.1 to 27.3_
-  - [ ] 7.8 End-to-end tests
+  - [x] 7.8 End-to-end tests
     - Walk to a spot by keyboard and search with F and Space; a zone change in the Scene_Mirror (`data-camera-zone`); both playgrounds resolve every string
     - _Requirements: 25.5, 28.1_
-  - [ ] 7.9 Review_Pass of the walk playground
+  - [x] 7.9 Review_Pass of the walk playground
     - Kitchen counter, a zone change, a search, Wick's maneuvers and calm idles at 1280 and 390, up to two refinement passes
     - _Requirements: 28.2_
   - [ ] 7.10 Group gate: merge main, build, unit tests and the e2e set, Lane_Log, commit
