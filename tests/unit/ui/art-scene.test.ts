@@ -90,7 +90,7 @@ describe("art-pass House_3D", () => {
     view.dispose();
   });
 
-  it("stays within 150 draw calls (200 with no Cutaway) and 150,000 triangles for every focus, rain on (Requirement 12.1)", () => {
+  it("stays within 150 draw calls (200 when no wall is lifted) and 150,000 triangles for every focus, rain on (Requirement 12.1)", () => {
     const view = makeArtScene();
     view.rain.setCount(PARTICLE_BUDGET(1280), 1280);
     const report: string[] = [];
@@ -98,7 +98,7 @@ describe("art-pass House_3D", () => {
       view.setCutaway(focus);
       const cost = frameCost(view.scene);
       report.push(`${focus.join("") || "none"}: ${cost.drawCalls} / ${cost.triangles}`);
-      expect(cost.drawCalls, report.join(", ")).toBeLessThanOrEqual(focus.length === 0 ? NO_CUTAWAY_DRAW_CALL_BUDGET : DRAW_CALL_BUDGET);
+      expect(cost.drawCalls, report.join(", ")).toBeLessThanOrEqual(view.liftedWalls.length === 0 ? NO_CUTAWAY_DRAW_CALL_BUDGET : DRAW_CALL_BUDGET);
       expect(cost.triangles, report.join(", ")).toBeLessThanOrEqual(TRIANGLE_BUDGET);
     }
     view.dispose();

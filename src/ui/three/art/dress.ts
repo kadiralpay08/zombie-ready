@@ -7,7 +7,7 @@ import { AVATAR_OFFSET_X, MOONLIGHT_OFFSET, WICK_OFFSET_X } from "../constants.t
 import type { HouseLights } from "../lights.ts";
 import type { HouseScene } from "../house-scene.ts";
 import type { Kit } from "../primitives.ts";
-import { BLOB_ALPHA } from "./art-constants.ts";
+import { BLOB_ALPHA, HEMI_GROUND_LIFT, HEMI_SKY_LIFT, MOONLIGHT_LIFT } from "./art-constants.ts";
 import { softMesh } from "./soft.ts";
 import { moonAzimuth } from "./sky.ts";
 
@@ -27,6 +27,16 @@ export function aimMoonlight(lights: HouseLights): void {
   lights.moon.updateMatrixWorld();
 }
 
+/**
+ * Lift the fill and the moonlight (Requirement 7.1) by scaling their colors: lights.ts resets only the
+ * intensity of the hemisphere light after a Lightning_Flash, so the lift survives it.
+ */
+export function liftLights(lights: HouseLights): void {
+  lights.hemisphere.color.multiplyScalar(HEMI_SKY_LIFT);
+  lights.hemisphere.groundColor.multiplyScalar(HEMI_GROUND_LIFT);
+  lights.moon.color.multiplyScalar(MOONLIGHT_LIFT);
+}
+
 /** Height of the Blob_Shadow above the floor: just over the floor patterns. */
 const BLOB_Y = 0.035;
 
@@ -39,6 +49,8 @@ export function createFamilyShadow(kit: Kit): Mesh {
 }
 
 export interface ArtDressing {
+  /** The Hero_View looks past the row of neighbor houses across the street (they would stand in front of the lawn). */
+  setHero(on: boolean): void;
   dispose(): void;
 }
 
@@ -47,7 +59,12 @@ export function dressScene(view: HouseScene): ArtDressing {
   const blob = createFamilyShadow(view.kit);
   view.family.add(blob);
   aimMoonlight(view.lights);
+  liftLights(view.lights);
+  const row = view.scene.getObjectByName("far-houses");
   return {
+    setHero(on) {
+      if (row) row.visible = !on;
+    },
     dispose() {
       blob.geometry.dispose();
     },

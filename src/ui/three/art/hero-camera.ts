@@ -1,8 +1,10 @@
 // The Hero_Camera for the Title_Screen (art-pass Requirement 11). Pure: no DOM, no three.
-// A slow orbit around the house plot (one full turn in HERO_TURN_MS) with a gentle crane between
-// HERO_PITCH_MIN_DEG and HERO_PITCH_MAX_DEG, at one distance per aspect ratio that keeps the whole
-// plot in view at every yaw of the orbit. Under the Reduced_Motion_Preference it returns one fixed
-// still frame: the front three-quarter view, with the moon in the sky behind the house.
+// A slow sway around the street-side front of the house (HERO_SWAY_DEG either side of the still yaw,
+// one cycle per HERO_SWAY_MS) with a gentle crane between HERO_PITCH_MIN_DEG and HERO_PITCH_MAX_DEG,
+// at one distance per aspect ratio that keeps the whole plot in view at every yaw of the sway. The
+// house is seen closed, from the street: facade, porch, door, wreath and lit windows. Under the
+// Reduced_Motion_Preference it returns one fixed still frame: the street-side three-quarter view,
+// with the moon in the sky behind the house.
 //
 // Lane B: call heroCameraAt(performance.now() - start, width / height, reduced) each frame and set
 // your PerspectiveCamera (CAMERA_FOV_DEG) to `position`, looking at `target`. Or use
@@ -12,20 +14,23 @@ import type { CameraTarget } from "../../../sim/camera.ts";
 import { boxCenter, boxCorners } from "../../../sim/house-layout.ts";
 import type { RoomBox, Vec3 } from "../../../sim/house-layout.ts";
 
-/** One full orbit takes two minutes. */
-export const HERO_TURN_MS = 120_000;
+/** One full sway cycle (left, back, right, back) takes seventy seconds. */
+export const HERO_SWAY_MS = 70_000;
+/** The sway reaches this many degrees of yaw to either side of the still frame. */
+export const HERO_SWAY_DEG = 26;
 /** One crane cycle (pitch up and down). */
 export const HERO_CRANE_MS = 41_000;
 export const HERO_PITCH_MIN_DEG = 13;
 export const HERO_PITCH_MAX_DEG = 19;
-/** The reduced-motion still: front three-quarter from the yard side, a little lower for the sky. */
-export const HERO_STILL_YAW_DEG = 32;
-export const HERO_STILL_PITCH_DEG = 14;
-/** The orbit starts at the still frame, so the first frame of the drift matches it. */
-export const HERO_START_YAW_DEG = HERO_STILL_YAW_DEG;
+/**
+ * The reduced-motion still: from the street side (yaw 180 is straight over the street, looking at
+ * the facade), turned 32 degrees toward +x so the porch, the door and the moon share the frame.
+ */
+export const HERO_STILL_YAW_DEG = 148;
+export const HERO_STILL_PITCH_DEG = 15;
 /** Extra room around the plot: it fills at most 1 / HERO_MARGIN of the view. */
 export const HERO_MARGIN = 1.06;
-const YAW_SAMPLES = 72;
+const SWAY_SAMPLES = 24;
 
 /**
  * The house plot: the house with its roof and chimney, the basement and soil base, the yard, the
@@ -67,18 +72,18 @@ export function fitDistance(box: RoomBox, target: Vec3, yawDeg: number, pitchDeg
 const cleanAspect = (aspect: number): number => (Number.isFinite(aspect) && aspect > 0 ? aspect : 1);
 const distanceCache = new Map<number, number>();
 
-/** One orbit distance per aspect ratio: the largest fit over every yaw and both crane ends. */
+/** One distance per aspect ratio: the largest fit over every yaw of the sway and both crane ends. */
 export function heroDistance(aspect: number): number {
   const a = cleanAspect(aspect);
   const key = Math.round(a * 1000);
   const hit = distanceCache.get(key);
   if (hit !== undefined) return hit;
   let d = fitDistance(PLOT_BOX, HERO_TARGET, HERO_STILL_YAW_DEG, HERO_STILL_PITCH_DEG, a);
-  for (let i = 0; i < YAW_SAMPLES; i++) {
-    const yaw = (360 * i) / YAW_SAMPLES;
+  for (let i = 0; i <= SWAY_SAMPLES; i++) {
+    const yaw = HERO_STILL_YAW_DEG - HERO_SWAY_DEG + (2 * HERO_SWAY_DEG * i) / SWAY_SAMPLES;
     for (const pitch of [HERO_PITCH_MIN_DEG, HERO_PITCH_MAX_DEG]) d = Math.max(d, fitDistance(PLOT_BOX, HERO_TARGET, yaw, pitch, a));
   }
-  // The yaw samples are 5 degrees apart; a small extra keeps the in-between angles inside too.
+  // The yaw samples are a couple of degrees apart; a small extra keeps the in-between angles inside too.
   const out = d * 1.03;
   if (distanceCache.size > 256) distanceCache.clear();
   distanceCache.set(key, out);
@@ -89,7 +94,8 @@ export function heroDistance(aspect: number): number {
 export function heroAngles(timeMs: number, reduced: boolean): { yaw: number; pitch: number } {
   if (reduced) return { yaw: HERO_STILL_YAW_DEG, pitch: HERO_STILL_PITCH_DEG };
   const t = Number.isFinite(timeMs) ? Math.max(0, timeMs) : 0;
-  const yaw = (HERO_START_YAW_DEG + (360 * t) / HERO_TURN_MS) % 360;
+  // Starts at the still yaw and sways gently to both sides.
+  const yaw = HERO_STILL_YAW_DEG + HERO_SWAY_DEG * Math.sin((2 * Math.PI * t) / HERO_SWAY_MS);
   // Starts at the still pitch and cranes gently between the two limits.
   const mid = (HERO_PITCH_MIN_DEG + HERO_PITCH_MAX_DEG) / 2;
   const amp = (HERO_PITCH_MAX_DEG - HERO_PITCH_MIN_DEG) / 2;

@@ -1,13 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { HERO_PITCH_MAX_DEG, HERO_PITCH_MIN_DEG, HERO_STILL_PITCH_DEG, HERO_STILL_YAW_DEG, HERO_TURN_MS, heroAngles, heroCameraAt, heroDistance } from "../../../src/ui/three/art/hero-camera.ts";
+import { HERO_PITCH_MAX_DEG, HERO_PITCH_MIN_DEG, HERO_STILL_PITCH_DEG, HERO_STILL_YAW_DEG, HERO_SWAY_DEG, HERO_SWAY_MS, heroAngles, heroCameraAt, heroDistance } from "../../../src/ui/three/art/hero-camera.ts";
 
-// Art-pass task 1.5: the Hero_Camera path.
+// Art-pass task 1.5 (changed by the review notes): the Hero_Camera sways in front of the street side.
 describe("Hero_Camera", () => {
-  it("starts at the still frame and makes one full turn in HERO_TURN_MS", () => {
+  it("starts at the still frame and sways HERO_SWAY_DEG to both sides, one cycle in HERO_SWAY_MS", () => {
     expect(heroAngles(0, false)).toEqual({ yaw: HERO_STILL_YAW_DEG, pitch: expect.closeTo(HERO_STILL_PITCH_DEG, 9) as unknown as number });
-    expect(heroAngles(HERO_TURN_MS / 2, false).yaw).toBeCloseTo((HERO_STILL_YAW_DEG + 180) % 360, 9);
-    expect(heroAngles(HERO_TURN_MS, false).yaw).toBeCloseTo(HERO_STILL_YAW_DEG, 9);
-    expect(HERO_TURN_MS).toBeGreaterThanOrEqual(90_000);
+    expect(heroAngles(HERO_SWAY_MS / 4, false).yaw).toBeCloseTo(HERO_STILL_YAW_DEG + HERO_SWAY_DEG, 9);
+    expect(heroAngles((3 * HERO_SWAY_MS) / 4, false).yaw).toBeCloseTo(HERO_STILL_YAW_DEG - HERO_SWAY_DEG, 9);
+    expect(heroAngles(HERO_SWAY_MS, false).yaw).toBeCloseTo(HERO_STILL_YAW_DEG, 9);
+    expect(HERO_SWAY_MS).toBeGreaterThanOrEqual(60_000);
+  });
+
+  it("looks at the street-side facade: the camera is on the street side (z below the house) at every time", () => {
+    for (let t = 0; t < 200_000; t += 4321) {
+      const { position, target } = heroCameraAt(t, 1.6, false);
+      expect(position.z).toBeLessThan(target.z - 10);
+    }
   });
 
   it("cranes within its pitch limits", () => {
@@ -19,9 +27,9 @@ describe("Hero_Camera", () => {
   });
 
   it("moves slowly: at most a degree of yaw in 400 ms", () => {
-    const a = heroAngles(10_000, false).yaw;
-    const b = heroAngles(10_400, false).yaw;
-    expect(Math.abs(b - a)).toBeLessThanOrEqual(1.25);
+    for (let t = 0; t < HERO_SWAY_MS; t += 700) {
+      expect(Math.abs(heroAngles(t + 400, false).yaw - heroAngles(t, false).yaw)).toBeLessThanOrEqual(1.25);
+    }
   });
 
   it("backs off for narrow aspect ratios and treats a bad aspect as 1", () => {

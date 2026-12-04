@@ -162,6 +162,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
 
   /** The hero view sits far out, so its fog starts behind the house (art-pass Requirement 11.4). */
   function applyViewFog(): void {
+    art.setHero(viewMode === "hero");
     const fog = view.lights.fog;
     if (viewMode === "hero") {
       const d = heroDistance(rig.camera.aspect);

@@ -111,16 +111,16 @@ Earlier drafts of this design had a frame-sampling controller of its own; it was
 
 ```ts
 // src/ui/three/art/hero-camera.ts (pure, no three)
-export const HERO_TURN_MS = 120_000;      // one full orbit in two minutes
-export const HERO_STILL_YAW_DEG = 32;     // the reduced-motion still: front three-quarter, moon in view
+export const HERO_SWAY_MS = 70_000;      // one sway cycle; HERO_SWAY_DEG = 26 degrees to each side
+export const HERO_STILL_YAW_DEG = 148;    // the reduced-motion still: street-side three-quarter, moon in view
 export const PLOT_BOX: RoomBox;           // house, yard, porch and lawn
 export function heroCameraAt(timeMs: number, aspect: number, reduced: boolean): CameraTarget; // { target, position }
-export function heroDistance(aspect: number): number; // fits PLOT_BOX at every yaw of the orbit
+export function heroDistance(aspect: number): number; // fits PLOT_BOX at every yaw of the sway
 ```
 
-The orbit turns around the plot center at a gentle crane pitch (14 to 19 degrees, a slow sine), at the distance that fits the plot box for the aspect at every yaw, so the house never leaves the frame and the camera never enters it. Under reduced motion it returns the still frame for every time.
+The camera sways around the plot center, centered on the street side (yaw 180 is straight over the street) at a gentle crane pitch (13 to 19 degrees, a slow sine), at the distance that fits the plot box for the aspect at every yaw, so the house never leaves the frame and the camera never enters it. The house is seen closed: facade with siding, the porch with its lamp and jack-o'-lanterns, the wreath, lit windows, string lights, and warm Light_Pools on the lawn. Under reduced motion it returns the still frame for every time.
 
-House_3D use: `house.setView("hero")` lifts no room (Cutaway of nothing), pushes the distance fog out to the hero distance, and runs the orbit as an Ambient_Loop (a still frame under reduced motion). `house.setView("room")` restores the fog, the Cutaway of the focused room and the room camera. Lane B may also call `heroCameraAt` directly with its own camera.
+House_3D use: `house.setView("hero")` lifts no room (Cutaway of nothing), hides the neighbor row across the street (`far-houses`, which would stand in front of the lawn; the `art:neighbors` group behind the plot shows instead), pushes the distance fog out to the hero distance, and runs the sway as an Ambient_Loop (a still frame under reduced motion). `house.setView("room")` restores the fog, the neighbor row, the Cutaway of the focused room and the room camera. Lane B may also call `heroCameraAt` directly with its own camera (then hide `far-houses` itself, or use `setView`).
 
 ## Ambient_Decor
 

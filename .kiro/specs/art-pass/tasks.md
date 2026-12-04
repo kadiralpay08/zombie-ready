@@ -78,11 +78,11 @@ Rules for every task:
     - _Requirements: 12.1, 14.4, 14.5_
 
 - [ ] 4. Group 4: Halloween dressing and lighting
-  - [ ] 4.1 Jack-o'-lanterns with Light_Pools
+  - [x] 4.1 Jack-o'-lanterns with Light_Pools
     - _Requirements: 4.1, 4.6, 4.7, 7.2_
-  - [ ] 4.2 String lights, wreath, cobwebs and paper bats
+  - [x] 4.2 String lights, wreath, cobwebs and paper bats
     - _Requirements: 4.2, 4.3, 4.4, 4.5, 4.6_
-  - [ ] 4.3 Moonlight aim, emissive tuning and lights-out coverage
+  - [x] 4.3 Moonlight aim, emissive tuning and lights-out coverage
     - _Requirements: 7.1, 7.2, 7.3, 7.4_
   - [ ] 4.4 Ambient_Decor in House_3D with the idle pause and reduced motion
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5_

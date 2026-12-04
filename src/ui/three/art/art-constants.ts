@@ -15,7 +15,7 @@ export const NO_CUTAWAY_DRAW_CALL_BUDGET = 200;
  * floor, where the baked ambient occlusion already gives the contact shadow, so each saves one draw call
  * in the shadow pass. The big shapes (car, sofa, bed, door, fence, trees) keep their shadows.
  */
-export const NO_SHADOW_PROPS: ReadonlySet<string> = new Set(["stove", "fridge", "table", "generator", "tool-wall", "tv", "lamp", "tub", "coat-hooks", "stairs", "shelves", "water-heater"]);
+export const NO_SHADOW_PROPS: ReadonlySet<string> = new Set(["stove", "fridge", "table", "generator", "tool-wall", "tv", "lamp", "tub", "coat-hooks", "stairs", "shelves", "water-heater", "door", "fence"]);
 
 // ---- Materials (art-pass Requirements 7.2, 7.3) ----
 /** String-light bulbs are drawn this much brighter than their token, so the bloom picks them up. */
@@ -39,3 +39,12 @@ export const DECOR_SPHERE_RINGS = 4;
 export const DECOR_CYLINDER_SEGMENTS = 8;
 export const DECOR_CAPSULE_SEGMENTS = 6;
 export const SOFT_DISC_SEGMENTS = 14;
+
+/** Where the garage's hanging fluorescent strip hangs (its warm Light_Pool on the floor is in halloween.ts). */
+export const GARAGE_LIGHT = { x: 13.7, z: -3.2, y: 2.55 } as const;
+
+// ---- Light lift (review notes: the scene was too dark) ----
+/** Multipliers of the hemisphere and moonlight colors (the intensities stay with lights.ts, which Lightning_Flash resets). */
+export const HEMI_SKY_LIFT = 1.5;
+export const HEMI_GROUND_LIFT = 1.4;
+export const MOONLIGHT_LIFT = 1.3;

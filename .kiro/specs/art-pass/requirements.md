@@ -167,10 +167,10 @@ Showtime terms are reused unchanged: House_3D, Stage_Room, Prop, Scene_Mirror, T
 
 #### Acceptance Criteria
 
-1. THE App SHALL provide a pure exported function `heroCameraAt(timeMs, aspect, reduced)` that returns a camera position and target on a slow orbit around the house exterior (one full turn in at least 90 seconds), with the camera always above the neighbor rooftops and outside the house.
-2. WHILE the Reduced_Motion_Preference is set, THE `heroCameraAt` function SHALL return one fixed still frame (the front three-quarter view with the moon in view) for every time.
+1. THE App SHALL provide a pure exported function `heroCameraAt(timeMs, aspect, reduced)` that returns a camera position and target on a slow sway (up to 26 degrees of yaw to each side, one cycle in at least 60 seconds) in front of the street side of the house, so the house is seen closed (facade, porch, door with wreath, lit windows and string lights), with the camera always above the neighbor rooftops and outside the plot. This replaces the earlier full orbit, which showed the open cutaway side of the house (coordinator review notes).
+2. WHILE the Reduced_Motion_Preference is set, THE `heroCameraAt` function SHALL return one fixed still frame (the street-side three-quarter view with the moon in view) for every time.
 3. THE `heroCameraAt` framing SHALL keep the whole house inside the view for every aspect ratio from 0.4 to 3.
-4. THE House_3D SHALL offer a Hero_View that follows `heroCameraAt` with no Cutaway (every room shown) and runs as an Ambient_Loop while the Reduced_Motion_Preference is not set, and SHALL return to the room view with the normal Cutaway.
+4. THE House_3D SHALL offer a Hero_View that follows `heroCameraAt` with no Cutaway (every room shown) and runs as an Ambient_Loop while the Reduced_Motion_Preference is not set, SHALL hide the row of neighbor houses across the street (they would stand in front of the lawn; a second row behind the plot takes their place), and SHALL return to the room view with the normal Cutaway.
 5. THE Hero_Camera SHALL be documented in `design.md` for lane B, and its exports SHALL stay stable.
 
 ### Requirement 12: Budgets and performance
@@ -179,7 +179,7 @@ Showtime terms are reused unchanged: House_3D, Stage_Room, Prop, Scene_Mirror, T
 
 #### Acceptance Criteria
 
-1. THE House_3D scene and shadow passes SHALL stay within 150 draw calls and 150,000 triangles in the worst case with no Cutaway and with the Cutaway of every room (showtime Requirements 47.1 and 47.2), checked in Node by unit tests.
+1. THE House_3D scene and shadow passes SHALL stay within 150 draw calls and 150,000 triangles for every view that lifts a wall, and within 200 draw calls and 150,000 triangles for the views that lift no wall (the Hero_View, the exterior view and the yard focus), checked in Node by unit tests; the 200 is a showtime 47.1 change that the Radeon 780M measurement of Requirement 12.5 must confirm.
 2. THE whole frame including the Post_Pipeline passes SHALL stay within 250 draw calls.
 3. THE Art_Pass SHALL merge each room's Decor_Set into one mesh, merge each Prop group's outline into its room's outline mesh, and use instanced meshes for repeated items.
 4. THE House_3D SHALL keep at most 8 point lights, 1 spotlight, 1 directional light and 1 hemisphere light (showtime Requirement 47.4).

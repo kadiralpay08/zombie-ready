@@ -14,10 +14,10 @@ import { softMesh } from "./soft.ts";
 import type { SoftDisc } from "./soft.ts";
 
 /**
- * The moon: low over the hills behind the house, placed so that the Hero_Camera still frame
- * (yaw 32, pitch 14) sees it in the upper left beside the roof.
+ * The moon: behind the house as the Hero_Camera sees it from the street side, placed so that the
+ * still frame (yaw 148, looking toward +z and -x) sees it in the upper left above the roof. The\n * moonlight comes from the same side, which also lights the open fronts of the rooms.
  */
-export const MOON_POSITION: Vec3 = { x: -53, y: 7, z: -60 };
+export const MOON_POSITION: Vec3 = { x: -4, y: 12, z: 74 };
 export const MOON_RADIUS = 5.8;
 /** The point the halo and the craters face. */
 const LOOK_AT = new Vector3(11, 2, -4);

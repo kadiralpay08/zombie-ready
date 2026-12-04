@@ -9,9 +9,12 @@ import { BACK_Z } from "../constants.ts";
 import { roomToken } from "../palette.ts";
 import type { PartSet, ShadeFn } from "../primitives.ts";
 import { aoFactor } from "./ao.ts";
+import { GARAGE_LIGHT } from "./art-constants.ts";
 import type { Rect } from "./ao.ts";
 import { Decor, dBox, dCapsule, dCylinder, dSphere } from "./decor-kit.ts";
 import { PROP_FOOTPRINTS } from "./footprints.ts";
+import { wreath } from "./exterior.ts";
+import { cobweb } from "./halloween.ts";
 import { curtains, flags, insideFloor, leftWallpaper, pictureFrame, planks, sill, tiles, wallpaper } from "./surfaces.ts";
 
 const HALF_PI = Math.PI / 2;
@@ -186,8 +189,18 @@ function frontDoor(d: Decor, b: RoomBox): void {
   pictureFrame(d, 8.95, y + 1.72, 0.36, 0.46, "scene-wood-dark", "art-rug-2", "art-hill-near");
 }
 
+/** A fluorescent strip on two chains over the car, so the car, the generator and the tool wall read. */
+function garageLight(d: Decor, b: RoomBox): void {
+  const { x, z, y } = GARAGE_LIGHT;
+  d.flat(dCapsule(0.012, b.max.y - y), "scene-metal-dark", { at: [x - 0.7, (b.max.y + y) / 2, z] });
+  d.flat(dCapsule(0.012, b.max.y - y), "scene-metal-dark", { at: [x + 0.7, (b.max.y + y) / 2, z] });
+  d.flat(dBox(1.7, 0.08, 0.26, 0.03), "scene-metal-dark", { at: [x, y + 0.02, z] }, { shell: true });
+  d.parts.add(dBox(1.55, 0.05, 0.18, 0.02), "candle-amber", { at: [x, y - 0.03, z] }, { slot: "warm", shell: false });
+}
+
 function garage(d: Decor, b: RoomBox): void {
   const y = b.min.y;
+  garageLight(d, b);
   tiles(d, b, roomToken("garage", "floor"), 1.25, 1.08, 1.0, 0.035);
   wallpaper(d, b, roomToken("garage", "wall"), { stripe: 0.5, shades: [1.0, 0.94] });
   // A bike leaning near the front right corner.
@@ -325,6 +338,16 @@ function yard(d: Decor, b: RoomBox): void {
   void b;
 }
 
+/** Upper-corner cobwebs per room: side (-1 left, 1 right), size and whether a button-sized spider hangs in it. */
+const COBWEBS: Readonly<Partial<Record<StageRoomId, readonly (readonly [-1 | 1, number, boolean])[]>>> = {
+  livingRoom: [[-1, 0.8, false]],
+  kitchen: [[1, 0.6, false]],
+  frontDoor: [[1, 0.55, false]],
+  garage: [[1, 0.8, false]],
+  bedroom: [[1, 0.75, true]],
+  basement: [[-1, 0.9, true], [1, 0.65, false]],
+};
+
 const ROOM_DECOR: Readonly<Record<StageRoomId, (d: Decor, b: RoomBox) => void>> = {
   livingRoom,
   kitchen,
@@ -343,5 +366,8 @@ const ROOM_DECOR: Readonly<Record<StageRoomId, (d: Decor, b: RoomBox) => void>> 
 export function decorateRoom(room: StageRoomId, b: RoomBox, parts: PartSet): readonly Rect[] {
   const d = new Decor(parts, b.min.y);
   ROOM_DECOR[room](d, b);
+  // Soft cobwebs in upper corners (Requirement 4.2) and the wreath on the inside of the front door (4.4).
+  for (const [side, size, spider] of COBWEBS[room] ?? []) cobweb(d, b, side, size, spider);
+  if (room === "frontDoor") wreath(d, 9.8, 1.6, -4.83, 1);
   return d.items;
 }

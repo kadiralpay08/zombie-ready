@@ -79,6 +79,7 @@ import type { Rect } from "./art/ao.ts";
 import { NO_SHADOW_PROPS } from "./art/art-constants.ts";
 import { Decor } from "./art/decor-kit.ts";
 import { backgroundTrees, facadeRoom, grassTufts, plot, roofShingles } from "./art/exterior.ts";
+import { LANTERNS, jackOLantern, lightPools, paperBats, porchLights, roofLights } from "./art/halloween.ts";
 import { hills, neighborhood } from "./art/neighborhood.ts";
 import { decorateRoom, roomShade } from "./art/rooms.ts";
 import { clouds, groundFog, moonAndHalo, starfield } from "./art/sky.ts";
@@ -475,6 +476,7 @@ function roofPieces(upper: PartSet, garage: PartSet): void {
   const strips = roofStrips();
   roofStrip(upper, strips.upper.x0, strips.upper.x1, strips.upper.y);
   roofStrip(garage, strips.garage.x0, strips.garage.x1, strips.garage.y);
+  roofLights(upper, garage);
   const top = ROOM_BOXES.bedroom.max.y;
   const z = BACK_Z - CHIMNEY_Z_OFFSET;
   upper.add(box(CHIMNEY_SIZE, CHIMNEY_HEIGHT, CHIMNEY_SIZE, 0.05), "scene-brick", { at: [CHIMNEY_X, top + CHIMNEY_HEIGHT / 2, z] });
@@ -631,7 +633,10 @@ export function buildHouse(kit: Kit): HouseBuild {
   exterior.name = "art:exterior";
   const plotParts = new PartSet();
   plot(plotParts);
-  exterior.add(plotParts.build(kit, "art:plot", { castShadow: true, receiveShadow: true }), backgroundTrees(kit), grassTufts(kit), hills(kit));
+  // Halloween_Dressing (Requirement 4): jack-o'-lanterns, porch string lights, warm Light_Pools and paper bats.
+  for (const lantern of LANTERNS) jackOLantern(plotParts, lantern);
+  porchLights(plotParts);
+  exterior.add(plotParts.build(kit, "art:plot", { castShadow: false, receiveShadow: true }), backgroundTrees(kit), grassTufts(kit), hills(kit), lightPools(kit), paperBats(kit));
   const fog = groundFog(kit);
   exterior.add(fog.back, fog.front);
   root.add(exterior);
