@@ -8,7 +8,10 @@ import type { SurvivorLook } from "../../model/look.ts";
 import { INITIAL_SCHEDULER, step } from "../../sim/render-scheduler.ts";
 import type { SchedulerInput, SchedulerState } from "../../sim/render-scheduler.ts";
 import { PARTICLE_BUDGET } from "../../sim/weather.ts";
+import { EXTERIOR_VIEW, heroCameraAt, heroDistance } from "./art/hero-camera.ts";
+import type { CameraTarget } from "../../sim/camera.ts";
 import { createCameraRig } from "./camera-rig.ts";
+import { FOG_FAR, FOG_NEAR } from "./constants.ts";
 import { createHouseScene } from "./house-scene.ts";
 import type { SceneDescription } from "./scene-graph.ts";
 import { familyPosition } from "./kit-math.ts";
@@ -27,7 +30,16 @@ export interface House3DCounters {
   readonly dpr: number;
   /** Lightning_Flash flashes shown since the last triggerLightning(). */
   readonly lightningFlashes: number;
+  /** The current view (art pass). */
+  readonly view: House3DView;
 }
+
+/**
+ * Art-pass views (Requirements 11.4, 13.2): `room` is the showtime Camera_Rig with the Cutaway of
+ * the focused room; `hero` follows the Hero_Camera around the whole house (still under reduced
+ * motion); `exterior` is the fixed street-side porch view. `hero` and `exterior` lift no room.
+ */
+export type House3DView = "room" | "hero" | "exterior";
 
 export interface House3DOptions {
   readonly look: SurvivorLook;
@@ -40,6 +52,8 @@ export interface House3DOptions {
   readonly onContextRestored?: () => void;
   /** Called after every rendered frame, so the Scene_Mirror counters can update. */
   readonly onFrame?: (counters: House3DCounters) => void;
+  /** Start in this view (default `room`). */
+  readonly view?: House3DView;
 }
 
 export interface House3D {
@@ -59,6 +73,9 @@ export interface House3D {
   stopRain(): void;
   /** One Lightning_Flash event of 1 or 2 flashes; nothing under reduced motion. */
   triggerLightning(): void;
+  readonly view: House3DView;
+  /** Switch the view (art pass). Back to `room` restores the room camera and its Cutaway. */
+  setView(view: House3DView): void;
   counters(): House3DCounters;
   sceneDescription(): SceneDescription;
   dispose(): void;
@@ -82,6 +99,10 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   let last = { drawCalls: 0, triangles: 0, particles: 0 };
   let sched: SchedulerState = INITIAL_SCHEDULER;
   let raf: number | null = null;
+  let viewMode: House3DView = options.view ?? "room";
+  let heroStart = performance.now();
+  /** Why an Ambient_Loop runs: rain, the Hero_View drift, the Ambient_Decor (art pass). */
+  const ambient = new Set<string>();
 
   const startRoom = options.room ?? "kitchen";
   const view = createHouseScene({ tokens: cssTokenSource(), look: options.look, room: startRoom, viewportWidth: window.innerWidth, seed: options.seed ?? DEFAULT_SEED });
@@ -113,8 +134,42 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     else if (input === "hidden") cancel();
   }
 
+  /** Turn one reason for the Ambient_Loop on or off; the scheduler hears only the first on and the last off. */
+  function setAmbient(reason: string, on: boolean): void {
+    const before = ambient.size > 0;
+    if (on) ambient.add(reason);
+    else ambient.delete(reason);
+    const after = ambient.size > 0;
+    if (before !== after) feed(after ? "ambientOn" : "ambientOff");
+  }
+
+  const placeCamera = (t: CameraTarget): void => {
+    rig.camera.position.set(t.position.x, t.position.y, t.position.z);
+    rig.camera.lookAt(t.target.x, t.target.y, t.target.z);
+    rig.camera.updateMatrixWorld();
+  };
+
+  /** Point the camera for the hero and exterior views; the room view belongs to the Camera_Rig. */
+  function applyViewCamera(now: number): void {
+    if (viewMode === "hero") placeCamera(heroCameraAt(now - heroStart, rig.camera.aspect, reduced));
+    else if (viewMode === "exterior") placeCamera(EXTERIOR_VIEW);
+  }
+
+  /** The hero view sits far out, so its fog starts behind the house (art-pass Requirement 11.4). */
+  function applyViewFog(): void {
+    const fog = view.lights.fog;
+    if (viewMode === "hero") {
+      const d = heroDistance(rig.camera.aspect);
+      fog.near = d + 4;
+      fog.far = d + 70;
+    } else {
+      fog.near = FOG_NEAR;
+      fog.far = FOG_FAR;
+    }
+  }
+
   function counters(): House3DCounters {
-    return { frames, ...last, dpr: renderer.getPixelRatio(), lightningFlashes: view.lightning.flashes };
+    return { frames, ...last, dpr: renderer.getPixelRatio(), lightningFlashes: view.lightning.flashes, view: viewMode };
   }
 
   function draw(): void {
@@ -127,7 +182,8 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   /** Family and flashlight follow the camera during a pan. */
   function placeFamily(): void {
     // Both ends of a pan stay uncovered while it runs; the cutaway settles on the new room after.
-    view.setCutaway(rig.moving ? [rig.fromRoom, rig.room] : [rig.room]);
+    // The hero and exterior views show the whole house, so they lift nothing.
+    view.setCutaway(viewMode !== "room" ? [] : rig.moving ? [rig.fromRoom, rig.room] : [rig.room]);
     view.setFamilyPosition(familyPosition(rig.fromRoom, rig.room, rig.progress));
     view.aimFlashlight(flashlightOn, rig.room);
   }
@@ -138,6 +194,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       rig.update(now);
       placeFamily();
     }
+    if (viewMode !== "room") applyViewCamera(now);
     if (flashing) view.setLightning(view.lightning.tick(now, reduced));
     if (raining && view.rain.count > 0) view.rain.update(now, view.family.position);
     const r = step(sched, "frame", ctx());
@@ -161,6 +218,8 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     const { width, height } = handle.fit();
     rig.setAspect(width / height);
     if (!rig.moving) placeFamily();
+    applyViewFog();
+    applyViewCamera(performance.now());
     view.lights.setShadowSize(window.innerWidth);
     if (raining) view.rain.setCount(reduced ? 0 : PARTICLE_BUDGET(window.innerWidth), window.innerWidth);
     if (visible()) draw();
@@ -186,11 +245,32 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       view.lightning.stop();
     }
     if (raining) view.rain.setCount(reduced ? 0 : PARTICLE_BUDGET(window.innerWidth), window.innerWidth);
+    applyViewCamera(performance.now());
     feed(reduced ? "reducedMotionOn" : "reducedMotionOff");
+  }
+
+  function setView(next: House3DView): void {
+    if (next === viewMode) return;
+    const now = performance.now();
+    viewMode = next;
+    if (next === "hero") heroStart = now;
+    if (next === "room") rig.focus(rig.room, false, now);
+    if (panning) {
+      panning = false;
+      feed("animationEnd");
+    }
+    applyViewFog();
+    applyViewCamera(now);
+    placeFamily();
+    setAmbient("hero", next === "hero");
+    feed("invalidate");
   }
 
   view.setLightsOut(false);
   placeFamily();
+  applyViewFog();
+  applyViewCamera(performance.now());
+  if (viewMode === "hero") setAmbient("hero", true);
   feed("invalidate");
 
   return {
@@ -210,6 +290,10 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     get raining() {
       return raining;
     },
+    get view() {
+      return viewMode;
+    },
+    setView,
     setRoom(room, animate = true) {
       if (room === rig.room && !rig.moving) return;
       const glide = animate && !reduced;
@@ -237,14 +321,14 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       view.setStormy(true);
       view.rain.setCount(reduced ? 0 : PARTICLE_BUDGET(window.innerWidth), window.innerWidth);
       view.rain.update(performance.now(), view.family.position);
-      feed("ambientOn");
+      setAmbient("rain", true);
       feed("invalidate");
     },
     stopRain() {
       raining = false;
       view.setStormy(false);
       view.rain.setCount(0, window.innerWidth);
-      feed("ambientOff");
+      setAmbient("rain", false);
       feed("invalidate");
     },
     triggerLightning() {

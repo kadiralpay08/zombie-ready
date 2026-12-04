@@ -105,3 +105,9 @@ export function heroCameraAt(timeMs: number, aspect: number, reduced: boolean): 
   const dir = viewDirection(yaw, pitch);
   return { target: HERO_TARGET, position: { x: HERO_TARGET.x + dir.x * d, y: HERO_TARGET.y + dir.y * d, z: HERO_TARGET.z + dir.z * d } };
 }
+
+/**
+ * The street-side view of the Art_Gallery's "Exterior" button: from the far side of the street,
+ * between two neighbor houses, looking up at the porch and the front door.
+ */
+export const EXTERIOR_VIEW: CameraTarget = { position: { x: 15.2, y: 3.6, z: -13.4 }, target: { x: 9.6, y: 0.9, z: -5.8 } };

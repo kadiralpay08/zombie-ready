@@ -282,4 +282,6 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
 const root = document.getElementById("app");
 // /?proof=3d shows the 3D_Proof instead of the app (showtime task 1.13); three.js loads only there.
 if (root && isProofQuery(window.location.search)) void mountProofEntry(root);
+// /?gallery=art shows the dev-only Art_Gallery (art-pass Requirement 13); Vite drops this branch from production builds.
+else if (root && import.meta.env.DEV && new URLSearchParams(window.location.search).get("gallery") === "art") void import("./gallery-entry.ts").then((m) => m.mountGalleryEntry(root));
 else if (root) mountApp(root);

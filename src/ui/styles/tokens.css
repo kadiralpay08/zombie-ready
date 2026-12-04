@@ -87,6 +87,8 @@
   --proof-scene-height-narrow: 52vh;
   --proof-scene-min-height: 18rem;
   --proof-aside-width: 24rem;
+  /* Art_Gallery controls (art-pass Requirement 13.4): at least 44 by 44 CSS pixels. */
+  --gallery-control-min-height: 2.75rem;
   --motion-flicker: 400ms;
   --motion-candle: 500ms;
 

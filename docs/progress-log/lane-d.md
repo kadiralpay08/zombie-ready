@@ -45,3 +45,12 @@ Spec: `.kiro/specs/art-pass/`. Branch `lane-d`, worktree `C:\Users\Kadir Alpay\z
 - `scene-graph.ts` (wiring): each room builds its Props first with `outlineInto` the room structure (or the left partition for the coat hooks), so a Prop group keeps its body mesh and name but no outline mesh of its own.
 - Node upper bound after the change (rain off): 116 draw calls / 82,680 triangles with no Cutaway (was 135), 89 / 69,524 with the kitchen in focus (was 104). 19 draw calls saved for the art.
 - New `tests/unit/ui/art-scene.test.ts`: Props unchanged, worst-case budgets for no Cutaway and every room focus with rain on, light limits, materials. `three-scene.test.ts` still passes.
+
+## Task 1.7: dev-only Art_Gallery
+
+- `src/ui/gallery-entry.ts` (main chunk, no three): shell, Unofficial_Notice, WebGL2 probe, fallback text, dynamic import of `src/ui/three/art/gallery.ts`. `src/ui/styles/gallery.css` is imported only by the entry, so production has none of it.
+- `app.ts`: one guarded branch, `import.meta.env.DEV && ?gallery=art`. Vite replaces `import.meta.env.DEV` with `false` in production, so the branch and the gallery chunk drop out.
+- `house3d.ts` (additions): `House3DView` (`room`, `hero`, `exterior`), `view` option, `view` getter, `setView()`, `view` in the counters; the hero view follows `heroCameraAt` as an Ambient_Loop and pushes the fog behind the house; the exterior view is the fixed `EXTERIOR_VIEW`; both lift no room. Ambient_Loop reasons (rain, hero, later decor) are counted so the scheduler hears one on and one off.
+- Gallery controls: eight room close-ups, Exterior, Title shot, Lights out/on; mirror `data-renderer`, `data-room`, `data-view`, `data-lights`, `data-motion`, counters, room and Prop children. Quality and ambient buttons come with tasks 4.4 and 5.1. URL options `room=` and `view=` for screenshots.
+- Token added: `--gallery-control-min-height` (44 px controls). Strings: `gallery.*` in `en.json`.
+- Review: first gallery screenshots taken (`g0-*`); they show the baseline art, which the next groups replace.
