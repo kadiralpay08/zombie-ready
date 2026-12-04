@@ -12,6 +12,7 @@ import { isThreatId } from "../model/threat.ts";
 import type { ThreatId } from "../model/threat.ts";
 import type { UnitSystem } from "../model/units.ts";
 import { NAME_MAX_LENGTH } from "../model/validation.ts";
+import { DEFAULT_MUSIC_ON, DEFAULT_MUSIC_VOLUME } from "../sim/music-mix.ts";
 
 export const STATE_VERSION = 1;
 
@@ -32,6 +33,10 @@ export interface AppState {
 export interface Settings {
   readonly soundOn: boolean;
   readonly noTimer: boolean;
+  /** Music_Toggle (soundtrack spec, Lane F). Missing means the default: on. */
+  readonly musicOn?: boolean;
+  /** Music_Volume in percent, a whole number from 0 to 100. Missing means the default: 35. */
+  readonly musicVolume?: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = { soundOn: false, noTimer: false };
@@ -170,7 +175,21 @@ function settings(raw: unknown): Settings {
   return {
     soundOn: s.soundOn === undefined ? false : bool(s.soundOn, "settings.soundOn"),
     noTimer: s.noTimer === undefined ? false : bool(s.noTimer, "settings.noTimer"),
+    ...musicFields(s),
   };
+}
+
+/** The music settings (soundtrack spec, Requirement 8.5): copied only when present, so older states round-trip unchanged. */
+function musicFields(s: Record<string, unknown>): Pick<Settings, "musicOn" | "musicVolume"> {
+  const out: { musicOn?: boolean; musicVolume?: number } = {};
+  if (s.musicOn !== undefined) out.musicOn = bool(s.musicOn, "settings.musicOn");
+  if (s.musicVolume !== undefined) out.musicVolume = wholeNumber(s.musicVolume, "settings.musicVolume", 100);
+  return out;
+}
+
+/** The Music_Toggle and Music_Volume with their defaults filled in. */
+export function musicSettings(settings: Settings): { readonly musicOn: boolean; readonly musicVolume: number } {
+  return { musicOn: settings.musicOn ?? DEFAULT_MUSIC_ON, musicVolume: settings.musicVolume ?? DEFAULT_MUSIC_VOLUME };
 }
 
 /** Validate any parsed value as an AppState. Unknown extra fields are ignored. */
