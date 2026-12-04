@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fc from "fast-check";
-import { createLightning, lightningTick, LIGHTNING_MIN_GAP_MS } from "../../src/sim/weather.ts";
-import type { LightningFlash } from "../../src/sim/weather.ts";
+import { createLightning, lightningTick, LIGHTNING_MIN_GAP_MS } from "../../src/sim/lightning.ts";
+import type { LightningFlash } from "../../src/sim/lightning.ts";
 
 // A tick: time step in ms (frame-like, or a big jump) and whether reduced motion is set.
 const tick = fc.record({

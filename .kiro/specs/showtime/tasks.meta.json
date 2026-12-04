@@ -24,6 +24,14 @@
       "status": "passed",
       "lastRunTimestamp": 1796332333164
     },
+    "3.26 Write property test for the Cutaway sightlines (required)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796352513604
+    },
+    "3.28 Write property test for the lights-out numbers (required)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796356524130
+    },
     "2.6 Write property test for balanced option lengths (required)": {
       "status": "passed",
       "lastRunTimestamp": 1796348292879
@@ -300,6 +308,16 @@
         "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
         "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
         "timestamp": 1796328735288
+      },
+      {
+        "executionId": "a2c02bba-5d87-4da6-94c2-514afb5bbc96",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796358285940
+      },
+      {
+        "executionId": "a2c02bba-5d87-4da6-94c2-514afb5bbc96",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796359270962
       }
     ],
     "3.4 Add the look defaults": [
@@ -307,6 +325,11 @@
         "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
         "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
         "timestamp": 1796328735385
+      },
+      {
+        "executionId": "a2c02bba-5d87-4da6-94c2-514afb5bbc96",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796359273161
       }
     ],
     "3.5 Add the Scene_State, the Scene_Mirror serializer and the first Lighting_State rule": [
@@ -314,6 +337,21 @@
         "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
         "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
         "timestamp": 1796328735487
+      },
+      {
+        "executionId": "a2c02bba-5d87-4da6-94c2-514afb5bbc96",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796359272024
+      },
+      {
+        "executionId": "38448ecd-75d3-43ab-9073-6cda593189d1",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796360331387
+      },
+      {
+        "executionId": "38448ecd-75d3-43ab-9073-6cda593189d1",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796360742257
       }
     ],
     "3.7 Build the HouseView controller": [
@@ -716,6 +754,47 @@
         "executionId": "3fd1a824-9dbd-4e1b-ba8e-138cdc757ef5",
         "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
         "timestamp": 1796347643791
+      },
+      {
+        "executionId": "95ceafd9-45c2-4b09-a2a3-a8775d274b45",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796348253804
+      },
+      {
+        "executionId": "a2c02bba-5d87-4da6-94c2-514afb5bbc96",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796352443791
+      },
+      {
+        "executionId": "a2c02bba-5d87-4da6-94c2-514afb5bbc96",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796356259386
+      }
+    ],
+    "3.26 Write property test for the Cutaway sightlines (required)": [
+      {
+        "executionId": "a2c02bba-5d87-4da6-94c2-514afb5bbc96",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796356260693
+      }
+    ],
+    "3.27 Checkpoint_Fix 2: make lights out dramatic and add the Flashlight_Beam (required)": [
+      {
+        "executionId": "a2c02bba-5d87-4da6-94c2-514afb5bbc96",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796356261796
+      },
+      {
+        "executionId": "a2c02bba-5d87-4da6-94c2-514afb5bbc96",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796358284287
+      }
+    ],
+    "3.28 Write property test for the lights-out numbers (required)": [
+      {
+        "executionId": "a2c02bba-5d87-4da6-94c2-514afb5bbc96",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796358285167
       }
     ]
   }

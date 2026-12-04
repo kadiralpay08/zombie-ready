@@ -87,6 +87,8 @@
   --proof-scene-height-narrow: 52vh;
   --proof-scene-min-height: 18rem;
   --proof-aside-width: 24rem;
+  /* Art_Gallery controls (art-pass Requirement 13.4): at least 44 by 44 CSS pixels. */
+  --gallery-control-min-height: 2.75rem;
   --motion-flicker: 400ms;
   --motion-candle: 500ms;
 
@@ -125,10 +127,10 @@
    */
   --scene-outline: #0a0e24;
   --scene-sky-night: #141c44;
-  --scene-sky-storm: #1c2236;
+  --scene-sky-storm: #15171d;
   --scene-sky-dawn: #f0a98a;
   --scene-fog-night: #1a2350;
-  --scene-fog-storm: #232a40;
+  --scene-fog-storm: #1b1e27;
   --scene-fog-dawn: #c79bb0;
   --scene-moonlight: #c4d0ff;
   --scene-moonlight-dawn: #ffd6b8;
@@ -164,6 +166,41 @@
   --scene-water: #6f9fe0;
   --scene-rain: #a9b8ff;
   --scene-blush: #f0a0c0;
+  /* Lane E: third-person characters, Walk_Mode and the dev-only playgrounds.
+     Clothes, faces, pets and the ghost are decorative 3D colors. The floor fade lasts
+     400 ms or less out and back (third-person Requirement 10.2). */
+  --motion-walk-fade: 160ms;
+  --playground-aside-width: 24rem;
+  --playground-scene-height-wide: calc(100vh - 2rem);
+  --playground-scene-height-narrow: 56vh;
+  --playground-scene-min-height: 18rem;
+  --walk-hint-max-width: 24rem;
+  --z-walk-fade: 2;
+  --z-walk-surface: 3;
+  --scene-pants: #3d4a80;
+  --scene-shoe: #2b2740;
+  --scene-cuff: #e6e2f0;
+  --scene-mouth: #5c2446;
+  --scene-pet-nose: #2a2232;
+  --scene-ghost-glow: #b8ffd4;
+  /* Lane E: Halloween costume colors (decorative 3D only, never text or light). The pumpkin
+     orange is a muted costume fabric, not a warm light. */
+  --costume-witch: #4b3a8c;
+  --costume-witch-band: #8ff0b4;
+  --costume-cape-dark: #2c2f55;
+  --costume-cape-lining: #8a4fa8;
+  --costume-pumpkin: #e0843a;
+  --costume-pumpkin-dark: #a85a2a;
+  --costume-stem: #5f7d3c;
+  --costume-sheet: #eceef8;
+  --costume-hero: #2f8f9e;
+  --costume-hero-mask: #3b2f6e;
+  --costume-suit: #3a3560;
+  --costume-bone: #f2ecd9;
+  --costume-cat: #34304a;
+  --costume-robot: #9aa6c4;
+  --costume-robot-dark: #5d6788;
+  --costume-bat: #3d345c;
 
   /* Stage_Room floor, wall and trim colors: neighboring rooms differ (Requirement 2.11). */
   --room-living-room-floor: #5a4a6e;
@@ -190,6 +227,57 @@
   --room-yard-floor: #2e5a48;
   --room-yard-wall: #275040;
   --room-yard-trim: #8a8fa8;
+
+  /*
+   * Art-pass scene colors (.kiro/specs/art-pass, Requirement 7.5), read by src/ui/three/art/.
+   * Decorative surfaces only: no text sits on them, so they carry no contrast pair. Night blues,
+   * ghost greens and purples. The pumpkin and orange-bulb colors are decorative Halloween colors
+   * that never carry status (art-pass Requirement 4.7); every other warm glow stays --candle-amber.
+   */
+  --art-rug-1: #5a3f8e;
+  --art-rug-2: #2f6a74;
+  --art-rug-3: #8e4a72;
+  --art-pot: #7a4e6e;
+  --art-cardboard: #7e6a72;
+  --art-jam: #a8467a;
+  --art-pickle: #6a9a5a;
+  --art-paper: #d8d2ea;
+  --art-siding: #434c94;
+  --art-siding-trim: #9a94cc;
+  --art-shutter: #4a3878;
+  --art-door: #5a3a6a;
+  --art-porch: #5e4652;
+  --art-grass: #2c5a44;
+  --art-grass-light: #3d7656;
+  --art-lawn: #244a3a;
+  --art-stone: #4f5678;
+  --art-stone-light: #6e7596;
+  --art-leaf-dark: #1f4a3c;
+  --art-leaf-light: #3a7a5c;
+  --art-hill-near: #1a284c;
+  --art-hill-far: #172046;
+  --art-neighbor-1: #36467e;
+  --art-neighbor-2: #46387a;
+  --art-neighbor-3: #2c5272;
+  --art-star: #f4f1ff;
+  --art-star-green: #c8f8dc;
+  --art-star-purple: #ddd0ff;
+  --art-moon-halo: #b8c4ff;
+  --art-moon-disc: #d6dcff;
+  --art-cloud: #363f78;
+  --art-mist: #7d88c4;
+  --art-pumpkin: #c46e3a;
+  --art-pumpkin-dark: #7e4630;
+  --art-stem: #4a6a3a;
+  --art-ember-off: #3a2430;
+  --art-bulb-orange: #ff9a48;
+  --art-bulb-purple: #b98cff;
+  --art-bulb-off: #2a2c48;
+  --art-wire: #161a34;
+  --art-cobweb: #aeb4dc;
+  --art-bat: #33285a;
+  --art-bat-belly: #56488c;
+  --art-grade-shadow: #1c1648;
 
   /* Survivor_Look and Pet_Look colors (src/model/look.ts). Skin tones run from very light to dark brown. */
   --skin-1: #f6dcc8;
@@ -233,4 +321,12 @@
   /* Night_Stage panels (task 3.9): the Scene_Panel keeps at least 160 CSS px; the Card_Panel sits beside it above 900 px. */
   --night-scene-min-height: 10rem;
   --night-card-panel-width: 38rem;
+  /* Lane C: Checkpoint_Fixes 3.31 and 3.33 (lightning and the Stormy_Sky). */
+  /* Sky color at the peak of a Lightning_Flash: a cool slate whose relative luminance stays less
+     than 0.1 above the stormy sky, below the WCAG 2.3.1 general-flash step (Requirement 13.7). */
+  --scene-sky-flash: #4b5375;
+  /* Lane F: soundtrack controls and the dev-only Sound_Board */
+  --audio-range-height: 2.75rem;
+  --audio-value-width: 4rem;
+  --audio-board-button-min: 11rem;
 }

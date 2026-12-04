@@ -1,0 +1,18 @@
+[
+  { "id": "pantry", "room": "kitchen", "itemIds": ["water", "daysOfFood", "canOpener"] },
+  { "id": "junkDrawer", "room": "kitchen", "itemIds": ["extraBatteries", "whistle"] },
+  { "id": "petCorner", "room": "kitchen", "itemIds": ["petFoodAndWater"] },
+  { "id": "hallShelf", "room": "frontDoor", "itemIds": ["flashlights", "radio"] },
+  { "id": "hallCloset", "room": "frontDoor", "itemIds": ["goBag"] },
+  { "id": "chargingShelf", "room": "livingRoom", "itemIds": ["powerBank"] },
+  { "id": "blanketBasket", "room": "livingRoom", "itemIds": ["blankets"] },
+  { "id": "bedsideTable", "room": "bedroom", "itemIds": ["spareGlasses", "cash"] },
+  { "id": "dresser", "room": "bedroom", "itemIds": ["changeOfClothes", "infantSupplies"] },
+  { "id": "deskDrawer", "room": "bedroom", "itemIds": ["importantDocuments"] },
+  { "id": "medicineCabinet", "room": "bathroom", "itemIds": ["firstAidKit", "soapOrSanitizer"] },
+  { "id": "underSink", "room": "bathroom", "itemIds": ["sanitationSupplies"] },
+  { "id": "toolWall", "room": "garage", "itemIds": ["wrenchOrPliers"] },
+  { "id": "car", "room": "garage", "itemIds": ["localMaps"] },
+  { "id": "basementShelves", "room": "basement", "itemIds": ["dustMasks"] },
+  { "id": "gardenShed", "room": "yard", "itemIds": ["shelterInPlaceKit"] }
+]

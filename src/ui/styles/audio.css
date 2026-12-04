@@ -1,0 +1,141 @@
+/* Soundtrack (Lane F): the Music_Volume slider in the settings panel and the dev-only Sound_Board. Tokens only. */
+
+/* The Music_Volume row: label, slider, value. The value is also in aria-valuetext. */
+.settings__row--volume {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.settings__range {
+  width: 100%;
+  min-width: 0;
+  height: var(--audio-range-height);
+  margin: 0;
+  accent-color: var(--color-link);
+  cursor: pointer;
+}
+
+.settings__range:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.settings__value {
+  min-width: var(--audio-value-width);
+  text-align: center;
+}
+
+.settings--stage .settings__range {
+  accent-color: var(--ghost-green);
+}
+
+.settings--stage .settings__range:focus-visible {
+  outline-color: var(--night-focus);
+}
+
+/* Sound_Board (/?board=sound, development only): solid night panels with pill buttons. */
+.sound-board {
+  max-width: var(--content-wide-width);
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) var(--space-7);
+  color: var(--night-text);
+}
+
+.sound-board h1 {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--font-size-display-md);
+  color: var(--ghost-green);
+}
+
+.sound-board .hint {
+  color: var(--night-text-muted);
+}
+
+.sound-board__bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-xl);
+  background: var(--night-900);
+  box-shadow: var(--shadow-soft);
+}
+
+.sound-board__status {
+  flex: 1 1 12rem;
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.sound-board__back {
+  color: var(--ghost-green);
+}
+
+.sound-board__back:focus-visible {
+  outline: var(--focus-ring-width) solid var(--night-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.sound-board__group,
+.sound-board__mood {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-4);
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-xl);
+  background: var(--night-800);
+}
+
+.sound-board__group h2 {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  color: var(--night-text);
+}
+
+.sound-board__buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--audio-board-button-min), 1fr));
+  gap: var(--space-2);
+}
+
+.sound-board__button {
+  min-height: var(--audio-range-height);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width-thick) solid var(--night-text-muted);
+  border-radius: var(--radius-pill);
+  background: var(--night-900);
+  color: var(--night-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sound-board__button:hover {
+  border-color: var(--ghost-green);
+}
+
+.sound-board__button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--night-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.sound-board__stop {
+  border-color: var(--candle-amber);
+  color: var(--candle-amber);
+  font-weight: var(--font-weight-bold);
+}
+
+.sound-board__mood .settings__range {
+  accent-color: var(--ghost-green);
+}
+
+@media print {
+  .sound-board {
+    display: none;
+  }
+}

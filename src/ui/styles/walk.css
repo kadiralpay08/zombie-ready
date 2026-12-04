@@ -1,0 +1,207 @@
+/* Walk_Mode (third-person spec) and the dev-only playgrounds. Tokens only.
+   The Walk_Surface lies over the Scene_Panel above the 3D_Canvas; its hint sits on a solid
+   night panel, never on the scene. The floor fade is decorative and changes opacity only. */
+.walk-surface {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-walk-surface);
+  border-radius: inherit;
+  outline: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.walk-surface:focus,
+.walk-surface:focus-visible {
+  outline: var(--focus-ring-width) solid var(--night-focus);
+  outline-offset: calc(-1 * (var(--focus-ring-width) + var(--focus-ring-offset)));
+}
+
+.walk-surface__hint,
+.walk-surface__near {
+  position: absolute;
+  left: var(--space-3);
+  max-width: min(var(--walk-hint-max-width), calc(100% - 2 * var(--space-3)));
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width-thick) solid var(--ghost-purple);
+  border-radius: var(--radius-lg);
+  background: var(--night-900);
+  color: var(--night-text);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  box-shadow: var(--shadow-soft);
+  pointer-events: none;
+}
+
+.walk-surface__hint {
+  bottom: var(--space-3);
+}
+
+.walk-surface__near {
+  top: var(--space-3);
+  border-color: var(--ghost-green);
+}
+
+.walk-surface__near[hidden] {
+  display: none;
+}
+
+.walk-fade {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-walk-fade);
+  background: var(--night-950);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-walk-fade) ease-in-out;
+}
+
+.walk-fade[data-on="true"] {
+  opacity: 1;
+}
+
+/* ---- Dev-only playgrounds ---- */
+.playground {
+  display: grid;
+  gap: var(--space-4);
+  max-width: var(--content-wide-width);
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+
+.playground__panel {
+  padding: var(--space-4);
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-xl);
+  background: var(--night-900);
+  color: var(--night-text);
+  box-shadow: var(--shadow-soft);
+}
+
+.playground__panel p {
+  margin: 0 0 var(--space-3);
+}
+
+.playground__panel p:last-child {
+  margin-bottom: 0;
+}
+
+.playground h1,
+.playground h2 {
+  margin: 0 0 var(--space-3);
+  color: var(--ghost-green);
+}
+
+.playground h1 {
+  font-size: var(--font-size-display-md);
+}
+
+.playground h2 {
+  font-size: var(--font-size-display-sm);
+}
+
+.playground .notice {
+  margin: 0;
+  border-style: dashed;
+  border-radius: var(--radius-lg);
+  color: var(--color-ink);
+}
+
+.playground__scene {
+  position: relative;
+  height: var(--playground-scene-height-narrow);
+  min-height: var(--playground-scene-min-height);
+  overflow: hidden;
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-xl);
+  background: var(--night-900);
+  box-shadow: var(--shadow-lift);
+}
+
+.playground__fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  margin: 0;
+  padding: var(--space-5);
+  color: var(--night-text);
+  font-size: var(--font-size-md);
+  text-align: center;
+}
+
+.playground__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.playground button {
+  flex: 1 1 auto;
+  min-height: var(--space-7);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width-thick) solid var(--night-text-muted);
+  border-radius: var(--radius-pill);
+  background: var(--night-800);
+  color: var(--night-text);
+  font-weight: var(--font-weight-bold);
+}
+
+.playground button:hover,
+.playground button[aria-pressed="true"] {
+  border-color: var(--ghost-green);
+}
+
+.playground :focus-visible {
+  outline-color: var(--night-focus);
+}
+
+.playground__status {
+  color: var(--night-text-muted);
+}
+
+.playground__status p {
+  margin: 0 0 var(--space-1);
+}
+
+@media (min-width: 60rem) {
+  .playground {
+    grid-template-columns: minmax(0, 1fr) var(--playground-aside-width);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "scene head"
+      "scene controls"
+      "scene about";
+    align-items: start;
+  }
+
+  .playground__head {
+    grid-area: head;
+  }
+
+  .playground__controls {
+    grid-area: controls;
+  }
+
+  .playground__about {
+    grid-area: about;
+  }
+
+  .playground__scene {
+    position: sticky;
+    top: var(--space-4);
+    grid-area: scene;
+    height: var(--playground-scene-height-wide);
+  }
+}
+
+@media print {
+  .playground__scene,
+  .walk-surface,
+  .walk-fade {
+    display: none;
+  }
+}

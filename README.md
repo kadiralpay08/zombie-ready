@@ -30,6 +30,7 @@ npm install
 npm run dev    # start the Vite dev server
 npm test           # Vitest unit and fast-check property tests
 npm run test:e2e   # Playwright end-to-end tests (run `npx playwright install chromium` once)
+npx playwright install webkit   # once, for the `webkit-3d` project (the @webkit-smoke tests)
 npm run build      # type-check and build the static site into dist/
 ```
 

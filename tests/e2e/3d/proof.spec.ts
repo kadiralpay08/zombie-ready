@@ -1,7 +1,11 @@
 import { expect, test } from "./quality-hold.ts";
 import type { Locator, Page } from "@playwright/test";
 import { ROOM_PROPS } from "../../../src/sim/room-props.ts";
-import { PARTICLE_BUDGET } from "../../../src/sim/weather.ts";
+// The counter is the whole frame: the scene and shadow passes keep 150 (checked in Node), and the Post_Pipeline passes
+// of the art pass add to it up to 250 (art-pass Requirement 12.2, showtime 47.1 refined).
+import { FRAME_DRAW_CALL_BUDGET } from "../../../src/ui/three/art/art-constants.ts";
+import { LIGHTNING_MIN_GAP_MS } from "../../../src/sim/lightning.ts";
+import { PARTICLE_BUDGET, particleBudget } from "../../../src/sim/weather.ts";
 
 // The 3D_Proof at /?proof=3d, read through the Scene_Mirror only (showtime task 1.14,
 // Requirements 51.4, 51.6, 51.12 to 51.14, 55.3). Runs in the chromium-3d project with WebGL
@@ -25,8 +29,14 @@ async function watchLightning(page: Page): Promise<void> {
     const el = document.getElementById("scene-mirror");
     if (el === null) throw new Error("no #scene-mirror");
     const seen: number[] = [Number(el.dataset["lightningCount"] ?? "0")];
-    (window as unknown as { __lightning: number[] }).__lightning = seen;
-    new MutationObserver(() => seen.push(Number(el.dataset["lightningCount"] ?? "0"))).observe(el, {
+    const at: number[] = [performance.now()];
+    const w = window as unknown as { __lightning: number[]; __lightningAt: number[] };
+    w.__lightning = seen;
+    w.__lightningAt = at;
+    new MutationObserver(() => {
+      seen.push(Number(el.dataset["lightningCount"] ?? "0"));
+      at.push(performance.now());
+    }).observe(el, {
       attributes: true,
       attributeFilter: ["data-lightning-count"],
     });
@@ -35,6 +45,10 @@ async function watchLightning(page: Page): Promise<void> {
 
 const lightningSeen = (page: Page): Promise<number[]> =>
   page.evaluate(() => [...(window as unknown as { __lightning: number[] }).__lightning]);
+
+/** The page time, in ms, at which each value of lightningSeen was observed. */
+const lightningTimes = (page: Page): Promise<number[]> =>
+  page.evaluate(() => [...(window as unknown as { __lightningAt: number[] }).__lightningAt]);
 
 test.describe("3D_Proof", () => {
   test("lists the eight rooms and their Props, with one aria-hidden canvas", async ({ page }) => {
@@ -121,7 +135,7 @@ test.describe("3D_Proof", () => {
   // Requirements 44.15 to 44.18, 55.16: lights out with a flashlight shows the Flashlight_Beam
   // within the draw-call budget, in the kitchen and in the garage.
   for (const [width, height] of [[1280, 800], [390, 844]] as const) {
-    test(`lights out with a flashlight shows the Flashlight_Beam within 150 draw calls at ${width} px`, async ({ page }) => {
+    test(`lights out with a flashlight shows the Flashlight_Beam within the frame draw-call budget at ${width} px`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       const mirror = await openProof(page);
       await page.locator("#proof-lights").click();
@@ -130,7 +144,7 @@ test.describe("3D_Proof", () => {
       await expect(mirror).toHaveAttribute("data-windows", "dark");
       const drawCalls = async (): Promise<number> => Number(await mirror.getAttribute("data-draw-calls"));
       await expect.poll(drawCalls).toBeGreaterThan(0);
-      expect(await drawCalls()).toBeLessThanOrEqual(150);
+      expect(await drawCalls()).toBeLessThanOrEqual(FRAME_DRAW_CALL_BUDGET);
 
       await page.locator("#proof-garage").click();
       await expect(mirror).toHaveAttribute("data-room", "garage");
@@ -138,7 +152,7 @@ test.describe("3D_Proof", () => {
       // Let the Camera_Pan settle so the counters describe the garage view.
       await page.waitForTimeout(1_000);
       expect(await drawCalls()).toBeGreaterThan(0);
-      expect(await drawCalls()).toBeLessThanOrEqual(150);
+      expect(await drawCalls()).toBeLessThanOrEqual(FRAME_DRAW_CALL_BUDGET);
     });
   }
 
@@ -156,7 +170,9 @@ test.describe("3D_Proof", () => {
         .poll(async () => Number(await mirror.getAttribute("data-particles")))
         .toBeGreaterThan(0);
       const particles = Number(await mirror.getAttribute("data-particles"));
-      expect(particles).toBeLessThanOrEqual(PARTICLE_BUDGET(width));
+      // The 3D rain asks for most of the Particle_Budget_3D: above the old Simple budget of 60, within the 3D budget.
+      expect(particles).toBeGreaterThan(PARTICLE_BUDGET(1280));
+      expect(particles).toBeLessThanOrEqual(particleBudget("3d", width));
 
       // The one Lightning_Flash event: the count reaches 1 or 2 ...
       await expect.poll(async () => Math.max(...(await lightningSeen(page)))).toBeGreaterThanOrEqual(1);
@@ -169,6 +185,42 @@ test.describe("3D_Proof", () => {
       await expect(page.locator("#proof-reduced-note")).toBeHidden();
     });
   }
+
+  test("each Lightning_Event shows 1 or 2 flashes, never more, and events stay 8 s apart", async ({ page }) => {
+    test.setTimeout(150_000);
+    const mirror = await openProof(page);
+    await watchLightning(page);
+    const rain = page.locator("#proof-rain");
+    await rain.click();
+    await expect.poll(async () => Math.max(...(await lightningSeen(page)))).toBeGreaterThanOrEqual(1);
+    await page.waitForTimeout(1_500);
+    // A second click starts the next event of the same seeded storm, no sooner than 8 s after the first.
+    await rain.click();
+    await expect.poll(async () => (await lightningSeen(page)).at(-1), { timeout: 30_000 }).toBe(0);
+    await expect.poll(async () => Number(await mirror.getAttribute("data-lightning-count")), { timeout: 30_000 }).toBeGreaterThanOrEqual(1);
+    await page.waitForTimeout(2_000);
+    // Split the observed counts into events: the count drops to 0 when a new event is triggered.
+    const seen = await lightningSeen(page);
+    const times = await lightningTimes(page);
+    const events: { peak: number; firstAt: number }[] = [];
+    let current = { peak: 0, firstAt: Number.NaN };
+    seen.forEach((n, i) => {
+      if (n < current.peak) {
+        events.push(current);
+        current = { peak: 0, firstAt: Number.NaN };
+      }
+      if (n > 0 && current.peak === 0) current.firstAt = times[i] ?? Number.NaN;
+      current.peak = Math.max(current.peak, n);
+    });
+    events.push(current);
+    const real = events.filter((e) => e.peak > 0);
+    const label = `flash counts seen: ${seen.join(",")}`;
+    expect(real, label).toHaveLength(2);
+    for (const e of real) expect([1, 2], label).toContain(e.peak);
+    // The mirror updates on the frame after each flash starts, so allow one slow software frame.
+    const gap = (real[1]?.firstAt ?? 0) - (real[0]?.firstAt ?? 0);
+    expect(gap, "ms between the first flashes of the two events").toBeGreaterThanOrEqual(LIGHTNING_MIN_GAP_MS - 500);
+  });
 
   test("under reduced motion: still sky, no Particles, no lightning and the note", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });

@@ -7,8 +7,8 @@ import type { Settings } from "../../services/app-state.ts";
 import { h } from "../dom.ts";
 import { announce } from "../live-region.ts";
 import type { Store } from "../store.ts";
-import { MASTER_VOLUME, SOUND_PLANS, toggleView } from "./sound-plan.ts";
-import type { SoundEffectId, Voice } from "./sound-plan.ts";
+import { FOOTSTEP_VARIANTS, MASTER_VOLUME, footstepVoices, toggleView, voicesFor } from "./sound-plan.ts";
+import type { AnyEffectId, FootstepSurface, Voice } from "./sound-plan.ts";
 
 type ContextConstructor = new () => AudioContext;
 
@@ -28,7 +28,15 @@ export interface SoundEngine {
   isUnavailable(): boolean;
   /** True once an audio context exists. */
   hasContext(): boolean;
-  play(effect: SoundEffectId): void;
+  play(effect: AnyEffectId): void;
+  /** The audio context once it exists (Soundtrack spec, Requirement 6.2). */
+  context(): AudioContext | null;
+  /** Call `listener` each time a context is created. Returns the unsubscribe function. */
+  onContext(listener: (ctx: AudioContext) => void): () => void;
+  /** Send effects into the Soundtrack effects bus (and its limiter) instead of the destination; null restores it. */
+  setOutput(pick: ((ctx: AudioContext) => AudioNode) | null): void;
+  /** Play a list of voices (for example a footstep) with the same rules as `play`. */
+  playVoices(voices: readonly Voice[]): void;
   subscribe(listener: () => void): () => void;
   /** After a reload with sound saved on, create the context on the first user action. */
   armOnGesture(target: Pick<Document, "addEventListener" | "removeEventListener">): void;
@@ -78,6 +86,8 @@ export function createSoundEngine(getConstructor: () => ContextConstructor | und
   let enabled = false;
   let unavailable = false;
   const listeners = new Set<() => void>();
+  const contextListeners = new Set<(ctx: AudioContext) => void>();
+  let output: ((ctx: AudioContext) => AudioNode) | null = null;
   const notify = (): void => {
     for (const listener of [...listeners]) listener();
   };
@@ -93,7 +103,9 @@ export function createSoundEngine(getConstructor: () => ContextConstructor | und
       try {
         const Ctor = getConstructor();
         if (Ctor === undefined) return fail();
+        const created = context === null;
         context ??= new Ctor();
+        if (created) for (const listener of [...contextListeners]) listener(context);
         if (context.state === "suspended") {
           const resumed = context.resume();
           // A refused resume turns into "unavailable" instead of an unhandled rejection.
@@ -117,14 +129,25 @@ export function createSoundEngine(getConstructor: () => ContextConstructor | und
     isUnavailable: () => unavailable,
     hasContext: () => context !== null,
     play(effect) {
+      engine.playVoices(voicesFor(effect));
+    },
+    context: () => context,
+    onContext(listener) {
+      contextListeners.add(listener);
+      return () => contextListeners.delete(listener);
+    },
+    setOutput(pick) {
+      output = pick;
+    },
+    playVoices(voices) {
       if (!enabled || unavailable || context === null) return;
       try {
         const ctx = context;
         const master = ctx.createGain();
         master.gain.value = MASTER_VOLUME;
-        master.connect(ctx.destination);
+        master.connect(output === null ? ctx.destination : output(ctx));
         const base = ctx.currentTime + 0.01;
-        for (const voice of SOUND_PLANS[effect]) playVoice(ctx, master, voice, base);
+        for (const voice of voices) playVoice(ctx, master, voice, base);
       } catch {
         // A failing effect never breaks the night; every moment also has text.
       }
@@ -154,6 +177,12 @@ export function createSoundEngine(getConstructor: () => ContextConstructor | und
 
 /** The one engine of the page. */
 export const sound: SoundEngine = createSoundEngine();
+
+let stepCount = 0;
+/** One footstep on a surface; the four variants rotate so steps do not repeat exactly (Requirement 6.2). */
+export function playFootstep(surface: FootstepSurface): void {
+  sound.playVoices(footstepVoices(surface, stepCount++ % FOOTSTEP_VARIANTS));
+}
 
 /**
  * Turn sound on or off from a user action (the toggle or the settings checkbox).

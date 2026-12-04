@@ -28,6 +28,7 @@ import type { LightningFlash, Rain } from "./weather3d.ts";
 import { buildWick } from "./wick3d.ts";
 import type { WickFigure } from "./wick3d.ts";
 import { skyToken, stageMark } from "./kit-math.ts";
+import { lightningLook } from "../../sim/lightning.ts";
 
 export interface HouseScene {
   readonly scene: Scene;
@@ -59,7 +60,7 @@ export interface HouseScene {
   readonly liftedWalls: readonly LiftableWallId[];
   /** The still stormy sky and fog while it rains, the night sky otherwise. */
   setStormy(stormy: boolean): void;
-  /** 1 while a Lightning_Flash is lit: sky color and the hemisphere light rise. */
+  /** Lightning level in [0, 1]: the sky, the hemisphere light and the flash light rise together; 0 restores them. */
   setLightning(level: number): void;
   describe(): SceneDescription;
   dispose(): void;
@@ -90,6 +91,12 @@ export function createHouseScene(options: HouseSceneOptions): HouseScene {
   const wick = buildWick(kit, "wick");
   wick.group.position.set(WICK_OFFSET_X, WICK_FLOAT_Y, 0);
   family.add(avatar.group, wick.group);
+  // The Blob_Shadow of the art pass stands in for the figures' moonlight shadow. A shadow-casting figure
+  // is drawn twice (about 14,000 triangles for a Survivor with a mobility aid and Wick), which with the
+  // dressed house passes the 150,000-triangle budget (Requirement 47.2). Merge task 3.41.
+  family.traverse((o) => {
+    o.castShadow = false;
+  });
   scene.add(family);
 
   const lights = createLights(scene, palette, house.warmLights, options.viewportWidth, 1);
@@ -112,12 +119,15 @@ export function createHouseScene(options: HouseSceneOptions): HouseScene {
   };
   setCutaway([options.room]);
   const background = new Color();
+  // The sky of the current state (night or stormy), mixed toward --scene-sky-flash by the lightning
+  // level; at level 0 it is exactly the current sky again (Requirements 13.7, 13.15).
   const applySky = (): void => {
-    const token = skyToken(stormy, level);
-    background.copy(palette.color(token));
+    const { skyMix } = lightningLook(0, level, false);
+    background.copy(palette.color(skyToken(stormy, 0)));
+    if (skyMix > 0) background.lerp(palette.color("scene-sky-flash"), skyMix);
     scene.background = background;
     const skyMat = house.sky.material;
-    if (skyMat instanceof MeshBasicMaterial) skyMat.color.copy(palette.color(token));
+    if (skyMat instanceof MeshBasicMaterial) skyMat.color.copy(background);
   };
   applySky();
 
@@ -149,6 +159,8 @@ export function createHouseScene(options: HouseSceneOptions): HouseScene {
     },
     applyLighting(state) {
       lights.apply(state);
+      level = state.lightningLevel;
+      applySky();
       materials.setWindowsLit(state.windows === "lit");
       materials.setWarmLightsOn(state.warmLightsOn);
     },

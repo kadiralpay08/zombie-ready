@@ -29,6 +29,12 @@ export function createRenderer(parent: HTMLElement, hooks: RendererHooks = {}): 
   canvas.setAttribute("aria-hidden", "true");
   canvas.setAttribute("role", "presentation");
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
+  // Art pass: the Post_Pipeline draws several passes per frame, so House_3D resets the info counters itself
+  // and they report the whole frame (art-pass Requirement 8.7).
+  renderer.info.autoReset = false;
+  // Art pass: the Post_Pipeline draws several passes per frame, so House_3D resets the info counters itself
+  // and they report the whole frame (art-pass Requirement 8.7).
+  renderer.info.autoReset = false;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   parent.append(canvas);
