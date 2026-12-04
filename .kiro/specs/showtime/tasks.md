@@ -155,7 +155,7 @@ Rules that apply to every task:
     - Run `validate_spec_format` on each edited spec document. Record each change in `docs/progress-log/lane-b.md`
     - _Requirements: 26.1, 26.2, 26.3, 26.4, 26.5, 26.6, 26.7, 26.8, 26.20, 26.21, 26.27_
 
-  - [ ] 2.4 Rewrite the decision content
+  - [x] 2.4 Rewrite the decision content
     - In `src/i18n/en.json`, rewrite every wrong option as a Mistake_Option, keeping the keys (Lane B owns the values of the `decision.*` keys). Use the guidance-named mistakes: doorway, running outside, under a bridge, a fan as main cooling, a closed attic, heating with the gas oven or stovetop, a generator in the garage, a pet or person in a closed car on a warm day. Other wrong options are believable everyday choices with no joke words, no number absent from the guidance, no medical advice and no wording as a recommendation. Story wording stays in the prompts
     - Where a correct option is a paraphrase, or cannot meet Length_Ratio ≤ 1.2, or names a wrong option's mistake, replace it with a Shortened_Correct_Option: a contiguous, same-order, verbatim excerpt of its guidance sentence, adjusting only the case of the first letter and the punctuation at the cut. Keep the `correctOptionId`, the explanation and the `sourceUrls`
     - Balance the lengths so every question has Length_Ratio ≤ 1.2, and so the correct option is the strictly longest in at most half the questions and the strictly shortest in at most half
