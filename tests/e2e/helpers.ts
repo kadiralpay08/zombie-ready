@@ -63,6 +63,8 @@ export async function answerItem(page: Page, itemId: string, answer: "found" | "
 /** Finish Real_House_Mode: unanswered items become Not sure and the Family_Meeting opens. */
 export async function finishHunt(page: Page): Promise<void> {
   await page.click("#hunt-finish");
+  // "Hunt complete" results card first (feel round 2), then the Family_Meeting.
+  await page.click("#hunt-complete-continue");
 }
 
 /** Open the Quick_List, the one-page supplies list. */

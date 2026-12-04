@@ -31,7 +31,7 @@ import type { AvatarReaction, SceneAvatar, SceneHousehold, WickExpression } from
 import { HUNT_CLOCK_SECONDS, allTaken, applyTake, emptyPractice, hiddenIn, wicksHouseLayout, wicksResult, wicksRoomsSearched } from "../../sim/wicks-house.ts";
 import type { WicksLayout } from "../../sim/wicks-house.ts";
 import { sound } from "../components/sound.ts";
-import { closeOnEscape, createBag, createBanner, createMeter, createPrompt, createToaster, createWick, onList, reducedMotion, trapFocus, wickLine } from "../components/hunt.ts";
+import { closeOnEscape, countUp, createBag, createBanner, createMeter, createPrompt, createToaster, createWick, dropIntoCounter, floatMark, huntStamp, onList, reducedMotion, trapFocus, wickLine } from "../components/hunt.ts";
 import { sharedHouseView } from "../components/house-view.ts";
 import type { WalkHost } from "../three/player/walk-host.ts";
 import type { WalkMode } from "../three/player/walk-mode.ts";
@@ -44,7 +44,7 @@ import { stamp } from "../identity.ts";
 import { announce } from "../live-region.ts";
 import { withHuntAnswer } from "../store.ts";
 
-type Step = "mode" | "real" | "wick" | "result" | "meeting" | "shopping";
+type Step = "mode" | "real" | "wick" | "result" | "complete" | "meeting" | "shopping";
 
 /** Session memory of the hunt (Requirement 40.8): a reload starts at the mode choice, the saved answers stay. */
 interface HuntSession {
@@ -60,6 +60,8 @@ interface HuntSession {
   timed: boolean;
   meeting: number;
   line: number;
+  /** How many unanswered items the last "Finish the hunt" marked Not sure. */
+  markedUnsure: number;
 }
 
 const fresh = (): HuntSession => ({
@@ -75,6 +77,7 @@ const fresh = (): HuntSession => ({
   timed: false,
   meeting: 0,
   line: 0,
+  markedUnsure: 0,
 });
 let hs: HuntSession = fresh();
 
@@ -291,6 +294,7 @@ export function huntScreen(ctx: ScreenContext): Screen {
     else if (step === "real") renderReal();
     else if (step === "wick") renderWick();
     else if (step === "result") renderResult();
+    else if (step === "complete") renderComplete();
     else if (step === "meeting") renderMeeting();
     else renderShopping();
     if (focus) {
@@ -408,6 +412,7 @@ export function huntScreen(ctx: ScreenContext): Screen {
           onclick: () => goRoom(room, false),
         },
         h("span", { class: "hunt-room__name", text: roomName(room) }),
+        h("span", { class: "hunt-room__check", "aria-hidden": "true", text: "✓" }),
         count,
       );
       roomButtons.set(room, button);
@@ -491,15 +496,17 @@ export function huntScreen(ctx: ScreenContext): Screen {
   }
 
   // ----- step: Real_House_Mode -----------------------------------------------------------------------------
-  function hud(): { nodes: HTMLElement[]; set(rooms: string, items: string, done: number, total: number): void; bag: ReturnType<typeof createBag> } {
+  function hud(): { nodes: HTMLElement[]; set(rooms: string, items: string, done: number, total: number): void; bag: ReturnType<typeof createBag>; buy: HTMLElement } {
     const meter = createMeter();
     const rooms = h("p", { class: "hunt-hud__rooms", id: "hunt-progress-rooms", "data-testid": "hunt-progress-rooms" });
     const items = h("p", { class: "hunt-hud__items", id: "hunt-progress-items", "data-testid": "hunt-progress-items" });
+    const buy = h("p", { class: "hunt-hud__buy", id: "hunt-buy-counter", "data-testid": "hunt-buy-counter" });
     const bag = createBag();
-    const panel = h("div", { class: "hunt-hud", "aria-label": t("hunt.progress.label"), role: "group" }, h("div", { class: "hunt-hud__text" }, rooms, items), meter.element, bag.element);
+    const panel = h("div", { class: "hunt-hud", "aria-label": t("hunt.progress.label"), role: "group" }, h("div", { class: "hunt-hud__text" }, rooms, items, buy), meter.element, bag.element);
     return {
       nodes: [panel],
       bag,
+      buy,
       set(r, i, done, total) {
         rooms.textContent = r;
         items.textContent = i;
@@ -551,8 +558,8 @@ export function huntScreen(ctx: ScreenContext): Screen {
         if (done.markedUnsure.length > 0) store.update((st) => ({ ...st, hunt: done.answers }));
         announce(t("hunt.finish.marked", { n: done.markedUnsure.length }));
         sound.play("chime");
-        open("meeting");
-        if (done.markedUnsure.length > 0) root.querySelector(".hunt-meeting__note")?.replaceChildren(t("hunt.finish.marked", { n: done.markedUnsure.length }));
+        hs.markedUnsure = done.markedUnsure.length;
+        open("complete");
       },
     });
     const objTitle = h("p", { class: "hunt-objective__title", text: t("hunt.objective.title") });
@@ -592,6 +599,7 @@ export function huntScreen(ctx: ScreenContext): Screen {
       bar.set(t("hunt.progress.rooms", { n: p.roomsSearched }), t("hunt.progress.items", { m: p.itemsFound, k: p.applicable }), p.itemsFound, p.applicable);
       const found = applicablePhysicalItems(s.household, index).filter((id) => s.hunt[id] === "found");
       bar.bag.sync(found.map((id) => ({ id, label: labelOf(id) })), pendingOrigins);
+      bar.buy.textContent = t("hunt.buy.counter", { n: shoppingList(s.household, s.hunt, index).length });
       pendingOrigins = {};
       nav.refresh();
       objLine.textContent = p.roomsSearched >= 8 ? t("hunt.objective.done") : t("hunt.objective.line", { n: p.roomsSearched, m: p.itemsFound });
@@ -602,7 +610,10 @@ export function huntScreen(ctx: ScreenContext): Screen {
           doneRooms.add(room);
           // After the item's own toast has been seen.
           setTimeout(() => {
-            if (root.isConnected && hs.step === "real") toaster.show(t("hunt.toast.room", { room: roomName(room) }));
+            if (!root.isConnected || hs.step !== "real") return;
+            toaster.show(t("hunt.toast.cleared", { room: roomName(room) }));
+            announce(t("hunt.toast.cleared", { room: roomName(room) }));
+            sound.play("chime");
           }, 900);
         } else if (!complete) doneRooms.delete(room);
       }
@@ -712,13 +723,21 @@ export function huntScreen(ctx: ScreenContext): Screen {
       syncExtras();
       const s = store.getState();
       const p = huntProgress(s.household, s.hunt, index);
+      const from = origin ?? document.getElementById("hunt-card-box");
+      const changed = prev !== answer;
       if (answer === "found") {
+        if (changed && from) floatMark(from, t("hunt.float.found"), document.getElementById("hunt-bag"));
         sound.play("itemFound");
         say("hunt.found", 4, "cheer");
         react("cheer", "cheer");
         announce(t("hunt.announce.found", { item: label, m: p.itemsFound, k: p.applicable }));
         toaster.show(t("hunt.toast.found", { item: label }));
       } else {
+        const counter = document.getElementById("hunt-buy-counter");
+        if (changed && from) {
+          if (answer === "missing" && counter) dropIntoCounter(from, label, counter);
+          else if (answer === "unsure") floatMark(from, t("hunt.float.unsure"));
+        }
         sound.play("stamp");
         say("hunt.missing", 3, "wince");
         react("wince", "wince");
@@ -961,6 +980,50 @@ export function huntScreen(ctx: ScreenContext): Screen {
     sound.play("sparkle");
     say("wicksHouse.done", 3, "cheer");
     react("celebrate", "cheer");
+  }
+
+  // ----- step: Hunt complete (the level's results card) ----------------------------------------------------
+  function renderComplete(): void {
+    const s = store.getState();
+    const p = huntProgress(s.household, s.hunt, index);
+    const list = shoppingList(s.household, s.hunt, index);
+    const unsure = list.filter((e) => e.unsure).length;
+    const buy = list.length - unsure;
+    const stampKey = huntStamp(p.itemsFound, p.applicable);
+    const stampText = t(`hunt.complete.stamp.${stampKey}`);
+    const stat = (key: string, value: number, id: string): HTMLElement => {
+      const num = h("span", { class: "hunt-complete__num", "aria-hidden": "true" });
+      countUp(num, value);
+      return h(
+        "li",
+        { class: "hunt-complete__stat", id, "data-value": String(value) },
+        num,
+        h("span", { class: "visually-hidden", text: String(value) }),
+        h("span", { class: "hunt-complete__label", text: ` ${t(key)}` }),
+      );
+    };
+    const card = h(
+      "section",
+      { class: "hunt-card hunt-complete", id: "hunt-complete-card", "aria-labelledby": "hunt-title" },
+      h("p", { class: "hunt__intro", text: t("hunt.complete.intro") }),
+      h(
+        "ul",
+        { class: "hunt-complete__stats" },
+        stat("hunt.complete.rooms", p.roomsSearched, "hunt-complete-rooms"),
+        stat("hunt.complete.found", p.itemsFound, "hunt-complete-found"),
+        stat("hunt.complete.buy", buy, "hunt-complete-buy"),
+        stat("hunt.complete.unsure", unsure, "hunt-complete-unsure"),
+      ),
+      h("p", { class: `hunt-complete__stamp hunt-complete__stamp--${stampKey}`, id: "hunt-complete-stamp", "data-stamp": stampKey, text: t("hunt.complete.stampLabel", { stamp: stampText }) }),
+      h("button", { type: "button", class: "primary", id: "hunt-complete-continue", text: t("hunt.complete.continue"), onclick: () => {
+        open("meeting");
+        if (hs.markedUnsure > 0) root.querySelector(".hunt-meeting__note")?.replaceChildren(t("hunt.finish.marked", { n: hs.markedUnsure }));
+      } }),
+    );
+    shell(t("hunt.complete.heading"), [], [card]);
+    announce(t("hunt.complete.announce", { rooms: p.roomsSearched, found: p.itemsFound, buy, unsure, stamp: stampText }));
+    react("celebrate", "cheer");
+    wick.say(t("hunt.complete.intro"), "cheer");
   }
 
   // ----- step: the Family_Meeting --------------------------------------------------------------------------

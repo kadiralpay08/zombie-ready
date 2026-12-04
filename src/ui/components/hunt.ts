@@ -233,6 +233,60 @@ export function bounce(element: HTMLElement): void {
   element.animate([{ transform: "scale(1)" }, { transform: "scale(1.06, 0.94)", offset: 0.5 }, { transform: "scale(1)" }], { duration: 300, delay: FLY_MS - 120, easing: "ease-out" });
 }
 
+/** The stamp on the "Hunt complete" card, from how much of the kit was found. Pure. */
+export type HuntStamp = "ready" | "almost" | "shopping";
+export function huntStamp(found: number, applicable: number): HuntStamp {
+  if (applicable <= 0) return "ready";
+  const share = found / applicable;
+  return share >= 0.8 ? "ready" : share >= 0.4 ? "almost" : "shopping";
+}
+
+/** Count a number up from 0 to `target` in about `ms`. Under reduced motion the final number shows at once. */
+export function countUp(element: HTMLElement, target: number, ms = 700): void {
+  element.textContent = String(target);
+  if (reducedMotion() || target <= 0 || typeof requestAnimationFrame !== "function") return;
+  const start = performance.now();
+  element.textContent = "0";
+  const step = (now: number): void => {
+    if (!element.isConnected) return;
+    const k = Math.min(1, (now - start) / ms);
+    element.textContent = String(Math.round(target * k));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/** A short floating mark ("+1" or "?") that drifts and fades. `to` is where it flies (optional). Transform and opacity only. */
+export function floatMark(from: HTMLElement, text: string, to?: HTMLElement | null, ms = 560): void {
+  if (reducedMotion() || typeof from.animate !== "function") return;
+  const a = from.getBoundingClientRect();
+  const b = to?.getBoundingClientRect();
+  const dx = b ? b.left + b.width / 2 - (a.left + a.width / 2) : 0;
+  const dy = b ? b.top + b.height / 2 - (a.top + a.height / 2) : -40;
+  const mark = h("span", { class: "hunt-float", "aria-hidden": "true", text });
+  mark.style.left = `${a.left + a.width / 2}px`;
+  mark.style.top = `${a.top + a.height / 2}px`;
+  document.body.append(mark);
+  const at = (x: number, y: number, s: number): string => `translate(-50%, -50%) translate(${x}px, ${y}px) scale(${s})`;
+  const run = mark.animate(
+    [
+      { transform: at(0, 0, 0.7), opacity: 0 },
+      { transform: at(dx * 0.2, dy * 0.2 - 24, 1.2), opacity: 1, offset: 0.25 },
+      { transform: at(dx, dy, 0.8), opacity: 0 },
+    ],
+    { duration: ms, easing: "ease-out" },
+  );
+  run.onfinish = () => mark.remove();
+  run.oncancel = () => mark.remove();
+}
+
+/** The item drops into the shopping-list counter, which bumps. Transform only; none under reduced motion. */
+export function dropIntoCounter(from: HTMLElement, label: string, counter: HTMLElement): void {
+  flyChip(from, counter, label);
+  if (reducedMotion() || typeof counter.animate !== "function") return;
+  counter.animate([{ transform: "scale(1)" }, { transform: "scale(1.18, 0.88)", offset: 0.5 }, { transform: "scale(1)" }], { duration: 300, delay: FLY_MS - 120, easing: "ease-out" });
+}
+
 export interface KeyPrompt {
   readonly element: HTMLElement;
   /** Show the hint text, or hide the prompt with null. */
