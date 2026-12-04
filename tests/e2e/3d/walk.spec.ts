@@ -160,4 +160,41 @@ test.describe("Walk_Mode", () => {
     await page.waitForTimeout(2_000);
     await expect(mirror).toHaveAttribute("data-frames", frames ?? "");
   });
-});
+
+  test("Space and the walk keys never scroll the page, even when the focus has slipped to the page", async ({ page }) => {
+    const mirror = await openWalk(page, "&room=frontDoor");
+    // Make the page tall enough to scroll, so a leaked Space would move it.
+    await page.evaluate(() => {
+      document.body.style.minHeight = "4000px";
+      const seen: boolean[] = [];
+      (window as unknown as { __prevented: boolean[] }).__prevented = seen;
+      window.addEventListener("keydown", (e) => seen.push(e.defaultPrevented));
+      (document.activeElement as HTMLElement | null)?.blur();
+    });
+    await expect(page.locator("#walk-surface")).not.toBeFocused();
+    await page.keyboard.press("Space");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("PageDown");
+    await expect(page.locator("#walk-surface")).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    const prevented = await page.evaluate(() => (window as unknown as { __prevented: boolean[] }).__prevented);
+    expect(prevented.slice(0, 2)).toEqual([true, true]);
+    // With the focus on the Walk_Surface the same keys do not scroll either.
+    await page.keyboard.press("Space");
+    await page.keyboard.press("ArrowUp");
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(mirror).toHaveAttribute("data-walk", "on");
+  });
+
+  test("a key on a button outside the scene is left to the button", async ({ page }) => {
+    await openWalk(page);
+    await page.locator("#playground-go-bedroom").focus();
+    await page.evaluate(() => {
+      const seen: boolean[] = [];
+      (window as unknown as { __prevented: boolean[] }).__prevented = seen;
+      window.addEventListener("keydown", (e) => seen.push(e.defaultPrevented));
+    });
+    await page.keyboard.press("Space");
+    expect(await page.evaluate(() => (window as unknown as { __prevented: boolean[] }).__prevented)).toEqual([false]);
+    await expect(page.locator("#walk-surface")).not.toBeFocused();
+  });});
