@@ -1,0 +1,165 @@
+# Implementation Plan: Third-person
+
+## Overview
+
+The tasks use TypeScript (strict mode, Vite, Vitest, fast-check, Playwright) and three.js `0.187.0`. They are done by lane E of the parallel build, in the worktree on branch `lane-e`, with E2E_PORT 5177. Each task ends with a commit whose message starts with `lane-e:` and an entry in `docs/progress-log/lane-e.md`.
+
+Rules that apply to every task:
+
+- **Keep existing tests green.** `npm run build`, `npm test` and `npm run test:e2e` stay green; no existing test changes.
+- **Stable exports.** `buildSurvivor`, `SurvivorFigure`, `buildWick` and `WickFigure` keep their signatures and fields. New behavior comes through new exports.
+- **Shared files are additive only**: `src/i18n/en.json`, `src/ui/styles/tokens.css`, `src/ui/app.ts`, `src/ui/three/house3d.ts`, `src/ui/three/scene-graph.ts`.
+- **Pure logic** goes in `src/sim/navigation.ts` and `src/sim/animation.ts`; three.js only under `src/ui/three/`.
+- **Tokens only** for colors; character and walk numbers live in the two constants modules named in the requirements.
+- **Review_Pass** for every visual task: screenshots at 1280 by 800 and 390 by 844 in `.playwright-mcp/lane-e/`, at most two refinement passes, result in the lane log.
+
+## Tasks
+
+- [x] 1. Pure logic: animation and navigation
+  - [x] 1.1 Write the Pose_Function and timing helpers
+    - Create `src/sim/animation.ts` with `poseAt`, `reactionCurve`, `heldPose`, `blinkAt`, `glanceAt`, `damp`, `walkPhaseOf` and the `Pose`, `PoseInput`, `MouthShape` and `ReactionId` types of the design
+    - _Requirements: 1.2, 1.3, 1.4, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6_
+  - [x] 1.2 Write unit and property tests for the Pose_Function
+    - `tests/unit/sim/animation.test.ts`: mouth shape per reaction, held poses, the zombie shuffle, the wheelchair push
+    - `tests/property/animation.test.ts`: Properties 4, 5, 6 and 7, 100 or more cases each
+    - _Requirements: 6.4, 6.5, 6.6, 1.3, 9.1, 13.4_
+  - [x] 1.3 Build the Nav_Grid with doorways, obstacles and Portals
+    - Create `src/sim/navigation.ts`: `CELL_SIZE`, `PLAYER_RADIUS`, the obstacle rectangles, the doorway passages, the three Portals, `buildNavGrid`, `NAV_GRID`, `isWalkable`, `roomAt`, `levelOfRoom`, `floorY`, `portalAt`, `nearestWalkable`
+    - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.7_
+  - [x] 1.4 Add path finding, the Walker step, Near_Spot and spot anchors
+    - `findPath` (A* with 8 neighbours, no corner cutting, line-of-sight smoothing), `stepWalker` (keys, path following, reduced-motion step, wall sliding, heading), `nearSpot`, `SPOT_ANCHORS` for the 16 Search_Spot ids and `spotPosition`
+    - _Requirements: 7.5, 7.6, 8.1, 8.2, 8.3, 8.4, 8.5, 11.2, 11.5_
+  - [x] 1.5 Write unit and property tests for navigation
+    - `tests/unit/sim/navigation.test.ts`: doorways open, walls closed, furniture blocked, Portals on their Levels, room lookup at doorways, the 0.5 step, anchors walkable
+    - `tests/property/navigation.test.ts`: Properties 1, 2 and 3, 100 or more cases each
+    - _Requirements: 7.2 to 7.7, 13.4_
+  - [x] 1.6 Open the bedroom and bathroom doorway in the house model
+    - Additive edit to `src/ui/three/scene-graph.ts`: add `bathroom` to the doorway partitions, so the model matches the Nav_Grid
+    - _Requirements: 7.3_
+  - [x] 1.7 Group gate: merge main, run build, unit and property tests, commit
+
+- [x] 2. Characters
+  - [x] 2.1 Add the character tokens and constants
+    - Additive tokens in `tokens.css` (pants, shoes, pattern contrasts, mouth, ghost aura); `src/ui/three/characters/constants.ts` with sizes, proportions per Survivor_Type and face offsets; `CHARACTER_TOKENS` list
+    - _Requirements: 2.2, 2.4_
+  - [x] 2.2 Build the Character_Rig and the face
+    - `characters/rig.ts` (`CharacterRig`, rest transforms, `apply(pose, extras)`), `characters/face.ts` (eyes, brows, half-sphere mouth for the four Mouth_Shapes, the silly round eyes)
+    - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 6.1_
+  - [x] 2.3 Rebuild the Survivor with hair, clothing, accessories and body types
+    - `characters/survivor.ts`: `buildCharacter(look, kit, { name, type })`, 8 distinct hair shapes, sleeves with cuffs, collar, trousers, shoes, accessories on the head group, Survivor_Type proportions; `avatar3d.ts` re-exports and keeps `buildSurvivor`
+    - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6_
+  - [x] 2.4 Rebuild the mobility aids
+    - Wheelchair frame with backrest, push handles, armrests, footrests and casters; a wheel group with hand rims and spokes that turns; the cane in the right hand
+    - _Requirements: 3.1, 3.2, 3.3, 3.4_
+  - [x] 2.5 Build the pets
+    - `characters/pet.ts`: `buildPet(type, look, kit, name)` for dog, cat and other, with the six coat patterns, the collar and tag, a tail group and leg groups; exported from `avatar3d.ts`
+    - _Requirements: 4.1, 4.2, 4.3_
+  - [x] 2.6 Rebuild Wick as a glowing translucent ghost
+    - `characters/ghost.ts`: `buildGhost` with the translucent body, aura, hem, face, arms, lantern and light; `wick3d.ts` keeps `buildWick`
+    - _Requirements: 5.1, 5.2, 5.3, 5.4_
+  - [x] 2.7 Write the character tests
+    - `tests/unit/ui/three-characters.test.ts`: mesh limits for every combination, distinct hair silhouettes, wheel group only for the wheelchair, pet patterns distinct, Wick limits and translucency, the rig applies poses by transforms, the character tokens exist, the scene budget still holds
+    - _Requirements: 2.1, 2.5, 3.1, 4.2, 4.3, 5.2, 13.4, 14.3_
+  - [x] 2.8 Group gate: merge main, run build, unit and e2e tests, commit
+
+- [x] 3. Walk_Mode
+  - [x] 3.1 Add the Walk_Host interface and the house3d hook
+    - `player/walk-host.ts`; additive `walkHost()` in `house3d.ts` with the tick, `running`, `claimCamera`, the focus handler and `onDispose`
+    - _Requirements: 9.5, 14.2_
+  - [x] 3.2 Add the walk constants, strings and styles
+    - `player/constants.ts`; `walk.*` strings in `en.json`; `--motion-walk-fade` and walk tokens in `tokens.css`; `src/ui/styles/walk.css` imported from `index.css`
+    - _Requirements: 10.2, 12.2, 12.4_
+  - [x] 3.3 Build the Walk_Surface, the hint and the Floor_Fade
+    - `player/walk-surface.ts`: the focusable `role="application"` surface, held keys, search keys, pointer taps, the visible hint, the focus ring and the fade layer
+    - _Requirements: 8.1, 10.2, 10.3, 12.1, 12.2, 12.5_
+  - [x] 3.4 Build the Follow_Camera
+    - `player/follow-camera.ts`: damped follow at the walk angle, distance by aspect, level snap, per-room cut under reduced motion
+    - _Requirements: 9.1, 9.2, 9.4_
+  - [x] 3.5 Build the spot and Portal_Pad markers
+    - `player/markers.ts`: four instanced meshes, near glow, per-Level visibility, the orb bob
+    - _Requirements: 10.4, 11.1, 14.3_
+  - [x] 3.6 Write `createWalkMode`
+    - `player/walk-mode.ts`: the API of the design, Walker loop, poses on the Player and Wick, Wick follow, cutaway, flashlight aim, Portal transitions, Near_Spot, search by key and tap, click-to-walk with picking, idle pause after 8 s, `goToRoom`, `react`, dispose
+    - _Requirements: 8.2, 8.3, 8.4, 8.5, 9.3, 9.5, 10.1, 10.5, 11.3, 11.4, 11.6, 6.7, 13.1, 14.2_
+  - [x] 3.7 Write the Scene_Mirror attributes and the announcements
+    - `data-walk`, `data-player-room`, `data-player-level`, `data-player-x`, `data-player-z`, `data-near-spot`; one polite announcement per room change and per new Near_Spot
+    - _Requirements: 12.3, 13.2_
+  - [x] 3.8 Group gate: merge main, run build, unit and e2e tests, commit
+
+- [x] 4. Playground, end-to-end tests and review
+  - [x] 4.1 Build the Walk_Playground
+    - `src/ui/playground-entry.ts` and `player/playground.ts`; the DEV-only branch in `app.ts`; demo spots with DOM buttons, reaction buttons, status text, live region and Scene_Mirror
+    - _Requirements: 14.1, 11.6_
+  - [x] 4.2 Write the walk end-to-end tests
+    - `tests/e2e/3d/walk.spec.ts` in the chromium-3d project, as the design's testing strategy lists
+    - _Requirements: 13.3, 12.1, 12.3_
+  - [x] 4.3 Check that the production build has no playground code
+    - Build, then search `dist/assets` for the playground marker string; record the Three_Chunk gzip size
+    - _Requirements: 14.1, 14.4_
+  - [x] 4.4 Review_Pass of the characters
+    - Close-up screenshots of every Survivor_Type, hair style, accessory, mobility aid, pet and Wick at 1280 and 390, up to two refinement passes
+    - _Requirements: 1.1 to 5.4_
+  - [x] 4.5 Review_Pass of Walk_Mode
+    - Screenshots walking, near a spot, on the stairs, upper floor, basement, yard and under reduced motion at 1280 and 390, up to two refinement passes
+    - _Requirements: 8.1 to 12.5_
+  - [x] 4.6 Measure the walk budgets
+    - Read draw calls, triangles and frames from the Scene_Mirror in the playground at 1280 and 390, record them, and simplify if a limit is exceeded
+    - _Requirements: 14.2, 14.3_
+  - [x] 4.7 Final gate: merge main, run `npm run build`, `npm test` and `npm run test:e2e` with `--workers=2`, fix failures, update the lane log, commit
+
+- [ ] 5. Halloween costumes
+  - [x] 5.1 Add the costume catalog, tokens and costume motion timing
+    - `characters/costumes.ts` (`COSTUMES`, `PET_COSTUMES`, guards, `costumeOfLook`, `COSTUME_PLANS`, `COSTUME_TOKENS`); the costume tokens in the Lane E block of `tokens.css`; `drapeSwayAt` and `wingFlapAt` in `src/sim/animation.ts` with unit tests
+    - _Requirements: 15.1, 18.1, 18.2_
+  - [x] 5.2 Build the Survivor costumes
+    - `characters/costume-parts.ts`: head, body and Drape parts of the 8 Costumes; the `costume` option of `buildCharacter` with the hair, accessory and face rules; the arms without outline while a Drape is worn; seated capes and tails
+    - _Requirements: 15.2, 15.4, 16.1 to 16.6_
+  - [x] 5.3 Build the pet costumes
+    - Pumpkin collar, bat wings and tiny witch hat in `pet.ts` through the new optional `costume` argument of `buildPet`
+    - _Requirements: 15.2, 17.1, 17.2_
+  - [x] 5.4 Animate the costumes and add `applyCostume`
+    - Drape and wing parts in the Character_Rig, sway and flap in the FigureAnimator (still under reduced motion, paused with the idle loop); `applyCostume` and `applyPetCostume`
+    - _Requirements: 15.3, 18.1, 18.2, 18.3_
+  - [x] 5.5 Write the costume tests
+    - `tests/unit/ui/three-costumes.test.ts` as the round 2 testing strategy lists
+    - _Requirements: 15.4, 16.3, 16.6, 17.2_
+  - [x] 5.6 Add the costume sets to the lineup, the strings and the handoff
+    - `costumes` and `pet-costumes` sets in `characters/lineup.ts`; `costume.*` and `character.lineup.set.*` strings; fix the playground heading keys; the "Costume handoff" section in the Lane_Log
+    - _Requirements: 15.5, 19.1, 19.2_
+  - [x] 5.7 Review_Pass of the costumes
+    - Screenshots of every Costume and Pet_Costume at 1280 and 390, close-ups of the pumpkin, sheet ghost, robot and the wheelchair and cane with capes, up to two refinement passes
+    - _Requirements: 16.1 to 17.2_
+  - [x] 5.8 Group gate: merge main, run build, unit and e2e tests, commit
+
+- [ ] 6. The family acts out the night
+  - [x] 6.1 Write the Night_Choreography tables
+    - `src/sim/night-choreography.ts`: actions, Formations, moods, `EVENT_CHOREO`, `DECISION_CHOREO`, `choreographyFor`
+    - _Requirements: 20.1, 20.2, 20.3_
+  - [x] 6.2 Write the action poses
+    - `actionPose` and the optional `held` input of `poseAt`, still under reduced motion
+    - _Requirements: 20.3, 21.2, 21.6_
+  - [x] 6.3 Write the Formation slots and the move plan
+    - `formationSlots`, `planMove`, `sampleMove`, `MAX_MOVE_MS`
+    - _Requirements: 20.4, 20.5_
+  - [x] 6.4 Write the choreography tests
+    - `tests/unit/sim/night-choreography.test.ts` and `tests/property/night-choreography.test.ts` as the round 2 testing strategy lists
+    - _Requirements: 20.6_
+  - [x] 6.5 Build the hand props
+    - `player/night-props.ts`: the seven prop shapes as instanced meshes placed on the hands
+    - _Requirements: 21.4_
+  - [x] 6.6 Build the Choreo_Player
+    - `player/night-choreo.ts`: `createNightChoreography` with the walk, the action, Wick, the props, the frame requests, reduced motion and the Scene_Mirror attributes
+    - _Requirements: 21.1, 21.2, 21.3, 21.5, 21.6, 21.7_
+  - [x] 6.7 Build the Night_Playground
+    - `player/night-playground.ts` at `/?playground=night` with the scripted cards, Next and Previous, the card titles and outcomes, and the `costume=` option
+    - _Requirements: 22.3_
+  - [x] 6.8 Write the choreography end-to-end tests
+    - `tests/e2e/3d/night-choreo.spec.ts` in the chromium-3d project
+    - _Requirements: 22.2_
+  - [ ] 6.9 Wire the Choreo_Player into the Night_Stage
+    - Only after `showtime task 3.22:` is on `main`: additive `nightChoreography` in `house3d.ts` and at most one line in `night.ts`; otherwise record that the wiring waits
+    - _Requirements: 22.1_
+  - [ ] 6.10 Review_Pass and budgets of the choreography
+    - Screenshots of several cards (pass, fail, zombified, a decision) at 1280 and 390 and under reduced motion; draw calls and triangles from the Scene_Mirror; up to two refinement passes
+    - _Requirements: 21.4, 21.6_
+  - [ ] 6.11 Final gate: merge main, run `npm run build`, `npm test` and `npm run test:e2e` with `--workers=2`, fix failures, update the lane log, commit

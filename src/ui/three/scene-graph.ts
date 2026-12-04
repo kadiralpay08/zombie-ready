@@ -131,7 +131,8 @@ function span(parts: PartSet, token: TokenName, x0: number, y0: number, z0: numb
 
 const isExteriorLeft = (b: RoomBox): boolean => b.min.x === 0;
 /** Main-floor partitions that have a doorway at the front, so the family can walk between rooms. */
-const DOORWAY_ROOMS: readonly StageRoomId[] = ["kitchen", "frontDoor", "garage"];
+// The bathroom doorway joins the upper floor for Walk_Mode (third-person spec, Requirement 7.3).
+const DOORWAY_ROOMS: readonly StageRoomId[] = ["kitchen", "frontDoor", "garage", "bathroom"];
 /** Props that hang on their room's inside left partition, so they lift away with it. */
 const PROPS_ON_LEFT_WALL: readonly PropId[] = ["coat-hooks"];
 

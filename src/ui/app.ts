@@ -284,4 +284,7 @@ const root = document.getElementById("app");
 if (root && isProofQuery(window.location.search)) void mountProofEntry(root);
 // /?gallery=art shows the dev-only Art_Gallery (art-pass Requirement 13); Vite drops this branch from production builds.
 else if (root && import.meta.env.DEV && new URLSearchParams(window.location.search).get("gallery") === "art") void import("./gallery-entry.ts").then((m) => m.mountGalleryEntry(root));
+// Dev-only playgrounds at /?playground=walk and /?playground=characters (third-person spec). Vite
+// replaces import.meta.env.DEV with false in production, so this branch and its chunks drop out.
+else if (root && import.meta.env.DEV && new URLSearchParams(window.location.search).has("playground")) void import("./playground-entry.ts").then((m) => m.mountPlaygroundEntry(root));
 else if (root) mountApp(root);
