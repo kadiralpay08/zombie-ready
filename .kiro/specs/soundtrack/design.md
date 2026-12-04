@@ -67,7 +67,7 @@ Ranges (MIDI): lead 69–88, pad 52–71, bass 33–52, bell 81–96.
 
 ### Night_Mood
 
-`nightMood(meter, hour) = clamp01(0.85 * (1 - meter / 100) + 0.35 - 0.35 * hour / 72)`, rounded to 2 decimals, so that a full meter at hour 0 gives 0.35 (the night is a little tense from the start), a falling meter darkens it, and the approach of dawn brightens it. It is monotone in both arguments (property test).
+`nightMood(meter, hour) = clamp01(0.8 * (1 - meter / 100) + 0.25 - 0.25 * hour / 72)`, rounded to 2 decimals, so that a full meter at hour 0 gives 0.25 (the bright progression) (the night is a little tense from the start), a falling meter darkens it, and the approach of dawn brightens it. It is monotone in both arguments (property test).
 
 ### Screen to theme
 
