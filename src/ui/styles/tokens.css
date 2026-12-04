@@ -87,14 +87,6 @@
   --proof-scene-height-narrow: 52vh;
   --proof-scene-min-height: 18rem;
   --proof-aside-width: 24rem;
-  /* Dev-only walk and character playgrounds (third-person spec). */
-  --playground-aside-width: 24rem;
-  --playground-scene-height-wide: calc(100vh - 2rem);
-  --playground-scene-height-narrow: 56vh;
-  --playground-scene-min-height: 18rem;
-  --walk-hint-max-width: 24rem;
-  --z-walk-fade: 2;
-  --z-walk-surface: 3;
   --motion-flicker: 400ms;
   --motion-candle: 500ms;
 
@@ -118,8 +110,6 @@
   --motion-reaction: 600ms;
   --motion-slide: 600ms;
   --motion-bob: 2400ms;
-  /* Walk_Mode floor fade: out and back in, 400 ms or less in total (third-person Requirement 10.2). */
-  --motion-walk-fade: 160ms;
 
   /* Shadows and glows */
   --shadow-soft: 0 0.25rem 0.75rem rgb(11 16 38 / 45%);
@@ -174,7 +164,17 @@
   --scene-water: #6f9fe0;
   --scene-rain: #a9b8ff;
   --scene-blush: #f0a0c0;
-  /* Third-person characters (lane E): clothes, faces, pets and the ghost. Decorative 3D colors. */
+  /* Lane E: third-person characters, Walk_Mode and the dev-only playgrounds.
+     Clothes, faces, pets and the ghost are decorative 3D colors. The floor fade lasts
+     400 ms or less out and back (third-person Requirement 10.2). */
+  --motion-walk-fade: 160ms;
+  --playground-aside-width: 24rem;
+  --playground-scene-height-wide: calc(100vh - 2rem);
+  --playground-scene-height-narrow: 56vh;
+  --playground-scene-min-height: 18rem;
+  --walk-hint-max-width: 24rem;
+  --z-walk-fade: 2;
+  --z-walk-surface: 3;
   --scene-pants: #3d4a80;
   --scene-shoe: #2b2740;
   --scene-cuff: #e6e2f0;

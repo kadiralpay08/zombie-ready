@@ -168,7 +168,7 @@ export function mountLineup(shell: PlaygroundShell): void {
   reducedQuery.addEventListener("change", kick);
 
   const setButtons = SETS.map((id) =>
-    h("button", { type: "button", id: `lineup-set-${id}`, "aria-pressed": String(id === set), text: t(`playground.characters.set.${id}`), onclick: () => {
+    h("button", { type: "button", id: `lineup-set-${id}`, "aria-pressed": String(id === set), text: t(`character.lineup.set.${id}`), onclick: () => {
       set = id;
       for (const b of setButtons) b.setAttribute("aria-pressed", String(b.id === `lineup-set-${id}`));
       layout();
@@ -176,21 +176,21 @@ export function mountLineup(shell: PlaygroundShell): void {
     } }),
   );
   const reactionButtons = REACTION_IDS.map((id) =>
-    h("button", { type: "button", id: `lineup-react-${id}`, text: t(`playground.reaction.${id}`), onclick: () => {
+    h("button", { type: "button", id: `lineup-react-${id}`, text: t(`walk.playground.reaction.${id}`), onclick: () => {
       for (const f of figures) f.react(id, clock());
       kick();
     } }),
   );
-  const walkButton = h("button", { type: "button", id: "lineup-walk", "aria-pressed": String(walking), text: t(walking ? "playground.characters.stop" : "playground.characters.walk"), onclick: () => {
+  const walkButton = h("button", { type: "button", id: "lineup-walk", "aria-pressed": String(walking), text: t(walking ? "character.lineup.stop" : "character.lineup.walk"), onclick: () => {
     walking = !walking;
     walkButton.setAttribute("aria-pressed", String(walking));
-    walkButton.textContent = t(walking ? "playground.characters.stop" : "playground.characters.walk");
+    walkButton.textContent = t(walking ? "character.lineup.stop" : "character.lineup.walk");
     kick();
   } });
   shell.controls.replaceChildren(
-    h("h2", { text: t("playground.characters.sets") }),
+    h("h2", { text: t("character.lineup.sets") }),
     h("div", { class: "playground__buttons" }, ...setButtons),
-    h("h2", { text: t("playground.reactions") }),
+    h("h2", { text: t("walk.playground.reactions") }),
     h("div", { class: "playground__buttons" }, ...reactionButtons, walkButton),
   );
   shell.controls.hidden = false;

@@ -56,12 +56,12 @@ export function mountWalkPlayground(shell: PlaygroundShell, onUnavailable: () =>
 
   const roomLine = h("p", { id: "playground-room" });
   const nearLine = h("p", { id: "playground-near" });
-  const searchedLine = h("p", { id: "playground-searched", text: t("playground.notSearched") });
+  const searchedLine = h("p", { id: "playground-searched", text: t("walk.playground.notSearched") });
   const reactionLine = h("p", { id: "playground-reaction" });
   const spotName = (id: string): string => t(`walk.spot.${id}`);
 
   const searched = (spotId: string): void => {
-    const text = t("playground.searched", { spot: spotName(spotId) });
+    const text = t("walk.playground.searched", { spot: spotName(spotId) });
     searchedLine.textContent = text;
     announce(text);
     walk.react("cheer");
@@ -74,27 +74,27 @@ export function mountWalkPlayground(shell: PlaygroundShell, onUnavailable: () =>
   });
 
   function refresh(): void {
-    roomLine.textContent = t("playground.status.room", { room: t(`stage.room.${walk.room}`) });
-    nearLine.textContent = walk.nearSpot === null ? t("playground.status.nearNone") : t("playground.status.near", { spot: spotName(walk.nearSpot) });
+    roomLine.textContent = t("walk.playground.status.room", { room: t(`stage.room.${walk.room}`) });
+    nearLine.textContent = walk.nearSpot === null ? t("walk.playground.status.nearNone") : t("walk.playground.status.near", { spot: spotName(walk.nearSpot) });
     mirror.dataset["motion"] = house.reducedMotion ? "reduced" : "full";
   }
   // The near line follows the walk; a light poll keeps it current without touching the walk loop.
   const poll = window.setInterval(refresh, 250);
 
-  const roomButtons = STAGE_ROOM_IDS.map((room) => h("button", { type: "button", id: `playground-go-${room}`, text: t("playground.goRoom", { room: t(`stage.room.${room}`) }), onclick: () => house.setRoom(room) }));
-  const spotButtons = DEMO_SPOTS.map((s) => h("button", { type: "button", id: `playground-spot-${s.id}`, text: t("playground.searchSpot", { spot: spotName(s.id) }), onclick: () => searched(s.id) }));
+  const roomButtons = STAGE_ROOM_IDS.map((room) => h("button", { type: "button", id: `playground-go-${room}`, text: t("walk.playground.goRoom", { room: t(`stage.room.${room}`) }), onclick: () => house.setRoom(room) }));
+  const spotButtons = DEMO_SPOTS.map((s) => h("button", { type: "button", id: `playground-spot-${s.id}`, text: t("walk.playground.searchSpot", { spot: spotName(s.id) }), onclick: () => searched(s.id) }));
   const reactionButtons = REACTION_IDS.map((r) =>
-    h("button", { type: "button", id: `playground-react-${r}`, text: t(`playground.reaction.${r}`), onclick: () => {
+    h("button", { type: "button", id: `playground-react-${r}`, text: t(`walk.playground.reaction.${r}`), onclick: () => {
       walk.react(r);
-      reactionLine.textContent = t("playground.reactionNow", { reaction: t(`playground.reaction.${r}`) });
+      reactionLine.textContent = t("walk.playground.reactionNow", { reaction: t(`walk.playground.reaction.${r}`) });
     } }),
   );
   controls.replaceChildren(
-    h("h2", { text: t("playground.rooms") }),
+    h("h2", { text: t("walk.playground.rooms") }),
     h("div", { class: "playground__buttons" }, ...roomButtons),
-    h("h2", { text: t("playground.spots") }),
+    h("h2", { text: t("walk.playground.spots") }),
     h("div", { class: "playground__buttons" }, ...spotButtons),
-    h("h2", { text: t("playground.reactions") }),
+    h("h2", { text: t("walk.playground.reactions") }),
     h("div", { class: "playground__buttons" }, ...reactionButtons),
     h("div", { class: "playground__status" }, roomLine, nearLine, searchedLine, reactionLine),
   );
