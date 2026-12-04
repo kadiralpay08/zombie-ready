@@ -8,6 +8,9 @@ import type { SurvivorLook } from "../../model/look.ts";
 import { INITIAL_SCHEDULER, step } from "../../sim/render-scheduler.ts";
 import type { SchedulerInput, SchedulerState } from "../../sim/render-scheduler.ts";
 import { PARTICLE_BUDGET } from "../../sim/weather.ts";
+import { qualitySettings } from "../../sim/quality.ts";
+import type { QualitySettings, ThreeQualityLevel } from "../../sim/quality.ts";
+import type { QualityController } from "./quality-controller.ts";
 import { createCameraRig } from "./camera-rig.ts";
 import { createHouseScene } from "./house-scene.ts";
 import type { SceneDescription } from "./scene-graph.ts";
@@ -27,6 +30,8 @@ export interface House3DCounters {
   readonly dpr: number;
   /** Lightning_Flash flashes shown since the last triggerLightning(). */
   readonly lightningFlashes: number;
+  /** Moonlight shadow map edge in pixels, 0 while no light casts a shadow (Requirements 47.3, 56.4). */
+  readonly shadowMap: number;
 }
 
 export interface House3DOptions {
@@ -40,6 +45,12 @@ export interface House3DOptions {
   readonly onContextRestored?: () => void;
   /** Called after every rendered frame, so the Scene_Mirror counters can update. */
   readonly onFrame?: (counters: House3DCounters) => void;
+  /**
+   * The page session's Quality_Controller (Requirement 56). House_3D reports every rendered frame
+   * and every break in the frame chain to it and applies the Quality_Level it picks. Without it,
+   * House_3D renders at `high`.
+   */
+  readonly quality?: QualityController;
 }
 
 export interface House3D {
@@ -94,7 +105,34 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     onContextRestored: () => options.onContextRestored?.(),
   });
   const { renderer } = handle;
-  const first = handle.fit();
+
+  // Adaptive quality (Requirement 56.4): the settings of the controller's level, or null at the
+  // default `high` behavior (no controller, or the level is `simple` while this house shuts down).
+  const quality = options.quality;
+  function qualityNow(): QualitySettings | null {
+    const level = quality?.level;
+    if (level === undefined || level === "simple") return null;
+    return qualitySettings(level, window.innerWidth, window.devicePixelRatio);
+  }
+  /** Apply the pixel ratio, shadows and Particle count of the current Quality_Level. Lower levels only lower cost. */
+  function enforceQuality(s: QualitySettings | null): void {
+    if (s === null) return;
+    const moon = view.lights.moon;
+    moon.castShadow = s.shadows;
+    renderer.shadowMap.enabled = s.shadows;
+    if (s.shadows && moon.shadow.mapSize.x !== s.shadowMap && s.shadowMap > 0) {
+      moon.shadow.mapSize.set(s.shadowMap, s.shadowMap);
+      moon.shadow.map?.dispose();
+      moon.shadow.map = null;
+    } else if (!s.shadows && moon.shadow.map) {
+      moon.shadow.map.dispose();
+      moon.shadow.map = null;
+    }
+    if (view.rain.count > s.particleBudget) view.rain.setCount(s.particleBudget, window.innerWidth);
+    if (renderer.getPixelRatio() !== s.dpr) handle.fit(s.dpr);
+  }
+
+  const first = handle.fit(qualityNow()?.dpr);
   const rig = createCameraRig(startRoom, first.width / first.height);
 
   const visible = (): boolean => !disposed && !lost && document.visibilityState !== "hidden";
@@ -109,12 +147,15 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   function feed(input: SchedulerInput): void {
     const r = step(sched, input, ctx());
     sched = r.state;
+    // Idle, once or hidden: no Frame_Sample interval may span this (Requirement 56.6).
+    if (sched.mode !== "running" || input === "hidden" || input === "visible") quality?.gap();
     if (r.requestNext) request();
     else if (input === "hidden") cancel();
   }
 
   function counters(): House3DCounters {
-    return { frames, ...last, dpr: renderer.getPixelRatio(), lightningFlashes: view.lightning.flashes };
+    const moon = view.lights.moon;
+    return { frames, ...last, dpr: renderer.getPixelRatio(), lightningFlashes: view.lightning.flashes, shadowMap: moon.castShadow && renderer.shadowMap.enabled ? moon.shadow.mapSize.x : 0 };
   }
 
   function draw(): void {
@@ -140,9 +181,15 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     }
     if (flashing) view.setLightning(view.lightning.tick(now, reduced));
     if (raining && view.rain.count > 0) view.rain.update(now, view.family.position);
+    const wasRunning = sched.mode === "running";
     const r = step(sched, "frame", ctx());
     sched = r.state;
-    if (r.render) draw();
+    if (r.render) {
+      draw();
+      // A Frame_Sample for adaptive quality, only from this animation-frame loop (Requirement 56.6).
+      quality?.rendered(performance.now(), wasRunning, document.visibilityState !== "hidden");
+    }
+    if (sched.mode !== "running") quality?.gap();
     if (r.requestNext) request();
     if (panning && !rig.moving) {
       panning = false;
@@ -158,11 +205,12 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   /** Size the canvas to the panel within the same frame and redraw, so it never shows blank. */
   function applySize(): void {
     if (disposed || lost) return;
-    const { width, height } = handle.fit();
+    const { width, height } = handle.fit(qualityNow()?.dpr);
     rig.setAspect(width / height);
     if (!rig.moving) placeFamily();
     view.lights.setShadowSize(window.innerWidth);
     if (raining) view.rain.setCount(reduced ? 0 : PARTICLE_BUDGET(window.innerWidth), window.innerWidth);
+    enforceQuality(qualityNow());
     if (visible()) draw();
   }
 
@@ -186,11 +234,21 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       view.lightning.stop();
     }
     if (raining) view.rain.setCount(reduced ? 0 : PARTICLE_BUDGET(window.innerWidth), window.innerWidth);
+    enforceQuality(qualityNow());
     feed(reduced ? "reducedMotionOn" : "reducedMotionOff");
   }
 
   view.setLightsOut(false);
   placeFamily();
+  enforceQuality(qualityNow());
+  // Medium or low from a closed Warm_Up_Window: apply within this frame and draw once (Requirement 56.7).
+  const unbindQuality = quality?.bind({
+    applyQuality(level: ThreeQualityLevel) {
+      if (disposed || lost) return;
+      enforceQuality(qualitySettings(level, window.innerWidth, window.devicePixelRatio));
+      if (visible()) draw();
+    },
+  });
   feed("invalidate");
 
   return {
@@ -236,6 +294,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       raining = true;
       view.setStormy(true);
       view.rain.setCount(reduced ? 0 : PARTICLE_BUDGET(window.innerWidth), window.innerWidth);
+      enforceQuality(qualityNow());
       view.rain.update(performance.now(), view.family.position);
       feed("ambientOn");
       feed("invalidate");
@@ -260,6 +319,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       if (disposed) return;
       disposed = true;
       cancel();
+      unbindQuality?.();
       resizeObserver.disconnect();
       window.removeEventListener("resize", onWindowResize);
       document.removeEventListener("visibilitychange", onVisibility);

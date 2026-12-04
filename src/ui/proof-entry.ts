@@ -64,6 +64,9 @@ export function showUnavailable(shell: ProofShell, contextLost: boolean): void {
     particles: "0",
     "lightning-count": "0",
     "context-lost": String(contextLost),
+    // Simple for any reason means the Quality_Level `simple` (Requirements 56.10, 56.14).
+    quality: "simple",
+    "quality-measuring": "false",
   };
   for (const [name, value] of Object.entries(attrs)) shell.mirror.setAttribute(`data-${name}`, value);
 }

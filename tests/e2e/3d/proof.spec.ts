@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./quality-hold.ts";
 import type { Locator, Page } from "@playwright/test";
 import { ROOM_PROPS } from "../../../src/sim/room-props.ts";
 import { PARTICLE_BUDGET } from "../../../src/sim/weather.ts";

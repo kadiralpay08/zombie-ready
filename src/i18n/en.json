@@ -722,5 +722,8 @@
   "proof.status.clear": "The night sky is clear.",
   "proof.status.rain": "Hurricane rain is falling and lightning flashes over the house.",
   "proof.status.rainStill": "A still, stormy sky hangs over the house.",
-  "proof.reducedLightning": "Lightning is off because reduced motion is on."
+  "proof.reducedLightning": "Lightning is off because reduced motion is on.",
+  "quality.switchedSimple": "3D graphics were too slow on this device. Switched to Simple graphics.",
+  "quality.runningSimple": "Running Simple graphics because 3D was too slow.",
+  "quality.tryAgain": "Try 3D again"
 }

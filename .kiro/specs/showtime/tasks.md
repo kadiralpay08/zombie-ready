@@ -454,7 +454,7 @@ Rules that apply to every task:
     - **Property 39: Lower Quality_Levels never raise rendering cost**
     - **Validates: Requirements 46.7, 47.3, 56.4**
 
-  - [ ] 3.38 Checkpoint_Fix 6b: add the Quality_Controller, its message and "Try 3D again" (required)
+  - [x] 3.38 Checkpoint_Fix 6b: add the Quality_Controller, its message and "Try 3D again" (required)
     - Lane B, on `lane-b`. The wiring into the proof render loop in `house3d.ts` is additive only; on a conflict Lane A keeps its version and re-applies the wiring in task 3.41 if needed
     - Create `src/ui/three/quality-controller.ts` and wire it into the proof's render loop (task 3.7 moves it into HouseView). After every frame House_3D renders, call `addFrame` with `performance.now()`, the Render_Scheduler state and the document visibility. Scheduler moves to `idle` or `once` and visibility changes push a `gap`. It never requests a frame, so under reduced motion the level stays `high`
     - When `windowReady`: the same level stops measuring for the page session; `medium` or `low` applies `qualitySettings` within the frame (pixel ratio, shadow map size and dispose, shadows on or off, weather instance count), renders once and opens a new window, with no announcement; `simple` switches the Active_Renderer to Simple within 1 s, keeps the game state and focus, announces "3D graphics were too slow on this device. Switched to Simple graphics." once in the polite live region, and shows a "Try 3D again" button in the Scene_Panel status area. "Try 3D again" sets `high`, re-creates House_3D, opens a new window, hides the button and moves focus to the screen heading. `settings.graphics` is never written
