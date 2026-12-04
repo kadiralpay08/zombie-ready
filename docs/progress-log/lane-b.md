@@ -126,3 +126,7 @@
 ## Showtime task 3.35: property test for the quality step-down (2026-12-03, Lane B)
 - **What changed:** new `tests/property/quality-step.test.ts` (Property 33, Requirements 56.2, 56.3, 55.17). For any window of 0 to 120 Frame_Samples (drawn around the 25 ms and 40 ms thresholds and over a long tail) and any Quality_Level (500 runs), `nextQualityLevel` returns one of the four levels, never a higher one, at most one step lower, the same result for a copy of the input, exactly the level the rule of Requirement 56.3 names for the window's 95th percentile, and a fixed point after three applications. A second property (300 runs) checks that `p95` is one of the samples and has at least 95 percent of them at or below it.
 - **Result:** 2 passed.
+
+## Showtime task 3.36: property test for the warm-up sampler (2026-12-03, Lane B)
+- **What changed:** new `tests/property/quality-warmup.test.ts` (Property 38, Requirements 56.6, 56.7, 56.16). For any stream of up to 200 frame events on a rising clock (rendered frames that are running or not and visible or not, and gaps; 400 runs), the samples `addFrame` records equal a reference list built independently: the intervals between consecutive rendered events that are both running and visible with no gap between them. After every event `totalMs` equals the sum of the samples and `windowReady` is true exactly at 3000 ms and 20 samples. A second property (200 runs) models reduced motion: single frames for state changes, each after a gap, record nothing and never fill a window.
+- **Result:** 2 passed.

@@ -444,7 +444,7 @@ Rules that apply to every task:
     - **Property 33: Quality step-down is monotonic, bounded and deterministic**
     - **Validates: Requirements 56.2, 56.3, 55.17**
 
-  - [ ] 3.36 Write property test for the warm-up sampler (required)
+  - [x] 3.36 Write property test for the warm-up sampler (required)
     - Lane B, on `lane-b`
     - **Property 38: The warm-up sampler only measures rendered, running, visible frames**
     - **Validates: Requirements 56.6, 56.7, 56.16**
