@@ -13,7 +13,8 @@ const DEFAULT_ASPECT = 16 / 10;
 import type { SurvivorLook } from "../../model/look.ts";
 import { buildSurvivor } from "./avatar3d.ts";
 import type { SurvivorFigure } from "./avatar3d.ts";
-import { AVATAR_OFFSET_X, BACK_Z, FLASHLIGHT_HEIGHT, WICK_FLOAT_Y, WICK_OFFSET_X } from "./constants.ts";
+import type { LightingState } from "../../sim/lighting.ts";
+import { AVATAR_OFFSET_X, BACK_Z, FLASHLIGHT_FORWARD, FLASHLIGHT_HEIGHT, FLASHLIGHT_TARGET_BACK, FLASHLIGHT_WALL_HEIGHT, FLASHLIGHT_WALL_ROOMS, WICK_FLOAT_Y, WICK_OFFSET_X } from "./constants.ts";
 import { createLights } from "./lights.ts";
 import type { HouseLights } from "./lights.ts";
 import { MaterialCache } from "./materials.ts";
@@ -40,9 +41,13 @@ export interface HouseScene {
   readonly lightning: LightningFlash;
   /** Move the family (Survivor and Wick) to a floor position. */
   setFamilyPosition(p: Vec3): void;
-  /** Aim the flashlight from the family into a room's back half (Requirement 44.5). */
-  aimFlashlight(on: boolean, room: StageRoomId): void;
-  setLightsOut(out: boolean): void;
+  /**
+   * Aim the flashlight and the Flashlight_Beam from the family's hand height at the target on the
+   * room's floor (Requirements 44.5, 44.16).
+   */
+  aimFlashlight(room: StageRoomId): void;
+  /** Apply a Lighting_State: lights, window panes, lamp shades and flames (Requirements 44.3, 44.4, 44.14 to 44.16). */
+  applyLighting(state: LightingState): void;
   /**
    * Apply the Cutaway of the focused rooms (both ends of a pan) at the Scene_Panel aspect: hide
    * exactly the Lifted_Walls, so the three-quarter camera sees every Prop (Requirement 42.12).
@@ -134,11 +139,18 @@ export function createHouseScene(options: HouseSceneOptions): HouseScene {
     rain,
     lightning,
     setFamilyPosition,
-    aimFlashlight(on, room) {
+    aimFlashlight(room) {
       const b = roomBox(room);
-      from.set(family.position.x, family.position.y + FLASHLIGHT_HEIGHT, family.position.z + 0.3);
-      to.set((b.min.x + b.max.x) / 2, b.min.y + 0.8, BACK_Z + 1.2);
-      lights.setFlashlight(on, from, to);
+      from.set(family.position.x, family.position.y + FLASHLIGHT_HEIGHT, family.position.z - FLASHLIGHT_FORWARD);
+      // The floor in front of the back wall, or the back wall where a Prop hides that floor.
+      if (FLASHLIGHT_WALL_ROOMS.includes(room)) to.set((b.min.x + b.max.x) / 2, b.min.y + FLASHLIGHT_WALL_HEIGHT, BACK_Z);
+      else to.set((b.min.x + b.max.x) / 2, b.min.y, BACK_Z + FLASHLIGHT_TARGET_BACK);
+      lights.aim(from, to);
+    },
+    applyLighting(state) {
+      lights.apply(state);
+      materials.setWindowsLit(state.windows === "lit");
+      materials.setWarmLightsOn(state.warmLightsOn);
     },
     setCutaway,
     get liftedRooms() {
@@ -146,11 +158,6 @@ export function createHouseScene(options: HouseSceneOptions): HouseScene {
     },
     get liftedWalls() {
       return lifted;
-    },
-    setLightsOut(out) {
-      lights.setWarmLightsOn(!out);
-      materials.setWindowsLit(!out);
-      materials.setWarmLightsOn(!out);
     },
     setStormy(on) {
       stormy = on;
