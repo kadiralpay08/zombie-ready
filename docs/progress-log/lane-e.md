@@ -296,3 +296,6 @@ ight.ts presentNext called it. 	sc passed and the night specs passed (night-3d 1
 - Not done: `matrixAutoUpdate = false` on static parts. The cost on a slow GPU is draw calls and fill rate, not matrix updates (a few hundred nodes), and the cutaway walls and figures move, so a freeze risks stale parts. The post pass and pixel ratio already follow the quality level. The quality controller only steps down, once per warm-up window (no up and down), so it cannot yo-yo.
 - Tests: tsc, Vitest (1339), build; chromium-3d title-orbit (4), night-3d (14), hunt-answer, creator-stage (7) pass.
 - Blocker: walk.spec `Shift walks about 1.6 times faster` fails (slow speed measures 0: the player stays at x 6.5 in the kitchen). It also fails on the merge commit from main before this round's changes, so it is not caused by them; not fixed. The other 14 walk specs pass.
+
+### r3 fix: Shift walk spec
+Cause: a test assumption, not a game bug. Walking works; in headless software GL the Player moved only about 0.5 units in 900 ms from the kitchen start (slow frames), so the x-only measure read 0 or hit a wall. The spec now goes to the Garage (open floor) and compares floor distance (x and z) per ms, ratio check 1.25 kept. No UI change, so no Review_Pass; no safety text touched.

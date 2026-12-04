@@ -225,24 +225,28 @@ test.describe("Walk_Mode", () => {
     await expect.poll(async () => (await lifted()).includes("partition:livingRoom|kitchen")).toBe(false);
   });  test("Shift walks about 1.6 times faster", async ({ page }) => {
     const mirror = await openWalk(page);
+    // An open spot, so no wall or stove stops the walk: the middle of the garage.
+    await page.getByRole("button", { name: "Go to the Garage" }).click();
+    await expect(mirror).toHaveAttribute("data-player-room", "garage", { timeout: 20_000 });
+    await page.waitForTimeout(800);
     await page.locator("#walk-surface").focus();
-    const x = async (): Promise<number> => Number(await mirror.getAttribute("data-player-x"));
-    const run = async (shift: boolean): Promise<number> => {
-      const start = await x();
+    const at = async (): Promise<[number, number]> => [Number(await mirror.getAttribute("data-player-x")), Number(await mirror.getAttribute("data-player-z"))];
+    // Distance walked on the floor (x and z together) per millisecond.
+    const run = async (key: string, shift: boolean): Promise<number> => {
+      const [x0, z0] = await at();
       if (shift) await page.keyboard.down("Shift");
-      await page.keyboard.down("ArrowRight");
+      await page.keyboard.down(key);
       const t0 = Date.now();
-      await page.waitForTimeout(900);
-      const end = await x();
+      await page.waitForTimeout(700);
+      const [x1, z1] = await at();
       const ms = Date.now() - t0;
-      await page.keyboard.up("ArrowRight");
+      await page.keyboard.up(key);
       if (shift) await page.keyboard.up("Shift");
-      return (end - start) / ms;
+      return Math.hypot(x1 - x0, z1 - z0) / ms;
     };
-    const slow = await run(false);
-    await page.keyboard.press("ArrowLeft");
+    const slow = await run("ArrowRight", false);
     await page.waitForTimeout(100);
-    const fast = await run(true);
+    const fast = await run("ArrowLeft", true);
     expect(slow).toBeGreaterThan(0);
     expect(fast / slow).toBeGreaterThan(1.25);
   });
