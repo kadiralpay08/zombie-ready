@@ -233,8 +233,8 @@ export function bodyCostume(p: PartSet, id: CostumeId, l: CostumeLayout, seated:
       const bottom = seated ? l.hipY - 0.04 : 0.17;
       const rBottom = bodyR * (seated ? 1.5 : 1.65);
       const h = top - bottom;
-      p.add(sphere(bodyR * 1.1), "costume-sheet", { at: [0, l.torsoTop - bodyR * 0.55, 0], scale: [1.05, 0.85, 0.95] });
-      p.add(cylinder(bodyR * 1.0, rBottom, h), "costume-sheet", { at: [0, bottom + h / 2, 0] });
+      p.add(sphere(bodyR * 1.08), "costume-sheet", { at: [0, l.torsoTop - bodyR * 0.55, 0], scale: [1, 0.85, 0.92] });
+      p.add(cylinder(bodyR * 1.1, rBottom, h), "costume-sheet", { at: [0, bottom + h / 2, 0] });
       // A wavy hem: a ring of rounded lobes, alternately lower and higher.
       const n = 12;
       for (let i = 0; i < n; i++) {
