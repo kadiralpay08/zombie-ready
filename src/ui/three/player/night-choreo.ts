@@ -26,6 +26,8 @@ import type { AnimatedFigure } from "../characters/animator.ts";
 import type { GhostFigure } from "../characters/ghost.ts";
 import type { CharacterFigure } from "../characters/survivor.ts";
 import type { WickFigure } from "../wick3d.ts";
+import { setFigureDetail } from "../characters/lod.ts";
+import type { FigureDetail } from "../characters/lod.ts";
 import { NightProps } from "./night-props.ts";
 import type { WalkHost } from "./walk-host.ts";
 
@@ -57,6 +59,9 @@ const WICK_UP = 0.85;
 const WICK_BACK = 0.3;
 const WICK_DAMP = 7;
 const TURN_DAMP = 12;
+/** The draw call budget of House_3D (Showtime Requirement 47.1) and the margin the guard keeps. */
+const DRAW_BUDGET = 150;
+const DRAW_MARGIN = 3;
 const MIRROR_KEYS = ["choreoCard", "choreoRoom", "choreoAction", "familyRoom"] as const;
 
 interface State {
@@ -139,6 +144,13 @@ export function createNightChoreography(host: WalkHost, family?: readonly NightM
   let lastInput = performance.now();
   let ambientTime = 0;
   let catalogCache: ChoreoCatalog | null = null;
+  /** Figure detail: a larger family starts without member shadows; the guard steps down further if a frame is over budget. */
+  let detail: FigureDetail = states.length >= 3 ? 1 : 0;
+  const applyDetail = (): void => {
+    for (const s of states) setFigureDetail(s.holder, detail);
+    mirror?.setAttribute("data-figure-detail", String(detail));
+  };
+  applyDetail();
 
   const reduced = (): boolean => host.reducedMotion();
   const centroid = (): { x: number; y: number; z: number } => {
@@ -279,6 +291,13 @@ export function createNightChoreography(host: WalkHost, family?: readonly NightM
     }
     wickAnim?.update(now, { reduced: r, ambientTime });
     props.update();
+    // Stay within the draw call budget: if the last frame was over it, give up detail one step.
+    const drawn = host.drawCalls?.() ?? 0;
+    if (drawn > DRAW_BUDGET - DRAW_MARGIN && detail < 2) {
+      detail = (detail + 1) as FigureDetail;
+      applyDetail();
+      host.invalidate();
+    }
     if (wickAnim?.reacting(now)) busy = true;
     host.running(!r && (busy || moving || gap > 0.01 || ambient));
   }

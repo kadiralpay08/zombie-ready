@@ -302,6 +302,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
         canvas: handle.canvas,
         reducedMotion: () => reduced,
         invalidate: () => feed("invalidate"),
+        drawCalls: () => last.drawCalls,
         setTick(tick) {
           walkTick = tick;
           walkLast = 0;
