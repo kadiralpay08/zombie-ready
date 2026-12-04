@@ -129,6 +129,28 @@ Lane D found that the garage's outside wall, the bathroom partition and the hall
 - **Renderer limits.** The rain on the integrated GPU is limited by the particle budget. The first 3D proof had 60 raindrops at 1280 pixels, and the owner asked for 600 drops above 480 pixels. That change is in the Checkpoint_Fixes.
 - **Shared files.** Some changes that belonged to one lane had to wait for the owner's merge, such as the one-line change in `night.ts` that lane B needs. Those waits are visible in the requests table.
 
+## 11. Game mode, Dec 4
+
+On Dec 4, the owner playtested the showtime build and asked for a full game in place of a checklist with 3D added to it: one full-screen 3D world, with every control drawn as a game HUD over it, and no page scrolling. The game-mode work ran as five Kiro CLI lanes, each in its own git worktree, branch and dev-server port. Each lane owned a set of files, and the shared shell was built to one CSS contract.
+
+| Lane | Branch | What it built |
+|---|---|---|
+| B | `lane-b` | The Game_Shell: the full-screen scene, the HUD bar, toasts, the Loading_Screen with Ready.gov tips, the title screen, and the Threat, Supplies & Plan and Field Manual panels |
+| C | `lane-c` | The Character_Creator in the 3D world: select a family member on the porch, change the look and traits, add members |
+| D | `lane-d` | The Supplies_Hunt as a game: walk the house, search spots with a prompt, a popup per item, and the "Rooms & spots" panel for keyboard and screen-reader players |
+| E | `lane-e` | The camera and walls: the camera follows the player, and walls between the camera and the player fade away |
+| F | `lane-f` | The night as popup cards over the 3D scene, the top HUD bar, and the end screen |
+
+The shell contract came first. Lane B committed the shared classes (`.game-scene`, `.hud-bar`, `.hud-panel`, `.hud-popup`, `.hud-toast` and `.hud-prompt`) and the no-scroll rule in one small commit. The other lanes merged it before their layout work, so they all built to the same names.
+
+Coordination facts:
+
+- **Who did what.** Kiro agents wrote the code, specs, tests and docs. The owner's Kiro IDE agent was the lead lane on Dec 2 and 3. From the night of Dec 3, the Kiro CLI lanes were launched and coordinated from a Claude Code session. That session wrote each lane's brief, merged the lane branches into `main`, ran the full test gate and deployed to Netlify. The owner playtested the builds and set the direction.
+- **The models.** The Kiro CLI lanes ran on Claude Sonnet 5.5 and Claude Haiku 5.5.
+- **The rules.** Each lane got a brief with its own files, its own port, a commit message format and a hard stop time. Lanes edited only their own files. Shared files, such as the i18n file and the design tokens, took additions only. Only the coordinator merged into `main` and deployed.
+- **The records.** Each lane wrote its own progress log under `docs/progress-log/`. The lane briefs themselves were written in a scratch folder outside the repository, so they are not in the repo.
+- **The test gate.** At 13:10 on Dec 4, the merged lane C tree had 1,327 Vitest tests in 137 files, all passing. The Playwright suite had 177 tests across the default and 3D projects, before the last additions made that day.
+
 ## Commands the judges can run
 
 ```sh
