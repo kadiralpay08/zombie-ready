@@ -12,6 +12,7 @@ import { lightingState } from "../../sim/lighting.ts";
 import { PROP_BOXES, propsOf } from "../../sim/room-props.ts";
 import { WallLifter } from "../../sim/walk-camera.ts";
 import { qualitySettings } from "../../sim/quality.ts";
+import { InstancedMesh } from "three";
 import type { QualityLevel, QualitySettings, ThreeQualityLevel } from "../../sim/quality.ts";
 import type { QualityController } from "../quality-controller.ts";
 import { DECOR_IDLE_MS } from "./art/art-constants.ts";
@@ -53,6 +54,8 @@ export interface House3DCounters {
   readonly lightningFlashes: number;
   /** Moonlight shadow map edge in pixels, 0 while no light casts a shadow (Requirements 47.3, 56.4). */
   readonly shadowMap: number;
+  /** x of the first paper bat; it changes while the Ambient_Decor runs. */
+  readonly batX: number;
   /** The current view (art pass). */
   readonly view: House3DView;
   /** The Quality_Level the Post_Pipeline follows (art pass, Requirement 9.5). */
@@ -87,7 +90,7 @@ export interface House3DOptions {
   readonly onLightning?: () => void;
   /** Start in this view (default `room`). */
   readonly view?: House3DView;
-  /** Ambient_Decor (candle flicker, drifting clouds and fog, paper bats) on at start; off by default (Requirement 10.2). */
+  /** Ambient_Decor (candle flicker, drifting clouds and fog, paper bats) on by default in the game; the art gallery passes its own choice (Requirement 10.2). */
   readonly ambientDecor?: boolean;
   /**
    * The page session's Quality_Controller (Requirement 56). House_3D reports every rendered frame
@@ -180,7 +183,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   /** Why an Ambient_Loop runs: rain, the Hero_View drift, the Ambient_Decor (art pass). */
   const ambient = new Set<string>();
   /** Ambient_Decor: wanted by the caller, and paused alone after DECOR_IDLE_MS without input. */
-  let decorWanted = options.ambientDecor ?? false;
+  let decorWanted = options.ambientDecor ?? true;
   let decorIdle = false;
   let idleTimer: ReturnType<typeof setTimeout> | null = null;
   // Walk_Mode hooks (third-person spec): a tick inside this loop, a camera claim, a room-focus handler.
@@ -303,7 +306,8 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
    * keeps the last pose.
    */
   function applyDecor(): void {
-    setAmbient("decor", decorWanted && !decorIdle && !reduced);
+    // The hero and exterior views never pause the decor: it runs as long as the view does.
+    setAmbient("decor", decorWanted && !(decorIdle && viewMode === "room") && !reduced);
     if (!decorWanted || reduced) art.update(0, true);
   }
   function armIdle(): void {
@@ -376,6 +380,15 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     }
   }
 
+  const batsMesh = view.scene.getObjectByName("art:bats");
+  const batX = (): number => {
+    if (!(batsMesh instanceof InstancedMesh)) return 0;
+    // The x and z of every bat summed, so one bat at the turn of its loop cannot hide the motion.
+    let sum = 0;
+    for (let i = 0; i < batsMesh.count; i++) sum += (batsMesh.instanceMatrix.array[i * 16 + 12] ?? 0) + (batsMesh.instanceMatrix.array[i * 16 + 14] ?? 0);
+    return Math.round(sum * 10000) / 10000;
+  };
+
   function counters(): House3DCounters {
     const moon = view.lights.moon;
     return {
@@ -388,6 +401,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       liftedWalls: view.liftedWalls,
       flashlightBeam: view.lights.beam.visible,
       shadowMap: moon.castShadow && renderer.shadowMap.enabled ? moon.shadow.mapSize.x : 0,
+      batX: batX(),
     };
   }
 

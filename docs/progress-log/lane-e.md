@@ -283,3 +283,9 @@ ight.ts presentNext called it. 	sc passed and the night specs passed (night-3d 1
 ## Game feel round, step 4: gamepad
 - src/sim/gamepad.ts (pure mapping: left stick or d-pad walk, triggers run, A search, B close, right stick or shoulders nudge, dead zone 0.4, edges fire once; tests/unit/sim/gamepad.test.ts, 7 tests). src/ui/three/player/gamepad-input.ts polls (33 ms) only while Walk_Mode lives and a pad is connected; toast "Controller connected" once per session (en.json walk.pad.connected, also announced by the toast). B sends Escape to the focused element only while a dialog is open; with a dialog open the pad does not walk, search or nudge. Reduced motion: a direction press is one step (stepOnce).
 - Test: walk.spec 'a controller walks, searches...' fakes navigator.getGamepads; passes in chromium-3d.
+
+## Round 3, step 1: the bats fly (Dec 4)
+- Cause: House_3D's `ambientDecor` option defaulted to off and no game screen set it, so `art.update` (bats, clouds, fog, candle flicker) never ran. It now defaults to on (the art gallery still passes its own choice).
+- In the hero and exterior views the decor never pauses (`applyDecor` pauses only in the room view); room views keep the 8 s idle pause. Reduced motion keeps the still picture.
+- New mirror attribute `data-bat-x` (sum of the bats' x and z) for tests. e2e: title-orbit has a bats-move spec and a reduced-motion bats-still spec; both pass. night-3d idle spec passes (loop idles).
+- Tests: tsc clean; title-orbit (4), night-3d idle pass in chromium-3d.

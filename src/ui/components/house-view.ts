@@ -50,6 +50,8 @@ export interface RenderExtras {
   readonly particles: number;
   readonly lightningFlashes: number;
   readonly shadowMap: number;
+  /** x of the first paper bat (Ambient_Decor); it changes while the bats fly. */
+  readonly batX?: number;
 }
 
 /** One live way to draw a Scene_State: House_3D or the Simple renderer (design "HouseView controller"). */
@@ -288,6 +290,7 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
     if (last !== null) mirror.setAttribute("data-particles", String(last.particles));
     mirror.setAttribute("data-lightning-count", String(last?.lightningFlashes ?? 0));
     mirror.setAttribute("data-shadow-map", String(last?.shadowMap ?? 0));
+    mirror.setAttribute("data-bat-x", String(last?.batX ?? 0));
     mirror.setAttribute("data-quality-measuring", String(threeD && quality.measuring));
   }
 

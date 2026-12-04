@@ -65,4 +65,22 @@ test.describe("Title orbit", () => {
     const b = await shot(page);
     expect(await difference(page, a, b)).toBeLessThan(0.5);
   });
+  test("the paper bats fly on the title: their positions change over one second", async ({ page }) => {
+    await openTitle(page);
+    const mirror = page.locator("#scene-mirror");
+    const before = await mirror.getAttribute("data-bat-x");
+    await page.waitForTimeout(1000);
+    const after = await mirror.getAttribute("data-bat-x");
+    expect(before).not.toBe("0");
+    expect(after).not.toBe(before);
+  });
+
+  test("the bats hang still under reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openTitle(page);
+    const mirror = page.locator("#scene-mirror");
+    const before = await mirror.getAttribute("data-bat-x");
+    await page.waitForTimeout(1000);
+    expect(await mirror.getAttribute("data-bat-x")).toBe(before);
+  });
 });
