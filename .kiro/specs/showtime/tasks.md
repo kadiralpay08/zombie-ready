@@ -204,7 +204,7 @@ Rules that apply to every task:
     - Under reduced motion, choosing the lit kit by keyboard earns Beam_Finder, skipping does not, and the "Lights out" result is the same both ways
     - _Requirements: 21.3, 21.4, 21.6, 30.12_
 
-  - [ ] 2.14 Lane B group-end check for Group 1b (required)
+  - [x] 2.14 Lane B group-end check for Group 1b (required)
     - After tasks 2.1 to 2.12 and the Checkpoint_Fixes 3.34 to 3.38. This group-end covers both; Lane A merges it in task 3.41
     - In `../zombie-ready-lane-b`: merge `main` into `lane-b` (`git merge main`). Resolve conflicts by keeping both sides' additions in Shared_Files and taking the union of completed statuses in `tasks.md` and `tasks.meta.json`
     - Run `npm run build`, `npm test` and `$env:E2E_PORT=5174; npm run test:e2e` (every Playwright project on the branch) with 0 failed and 0 skipped tests. Fix failures in Lane B files; record a failure in another Lane's file as a request in the Lane_Log and in `docs/blockers.md`

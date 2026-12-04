@@ -142,3 +142,13 @@ extQualityLevel, reads the Quality_Hold, exposes level and onChange). Additive w
 - **Tests:** 	ests/unit/ui/quality-controller.test.ts; 	ests/e2e/3d/adaptive-quality.spec.ts (30 ms steps to low, 45 ms switches to Simple with one announcement and the button, retry returns to high, 10 ms stays high). 
 pm test 897 passed. 	ests/e2e/3d 9 of 10 passed with one worker; the 390 px rain test timed out under load and passed alone.
 - **Review_Pass (1 refinement pass, shots in .playwright-mcp/lane-b/3-38-*):** the button was stretched tall by the .proof button flex rule; fixed with .proof .quality__try. At 1280 by 800 and 390 by 844 the message and a 52 px button sit centered, no horizontal overflow.
+
+## Showtime task 2.14: Lane B group-end for Group 1b (2026-12-04, Lane B)
+- **Group 1b complete.** Tasks 2.1 to 2.12 and the Checkpoint_Fixes 3.34 to 3.38 are done. main was merged (conflicts in house3d.ts and proof.ts resolved by keeping both counters: liftedWalls from main and shadowMap from this lane).
+- **Tests:** 
+pm run build green (Three_Chunk 152.27 kB gzip, main entry has no three.js). 
+pm test 903 passed (82 files). Full e2e through the lock script: 131 passed, 0 failed, 0 skipped (chromium and chromium-3d).
+- **Adapted tests:** 	ests/e2e/3d/proof.spec.ts imports 	est and expect from the shared Quality_Hold fixture 	ests/e2e/3d/quality-hold.ts (sets {"hold":"high"}); the adaptive-quality spec is the only 3D spec without it.
+- **Requests to other Lanes:**
+  - Lane A (task 3.41): the real screens have no HouseView or Graphics_Setting yet on this branch. When they exist, create one createQualityController() per page session, pass it as quality to createHouse3D, and show the "Try 3D again" button and "Running Simple graphics because 3D was too slow." next to the Graphics_Setting while quality.level === "simple" (the saved choice stays selected). proof.ts is the working example.
+  - Lane D: read the level from src/sim/quality.ts via the controller's level and onChange for the Post_Pipeline setLevel. Do not wire observeFrame or initialQuality into the render loop.
