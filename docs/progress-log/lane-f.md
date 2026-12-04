@@ -56,3 +56,21 @@ None.
 **Temporary files.** Two temporary Playwright specs (`tests/e2e/zz-lane-f-endshots.spec.ts`, `zz-lane-f-probe.spec.ts`) were used for screenshots and a DOM probe, then deleted.
 
 **Blockers.** None open. Teardown hang above is recorded here: if the coordinator's full run shows the same four "did not exit" messages, that is the cause.
+
+## Round 3: night and end-screen layout (Dec 4, 13:15 EST)
+
+- **Night layer under the app bar and above the footer.** .night-stage now spans 	op: var(--hud-bar-h) to ottom: var(--hud-footer-h). The popup and its buttons sit above the footer, and the family chips too.
+- **The app bar stays visible.** The night's rule .app:has(.night-stage) > .masthead { display: none } hid the whole bar during the night. I removed .masthead from that rule, so the logo, nav and Back to title stay on screen and clickable.
+- **Finished night: the ending moved into the popup.** "Your family was zombified at hour N." and "See the autopsy" now sit under the last card in the popup. They no longer form a strip over the app bar.
+- **Pre-night screen is a game ready popup over the 3D house.** It shows tonight's hazard (the threat label), one line from docs/scenario-brief.md ("Each event checks the household's real supplies and plan."), a chip for each survivor and pet, and a large "Start the night" button. The #start-night id and its name are unchanged. New keys: eady.hazard, eady.noThreat, eady.line, eady.household. mountReadyScene in night-scene.ts provides the house picture, and the shared scene panel moves between the ready screen and the stage.
+- **Tests.** night-stage.spec.ts asserted the old full-viewport position (y = 0, height = viewport). It now asserts the night sits between the app bar and the footer.
+
+**Verification.** 	sc --noEmit and 
+pm run build pass. 
+px vitest run passes 1314 of 1314. E2E on E2E_PORT 5178 with 2 workers: night-stage, decision-card, decisions-flow, result-rewards, live-rerun, night-fallback and game-shell gave 50 passed and 1 failed. The failure was a teardown timeout in live-rerun, not an assertion. Run alone, live-rerun passed 8 of 8.
+
+**Review_Pass.** Screenshots in .playwright-mcp/lane-f/: efore-* (baseline), fter-* (pass 1), fter2-* (pass 2), at 1280x800 and 390x844. Two refinement passes used. Pass 1 fixed the stage's ending placement and the ready screen. Pass 2 fixed the app bar being hidden. Preparedness check: the ready line is a rule from the scenario brief, not safety advice, and no advice text changed.
+
+**Blockers (open).**
+- At 390x844 the night card is taller than its popup. The last lines of "In real life" clip inside the popup's own scroll area. This was already true before round 3 and is not fixed.
+- At 390x844 the ready popup covers most of the house. The house is visible only above and around the popup.

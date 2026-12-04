@@ -33,11 +33,11 @@ import { currentHouseView } from "../components/house-view.ts";
 import { effectFor } from "../components/sound-plan.ts";
 import type { SoundMoment } from "../components/sound-plan.ts";
 import { sound } from "../components/sound.ts";
-import { withHouseView } from "../components/night-scene.ts";
+import { withHouseView, mountReadyScene } from "../components/night-scene.ts";
 import { createStage } from "../components/stage.ts";
 import type { AnyTimelineEntry } from "../components/stage.ts";
 import { sourceLinks } from "../components/sources.ts";
-import { fillStory, storyName } from "../format.ts";
+import { fillStory, labelOf, petLabel, storyName } from "../format.ts";
 import { announce } from "../live-region.ts";
 
 /** The event whose hour is the Flashlight_Moment (events.json). */
@@ -116,7 +116,21 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
   const startGate = h("p", { class: "gate", role: "status" });
   const start = h("button", { type: "button", class: "primary", id: "start-night", text: t("night.start"), onclick: () => ctx.startNight() });
   const title = h("h2", { id: "night-title", text: t("night.heading") });
-  const element = h("section", { class: "screen", "aria-labelledby": "night-title" });
+  const readyHazard = h("p", { class: "night-ready__hazard", id: "night-ready-hazard" });
+  const readyChips = h("ul", { class: "night-ready__chips", "aria-label": t("ready.household") });
+  const readyScene = mountReadyScene(ctx);
+  // The game "ready" screen: a popup over the 3D house with the hazard, the household and one big Start button.
+  const readyPanel = h(
+    "div",
+    { class: "hud-popup night-ready", "data-testid": "night-ready" },
+    title,
+    readyHazard,
+    h("p", { class: "night-ready__line", text: t("ready.line") }),
+    readyChips,
+    startGate,
+    start,
+  );
+  const element = h("section", { class: "screen night-ready-screen", "aria-labelledby": "night-title" });
 
   const reduced = (): boolean => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -138,7 +152,8 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
     }),
     { ctx },
   );
-  stage.element.append(ending);
+  // The ending sits inside the popup (the Card_Panel), under the last card, so it never covers the app bar.
+  (stage.element.querySelector(".stage__card") ?? stage.element).append(ending);
 
   /** The room on screen, to play the creak only when the Night_Stage moves to a new one (Requirement 14.4). */
   let lastRoom: StageRoomId | null = null;
@@ -515,16 +530,27 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
     disposeMoment();
     disposeGame();
     if (run === null) {
-      const blocked = ctx.store.getState().household.survivors.length === 0 || ctx.store.getState().threat === null;
+      const state = ctx.store.getState();
+      const blocked = state.household.survivors.length === 0 || state.threat === null;
       start.disabled = blocked;
       startGate.textContent = blocked ? t("gate.survivorRequired") : "";
-      element.replaceChildren(title, startGate, start);
+      readyHazard.textContent = state.threat === null ? t("ready.noThreat") : t("ready.hazard", { threat: t(`threat.${state.threat}.label`) });
+      readyChips.replaceChildren(
+        ...state.household.survivors.map((s) => h("li", { class: "night-ready__chip" }, labelOf(state.household, s))),
+        ...state.household.pets.map((p) => h("li", { class: "night-ready__chip night-ready__chip--pet" }, petLabel(state.household, p))),
+      );
+      readyScene.update();
+      element.replaceChildren(readyScene.element, readyPanel);
       return;
     }
     ending.replaceChildren();
     next.hidden = false;
     skip.hidden = false;
     controls.hidden = false;
+    // The shared house panel leaves the ready screen for the stage's scene place.
+    const sceneHost = stage.element.querySelector<HTMLElement>(".stage__scenepanel");
+    const houseScene = currentHouseView()?.scenePanel;
+    if (sceneHost !== null && houseScene !== undefined && houseScene.parentElement !== sceneHost) sceneHost.prepend(houseScene);
     element.replaceChildren(stage.element);
     // A night that has just begun opens with thunder; coming back from Supplies does not.
     if (run.revealed === 0) cue({ kind: "nightStart" });
