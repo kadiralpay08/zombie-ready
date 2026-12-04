@@ -15,3 +15,13 @@
   - New effects go into a separate `GAME_EFFECT_IDS` list, so Lane A's tests over `SOUND_EFFECT_IDS` (each effect longer than 0.2 s) stay valid for the short footsteps.
   - To avoid editing other lanes' screens, the Cue_Watcher reads the screen and the Night_Stage from the DOM and `session.run`, and other lanes can opt in with `data-sound` and `data-music-theme` attributes.
 - **Verification:** documents only.
+
+## Tasks 2.1, 3.1 to 3.5 and final gate (2026-12-03, Lane F)
+- **What changed:** sound.ts gained context(), onContext, setOutput, playVoices, playFootstep and Game_Effects in play (additions only). Cue_Watcher, mountSoundtrack (one call in app.ts), music rows mounted in the settings panel, udio.* strings, Lane F tokens, udio.css, and the dev-only Sound_Board at /?board=sound (guarded by import.meta.env.DEV, dynamic import).
+- **Choice:** the value of settings.sound.help changed from "never music" to a text covering music, as soundtrack Requirement 8.7 declares.
+- **Tests:** build green; unit tests pass (one three-scene test timed out under load and passes alone); soundtrack.spec.ts, settings.spec.ts, sound.spec.ts pass.
+- **Review_Pass:** 1 pass. Screenshots in .playwright-mcp/lane-f/ (settings panel and Sound_Board at 1280 and 390): palette, rounded shapes, no horizontal overflow, no differences left.
+- **Requests to other lanes:** call playFootstep(surface) from src/ui/audio/index.ts in Walk_Mode (lane E); call onLightning() on each lightning flash (lane D/A). Lanes can also add data-sound / data-music-theme attributes.
+
+## Blockers
+None.
