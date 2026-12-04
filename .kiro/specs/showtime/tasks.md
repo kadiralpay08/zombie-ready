@@ -577,7 +577,7 @@ Rules that apply to every task:
     - Add unit tests for each loader failure, checking the error names the map and the entry
     - **Validates: Requirements 35.4, 35.5, 29.21**
 
-  - [ ] 5.3 Add the hunt reducer, progress and Shopping_List
+  - [x] 5.3 Add the hunt reducer, progress and Shopping_List
     - Create `src/sim/hunt.ts` with `applyHuntAnswer` (the same writes as the Quick_List's `setCount`, `setHas` and `setWaterGallons`: `found` writes the count or true, `missing` writes 0 or false, `unsure` writes nothing), `huntProgress` (rooms searched 0 to 8, items found), `needQuantity` (water from `waterNeedGallons`, flashlights and blankets 1 per Survivor, food 3 days) and `shoppingList` (exactly the applicable `missing` and `unsure` items, each once, grouped in Room_Map order, with the Need_Quantity for counted items). The `HuntAnswer` type lives here until Lane B's task 4.4 adds the stored `hunt` field; then `app-state.ts` imports it from here
     - _Requirements: 36.6, 36.7, 37.3, 37.4, 37.5, 37.6, 37.11, 37.12, 37.13, 37.14, 37.15, 27.8_
 
