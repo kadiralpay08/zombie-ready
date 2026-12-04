@@ -593,7 +593,7 @@ Rules that apply to every task:
     - **Property 24: Hunt progress is bounded and monotonic**
     - **Validates: Requirements 36.6, 36.7, 29.33**
 
-  - [ ] 5.7 Add Wick's house layout and the Practice_Inventory reducer
+  - [x] 5.7 Add Wick's house layout and the Practice_Inventory reducer
     - Create `src/sim/wicks-house.ts` with `wicksHouseLayout(seed, round, household)`: deterministic, exactly ⌊0.3 × n⌋ missing, every other item in one of the 16 spots with at most 4 per spot, counted amounts a whole number from 1 to the Need_Quantity, first round 1. Add `applyTake`, which changes the Practice_Inventory only
     - _Requirements: 38.1, 38.2, 38.3, 38.10_
 
