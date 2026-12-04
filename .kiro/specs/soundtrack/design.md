@@ -7,6 +7,7 @@ The soundtrack is split the same way as the rest of Zombie-Ready: pure, seeded l
 ```
 src/sim/music.ts            Sequencer: keys, chords, themes, composeTheme, nightMood, swing, themeForScreen (pure)
 src/sim/music-ambience.ts   Ambience plans per Threat, Ambience_Cues, thunder delay (pure)
+src/sim/music-mix.ts        Mixer levels, defaults and ramp times (pure)
 src/ui/components/sound-plan.ts   + Game_Effect plans, footstepVoices (pure, additive)
 src/ui/components/sound.ts        + context listener, output bus, playVoices, playFootstep (additive)
 src/services/app-state.ts         + musicOn?, musicVolume? (additive)
@@ -67,7 +68,7 @@ Ranges (MIDI): lead 69–88, pad 52–71, bass 33–52, bell 81–96.
 
 ### Night_Mood
 
-`nightMood(meter, hour) = clamp01(0.8 * (1 - meter / 100) + 0.25 - 0.25 * hour / 72)`, rounded to 2 decimals, so that a full meter at hour 0 gives 0.25 (the bright progression) (the night is a little tense from the start), a falling meter darkens it, and the approach of dawn brightens it. It is monotone in both arguments (property test).
+`nightMood(meter, hour) = clamp01(0.8 * (1 - meter / 100) + 0.25 - 0.25 * hour / 72)`, rounded to 2 decimals, so that a full meter at hour 0 gives 0.25 (the bright progression, a little tense), a falling meter darkens it, and the approach of dawn brightens it. It is monotone in both arguments (property test).
 
 ### Screen to theme
 
