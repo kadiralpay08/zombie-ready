@@ -33,6 +33,8 @@ import { THREAT_IDS } from "../../model/threat.ts";
 import { buildSceneState, isPetType } from "../../sim/scene.ts";
 import type { SceneHousehold } from "../../sim/scene.ts";
 import { wickSvg } from "../svg/art.ts";
+import { hudInsetFor } from "../../sim/creator-stage.ts";
+import type { HudInset } from "../../sim/creator-stage.ts";
 import type { CreatorStage, StageMember } from "../three/player/creator-stage.ts";
 import type { WalkHost } from "../three/player/walk-host.ts";
 
@@ -442,6 +444,21 @@ export function householdScreen(ctx: ScreenContext): Screen {
     text: t("creator.hud.addPet"),
     onclick: () => petSelect.focus(),
   });
+  /** On phones the sheet can fold down to one button, so the player can see the figures. */
+  const sheetToggle = h("button", {
+    type: "button",
+    id: "creator-sheet-toggle",
+    class: "creator__sheet-toggle",
+    "aria-expanded": "true",
+    "aria-controls": "creator-panel-body",
+    text: t("creator.hud.sheetHide"),
+    onclick: () => {
+      const collapsed = panelBox.classList.toggle("creator__panel--collapsed");
+      sheetToggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
+      sheetToggle.textContent = t(collapsed ? "creator.hud.sheetShow" : "creator.hud.sheetHide");
+      stage?.refit();
+    },
+  });
   const wickBubble = h("p", { class: "creator-wick__bubble", id: "creator-wick-line" });
   const wickHud = h(
     "div",
@@ -507,6 +524,20 @@ export function householdScreen(ctx: ScreenContext): Screen {
     root.dataset.creatorRenderer = threeLive ? "3d" : "simple";
   }
 
+  /** What the HUD covers now, from the page: the side panel on desktop, the sheet and member row on phones, the top bar. */
+  function measureInset(): HudInset {
+    const w = window.innerWidth;
+    const hgt = Math.max(1, window.innerHeight);
+    const fallback = hudInsetFor(w);
+    const panel = root.querySelector<HTMLElement>(".creator__panel")?.getBoundingClientRect();
+    const bar = root.querySelector<HTMLElement>(".creator__bar")?.getBoundingClientRect();
+    const barSpace = Number.parseFloat(document.documentElement.style.getPropertyValue("--hud-bar-space"));
+    const top = Number.isFinite(barSpace) ? Math.min(0.4, barSpace / hgt) : 0;
+    if (panel === undefined || bar === undefined || panel.width === 0) return { ...fallback, top };
+    const bottomEdge = Math.min(bar.top, w < 900 ? panel.top : bar.top);
+    return { side: w >= 900 ? Math.min(0.5, Math.max(0, (w - panel.left) / w)) : 0, bottom: Math.min(0.7, Math.max(0, (hgt - bottomEdge) / hgt)), top };
+  }
+
   function disposeStage(): void {
     stage?.dispose();
     stage = null;
@@ -533,7 +564,7 @@ export function householdScreen(ctx: ScreenContext): Screen {
       stageLoading = false;
       const current = view.walkHost();
       if (leftScreen || stage !== null || current === null || current !== host || host.cameraClaimed) return;
-      stage = createCreatorStage(current, { onSelect: (id) => select(id) });
+      stage = createCreatorStage(current, { onSelect: (id) => select(id), insets: measureInset });
       stageHost = stage === null ? null : current;
       if (stage !== null) {
         root.dataset.creatorStage = "on";
@@ -592,14 +623,13 @@ export function householdScreen(ctx: ScreenContext): Screen {
 
   const survivorsHeading = h("h3", { id: "survivors-title", text: t("household.survivors") });
   const petsHeading = h("h3", { id: "pets-title", text: t("household.pets") });
-  const root = h(
-    "section",
-    { class: "screen creator creator--game", "aria-labelledby": "household-title" },
-    sceneBox,
-    wickHud,
+  const panelBox = h(
+    "div",
+    { class: "creator__panel hud-panel", "data-testid": "creator-panel" },
+    sheetToggle,
     h(
       "div",
-      { class: "creator__panel hud-panel", "data-testid": "creator-panel" },
+      { class: "creator__panel-body", id: "creator-panel-body" },
       h("h2", { id: "household-title", text: t("household.heading") }),
       h("p", { class: "creator__intro", text: t("household.intro") }),
       survivorsHeading,
@@ -612,6 +642,14 @@ export function householdScreen(ctx: ScreenContext): Screen {
       status,
       h("button", { type: "button", class: "primary creator__next", text: t("nav.next", { screen: t("nav.hunt") }), onclick: () => ctx.go("hunt") }),
     ),
+  );
+  const root = h(
+    "section",
+    { class: "screen creator creator--game", "aria-labelledby": "household-title" },
+    sceneBox,
+    wickHud,
+    panelBox,
+
     h("div", { class: "creator__bar" }, memberRow, h("div", { class: "member-row__adds" }, addSurvivorButton, addPetButton)),
     view.mirror,
   );

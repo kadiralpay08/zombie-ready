@@ -36,6 +36,13 @@ test.describe("Creator_Stage", () => {
         await page.setViewportSize({ width, height });
         await page.waitForTimeout(1500);
         await page.screenshot({ path: `${shots}/creator-${width}.png` });
+        if (width === 390) {
+          await page.click("#creator-sheet-toggle");
+          await expect(page.locator("#creator-sheet-toggle")).toHaveAttribute("aria-expanded", "false");
+          await page.waitForTimeout(1500);
+          await page.screenshot({ path: `${shots}/creator-390-folded.png` });
+          await page.click("#creator-sheet-toggle");
+        }
       }
     }
   });

@@ -1024,6 +1024,8 @@
   "creator.hud.addSurvivor": "Add survivor",
   "creator.hud.addPet": "Add pet",
   "creator.hud.addTitle": "Add to the family",
+  "creator.hud.sheetHide": "Hide look controls",
+  "creator.hud.sheetShow": "Show look controls",
   "graphics.label": "Graphics",
   "graphics.3d": "3D",
   "graphics.simple": "Simple",

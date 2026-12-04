@@ -26,7 +26,7 @@ import {
   walkOffPath,
   walkOutPath,
 } from "../../../sim/creator-stage.ts";
-import type { CameraGoal, SlotPlace, Vec3 } from "../../../sim/creator-stage.ts";
+import type { CameraGoal, HudInset, SlotPlace, Vec3 } from "../../../sim/creator-stage.ts";
 import { softMesh } from "../art/soft.ts";
 import { BLOB_ALPHA } from "../art/art-constants.ts";
 import { slotPosition } from "../family3d.ts";
@@ -43,6 +43,8 @@ export interface CreatorStage {
   setMembers(members: readonly StageMember[], selectedId: string | null): void;
   /** The member walks off to the gate, then `done` runs (at once under reduced motion or for an unknown id). */
   walkOff(id: string, done: () => void): void;
+  /** Ease the camera again after the HUD changed size (a collapsed sheet, a resize). */
+  refit(): void;
   /** True once the stage owns the camera (false after dispose). */
   readonly active: boolean;
   dispose(): void;
@@ -51,6 +53,8 @@ export interface CreatorStage {
 export interface CreatorStageOptions {
   /** A tap or click on a figure. The caller selects the same member as its DOM row does. */
   onSelect(id: string): void;
+  /** What the HUD covers right now, measured from the page; the sim's guess for the width when absent. */
+  insets?(): HudInset;
 }
 
 /** The idle bob stays awake this long after the last input (Art_Addendum: ambient loops pause after 8 seconds). */
@@ -88,6 +92,14 @@ interface Placed {
   leaving: boolean;
 }
 
+/** The HUD's insets now: the sim's share for this width, plus the top bar's real height (the shell sets --hud-bar-space). */
+function currentInset(measured?: () => HudInset): HudInset {
+  if (measured !== undefined) return measured();
+  const base = hudInsetFor(window.innerWidth);
+  const bar = Number.parseFloat(document.documentElement.style.getPropertyValue("--hud-bar-space"));
+  return Number.isFinite(bar) && window.innerHeight > 0 ? { ...base, top: Math.min(0.4, bar / window.innerHeight) } : base;
+}
+
 export function createCreatorStage(host: WalkHost, options: CreatorStageOptions): CreatorStage | null {
   const found = host.creatorCrew?.();
   if (found === undefined || host.cameraClaimed) return null;
@@ -112,7 +124,7 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
   let awakeUntil = performance.now() + IDLE_MS;
 
   // ---- the camera ----
-  let cam: CameraGoal = selectCamera({ x: 9.8, y: LAWN_Y, z: -7.55 }, camera.aspect, hudInsetFor(window.innerWidth));
+  let cam: CameraGoal = selectCamera({ x: 9.8, y: LAWN_Y, z: -7.55 }, camera.aspect, currentInset(options.insets));
   let pan: { from: CameraGoal; to: CameraGoal; t0: number; ms: number } | null = null;
   const applyCamera = (c: CameraGoal): void => {
     cam = c;
@@ -129,7 +141,7 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
     return slots[Math.floor(slots.length / 2)] ?? { x: 9.8, y: LAWN_Y, z: -7.55 };
   };
   function goTo(now: number, cut: boolean): void {
-    const goal = selectCamera(focusPlace(), camera.aspect, hudInsetFor(window.innerWidth));
+    const goal = selectCamera(focusPlace(), camera.aspect, currentInset(options.insets));
     if (cut || host.reducedMotion()) {
       pan = null;
       applyCamera(goal);
@@ -386,6 +398,9 @@ export function createCreatorStage(host: WalkHost, options: CreatorStageOptions)
   return {
     setMembers,
     walkOff,
+    refit: () => {
+      if (!disposed) goTo(performance.now(), false);
+    },
     get active() {
       return !disposed;
     },

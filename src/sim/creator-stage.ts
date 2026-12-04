@@ -148,7 +148,7 @@ export interface CameraGoal {
 
 /** Yaw (away from straight on, toward the porch lamp side) and pitch of the low three-quarter select view, in degrees. */
 export const SELECT_YAW_DEG = 24;
-export const SELECT_PITCH_DEG = 14;
+export const SELECT_PITCH_DEG = 19;
 /** Height of the point the camera looks at above the member's feet. */
 export const SELECT_LOOK_HEIGHT = 0.62;
 /** How much of the view width the camera wants around the selected member: about three members. */
@@ -156,12 +156,17 @@ export const SELECT_VIEW_WIDTH = 5;
 /** On a tall, narrow view (a phone) the camera wants fewer members across. */
 export const SELECT_VIEW_WIDTH_NARROW = 2.8;
 export const SELECT_MIN_DISTANCE = 7;
+export const SELECT_MAX_DISTANCE = 15;
+/** The height a member and their glow need in the view (world units). */
+export const SELECT_FIT_HEIGHT = 1.6;
 
 export interface HudInset {
   /** Fraction of the view width a side panel covers (0 on phones). */
   readonly side: number;
   /** Fraction of the view height a bottom sheet and the member row cover. */
   readonly bottom: number;
+  /** Fraction of the view height the top bar covers (0 when absent). */
+  readonly top?: number;
 }
 
 /** What the HUD covers at this viewport: a side panel on desktop (900 px and wider), a bottom sheet on phones. */
@@ -179,7 +184,11 @@ const RAD = Math.PI / 180;
 export function selectCamera(focus: Vec3, aspect: number, inset: HudInset): CameraGoal {
   const tan = Math.tan((CAMERA_FOV_DEG * RAD) / 2);
   const wanted = aspect >= 1.2 ? SELECT_VIEW_WIDTH : SELECT_VIEW_WIDTH_NARROW;
-  const distance = Math.max(SELECT_MIN_DISTANCE, wanted / (2 * tan * Math.max(0.3, aspect)));
+  const top = inset.top ?? 0;
+  const free = Math.max(0.12, 1 - top - inset.bottom);
+  // Back off until a member (about 1.6 units tall with the glow) fits in 80 percent of the free height, but never past MAX.
+  const forHeight = SELECT_FIT_HEIGHT / (0.8 * free * 2 * tan);
+  const distance = Math.min(SELECT_MAX_DISTANCE, Math.max(SELECT_MIN_DISTANCE, wanted / (2 * tan * Math.max(0.3, aspect)), forHeight));
   const yaw = SELECT_YAW_DEG * RAD;
   const pitch = SELECT_PITCH_DEG * RAD;
   const look: Vec3 = { x: focus.x, y: focus.y + SELECT_LOOK_HEIGHT, z: focus.z };
@@ -199,7 +208,7 @@ export function selectCamera(focus: Vec3, aspect: number, inset: HudInset): Came
   const viewW = viewH * Math.max(0.3, aspect);
   // The free area's center is off the view center by half the HUD's share: the member should appear there.
   const dx = (inset.side / 2) * viewW; // the member appears left of center, so the camera looks right of them
-  const dy = (inset.bottom / 2) * viewH; // the member appears above center, so the camera looks below them
+  const dy = ((inset.bottom - top) / 2) * viewH; // the free area's center is above (bottom HUD) or below (top bar) the view center
   const shifted: Vec3 = {
     x: look.x + right.x * dx - up.x * dy,
     y: look.y + right.y * dx - up.y * dy,

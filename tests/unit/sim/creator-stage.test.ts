@@ -6,6 +6,7 @@ import {
   LAWN_Y,
   PORCH_EDGE_Z,
   ROW_MAX_WIDTH,
+  SELECT_MAX_DISTANCE,
   SELECT_PAN_MS,
   WALK_MAX_MS,
   easeInOut,
@@ -112,6 +113,13 @@ describe("select camera", () => {
     const phone = selectCamera(focus, 0.46, hudInsetFor(390));
     const phonePlain = selectCamera(focus, 0.46, { side: 0, bottom: 0 });
     expect(phone.target.y).toBeLessThan(phonePlain.target.y);
+  });
+  it("backs off for a tall top bar and bottom sheet, but never past the limit", () => {
+    const dist = (c: { position: { x: number; y: number; z: number }; target: { x: number; y: number; z: number } }) => Math.hypot(c.position.x - c.target.x, c.position.y - c.target.y, c.position.z - c.target.z);
+    const roomy = selectCamera(focus, 0.46, { side: 0, bottom: 0.3, top: 0 });
+    const tight = selectCamera(focus, 0.46, { side: 0, bottom: 0.55, top: 0.28 });
+    expect(dist(tight)).toBeGreaterThan(dist(roomy));
+    expect(dist(tight)).toBeLessThanOrEqual(SELECT_MAX_DISTANCE + 1e-9);
   });
   it("uses a side panel on desktop and a bottom sheet on phones", () => {
     expect(hudInsetFor(1280).side).toBeGreaterThan(0);

@@ -841,3 +841,31 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+/* The panel's body flows like the panel itself; the fold-down button is for phones only. */
+.creator__panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.creator__sheet-toggle {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .creator--game .creator__sheet-toggle {
+    display: block;
+    align-self: stretch;
+    min-height: 44px;
+    border-radius: var(--radius-pill);
+  }
+
+  .creator--game .creator__panel--collapsed {
+    overflow: visible;
+    padding: var(--space-2);
+  }
+
+  .creator--game .creator__panel--collapsed .creator__panel-body {
+    display: none;
+  }
+}
