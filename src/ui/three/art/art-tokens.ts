@@ -1,0 +1,52 @@
+// Design_Token names that the art pass reads (art-pass Requirement 7.5). Pure: no DOM, no three.
+// The values live in src/ui/styles/tokens.css; tokens.ts reads them through the computed custom
+// properties, so the 3D scene and the DOM keep one palette.
+
+/** New art-pass scene tokens, without the leading "--". */
+export const ART_TOKENS = [
+  "art-rug-1",
+  "art-rug-2",
+  "art-rug-3",
+  "art-pot",
+  "art-cardboard",
+  "art-jam",
+  "art-pickle",
+  "art-paper",
+  "art-siding",
+  "art-siding-trim",
+  "art-shutter",
+  "art-door",
+  "art-porch",
+  "art-grass",
+  "art-grass-light",
+  "art-lawn",
+  "art-stone",
+  "art-stone-light",
+  "art-leaf-dark",
+  "art-leaf-light",
+  "art-hill-near",
+  "art-hill-far",
+  "art-neighbor-1",
+  "art-neighbor-2",
+  "art-neighbor-3",
+  "art-star",
+  "art-star-green",
+  "art-star-purple",
+  "art-moon-halo",
+  "art-cloud",
+  "art-mist",
+  "art-pumpkin",
+  "art-pumpkin-dark",
+  "art-stem",
+  "art-ember-off",
+  "art-bulb-orange",
+  "art-bulb-purple",
+  "art-bulb-off",
+  "art-wire",
+  "art-cobweb",
+  "art-bat",
+  "art-bat-belly",
+  "art-grade-shadow",
+] as const;
+
+export type ArtToken = (typeof ART_TOKENS)[number];
