@@ -15,6 +15,8 @@ import { sound } from "./components/sound.ts";
 import { storageControls } from "./components/storage-controls.ts";
 import { toast } from "./components/hud-toast.ts";
 import { createLoadingScreen } from "./components/loading-screen.ts";
+import { showChapterCard } from "./components/chapter-card.ts";
+import { createPauseMenu } from "./components/pause-menu.ts";
 import { buildSceneState } from "../sim/scene.ts";
 import type { SceneHousehold } from "../sim/scene.ts";
 import { sharedHouseView } from "./components/house-view.ts";
@@ -143,9 +145,11 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
       }
       // Any trip other than Supplies ends the "come back to the night" window.
       if (id !== "supplies") session.returnToNight = false;
+      const changed = current !== id;
       current = id;
       renderScreen();
       focusHeading(main);
+      if (changed) showChapterCard(id);
     },
     openSupplies(itemId) {
       if (lockReason("supplies", store) !== null) return;
@@ -388,12 +392,14 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
   revealSettings = () => settings.open();
   // Export, import and delete-all live in the settings panel, above its Close button.
   settings.panel.insertBefore(controls.element, settings.panel.lastElementChild);
+  const pause = createPauseMenu({ openSettings: () => settings.open(), backToTitle: () => showTitle(), available: () => title === null });
   const bar = h(
     "header",
     { class: "hud-bar masthead no-print" },
     h("h1", { class: "hud-bar__logo", text: t("app.title") }),
     h("p", { class: "tagline visually-hidden", text: t("app.tagline") }),
     settings.element,
+    pause.button,
     backToTitle,
     nav,
   );

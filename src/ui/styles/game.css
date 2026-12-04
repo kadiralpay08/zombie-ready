@@ -771,3 +771,159 @@ body {
     box-shadow: none;
   }
 }
+
+/* Chapter title cards: a short dark fade over the 3D with the chapter name in the display font. */
+.chapter-card {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-content: center;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  text-align: center;
+  background: color-mix(in srgb, var(--night-950) 82%, transparent);
+  animation: chapter-card var(--chapter-card-ms, 1200ms) ease-in-out both;
+}
+
+.chapter-card__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+  color: var(--night-text);
+  text-shadow: var(--glow-ghost);
+}
+
+.chapter-card__sub {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  color: var(--night-text-muted);
+}
+
+@keyframes chapter-card {
+  0% {
+    opacity: 0;
+  }
+
+  20%,
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The pause menu and the controls overlay: a dim layer with a centered popup. */
+.pause-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: color-mix(in srgb, var(--night-950) 62%, transparent);
+}
+
+.hud-popup.pause-menu {
+  top: 50%;
+  bottom: auto;
+  translate: 0 -50%;
+  max-height: calc(100dvh - var(--space-6, 2rem));
+  display: grid;
+  gap: var(--space-3);
+}
+
+.pause-menu__heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  text-align: center;
+}
+
+.pause-menu__actions {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.hud-popup.pause-menu button {
+  min-height: 48px;
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--ghost-green-deep);
+  border-radius: var(--radius-pill);
+  background: var(--night-800);
+  color: var(--night-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  cursor: pointer;
+}
+
+.hud-popup.pause-menu button:hover {
+  border-color: var(--ghost-green);
+}
+
+.hud-popup.pause-menu .pause-menu__resume {
+  border-color: var(--candle-amber);
+}
+
+.controls__list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  margin: 0;
+}
+
+.controls__keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.controls__what,
+.controls__extra {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+}
+
+.keycap {
+  min-width: 2rem;
+  padding: 0.1rem var(--space-2);
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  color: var(--night-text);
+  background: var(--night-800);
+  border: 2px solid var(--night-700);
+  border-bottom-width: 4px;
+  border-radius: var(--radius-sm, 0.5rem);
+}
+
+.hud-bar .hud-bar__pause {
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 2px solid var(--ghost-green-deep);
+  border-radius: var(--radius-pill);
+  background: var(--night-800);
+  color: var(--night-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chapter-card {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .controls__list {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+
+  .controls__what {
+    margin-bottom: var(--space-2);
+  }
+}
