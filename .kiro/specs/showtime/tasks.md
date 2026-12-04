@@ -418,7 +418,7 @@ Rules that apply to every task:
     - Run the Review_Pass of a flash frame and the frame after at 1280 by 800 and 390 by 844
     - _Requirements: 13.6, 13.7, 13.14, 13.15, 44.11, 16.3_
 
-  - [ ] 3.32 Write property test and unit test for the lightning (required)
+  - [x] 3.32 Write property test and unit test for the lightning (required)
     - Lane C, on `lane-c`. Test the pure functions of `src/sim/lightning.ts`; Lane A re-points the `lightingState` part at task 3.41 without dropping a check
     - **Property 37: Lightning is seeded, lights the whole scene within bounds, and reverses**
     - Also the unit test of Requirement 29.35: same counts for the same Seed, 1 or 2 flashes per event, and both counts in every run of 20 consecutive events for 100 generated Seeds
