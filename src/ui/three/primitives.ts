@@ -23,6 +23,7 @@ import {
   CAPSULE_RADIAL_SEGMENTS,
   CYLINDER_SEGMENTS,
   OUTLINE_WIDTH,
+  SHELL_ROUND_MIN_BEVEL,
   SHELL_CYLINDER_SEGMENTS,
   SHELL_SPHERE_HEIGHT_SEGMENTS,
   SHELL_SPHERE_WIDTH_SEGMENTS,
@@ -86,7 +87,11 @@ export function shapeGeometry(shape: Shape): BufferGeometry {
 export function shellGeometry(shape: Shape, width: number = OUTLINE_WIDTH): BufferGeometry {
   switch (shape.kind) {
     case "box":
-      return new BoxGeometry(shape.w + 2 * width, shape.h + 2 * width, shape.d + 2 * width);
+      // A rounded box grows into a rounded shell, so the outline follows the bevel instead of a sharp slab.
+      const bevel = Math.min(shape.bevel ?? 0, Math.min(shape.w, shape.h, shape.d) * 0.45);
+      return bevel >= SHELL_ROUND_MIN_BEVEL
+        ? new RoundedBoxGeometry(shape.w + 2 * width, shape.h + 2 * width, shape.d + 2 * width, BEVEL_SEGMENTS, bevel + width)
+        : new BoxGeometry(shape.w + 2 * width, shape.h + 2 * width, shape.d + 2 * width);
     case "cylinder":
       return new CylinderGeometry(shape.rTop + width, shape.rBottom + width, shape.h + 2 * width, SHELL_CYLINDER_SEGMENTS, 1, false, shape.start ?? 0, shape.arc ?? Math.PI * 2);
     case "sphere": {

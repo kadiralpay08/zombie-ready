@@ -154,3 +154,6 @@ export const CAMERA_PAN_MS = 550;
 export function shadowMapSize(viewportWidth: number): number {
   return viewportWidth > NARROW_MAX_WIDTH ? SHADOW_MAP_WIDE : SHADOW_MAP_NARROW;
 }
+
+/** Boxes with at least this bevel get a rounded outline shell; smaller bevels keep the cheaper plain box shell. */
+export const SHELL_ROUND_MIN_BEVEL = 0.08;
