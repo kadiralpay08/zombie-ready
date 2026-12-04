@@ -1,8 +1,9 @@
 // Material cache keyed by kind and token, so repeated props share one material (Requirement 47.1).
 // Lit surfaces are flat-shaded MeshLambertMaterial (Requirement 42.3, design Resolved decision 1).
-import { BackSide, Color, MeshBasicMaterial, MeshLambertMaterial } from "three";
+import { AdditiveBlending, BackSide, Color, DoubleSide, MeshBasicMaterial, MeshLambertMaterial } from "three";
 import type { Material } from "three";
 import { GHOST_GLOW_EMISSIVE, RAIN_OPACITY, WARM_EMISSIVE, WINDOW_EMISSIVE } from "./constants.ts";
+import { BULB_GLOW, BULB_OFF, CLOUD_OPACITY, EMBER_GLOW, HALO_STRENGTH, POOL_STRENGTH } from "./art/art-constants.ts";
 import type { TokenName } from "./palette.ts";
 import type { Palette } from "./tokens.ts";
 
@@ -19,18 +20,28 @@ import type { Palette } from "./tokens.ts";
  * - `star`: stars on the sky dome, no fog.
  * - `rain`: translucent rain drops.
  * - `outline`: the back-face outline shell (Requirement 2.13), always in `scene-outline`.
+ *
+ * Art pass (.kiro/specs/art-pass, Requirements 6.5, 7.2, 7.3):
+ * - `bulb`: string-light bulbs, unlit with their token colors as vertex colors; dim after lights out.
+ * - `ember`: jack-o'-lantern faces, unlit candle amber; dark after lights out.
+ * - `pool`: warm Light_Pools on the ground, additive soft discs; hidden after lights out.
+ * - `soft`: soft translucent discs in one token (Ground_Fog, Blob_Shadows), per-vertex alpha.
+ * - `halo`: additive soft discs in one token with no fog (the moon halo).
+ * - `cloud`: translucent flat-shaded clouds with no fog.
  */
-export type MaterialKind = "vertex" | "lambert" | "glow" | "window" | "warm" | "flame" | "unlit" | "farWindow" | "sky" | "star" | "rain" | "outline";
+export type MaterialKind = "vertex" | "lambert" | "glow" | "window" | "warm" | "flame" | "unlit" | "farWindow" | "sky" | "star" | "rain" | "outline" | "bulb" | "ember" | "pool" | "soft" | "halo" | "cloud";
 
 export const OUTLINE_TOKEN: TokenName = "scene-outline";
 const WINDOW_GLASS: TokenName = "scene-window-dark";
 const WARM: TokenName = "candle-amber";
 /** Kinds whose color is fixed by this module, not by the caller's token. */
-const FIXED_COLOR_KINDS: ReadonlySet<MaterialKind> = new Set<MaterialKind>(["vertex", "window", "warm", "flame", "farWindow", "outline"]);
+const FIXED_COLOR_KINDS: ReadonlySet<MaterialKind> = new Set<MaterialKind>(["vertex", "window", "warm", "flame", "farWindow", "outline", "bulb", "ember", "pool"]);
+const EMBER_OFF: TokenName = "art-ember-off";
 
 export class MaterialCache {
   private readonly palette: Palette;
   private readonly cache = new Map<string, Material>();
+  private warmOn = true;
 
   constructor(palette: Palette) {
     this.palette = palette;
@@ -80,7 +91,39 @@ export class MaterialCache {
         return new MeshBasicMaterial({ color: this.color(token), transparent: true, opacity: RAIN_OPACITY, depthWrite: false });
       case "outline":
         return new MeshBasicMaterial({ color: this.color(OUTLINE_TOKEN), side: BackSide });
+      case "bulb":
+        return new MeshBasicMaterial({ vertexColors: true, color: new Color(1, 1, 1).multiplyScalar(this.warmOn ? BULB_GLOW : BULB_OFF) });
+      case "ember":
+        return new MeshBasicMaterial({ color: this.warmOn ? this.color(WARM).multiplyScalar(EMBER_GLOW) : this.color(EMBER_OFF) });
+      case "pool": {
+        const m = new MeshBasicMaterial({ vertexColors: true, color: this.color(WARM).multiplyScalar(POOL_STRENGTH), transparent: true, blending: AdditiveBlending, depthWrite: false, side: DoubleSide });
+        m.visible = this.warmOn;
+        return m;
+      }
+      case "soft":
+        return new MeshBasicMaterial({ vertexColors: true, color: this.color(token), transparent: true, depthWrite: false, side: DoubleSide });
+      case "halo":
+        return new MeshBasicMaterial({ vertexColors: true, color: this.color(token).multiplyScalar(HALO_STRENGTH), transparent: true, blending: AdditiveBlending, depthWrite: false, fog: false, side: DoubleSide });
+      case "cloud":
+        return new MeshLambertMaterial({ color: this.color(token), transparent: true, opacity: CLOUD_OPACITY, depthWrite: false, fog: false, flatShading: true });
     }
+  }
+
+  /** True until lights out (the warm decor follows the house lights). */
+  get warmLightsOn(): boolean {
+    return this.warmOn;
+  }
+
+  /**
+   * Candle flicker of the jack-o'-lantern faces and the warm Light_Pools, about 0.8 to 1 (art-pass
+   * Requirement 10.1). Ignored after lights out.
+   */
+  setEmberLevel(level: number): void {
+    if (!this.warmOn) return;
+    const ember = this.cache.get("ember:");
+    if (ember instanceof MeshBasicMaterial) ember.color.copy(this.palette.color(WARM)).multiplyScalar(EMBER_GLOW * level);
+    const pool = this.cache.get("pool:");
+    if (pool instanceof MeshBasicMaterial) pool.color.copy(this.palette.color(WARM)).multiplyScalar(POOL_STRENGTH * level);
   }
 
   /** Lights out darkens every house window; lights on makes them glow warm (Requirements 44.3, 44.4). */
@@ -97,6 +140,14 @@ export class MaterialCache {
       shade.color.copy(on ? this.palette.color(WARM) : this.palette.color("scene-linen"));
     }
     this.get("flame").visible = on;
+    // Art-pass warm decor (Requirement 7.3): only the materials already made are touched.
+    this.warmOn = on;
+    const bulb = this.cache.get("bulb:");
+    if (bulb instanceof MeshBasicMaterial) bulb.color.setScalar(on ? BULB_GLOW : BULB_OFF);
+    const ember = this.cache.get("ember:");
+    if (ember instanceof MeshBasicMaterial) ember.color.copy(on ? this.palette.color(WARM) : this.palette.color(EMBER_OFF)).multiplyScalar(on ? EMBER_GLOW : 1);
+    const pool = this.cache.get("pool:");
+    if (pool) pool.visible = on;
   }
 
   /** The far houses keep their windows lit unless a later rule darkens them (power outage). */

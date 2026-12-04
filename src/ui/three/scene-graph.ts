@@ -75,6 +75,14 @@ import {
   TRIM_HEIGHT,
   WALL_THICKNESS,
 } from "./constants.ts";
+import type { Rect } from "./art/ao.ts";
+import { NO_SHADOW_PROPS } from "./art/art-constants.ts";
+import { Decor } from "./art/decor-kit.ts";
+import { backgroundTrees, facadeRoom, grassTufts, plot, roofShingles } from "./art/exterior.ts";
+import { LANTERNS, jackOLantern, lightPools, paperBats, porchLights, roofLights } from "./art/halloween.ts";
+import { hills, neighborhood } from "./art/neighborhood.ts";
+import { decorateRoom, roomShade } from "./art/rooms.ts";
+import { clouds, groundFog, moonAndHalo, starfield } from "./art/sky.ts";
 import { domeDirections } from "./kit-math.ts";
 import { roomToken } from "./palette.ts";
 import type { TokenName } from "./palette.ts";
@@ -105,6 +113,14 @@ export interface HouseBuild {
   readonly roof: Group;
   /** The sky dome (its color follows the sky, the storm and the Lightning_Flash). */
   readonly sky: Mesh;
+  /** Art-pass additions (optional, so older callers keep working). */
+  readonly art?: ArtBuild;
+}
+
+/** What the art pass built into the house (art-pass Requirements 1 to 7). */
+export interface ArtBuild {
+  /** Floor footprints of each room's Clutter (for the family clear-zone test, Requirement 1.5). */
+  readonly clutter: ReadonlyMap<StageRoomId, readonly Rect[]>;
 }
 
 /** Add an axis-aligned box given by two corners. */
@@ -411,10 +427,15 @@ const PROP_BUILDERS: Readonly<Record<PropId, PropBuilder>> = {
     candle(p, lights, 7.2, y + 0.72, -4.78);
   },
   fence(p, b) {
+    // Art pass: flat pickets with round tops (cheaper than capsules, same rounded look).
     const zBack = BACK_Z + 0.25;
     const xSide = b.max.x - 0.25;
-    for (let i = 0; i <= 10; i++) p.add(capsule(0.07, 0.8), "scene-linen", { at: [b.min.x + 0.3 + i * 0.5, 0.47, zBack] });
-    for (let i = 1; i <= 10; i++) p.add(capsule(0.07, 0.8), "scene-linen", { at: [xSide, 0.47, zBack + i * 0.55] });
+    const picket = (x: number, z: number, along: "x" | "z"): void => {
+      p.add(box(along === "x" ? 0.13 : 0.05, 0.8, along === "x" ? 0.05 : 0.13), "scene-linen", { at: [x, 0.42, z] });
+      p.add(cylinder(0.065, 0.065, 0.05, 8), "scene-linen", { at: [x, 0.82, z], rot: along === "x" ? [HALF_PI, 0, 0] : [0, 0, HALF_PI] }, { shell: false });
+    };
+    for (let i = 0; i <= 10; i++) picket(b.min.x + 0.3 + i * 0.5, zBack, "x");
+    for (let i = 1; i <= 10; i++) picket(xSide, zBack + i * 0.55, "z");
     const backLen = xSide - (b.min.x + 0.3);
     const sideLen = 10 * 0.55;
     for (const y of [0.35, 0.7]) {
@@ -423,11 +444,12 @@ const PROP_BUILDERS: Readonly<Record<PropId, PropBuilder>> = {
     }
   },
   trees(p) {
-    for (const [x, z, s] of [[17.4, -3.5, 1], [18.9, -4.2, 0.85], [20.2, -3.0, 0.95]] as const) {
-      p.add(cylinder(0.12 * s, 0.16 * s, 0.9 * s), "scene-wood-dark", { at: [x, 0.45 * s, z] });
-      p.add(sphere(0.6 * s), "scene-leaf", { at: [x, 1.35 * s, z] });
-      p.add(sphere(0.42 * s), "scene-leaf", { at: [x + 0.32 * s, 1.75 * s, z + 0.1] });
-      p.add(sphere(0.38 * s), "scene-leaf", { at: [x - 0.3 * s, 1.7 * s, z - 0.1] });
+    for (const [x, z, s] of [[17.4, -3.5, 1], [18.9, -4.0, 0.85], [20.2, -3.3, 0.95]] as const) {
+      p.add(cylinder(0.12 * s, 0.16 * s, 0.8 * s), "scene-wood-dark", { at: [x, 0.4 * s, z] });
+      // Art pass (Requirement 5.4): layered rounded canopies, dark below and lighter on top.
+      p.add(sphere(0.66 * s), "art-leaf-dark", { at: [x, 1.1 * s, z], scale: [1, 0.72, 1] });
+      p.add(sphere(0.5 * s), "scene-leaf", { at: [x + 0.08 * s, 1.52 * s, z + 0.04], scale: [1, 0.78, 1] });
+      p.add(sphere(0.32 * s), "art-leaf-light", { at: [x - 0.04 * s, 1.85 * s, z], scale: [1, 0.85, 1] });
     }
   },
   moon(p) {
@@ -446,6 +468,7 @@ function roofStrip(parts: PartSet, x0: number, x1: number, y: number): void {
   const z0 = BACK_Z - W - ROOF_BACK_GAP;
   parts.add(box(x1 - x0, ROOF_THICKNESS, slope, 0.06), "scene-roof", { at: [(x0 + x1) / 2, y + ROOF_RISE / 2 + ROOF_STRIP_LIFT, z0 + ROOF_RUN / 2], rot: [angle, 0, 0] });
   parts.add(capsule(ROOF_RIDGE_RADIUS, x1 - x0 - 2 * ROOF_RIDGE_RADIUS), "scene-roof", { at: [(x0 + x1) / 2, y + ROOF_RISE + ROOF_RIDGE_LIFT, z0 + ROOF_RUN], rot: [0, 0, HALF_PI] });
+  roofShingles(parts, x0, x1, y);
 }
 
 /** The two Liftable roof pieces: the upper roof with the chimney, and the hall and garage roof. */
@@ -453,6 +476,7 @@ function roofPieces(upper: PartSet, garage: PartSet): void {
   const strips = roofStrips();
   roofStrip(upper, strips.upper.x0, strips.upper.x1, strips.upper.y);
   roofStrip(garage, strips.garage.x0, strips.garage.x1, strips.garage.y);
+  roofLights(upper, garage);
   const top = ROOM_BOXES.bedroom.max.y;
   const z = BACK_Z - CHIMNEY_Z_OFFSET;
   upper.add(box(CHIMNEY_SIZE, CHIMNEY_HEIGHT, CHIMNEY_SIZE, 0.05), "scene-brick", { at: [CHIMNEY_X, top + CHIMNEY_HEIGHT / 2, z] });
@@ -523,16 +547,9 @@ function skyDome(kit: Kit): { group: Group; sky: Mesh } {
   sky.position.set(GROUND_CENTER_X, 0, GROUND_CENTER_Z);
   sky.frustumCulled = false;
   sky.renderOrder = -1;
-  const stars = new InstancedMesh(new SphereGeometry(STAR_RADIUS, 6, 4), kit.materials.get("star", "night-text"), STAR_COUNT);
-  stars.name = "sky:stars";
-  const m = new Matrix4();
-  domeDirections(STAR_COUNT, STAR_SEED).forEach((d, i) => {
-    const r = SKY_RADIUS * 0.94;
-    m.makeTranslation(GROUND_CENTER_X + d.x * r, Math.abs(d.y) * r * 0.6 + 4, GROUND_CENTER_Z + d.z * r);
-    stars.setMatrixAt(i, m);
-  });
-  stars.computeBoundingSphere();
-  group.add(sky, stars);
+  // Art pass: a denser starfield of varied size and tint, the moon with its halo, and clouds.
+  const stars = starfield(kit);
+  group.add(sky, stars, moonAndHalo(kit), clouds(kit));
   return { group, sky };
 }
 
@@ -542,6 +559,7 @@ export function buildHouse(kit: Kit): HouseBuild {
   root.name = "house3d";
   const rooms = new Map<StageRoomId, Group>();
   const warmLights: Vector3[] = [];
+  const clutter = new Map<StageRoomId, readonly Rect[]>();
   const walls = new Map<LiftableWallId, Group>();
   const solid = { castShadow: true, receiveShadow: true } as const;
   for (const room of STAGE_ROOM_IDS) {
@@ -551,6 +569,26 @@ export function buildHouse(kit: Kit): HouseBuild {
     group.userData = { room };
     const parts: RoomParts = { base: new PartSet(), partition: new PartSet(), outer: new PartSet() };
     roomStructure(room, b, parts);
+    // Art pass: the room's Decor_Set joins its floor group (Requirements 1, 2), shaded by the Baked_AO (3);
+    // the siding of an outside right wall joins that wall's group, so it lifts with the wall.
+    const shade = roomShade(room, b);
+    parts.base.setShade(shade);
+    parts.outer.setShade(shade);
+    clutter.set(room, decorateRoom(room, b, parts.base));
+    facadeRoom(room, b, new Decor(parts.base, b.min.y), parts.base, new Decor(parts.outer, b.min.y));
+    // Art pass (Requirement 12.3): the Props are built first, so their outlines join the outline mesh
+    // of the piece they stand or hang on instead of one mesh each.
+    const hasPartition = partitionWallId(room) !== undefined && parts.partition.size > 0;
+    const propGroups: { prop: PropId; group: Group; onPartition: boolean }[] = [];
+    for (const prop of ROOM_PROPS[room]) {
+      const propParts = new PartSet();
+      PROP_BUILDERS[prop](propParts, b, warmLights);
+      propParts.setShade(shade, { body: true });
+      const onPartition = PROPS_ON_LEFT_WALL.includes(prop) && hasPartition;
+      const propGroup = propParts.build(kit, prop, { castShadow: prop !== "moon" && prop !== "window" && !NO_SHADOW_PROPS.has(prop), receiveShadow: true, outlineInto: onPartition ? parts.partition : parts.base });
+      propGroup.userData = { prop, room };
+      propGroups.push({ prop, group: propGroup, onPartition });
+    }
     // The yard is open ground, never lifted. Every house room's floor group is a Liftable_Wall.
     const baseName = room === "yard" ? `${room}:structure` : floorWallId(room);
     const base = parts.base.build(kit, baseName, { castShadow: room !== "yard", receiveShadow: true });
@@ -558,7 +596,7 @@ export function buildHouse(kit: Kit): HouseBuild {
     if (room !== "yard") walls.set(baseName, base);
     const partitionId = partitionWallId(room);
     let partition: Group | undefined;
-    if (partitionId !== undefined && parts.partition.size > 0) {
+    if (partitionId !== undefined && hasPartition) {
       partition = parts.partition.build(kit, partitionId, solid);
       walls.set(partitionId, partition);
       group.add(partition);
@@ -569,14 +607,7 @@ export function buildHouse(kit: Kit): HouseBuild {
       group.add(outer);
     }
     // Each Prop is a child of the piece it stands or hangs on, so it lifts with that piece.
-    for (const prop of ROOM_PROPS[room]) {
-      const propParts = new PartSet();
-      PROP_BUILDERS[prop](propParts, b, warmLights);
-      const propGroup = propParts.build(kit, prop, { castShadow: prop !== "moon" && prop !== "window", receiveShadow: true });
-      propGroup.userData = { prop, room };
-      (PROPS_ON_LEFT_WALL.includes(prop) && partition !== undefined ? partition : base).add(propGroup);
-    }
-    rooms.set(room, group);
+    for (const { group: propGroup, onPartition } of propGroups) (onPartition && partition !== undefined ? partition : base).add(propGroup);    rooms.set(room, group);
     root.add(group);
   }
   const roofGroup = new Group();
@@ -596,10 +627,22 @@ export function buildHouse(kit: Kit): HouseBuild {
   const ground = new PartSet();
   groundAndStreet(ground);
   root.add(ground.build(kit, "ground", { receiveShadow: true }));
-  root.add(farHouses(kit));
+  root.add(neighborhood(kit));
+  // Art pass: the plot (porch, lawn, stoop, fence), background trees, grass, hills and ground fog.
+  const exterior = new Group();
+  exterior.name = "art:exterior";
+  const plotParts = new PartSet();
+  plot(plotParts);
+  // Halloween_Dressing (Requirement 4): jack-o'-lanterns, porch string lights, warm Light_Pools and paper bats.
+  for (const lantern of LANTERNS) jackOLantern(plotParts, lantern);
+  porchLights(plotParts);
+  exterior.add(plotParts.build(kit, "art:plot", { castShadow: false, receiveShadow: true }), backgroundTrees(kit), grassTufts(kit), hills(kit), lightPools(kit), paperBats(kit));
+  const fog = groundFog(kit);
+  exterior.add(fog.back, fog.front);
+  root.add(exterior);
   const { group: skyGroup, sky } = skyDome(kit);
   root.add(skyGroup);
-  return { root, rooms, warmLights, walls, roof: roofGroup, sky };
+  return { root, rooms, warmLights, walls, roof: roofGroup, sky, art: { clutter } };
 }
 
 /** The rooms and the Prop groups actually built, in the room-map order, for the Scene_Mirror. */
