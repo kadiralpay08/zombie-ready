@@ -1,6 +1,16 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { addSurvivor, chooseThreat, skipTitle } from "./helpers.ts";
+
+interface Question {
+  promptKey: string;
+  correctOptionId: string;
+  options: Array<{ id: string; textKey: string }>;
+}
+const read = <T>(path: string): T => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8")) as T;
+const decisions = read<Question[]>("../../src/data/decisions.json");
+const text = read<Record<string, string>>("../../src/i18n/en.json");
 
 // Game feel round 2 (lane F): damage pulse, quick-thinking tension, dawn victory.
 async function startNight(page: Page): Promise<void> {
@@ -23,4 +33,25 @@ test("a night event that lowers the meter pulses the scene red and ticks the num
   await page.click("#next-hour");
   await expect(fx).toHaveAttribute("data-pulses", /[1-9]/);
   await expect(page.locator("[data-testid=courage-candle]")).toHaveAttribute("aria-label", /Courage \d+ of 100/);
+});
+
+test("the last 3 seconds turn the timer red, and a right answer flies a +N badge to the candle", async ({ page }) => {
+  test.setTimeout(60_000);
+  await startNight(page);
+  await page.click("#next-hour");
+  await page.click("#next-hour");
+  const card = page.locator(".card");
+  await expect(card).toHaveAttribute("data-decision", "4");
+  const timer = card.locator("[data-testid=countdown]");
+  await expect(timer).not.toHaveClass(/decision__timer--tense/);
+  await expect(timer).toHaveClass(/decision__timer--tense/, { timeout: 10_000 });
+  await expect(card.locator("[data-testid=countdown-text]")).toHaveText(/[1-3]/);
+  await page.screenshot({ path: ".playwright-mcp/lane-f/tension-1280.png" });
+  // A right answer pops a "+N" badge that flies to the candle.
+  const prompt = (await card.locator(".decision__prompt").textContent()) ?? "";
+  const question = decisions.find((q) => text[q.promptKey] === prompt)!;
+  const correct = text[question.options.find((o) => o.id === question.correctOptionId)!.textKey]!;
+  await card.locator("[data-testid=decision-option]", { hasText: correct }).click();
+  await expect(page.locator("[data-testid=fly-badge]")).toHaveText("+5");
+  await expect(timer).not.toHaveClass(/decision__timer--tense/);
 });
