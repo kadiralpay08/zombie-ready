@@ -29,6 +29,7 @@ import { goBagLayout, goBagRecord } from "../../sim/go-bag.ts";
 import type { GoBagOutcome } from "../../sim/go-bag.ts";
 import { itemApplies } from "../../model/applicability.ts";
 import { countdownsOff, createSettingsPanel } from "../components/settings-panel.ts";
+import { currentHouseView } from "../components/house-view.ts";
 import { effectFor } from "../components/sound-plan.ts";
 import type { SoundMoment } from "../components/sound-plan.ts";
 import { sound } from "../components/sound.ts";
@@ -118,7 +119,7 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
   const avatars = createAvatars();
   const guide = createGhostGuide();
   const candle = createCandle();
-  const settings = createSettingsPanel({ store: ctx.store, update: (patch) => ctx.updateSettings(patch), idPrefix: "stage-settings", variant: "stage" });
+  const settings = createSettingsPanel({ store: ctx.store, update: (patch) => ctx.updateSettings(patch), idPrefix: "stage-settings", variant: "stage", houseView: currentHouseView });
   // The scene behind the cards is the HouseView's Scene_Panel (House_3D, or Simple while it loads or when it is off).
   const stage = withHouseView(
     createStage({

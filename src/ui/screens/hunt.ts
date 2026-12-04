@@ -106,7 +106,7 @@ const INDIVIDUAL_NEEDS = new Set(["soapOrSanitizer", "spareGlasses", "infantSupp
 export function huntScreen(ctx: ScreenContext): Screen {
   const { store, catalogs } = ctx;
   const index = bundledSpotIndex();
-  const view = sharedHouseView();
+  const view = sharedHouseView(store.getState().settings.graphics);
   const root = h("section", { class: "screen hunt", "aria-labelledby": "hunt-title" });
   void view.requestThree();
 

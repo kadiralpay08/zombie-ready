@@ -32,6 +32,8 @@ import { createSimpleStage } from "./simple-stage.ts";
 import { createQualityController } from "../quality-controller.ts";
 import type { QualityController } from "../quality-controller.ts";
 import { probeWebGL2 } from "../webgl.ts";
+import type { ThreeRenderer } from "../three/house3d-renderer.ts";
+import type { WalkHost } from "../three/player/walk-host.ts";
 import { createRoomList } from "./room-list.ts";
 import { createStageStatus } from "./stage-status.ts";
 import type { StageStatus } from "./stage-status.ts";
@@ -112,6 +114,8 @@ export interface HouseView {
   activeRenderer(): ActiveRenderer;
   /** The renderer the Graphics_Setting, WebGL2, Context_Loss and quality ask for. */
   wantedRenderer(): ActiveRenderer;
+  /** The 3D house's Walk_Host for Walk_Mode, or null while the Simple renderer draws (the hunt then uses its lists). */
+  walkHost(): WalkHost | null;
   /** Switch the Graphics_Setting within 1 s and keep the scene (Requirement 48.2). */
   setGraphics(choice: RendererChoice): void;
   /** Start loading House_3D. Calls before the first house screen shows do nothing harmful and may repeat. */
@@ -123,6 +127,12 @@ export interface HouseView {
   /** Called after the drawn renderer or the quality level changed, so screens can show their own text. */
   onChange(listener: () => void): () => void;
   dispose(): void;
+}
+
+/** The Walk_Host of a renderer: the running House_3D's, or null for the Simple renderer and before House_3D mounts. */
+export function walkHostOf(renderer: Pick<HouseRenderer, "kind">): WalkHost | null {
+  if (renderer.kind !== "3d") return null;
+  return (renderer as ThreeRenderer).house?.walkHost() ?? null;
 }
 
 /** Where each room sits in the Simple cross-section: column and row of the 4 x 2 grid. */
@@ -438,6 +448,7 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
       redraw();
     },
     activeRenderer: () => current.kind,
+    walkHost: () => walkHostOf(current),
     wantedRenderer: wanted,
     setGraphics(next) {
       if (next === choice) return;
@@ -504,8 +515,16 @@ function emptyScene(): SceneState {
 
 let shared: HouseView | null = null;
 
-/** The one HouseView of the page session, made on first use (the canvas and the Quality_Controller outlive screens). */
-export function sharedHouseView(): HouseView {
-  shared ??= createHouseView();
+/**
+ * The one HouseView of the page session, made on first use (the canvas and the Quality_Controller outlive screens).
+ * The first caller passes the saved Graphics_Setting, so a saved "Simple" never loads House_3D (Requirement 48.2).
+ */
+export function sharedHouseView(graphics?: RendererChoice): HouseView {
+  shared ??= createHouseView(graphics === undefined ? {} : { graphics });
+  return shared;
+}
+
+/** The page's HouseView if a screen already made it, else null: the settings panels use it to switch the renderer. */
+export function currentHouseView(): HouseView | null {
   return shared;
 }

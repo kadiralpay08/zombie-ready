@@ -10,6 +10,7 @@ import { applyFixes, formatChange, summarize } from "../sim/fixes.ts";
 import { emptyMiniGames } from "../sim/minigames.ts";
 import { changeTemplates } from "./components/clock.ts";
 import { createSettingsPanel } from "./components/settings-panel.ts";
+import { currentHouseView } from "./components/house-view.ts";
 import { sound } from "./components/sound.ts";
 import { storageControls } from "./components/storage-controls.ts";
 import { SCREEN_IDS } from "./context.ts";
@@ -269,7 +270,7 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
         h("h1", { text: t("app.title") }),
         h("p", { class: "tagline", text: t("app.tagline") }),
         noticeEl,
-        createSettingsPanel({ store, update: (patch) => ctx.updateSettings(patch), idPrefix: "settings", variant: "page" }).element,
+        createSettingsPanel({ store, update: (patch) => ctx.updateSettings(patch), idPrefix: "settings", variant: "page", houseView: currentHouseView }).element,
       ),
       nav,
       main,

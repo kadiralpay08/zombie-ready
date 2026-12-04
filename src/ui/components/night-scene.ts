@@ -27,7 +27,7 @@ const isEvent = (e: AnyTimelineEntry): e is Exclude<AnyTimelineEntry, { kind: "d
 /** Wrap a stage so its scene is the HouseView's Scene_Panel. Returns the stage with `focusRoom` and `setTimeline` extended. */
 export function withHouseView(stage: Stage, options: NightSceneOptions): Stage {
   const { ctx } = options;
-  const view = options.houseView ?? sharedHouseView();
+  const view = options.houseView ?? sharedHouseView(ctx.store.getState().settings.graphics);
   const flat = stage.element.querySelector(":scope > .stage__scene");
   if (flat !== null) flat.replaceWith(view.scenePanel);
   else stage.element.prepend(view.scenePanel);
