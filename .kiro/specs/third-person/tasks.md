@@ -86,7 +86,7 @@ Rules that apply to every task:
     - _Requirements: 12.3, 13.2_
   - [x] 3.8 Group gate: merge main, run build, unit and e2e tests, commit
 
-- [ ] 4. Playground, end-to-end tests and review
+- [x] 4. Playground, end-to-end tests and review
   - [x] 4.1 Build the Walk_Playground
     - `src/ui/playground-entry.ts` and `player/playground.ts`; the DEV-only branch in `app.ts`; demo spots with DOM buttons, reaction buttons, status text, live region and Scene_Mirror
     - _Requirements: 14.1, 11.6_
@@ -105,4 +105,4 @@ Rules that apply to every task:
   - [x] 4.6 Measure the walk budgets
     - Read draw calls, triangles and frames from the Scene_Mirror in the playground at 1280 and 390, record them, and simplify if a limit is exceeded
     - _Requirements: 14.2, 14.3_
-  - [ ] 4.7 Final gate: merge main, run `npm run build`, `npm test` and `npm run test:e2e` with `--workers=2`, fix failures, update the lane log, commit
+  - [x] 4.7 Final gate: merge main, run `npm run build`, `npm test` and `npm run test:e2e` with `--workers=2`, fix failures, update the lane log, commit

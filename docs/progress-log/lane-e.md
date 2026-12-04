@@ -58,6 +58,10 @@ Spec: `.kiro/specs/third-person/`. Branch `lane-e`, worktree `zombie-ready-lane-
 - 1280 by 800: draw calls 68 (basement) to 125 (front door hall), triangles 36,974 to 64,776. 390 by 844: 65 to 125 draw calls, at most 64,776 triangles. Reduced motion: 132 draw calls at most (kitchen and hall in one frame). All within 150 draw calls and 150,000 triangles. Walk_Mode adds 4 draw calls (markers) and no light; the point lights stay at the Showtime count.
 - The walk loop runs only through the host's single loop and stops 8 s after the last input (idle loops pause). Under reduced motion each key press draws one frame and an idle walk draws none (e2e check).
 
+### Task 4.7: final gate (round 1)
+- `git merge main`: already up to date (main at 7e7b550). `npm run build`: green, Three_Chunk 151.8 kB gzip, main chunk has no three.js. `npm test`: 77 files, 816 tests pass.
+- `npm run test:e2e` through the shared lock, `--workers=2`: 131 of 131 tests passed; Playwright also reported one worker that did not exit within 300 s after stop (not part of any test, CPU at 100 % from other lanes). Re-run of `walk.spec.ts` alone with `--workers=1`: 5 of 5 pass and the worker exits cleanly, so the hang was load, not code.
+
 ### Requests to other Lanes
 - To Lane A (`src/ui/three/house-scene.ts`): in `dispose()`, also dispose `ghostMaterialsOf(kit)` from `wick3d.ts` (Wick's translucent body and aura live outside the MaterialCache).
 - To Lane A (`src/ui/three/house-scene.ts`, task 3.12): build each member with `buildCharacter(look, kit, { name, type })` for Survivor_Type proportions, `buildPet(type, look, kit, name)` for pets, and drive them with `FigureAnimator` from `characters/animator.ts` for idle, reactions and the zombified wobble.
