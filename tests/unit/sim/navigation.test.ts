@@ -22,6 +22,7 @@ import {
   stageMarkOf,
   stepOnce,
   stepWalker,
+  WALK_RUN_SCALE,
   walkablePoint,
 } from "../../../src/sim/navigation.ts";
 import type { Walker } from "../../../src/sim/navigation.ts";
@@ -140,6 +141,18 @@ describe("Walker (Requirements 7.6, 8)", () => {
     for (let i = 0; i < 200; i++) v = stepWalker(v, { dx: 1, dz: -1 }, 16);
     expect(walkablePoint("main", v.x, v.z)).toBe(true);
     expect(v.x).toBeGreaterThan(2);
+  });
+
+  it("walks 1.6 times as far while running, and the walk cycle follows the distance", () => {
+    let slow = start;
+    let fast = start;
+    for (let i = 0; i < 20; i++) {
+      slow = stepWalker(slow, { dx: 1, dz: 0 }, 16);
+      fast = stepWalker(fast, { dx: 1, dz: 0 }, 16, true);
+    }
+    expect((fast.x - start.x) / (slow.x - start.x)).toBeCloseTo(WALK_RUN_SCALE, 5);
+    expect(WALK_RUN_SCALE).toBe(1.6);
+    expect(fast.distance).toBeGreaterThan(slow.distance);
   });
 
   it("follows a path and drops it when a key is pressed (Requirement 8.3)", () => {
