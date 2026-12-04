@@ -33,6 +33,7 @@ export const ART_TOKENS = [
   "art-star-green",
   "art-star-purple",
   "art-moon-halo",
+  "art-moon-disc",
   "art-cloud",
   "art-mist",
   "art-pumpkin",

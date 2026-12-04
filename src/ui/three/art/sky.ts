@@ -83,7 +83,7 @@ export function moonAndHalo(kit: Kit): Group {
   const group = new Group();
   group.name = "sky:moon";
   const at = new Vector3(MOON_POSITION.x, MOON_POSITION.y, MOON_POSITION.z);
-  const moon = new Mesh(new SphereGeometry(MOON_RADIUS, 16, 12), kit.materials.get("star", "scene-moon"));
+  const moon = new Mesh(new SphereGeometry(MOON_RADIUS, 16, 12), kit.materials.get("star", "art-moon-disc"));
   moon.name = "sky:moon:body";
   moon.position.copy(at);
   const e = new Euler().setFromQuaternion(faceHouse(at));

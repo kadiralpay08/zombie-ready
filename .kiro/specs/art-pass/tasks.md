@@ -98,7 +98,7 @@ Rules for every task:
   - [x] 5.3 Art_Gallery end-to-end tests
     - `tests/e2e/3d/art-gallery.spec.ts` (chromium-3d) and the default-project fallback check
     - _Requirements: 13.3, 13.5, 14.4_
-  - [ ] 5.4 Measure performance on the Radeon 780M and the RTX 4060 and tune
+  - [x] 5.4 Measure performance on the Radeon 780M and the RTX 4060 and tune
     - _Requirements: 12.5, 12.6_
   - [ ] 5.5 Final gate: build, unit tests, e2e, merge main, final Review_Pass and progress log
     - _Requirements: 12.1, 12.2, 14.1, 14.2, 14.4, 14.5_

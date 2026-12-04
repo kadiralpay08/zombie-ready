@@ -117,3 +117,26 @@ Spec: `.kiro/specs/art-pass/`. Branch `lane-d`, worktree `C:\Users\Kadir Alpay\z
 - Measured (RTX 4060, hero view, 1280 by 800): 152 draw calls at low, 168 at high; the room views are 93 to 141. All under the 250 whole-frame limit.
 - Gallery: Ambient motion toggle, Quality buttons (high, medium, low), URL options `ambient=on` and `quality=`; status text under reduced motion says the title shot and the decorations are held still.
 - Tests: `tests/e2e/3d/art-gallery.spec.ts` (7 tests, SwiftShader, mirror and DOM only) and `tests/e2e/art-gallery-fallback.spec.ts` pass with 2 workers or fewer; `npm test` 83 files, 834 tests pass.
+
+## Task 5.4: frame-time measurement (2026-12-04, headed Chromium, 1280 by 800, ambient motion on so every frame renders)
+
+Temporary script (deleted); `requestAnimationFrame` gaps over 5 s per view and level, uncapped by the display, so the gap is the real cost of one frame. The renderer string is what WebGL reports. Windows GPU preference was switched for the Playwright Chromium to pick each GPU, and removed again.
+
+| View | Level | Draw calls | Triangles | 780M p50 / p95 ms | RTX 4060 p50 / p95 ms |
+|---|---|---|---|---|---|
+| Title shot (hero) | high | 168 | 141,064 | 4.0 / 7.8 | 2.9 / 3.7 |
+| Title shot (hero) | medium | 168 | 141,064 | 3.9 / 5.8 | 2.7 / 3.7 |
+| Title shot (hero) | low | 152 | 141,048 | 3.3 / 4.2 | 2.6 / 3.5 |
+| Kitchen | high | 113 | 110,274 | 4.1 / 5.3 | 2.5 / 3.6 |
+| Kitchen | medium | 113 | 110,274 | 4.2 / 5.3 | 2.9 / 3.7 |
+| Kitchen | low | 97 | 110,258 | 2.9 / 4.4 | 2.3 / 3.1 |
+| Garage | high | 154 | 140,348 | 4.1 / 5.1 | 2.7 / 3.5 |
+| Garage | medium | 154 | 140,348 | 4.2 / 5.2 | 3.2 / 4.1 |
+| Garage | low | 138 | 140,332 | 3.0 / 3.7 | 2.5 / 4.2 |
+| Exterior | high | 156 | 136,544 | 4.6 / 5.6 | 2.9 / 3.7 |
+| Exterior | medium | 156 | 136,544 | 4.4 / 6.1 | 3.1 / 4.1 |
+| Exterior | low | 140 | 136,528 | 3.4 / 5.0 | 2.2 / 3.1 |
+
+- GPU strings: `ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 ...)` and `ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028E0) ...)`.
+- The 95th-percentile frame interval on the 780M is 7.8 ms at the worst view and level (limit 20 ms), so no setting had to be lowered. The draw-call allowance of 200 for views that lift no wall (Requirement 12.1) holds: the real count of the hero view is 168 with the whole Post_Pipeline.
+- Single spikes (max 59 ms on the 780M, first hero frames, and 83 ms once on the 4060) are shader compiles and GC; they do not show in p95.
