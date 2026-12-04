@@ -9,7 +9,7 @@
 Use these everywhere (docs, CI, Netlify, hooks):
 - `npm run dev`: start the Vite dev server.
 - `npm test`: run Vitest unit and property tests.
-- `npm run test:e2e`: run Playwright end-to-end tests.
+- `npm run test:e2e`: run Playwright end-to-end tests. The suite starts Vite with `--strictPort` on the port in `E2E_PORT` (default 5173, read by `e2e-port.ts`). Lane ports: A (`main`) 5173, B (`lane-b`) 5174, C (`lane-c`) 5175. In PowerShell: `$env:E2E_PORT=5174; npm run test:e2e`. Tests reach the App only through relative URLs on the `baseURL`.
 - `npm run build`: type-check and produce the static build.
 
 ## Architecture rules

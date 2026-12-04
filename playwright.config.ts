@@ -1,5 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
-const PORT = 5173;
+import { e2eOrigin, e2eServerCommand, readE2EPort } from "./e2e-port";
+// E2E_PORT picks the port (default 5173) so each worktree runs its own server (Requirement 57).
+// An invalid value throws here, before any server starts.
+const PORT = readE2EPort();
+const ORIGIN = e2eOrigin(PORT);
 // Specs under tests/e2e/3d/ need WebGL and run only in the chromium-3d project (Requirement 55.3).
 const THREE_D_DIR = "**/e2e/3d/**";
 const THREE_D_SPECS = "**/e2e/3d/**/*.spec.ts";
@@ -10,7 +14,7 @@ export default defineConfig({
   retries: 0,
   reporter: "list",
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: ORIGIN,
     trace: "retain-on-failure",
   },
   projects: [
@@ -36,8 +40,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `npx vite --port ${PORT} --strictPort`,
-    url: `http://localhost:${PORT}`,
+    command: e2eServerCommand(PORT),
+    url: ORIGIN,
+    // Reuses only a server already on this exact port; --strictPort keeps Vite from moving to another.
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
   },
