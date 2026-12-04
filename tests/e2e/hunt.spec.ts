@@ -44,6 +44,49 @@ test.describe("supplies hunt", () => {
     await expect(page.locator("#threat-title")).toBeVisible();
   });
 
+  test("the app bar stays above the hunt's top row and its buttons can be clicked", async ({ page }) => {
+    await startHunt(page, "real");
+    const bar = await page.locator(".masthead").boundingBox();
+    const top = await page.locator(".hunt__top").boundingBox();
+    expect(bar).not.toBeNull();
+    expect(top).not.toBeNull();
+    expect(top!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height - 1);
+    const nav = await page.locator("#nav-household").boundingBox();
+    const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest(".masthead") !== null && document.elementFromPoint(x, y) !== null, [nav!.x + nav!.width / 2, nav!.y + nav!.height / 2] as [number, number]);
+    expect(hit).toBe(true);
+  });
+
+  test("Wick's bubble sits above the Unofficial notice footer", async ({ page }) => {
+    await startHunt(page, "real");
+    const wick = await page.locator(".hunt-wick").boundingBox();
+    const notice = await page.locator(".hud-notice").boundingBox();
+    expect(wick).not.toBeNull();
+    expect(notice).not.toBeNull();
+    expect(wick!.y + wick!.height).toBeLessThanOrEqual(notice!.y + 1);
+  });
+
+  test("answering an item keeps the 3D scene mounted: same .game-scene and scene panel nodes", async ({ page }) => {
+    await startHunt(page, "real");
+    await openSpot(page, "pantry", "kitchen");
+    // The nodes are remembered in the page, so a re-rendered screen (new nodes) fails the check.
+    await page.evaluate(() => {
+      const w = window as unknown as { __sceneNodes?: [Element | null, Element | null] };
+      w.__sceneNodes = [document.querySelector(".game-scene"), document.getElementById("scene-panel")];
+    });
+    const sameNodes = (): Promise<boolean> =>
+      page.evaluate(() => {
+        const w = window as unknown as { __sceneNodes?: [Element | null, Element | null] };
+        const recorded = w.__sceneNodes;
+        return recorded !== undefined && recorded[0] !== null && recorded[0] === document.querySelector(".game-scene") && recorded[1] !== null && recorded[1] === document.getElementById("scene-panel");
+      });
+    await answerItem(page, "water", "found", "5");
+    expect(await sameNodes()).toBe(true);
+    await answerItem(page, "daysOfFood", "missing");
+    expect(await sameNodes()).toBe(true);
+    await answerItem(page, "canOpener", "unsure");
+    expect(await sameNodes()).toBe(true);
+  });
+
   test("wick's house: take items, finish, play another round", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await startHunt(page, "wick");

@@ -118,11 +118,24 @@ export function huntScreen(ctx: ScreenContext): Screen {
   // The app masthead holds the steps and the notice, so it can be far taller than the hunt's default offset.
   // The rooms panel and Wick's bubble read its real height from --hunt-masthead-h, so nothing starts under it.
   const masthead = document.querySelector<HTMLElement>(".masthead");
-  const mastheadWatch: ResizeObserver | null =
-    typeof ResizeObserver === "function" && masthead !== null
-      ? new ResizeObserver(() => root.style.setProperty("--hunt-masthead-h", `${masthead.offsetHeight}px`))
-      : null;
+  const gate = document.getElementById("nav-gate");
+  // The app bar's visible bottom: the bar itself, or the gate line under it when a step is locked (the gate is absolute, so it adds no height).
+  const syncMastheadH = (): void => {
+    if (masthead === null) return;
+    const gateBottom = gate !== null && !gate.hidden ? gate.offsetTop + gate.offsetHeight : 0;
+    root.style.setProperty("--hunt-masthead-h", `${Math.max(masthead.offsetHeight, gateBottom)}px`);
+  };
+  const mastheadWatch: ResizeObserver | null = typeof ResizeObserver === "function" && masthead !== null ? new ResizeObserver(syncMastheadH) : null;
   if (masthead !== null) mastheadWatch?.observe(masthead);
+  if (gate !== null) mastheadWatch?.observe(gate);
+  syncMastheadH();
+  // The hunt's own top row: its height stacks under the app bar, so the panels start below both (hunt.css).
+  const topWatch: ResizeObserver | null =
+    typeof ResizeObserver === "function"
+      ? new ResizeObserver((entries) => {
+          for (const entry of entries) root.style.setProperty("--hunt-top-h", `${(entry.target as HTMLElement).offsetHeight}px`);
+        })
+      : null;
 
   const labelOf = (id: string): string => {
     const item = catalogs.items.find((i) => i.id === id);
@@ -252,10 +265,13 @@ export function huntScreen(ctx: ScreenContext): Screen {
     const playing = hs.step === "real" || hs.step === "wick";
     if (withScene) {
       pushScene();
-      // The 3D world fills the screen (.game-scene). The top HUD is small; the step's panel sits over the world.
+      // The 3D world fills the screen (.game-scene). The top HUD is a slim row under the app bar; the step's panel sits over the world.
+      const top = h("div", { class: "hunt__top", "data-testid": "hunt-top" }, head, ...hud);
+      topWatch?.disconnect();
+      topWatch?.observe(top);
       root.replaceChildren(
         h("div", { class: "game-scene hunt__scene" }, view.scenePanel, wick.element),
-        h("div", { class: "hunt__top hud-bar" }, head, ...hud),
+        top,
         h("div", { class: playing ? "hunt__play" : "hunt__panel hud-panel" }, ...panel),
         view.mirror,
       );
@@ -336,6 +352,7 @@ export function huntScreen(ctx: ScreenContext): Screen {
     leftScreen = true;
     leaveWatch.disconnect();
     mastheadWatch?.disconnect();
+    topWatch?.disconnect();
     if (walkRetry !== null) clearTimeout(walkRetry);
     walkRetry = null;
     disposeWalk();
