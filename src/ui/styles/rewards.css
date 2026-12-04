@@ -160,16 +160,41 @@
   color: var(--night-text);
 }
 
-.end-screen[data-outcome="dawn"] {
+/* The 3D house (the shared Scene_Panel) fills the screen behind the text; the tint sits over the house so it shows through. */
+.end-screen > .end-scene {
+  background: var(--night-950);
+}
+
+.end-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--night-950) 55%, transparent);
+}
+
+.end-screen[data-outcome="dawn"] .end-scene::after {
   background: linear-gradient(
     to bottom,
-    color-mix(in srgb, var(--scene-sky-dawn) 70%, transparent),
-    color-mix(in srgb, var(--night-900) 82%, transparent) 55%
+    color-mix(in srgb, var(--scene-sky-dawn) 30%, transparent),
+    color-mix(in srgb, var(--night-900) 60%, transparent) 60%
   );
 }
 
-.end-screen[data-outcome="zombified"] {
-  background: color-mix(in srgb, var(--night-950) 86%, transparent);
+.end-screen[data-outcome="zombified"] .end-scene::after {
+  background: color-mix(in srgb, var(--night-950) 62%, transparent);
+}
+
+/* Every text layer paints above the scene. */
+.end-screen > :not(.end-scene) {
+  position: relative;
+  z-index: 1;
+}
+
+/* The Night's status box (room, lights, weather) would sit on the headline here; the End_Screen states the outcome in text. */
+.end-scene .stage-status {
+  display: none;
 }
 
 .end-hero {
@@ -184,6 +209,7 @@
 /* The headline and its note sit on solid plates, never straight on the sky. */
 .end-kicker,
 .end-headline,
+.end-subline,
 .end-note {
   margin: 0;
   padding: var(--space-1) var(--space-4);
@@ -203,6 +229,12 @@
   border-radius: var(--radius-xl);
   font-family: var(--font-display);
   font-size: var(--font-size-xl);
+  line-height: var(--line-height-tight);
+}
+
+/* #result-headline: the plain status line, a small subline under the big headline. */
+.end-subline {
+  font-size: var(--font-size-sm);
   line-height: var(--line-height-tight);
 }
 
@@ -293,10 +325,17 @@
   }
 }
 
-/* The page chrome steps aside while the End_Screen shows, like during the night. */
-.app:has(.end-screen) > .masthead,
+/* The footer steps aside while the End_Screen shows. The HUD bar (the masthead) stays on top, so its step buttons stay reachable. */
 .app:has(.end-screen) > .footer {
   display: none;
+}
+
+.app:has(.end-screen) > .masthead {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 50;
 }
 
 .end-panel .rating .gate,
@@ -305,46 +344,9 @@
   color: var(--color-ink);
 }
 
-.end-screen[data-outcome="zombified"] {
-  background: color-mix(in srgb, var(--night-950) 94%, transparent);
-}
 
-/* The step buttons stay reachable as a slim bar over the End_Screen (one row that scrolls sideways). */
-.app:has(.end-screen) > .steps {
-  position: fixed;
-  top: 0;
-  right: 0;
-  left: 0;
-  z-index: 50;
-  box-sizing: border-box;
-  margin: 0;
-  padding: var(--space-1) var(--space-3);
-  overflow-x: auto;
-  background: var(--night-900);
-  border-bottom: var(--border-width-thick) solid var(--night-700);
-}
-
-.app:has(.end-screen) > .steps ol,
-.app:has(.end-screen) > .steps ul {
-  flex-wrap: nowrap;
-}
-
-.end-screen {
-  padding-top: calc(var(--space-7) + var(--space-3));
-}
-.app:has(.end-screen) > .steps button {
-  flex: none;
-  white-space: nowrap;
-}
-
-.end-screen {
-  padding-top: calc(var(--space-7) + var(--space-5));
-}
-
-.app > .end-screen.screen {
-  padding-top: calc(var(--space-7) + var(--space-5));
-}
-
+/* The content starts below the HUD bar, whose height app.ts publishes as --hud-bar-space. */
+.end-screen,
 .end-screen.screen {
-  padding-top: calc(var(--space-7) + var(--space-5));
+  padding-top: calc(var(--hud-bar-space, 5rem) + var(--space-4));
 }
