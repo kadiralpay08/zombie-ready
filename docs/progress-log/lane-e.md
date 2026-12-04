@@ -67,6 +67,34 @@ Spec: `.kiro/specs/third-person/`. Branch `lane-e`, worktree `zombie-ready-lane-
 - To Lane A (`src/ui/three/house-scene.ts`, task 3.12): build each member with `buildCharacter(look, kit, { name, type })` for Survivor_Type proportions, `buildPet(type, look, kit, name)` for pets, and drive them with `FigureAnimator` from `characters/animator.ts` for idle, reactions and the zombified wobble.
 - To Lane C (Supplies_Hunt): mount Walk_Mode with `createWalkMode(house.walkHost(), { spots, startRoom, onSearch, onRoomChange })`; `onSearch` should run the spot button's action. Spot positions default to `SPOT_ANCHORS` in `src/sim/navigation.ts`; pass `at` to override.
 
+## Round 2
+
+### Task 5.1: costume catalog, tokens, motion timing
+- `characters/costumes.ts` (`COSTUMES`, `PET_COSTUMES`, guards, `costumeOfLook`, `petCostumeOfLook`, `COSTUME_PLANS`, `HAIR_LIFT`, `COSTUME_TOKENS`); 16 `--costume-*` tokens in the Lane E block of `tokens.css`; `drapeSwayAt` and `wingFlapAt` in `src/sim/animation.ts` with unit tests. Both are exactly 0 under reduced motion.
+
+### Tasks 5.2 to 5.4: Survivor costumes, pet costumes, motion and `applyCostume`
+- `characters/costume-parts.ts` builds the head, body and Drape parts. Head and body parts merge into the head and core meshes (no extra meshes); a cape or tail is its own pivot (2 meshes) and the arms then drop their outline shells, so every costumed Survivor stays at 16 meshes or fewer (standing 15, wheelchair 16).
+- Witch: floppy hat with a rounded tip (lifted over tall hair) and a cape. Vampire: bow tie, high rounded collar fins, cape (no fangs). Pumpkin head: ribbed lobes open at the front so the face shows, hair hidden. Bedsheet ghost: sheet dome with two eye holes, wavy hem (to the lap when seated). Superhero: mask band and ovals with the eyes in front, chest badge, cape. Skeleton pajamas: onesie with cartoon ribs, spine and bones on sleeves and legs (also on seated legs). Cat: rounded ears, whiskers, pink nose, tail. Robot box: open-front box helmet with antenna and bolts, rounded body box with screen, buttons and dial, silver sleeves.
+- Seated: the cape hangs behind the backrest and the push handles (tilted back 0.35 rad), the cat tail curls up behind the backrest.
+- Pets (`pet.ts`, new optional 5th argument `costume`): pumpkin collar (ruff of lobes and a pumpkin charm in place of the tag), bat wings (two pivots with scalloped edges that flap), tiny witch hat. Pets stay at 15 meshes.
+- The rig has optional `drape`, `wingLeft`, `wingRight` parts and `drapeX`, `drapeZ`, `wings` extras; `FigureAnimator` feeds them from the ambient clock, so they pause with the idle loop.
+- `applyCostume(figure, id, kit)` and `applyPetCostume(figure, id, kit)` live in `costumes.ts` (the import cycle with the builders is safe because they only run after both modules loaded) and are re-exported from `avatar3d.ts`.
+- Merged main: `aimFlashlight` lost its `on` argument in lane A's task 3.27; `walk-mode.ts` now calls `view.aimFlashlight(room)`.
+- Choice: the lineup shows five costumes per page (`row=0..5`, a "Next five" button and a `yaw` query for back views), because 27 figures at once were too small to judge.
+
+### Task 5.5: costume tests
+- `tests/unit/ui/three-costumes.test.ts` (16 tests): catalog and guards, look field fallback, strings and tokens, mesh limits for every costume on every hair style, accessory and aid and on every Survivor_Type, distinct silhouettes, `none` equals round 1, equal detail on every skin tone, hair hidden or lifted per plan, the face on every costume, Drape pivots and seated cape position, sway and reduced motion, pet limits and wing flap, `applyCostume` keeping look, type, name, transform and index.
+
+### Task 5.6: lineup sets, strings and handoff
+- `costumes` and `pet-costumes` sets in `/?playground=characters`. `character.lineup.set.costumes`, `.pet-costumes`, `.nextPage`, and `costume.*` strings added. Fixed the character playground heading, title and intro keys (the page now reads `character.lineup.*`).
+
+#### Costume handoff (for lane B)
+- Import from `src/ui/three/avatar3d.ts`: `COSTUMES`, `PET_COSTUMES`, `CostumeId`, `PetCostumeId`, `isCostumeId`, `isPetCostumeId`, `costumeOfLook`, `petCostumeOfLook`, `applyCostume(figure, costumeId, kit)`, `applyPetCostume(figure, costumeId, kit)`.
+- Survivor ids, in display order: `none`, `witch`, `vampire`, `pumpkin-head`, `sheet-ghost`, `superhero`, `skeleton-pajamas`, `cat`, `robot-box`. Pet ids: `none`, `pumpkin-collar`, `bat-wings`, `witch-hat`.
+- Builders: `buildCharacter(look, kit, { name, type, costume })` and `buildPet(type, look, kit, name, costume)`. Without the `costume` option they read an optional `costume` field of the look (`SurvivorLook` and `PetLook`), and otherwise use `none`. `buildSurvivor(look, kit, name)` and `buildWick` are unchanged. The built group's `userData` holds `{ look, type, costume }`, and the figure has a `costume` field.
+- Lane B adds the optional `costume?: CostumeId` field to `SurvivorLook` (and `costume?: PetCostumeId` to `PetLook`) in `src/model/look.ts`, its validation, save, export and import (an unknown value must read as `none`, which `costumeOfLook` already does), and the Character_Creator control.
+- Visible names: `costume.survivor.<id>` and `costume.pet.<id>` in `en.json` (for example `costume.survivor.pumpkin-head` = "Pumpkin head"). Lane E added these keys; lane B may add its control label under `creator.*`.
+- After `applyCostume`, create a new `FigureAnimator` for the returned figure (the old geometries are disposed).
 ## Blockers
 
 None so far.

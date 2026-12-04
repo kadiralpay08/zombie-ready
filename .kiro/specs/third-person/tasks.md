@@ -114,16 +114,16 @@ Rules that apply to every task:
   - [x] 5.2 Build the Survivor costumes
     - `characters/costume-parts.ts`: head, body and Drape parts of the 8 Costumes; the `costume` option of `buildCharacter` with the hair, accessory and face rules; the arms without outline while a Drape is worn; seated capes and tails
     - _Requirements: 15.2, 15.4, 16.1 to 16.6_
-  - [ ] 5.3 Build the pet costumes
+  - [x] 5.3 Build the pet costumes
     - Pumpkin collar, bat wings and tiny witch hat in `pet.ts` through the new optional `costume` argument of `buildPet`
     - _Requirements: 15.2, 17.1, 17.2_
-  - [ ] 5.4 Animate the costumes and add `applyCostume`
+  - [x] 5.4 Animate the costumes and add `applyCostume`
     - Drape and wing parts in the Character_Rig, sway and flap in the FigureAnimator (still under reduced motion, paused with the idle loop); `applyCostume` and `applyPetCostume`
     - _Requirements: 15.3, 18.1, 18.2, 18.3_
-  - [ ] 5.5 Write the costume tests
+  - [x] 5.5 Write the costume tests
     - `tests/unit/ui/three-costumes.test.ts` as the round 2 testing strategy lists
     - _Requirements: 15.4, 16.3, 16.6, 17.2_
-  - [ ] 5.6 Add the costume sets to the lineup, the strings and the handoff
+  - [x] 5.6 Add the costume sets to the lineup, the strings and the handoff
     - `costumes` and `pet-costumes` sets in `characters/lineup.ts`; `costume.*` and `character.lineup.set.*` strings; fix the playground heading keys; the "Costume handoff" section in the Lane_Log
     - _Requirements: 15.5, 19.1, 19.2_
   - [ ] 5.7 Review_Pass of the costumes

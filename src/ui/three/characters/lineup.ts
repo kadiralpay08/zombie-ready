@@ -18,8 +18,8 @@ import type { Kit } from "../primitives.ts";
 import { createRenderer } from "../renderer.ts";
 import { createPalette, cssTokenSource } from "../tokens.ts";
 import { FigureAnimator } from "./animator.ts";
-import { COSTUMES } from "./costumes.ts";
-import type { CostumeId } from "./costumes.ts";
+import { COSTUMES, PET_COSTUMES } from "./costumes.ts";
+import type { CostumeId, PetCostumeId } from "./costumes.ts";
 import { buildGhost } from "./ghost.ts";
 import { buildPet } from "./pet.ts";
 import { buildCharacter } from "./survivor.ts";
@@ -41,7 +41,7 @@ const look = (i: number, over: Partial<SurvivorLook> = {}): SurvivorLook => ({
   ...over,
 });
 const person = (l: SurvivorLook, type: SurvivorType = "adult", costume?: CostumeId): Slot => ({ make: (kit, name) => new FigureAnimator({ kind: "survivor", figure: buildCharacter(l, kit, { name, type, costume }) }, name.length * 977 + (costume?.length ?? 0)) });
-const pet = (type: PetType, p: PetLook): Slot => ({ make: (kit, name) => new FigureAnimator({ kind: "pet", figure: buildPet(type, p, kit, name) }, name.length * 131) });
+const pet = (type: PetType, p: PetLook, costume?: PetCostumeId): Slot => ({ make: (kit, name) => new FigureAnimator({ kind: "pet", figure: buildPet(type, p, kit, name, costume) }, name.length * 131) });
 const ghost: Slot = { make: (kit, name) => new FigureAnimator({ kind: "ghost", figure: buildGhost(kit, name) }, 5) };
 
 function slots(set: SetId, row: number): readonly Slot[] {
@@ -80,8 +80,13 @@ function slots(set: SetId, row: number): readonly Slot[] {
       const pages = rows.flatMap((r) => [r.slice(0, 5), r.slice(5)]);
       return pages[row % pages.length] ?? [];
     }
-    case "pet-costumes":
-      return [];
+    case "pet-costumes": {
+      // Every Pet_Costume on each pet type, with a different coat each.
+      const coats: readonly CoatColor[] = ["brown", "orange", "cream", "gray", "black", "white"];
+      return (["dog", "cat", "other"] as const).flatMap((type, j) =>
+        PET_COSTUMES.map((c, i) => pet(type, { coatColor: coats[(i * 2 + j) % coats.length] ?? "brown", coatPattern: COAT_PATTERNS[(i + j * 2) % COAT_PATTERNS.length] ?? "solid", collarColor: `collar-${((i + j) % 6) + 1}` as PetLook["collarColor"] }, c)),
+      );
+    }
     case "pets": {
       const coats: readonly CoatColor[] = ["brown", "black", "cream", "gray", "orange", "white"];
       return (["dog", "cat", "other"] as const).flatMap((type, j) => COAT_PATTERNS.map((coatPattern, i) => pet(type, { coatColor: coats[(i + j) % coats.length] ?? "brown", coatPattern, collarColor: `collar-${(i % 6) + 1}` as PetLook["collarColor"] })));

@@ -13,6 +13,8 @@ export { buildCharacter } from "./characters/survivor.ts";
 export { buildPet, patternToken } from "./characters/pet.ts";
 export type { PetFigure } from "./characters/pet.ts";
 export { CharacterRig } from "./characters/rig.ts";
+export { COSTUMES, PET_COSTUMES, applyCostume, applyPetCostume, costumeOfLook, isCostumeId, isPetCostumeId, petCostumeOfLook } from "./characters/costumes.ts";
+export type { CostumeId, PetCostumeId } from "./characters/costumes.ts";
 
 /** Build one adult Survivor (the Showtime signature). The result also carries its Character_Rig. */
 export function buildSurvivor(look: SurvivorLook, kit: Kit, name = "survivor"): CharacterFigure {

@@ -12,6 +12,9 @@ import { PartSet, capsule, cylinder, sphere } from "../primitives.ts";
 import type { Kit } from "../primitives.ts";
 import { PET_LEG_R, PET_PLANS } from "./constants.ts";
 import type { PetPlan } from "./constants.ts";
+import { pumpkinCharm, witchHat } from "./costume-parts.ts";
+import { petCostumeOfLook } from "./costumes.ts";
+import type { PetCostumeId } from "./costumes.ts";
 import { CharacterRig, pivot } from "./rig.ts";
 
 const HALF_PI = Math.PI / 2;
@@ -22,6 +25,8 @@ export interface PetFigure {
   readonly type: PetType;
   /** Top of the head (or ears) above the floor. */
   readonly height: number;
+  /** The Pet_Costume worn (`none` for the round 1 figure). */
+  readonly costume: PetCostumeId;
 }
 
 /** The contrasting coat token of a pattern: dark marks on light coats, light marks on dark coats. */
@@ -54,7 +59,7 @@ function layoutOf(type: PetType): PetLayout {
 }
 
 /** The body, the coat pattern on it and the collar with its tag. */
-function bodyParts(type: PetType, l: PetLayout, coat: TokenName, mark: TokenName, pattern: CoatPattern, collar: TokenName): PartSet {
+function bodyParts(type: PetType, l: PetLayout, coat: TokenName, mark: TokenName, pattern: CoatPattern, collar: TokenName, costume: PetCostumeId): PartSet {
   const p = new PartSet();
   const { bodyR, bodyLen } = l.plan;
   if (type === "other") p.add(sphere(bodyR), coat, { at: [0, l.bodyY, 0], scale: [1, 0.92, 1.05] });
@@ -88,13 +93,26 @@ function bodyParts(type: PetType, l: PetLayout, coat: TokenName, mark: TokenName
       break;
   }
   const [nx, ny, nz] = l.neck;
+  if (costume === "pumpkin-collar") {
+    // A ruff of small pumpkin lobes around the neck, and a pumpkin charm in place of the tag.
+    const ring = bodyR * 0.66;
+    const tilt = 0.55;
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2;
+      const lx = Math.cos(a) * ring;
+      const lz = Math.sin(a) * ring;
+      p.add(sphere(0.05), i % 2 === 0 ? "costume-pumpkin" : "costume-pumpkin-dark", { at: [nx + lx, ny - 0.02 - lz * Math.sin(tilt), nz + lz * Math.cos(tilt)], scale: [1, 0.85, 1] });
+    }
+    pumpkinCharm(p, [nx, ny - 0.1, nz + bodyR * 0.58], 0.05);
+    return p;
+  }
   p.add(cylinder(bodyR * 0.62, bodyR * 0.66, 0.05), collar, { at: [nx, ny - 0.02, nz], rot: [0.55, 0, 0] });
   p.add(sphere(0.032), "scene-metal", { at: [nx, ny - 0.1, nz + bodyR * 0.55] }, { shell: false });
   return p;
 }
 
 /** The head with its snout or muzzle, ears, nose and the pattern marks that sit on the face. */
-function headParts(type: PetType, r: number, coat: TokenName, mark: TokenName, pattern: CoatPattern): PartSet {
+function headParts(type: PetType, r: number, coat: TokenName, mark: TokenName, pattern: CoatPattern, costume: PetCostumeId): PartSet {
   const p = new PartSet();
   const muzzle = pattern === "tuxedo" ? mark : coat;
   switch (type) {
@@ -128,6 +146,8 @@ function headParts(type: PetType, r: number, coat: TokenName, mark: TokenName, p
   if (pattern === "patches" && type !== "dog") p.add(sphere(r * 0.38), mark, { at: [r * 0.38, r * 0.25, r * 0.62], scale: [1, 1, 0.5] }, { shell: false });
   if (pattern === "stripes") for (const dx of [-0.25, 0, 0.25]) p.add(capsule(0.016, r * 0.28), mark, { at: [dx * r, r * 0.78, r * 0.48], rot: [-0.6, 0, dx * 0.6] }, { shell: false });
   if (pattern === "spots") p.add(sphere(r * 0.2), mark, { at: [-r * 0.5, r * 0.5, r * 0.55], scale: [1, 1, 0.5] }, { shell: false });
+  // A tiny floppy witch hat between the ears, tipped a little to one side of the forehead.
+  if (costume === "witch-hat") witchHat(p, [0, r * (type === "other" ? 0.9 : 0.86), -r * 0.08], r * 1.5, 0.2, "costume-witch", "costume-witch-band");
   return p;
 }
 
@@ -164,29 +184,41 @@ function legPair(l: PetLayout, coat: TokenName, paw: TokenName, a: readonly [num
   return p;
 }
 
-/** Build one Pet with its rig. */
-export function buildPet(type: PetType, look: PetLook, kit: Kit, name = "pet"): PetFigure {
+/** One bat wing (left, +x), hinged at the back; the right wing is its mirror. Rounded with a scalloped lower edge. */
+function wingParts(s: 1 | -1): PartSet {
+  const p = new PartSet();
+  p.add(capsule(0.018, 0.2), "costume-cape-lining", { at: [s * 0.1, 0.05, 0], rot: [0, 0, -s * 1.1] }, { shell: false });
+  p.add(sphere(0.1), "costume-bat", { at: [s * 0.1, 0.06, 0], scale: [1.15, 1, 0.14] });
+  p.add(sphere(0.085), "costume-bat", { at: [s * 0.2, 0.02, 0], scale: [1, 1, 0.14] });
+  for (const [x, y] of [[0.06, -0.07], [0.15, -0.09], [0.24, -0.06]] as const) p.add(sphere(0.062), "costume-bat", { at: [s * x, y, 0], scale: [1, 0.9, 0.14] });
+  p.add(sphere(0.026), "costume-cape-lining", { at: [s * 0.255, 0.1, 0] }, { shell: false });
+  return p;
+}
+
+/** Build one Pet with its rig (and an optional Pet_Costume: collar, wings or hat). */
+export function buildPet(type: PetType, look: PetLook, kit: Kit, name = "pet", costumeId?: PetCostumeId): PetFigure {
+  const costume = costumeId ?? petCostumeOfLook(look);
   const l = layoutOf(type);
   const coat = coatToken(look.coatColor);
   const mark = patternToken(look.coatColor, look.coatPattern);
   const collar = collarToken(look.collarColor);
   const group = new Group();
   group.name = name;
-  group.userData = { look, type };
+  group.userData = { look, type, costume };
   const body = new Group();
   body.name = `${name}:body`;
   body.scale.setScalar(l.plan.scale);
   group.add(body);
   const figure = pivot(`${name}:figure`, 0, 0, 0);
   body.add(figure);
-  figure.add(bodyParts(type, l, coat, mark, look.coatPattern, collar).build(kit, `${name}:core`, { castShadow: true }));
+  figure.add(bodyParts(type, l, coat, mark, look.coatPattern, collar, costume).build(kit, `${name}:core`, { castShadow: true }));
 
   const r = l.plan.headR * (type === "other" ? 1.7 : 1);
   const [nx, ny, nz] = l.neck;
   const head = pivot(`${name}:head`, nx, ny, nz);
   const lift = type === "other" ? r * 0.35 : r * 0.75;
   const forward = type === "other" ? r * 0.2 : r * 0.45;
-  const headMesh = headParts(type, r, coat, mark, look.coatPattern).build(kit, `${name}:head-mesh`, { castShadow: true });
+  const headMesh = headParts(type, r, coat, mark, look.coatPattern, costume).build(kit, `${name}:head-mesh`, { castShadow: true });
   headMesh.position.set(0, lift, forward);
   head.add(headMesh);
   const eyes = pivot(`${name}:eyes`, 0, lift + r * 0.12, forward + r * 0.86);
@@ -213,7 +245,24 @@ export function buildPet(type: PetType, look: PetLook, kit: Kit, name = "pet"): 
   legRight.position.set(0, l.legTop, 0);
   figure.add(legLeft, legRight);
 
-  const rig = new CharacterRig({ figure, head, eyes, tail, legLeft, legRight });
+  let wingLeft: Group | undefined;
+  let wingRight: Group | undefined;
+  if (costume === "bat-wings") {
+    // Two wings hinged on the back, tilted up a little at rest; they flap about the hinge.
+    const hingeY = type === "other" ? l.bodyY + l.plan.bodyR * 0.8 : l.bodyY + l.plan.bodyR * 0.78;
+    const hingeZ = type === "other" ? -0.02 : -l.halfLen * 0.15;
+    for (const s of [1, -1]) {
+      const g = wingParts(s as 1 | -1).build(kit, `${name}:wing-${s > 0 ? "left" : "right"}`, { castShadow: true });
+      g.position.set(s * 0.04, hingeY, hingeZ);
+      g.rotation.set(0, s * 0.3, s * 0.65);
+      g.scale.setScalar(1.7);
+      figure.add(g);
+      if (s > 0) wingLeft = g;
+      else wingRight = g;
+    }
+  }
+  const rig = new CharacterRig({ figure, head, eyes, tail, legLeft, legRight, wingLeft, wingRight });
   const earTop = type === "dog" ? r * 0.9 : r * 1.35;
-  return { group, rig, type, height: (ny + lift + earTop) * l.plan.scale };
+  const hat = costume === "witch-hat" ? r * 1.6 : 0;
+  return { group, rig, type, height: (ny + lift + earTop + hat) * l.plan.scale, costume };
 }

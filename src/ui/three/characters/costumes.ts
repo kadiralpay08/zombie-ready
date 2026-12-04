@@ -2,9 +2,16 @@
 // ids, their guards, and the plan each Survivor costume follows: what happens to the hair and each
 // accessory, whether a Drape (cape or tail) hangs from it, which clothes tokens it swaps, and where
 // the face sits. The meshes are built by costume-parts.ts; the builders read these plans. Friendly
-// and silly only: rounded shapes, no spikes, no fangs, no blood, no gore. Pure: no DOM, no three.
-import type { Accessory, HairStyle } from "../../../model/look.ts";
+// and silly only: rounded shapes, no spikes, no fangs, no blood, no gore. Only `applyCostume` and `applyPetCostume` touch three (they swap figures); the import cycle with the builders is safe because they run only after both modules loaded.
+import { Mesh } from "three";
+import type { Group } from "three";
+import type { Accessory, HairStyle, PetLook, SurvivorLook } from "../../../model/look.ts";
 import type { TokenName } from "../palette.ts";
+import type { Kit } from "../primitives.ts";
+import { buildPet } from "./pet.ts";
+import type { PetFigure } from "./pet.ts";
+import { buildCharacter } from "./survivor.ts";
+import type { CharacterFigure } from "./survivor.ts";
 
 /** Survivor costumes, in display order (Requirement 15.1). */
 export const COSTUMES = ["none", "witch", "vampire", "pumpkin-head", "sheet-ghost", "superhero", "skeleton-pajamas", "cat", "robot-box"] as const;
@@ -113,3 +120,48 @@ export const COSTUME_TOKENS = [
   "costume-robot-dark",
   "costume-bat",
 ] as const;
+
+/** Dispose the geometries of a figure (the shared materials stay with the kit's MaterialCache). */
+function disposeGeometries(root: Group): void {
+  root.traverse((o) => {
+    if (o instanceof Mesh) o.geometry.dispose();
+  });
+}
+
+/** Put `next` where `prev` is in its parent (same child index and transform), and drop `prev`. */
+function swapFigure(prev: Group, next: Group): void {
+  next.position.copy(prev.position);
+  next.quaternion.copy(prev.quaternion);
+  next.scale.copy(prev.scale);
+  next.visible = prev.visible;
+  next.renderOrder = prev.renderOrder;
+  const parent = prev.parent;
+  if (parent) {
+    const index = parent.children.indexOf(prev);
+    parent.remove(prev);
+    parent.add(next);
+    parent.children.splice(parent.children.indexOf(next), 1);
+    parent.children.splice(index, 0, next);
+  }
+  disposeGeometries(prev);
+}
+
+/**
+ * Dress a Survivor in another Costume: returns a new figure with the same look, Survivor_Type, name
+ * and transform, in the old figure's place in its parent. The old figure's geometries are disposed,
+ * so give the new figure a new FigureAnimator.
+ */
+export function applyCostume(figure: CharacterFigure, costume: CostumeId, kit: Kit): CharacterFigure {
+  const data = figure.group.userData as { look: SurvivorLook };
+  const next = buildCharacter(data.look, kit, { name: figure.group.name, type: figure.type, costume });
+  swapFigure(figure.group, next.group);
+  return next;
+}
+
+/** Dress a pet in another Pet_Costume (same rules as `applyCostume`). */
+export function applyPetCostume(figure: PetFigure, costume: PetCostumeId, kit: Kit): PetFigure {
+  const data = figure.group.userData as { look: PetLook };
+  const next = buildPet(figure.type, data.look, kit, figure.group.name, costume);
+  swapFigure(figure.group, next.group);
+  return next;
+}
