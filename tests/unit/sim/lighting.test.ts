@@ -43,6 +43,18 @@ describe("lightingState: the lights-out numbers (showtime task 3.27)", () => {
     expect(s.windows).toBe("dark");
   });
 
+  it("darkens the far windows from hour 0 under a power outage only (Requirement 13.5)", () => {
+    expect(lightingState({ ...base, hour: 0, threat: "powerOutage" }).farWindows).toBe("dark");
+    expect(lightingState({ ...base, hour: 0 }).farWindows).toBe("lit");
+    expect(lightingState({ ...base, lightsOutPresented: true }).farWindows).toBe("lit");
+  });
+
+  it("holds the Dawn_Mix at the Fall_Hour (Requirement 13.11)", () => {
+    expect(lightingState({ ...base, hour: 72 }).dawnMix).toBe(1);
+    expect(lightingState({ ...base, hour: 72, fallHour: 30 }).dawnMix).toBe(0);
+    expect(lightingState({ ...base, hour: 72, fallHour: 56 }).dawnMix).toBeCloseTo(0.5, 10);
+  });
+
   it("forces the lightning level to 0 under reduced motion", () => {
     expect(lightingState({ ...base, lightning: 1 }).lightningLevel).toBe(1);
     expect(lightingState({ ...base, lightning: 1, reduced: true }).lightningLevel).toBe(0);

@@ -50,7 +50,32 @@ export interface LightingState {
   /** The Flashlight_Beam cone mesh is shown (Requirement 44.16). */
   readonly flashlightBeam: boolean;
   readonly windows: "lit" | "dark";
+  /** The windows of the far houses: dark from hour 0 under a power outage (Requirement 13.5). */
+  readonly farWindows: "lit" | "dark";
+  /** Dawn_Mix of the shown hour, held at the Fall_Hour (Requirements 13.9, 13.11). */
+  readonly dawnMix: number;
   readonly lightningLevel: number;
+}
+
+/** Dawn_Mix is 0 at hours up to this one (Requirement 13.9). */
+export const DAWN_START_HOUR = 40;
+/** Dawn_Mix reaches 1 at this hour, the end of the night. */
+export const DAWN_END_HOUR = 72;
+
+/**
+ * The Dawn_Mix of an hour (Requirement 13.9): 0 up to hour 40, rising linearly to 1 at hour 72,
+ * and never decreasing. A non-finite hour counts as hour 0.
+ */
+export function dawnMix(hour: number): number {
+  const h = Number.isFinite(hour) ? hour : 0;
+  if (h <= DAWN_START_HOUR) return 0;
+  if (h >= DAWN_END_HOUR) return 1;
+  return (h - DAWN_START_HOUR) / (DAWN_END_HOUR - DAWN_START_HOUR);
+}
+
+/** The hour the scene shows: held at the Fall_Hour once the family is zombified (Requirements 13.11, 44.9). */
+export function sceneHour(hour: number, fallHour: number | null): number {
+  return fallHour === null ? hour : Math.min(hour, fallHour);
 }
 
 const count = (n: number): number => (Number.isFinite(n) && n > 0 ? Math.floor(n) : 0);
@@ -60,6 +85,9 @@ export function lightingState(input: LightingInput): LightingState {
   const flashlight = out && count(input.flashlights) >= 1;
   const warm = out ? 0 : WARM_ON;
   return {
+    dawnMix: dawnMix(sceneHour(input.hour, input.fallHour)),
+    // Under a power outage the far houses are dark from hour 0 (Requirement 13.5).
+    farWindows: input.threat === "powerOutage" ? "dark" : "lit",
     moonlight: { color: "scene-moonlight", intensity: MOONLIGHT_ON },
     ambient: { color: "scene-hemi-sky", intensity: out ? AMBIENT_ON * LIGHTS_OUT_AMBIENT_FACTOR : AMBIENT_ON },
     warmLights: Array.from({ length: count(input.warmLightCount) }, () => warm),
