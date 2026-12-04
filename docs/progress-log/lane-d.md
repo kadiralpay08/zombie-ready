@@ -177,3 +177,19 @@ Commits `lane-d: polish 1` to `polish 4`, then a merge of `main`. Screenshots ar
 - Spot card is a hud-popup dialog with focus trap; Escape/Close returns focus to the opener; hud-prompt 'Space: search X' reads data-near-spot on the walk mirror; silent hud-toast after each answer (the live region already announces).
 - Tests: hunt, room-list, go-bag, flows, e2e/3d: 61 passed; tsc clean. Review_Pass: 1280x800 and 390x844 shots in .playwright-mcp/lane-d, one refinement. Open: stage-status text (Lane B) overlaps the top-left under the bar; Wick bubble overlaps the popup on phones.
 - Preparedness: why-it-matters lines, sources, shortfall counts and shopping list unchanged in content.
+
+## Round 2: hunt fixes (Dec 4, coordinator brief 11:35 EST)
+
+- **Masthead overlap (desktop, found by hunt.spec.ts):** the app masthead is 182 px tall at 1280x720, but the hunt used a fixed 4.5 rem offset, so the rooms panel and the kitchen button sat under the bar and clicks failed. hunt.ts now measures the masthead with a ResizeObserver into --hunt-masthead-h. The rooms panel and Wick's bubble start below it. The observer is disconnected in leave().
+- **Phones, Wick's bubble:** the bubble is hidden while a search popup or the open rooms sheet is on screen (CSS :has() rule, phones only). The bubble used to sit under the 239 px masthead, and it overlapped the popup at full height.
+- **Search popup:** one column of item rows. The three answers (Found / Don't have / Not sure) are a segmented control on one line, with a 44 px tap target. Desktop popup: 70% of the screen height at most, scrolls inside itself, starts right of the rooms panel and stops short of the Finish column (right edge 344 px from the viewport edge). At 1280x720 it measures 832 px wide by 504 px tall. On phones the labels stay on one line.
+- **Phone e2e:** openSpot() in tests/e2e/helpers.ts now opens the "Rooms & spots" panel first through openRoomsPanel(). It is a no-op when the panel is already open.
+- **Tests:** tsc clean. hunt.spec.ts, room-list.spec.ts and go-bag.spec.ts: 13 of 13 pass at --workers=2 on port 5176. There is no hunt spec under tests/e2e/3d, so no 3D hunt spec ran.
+
+**Review_Pass (2 passes):** screenshots in .playwright-mcp/lane-d/ (popup-pantry-* from pass 1, final-popup-1280x800.png and final-popup-390x844.png from pass 2).
+- Pass 1 at 390 px: the three labels wrapped onto two lines. Fixed with smaller segment padding, a smaller icon gap and nowrap on phones. Re-measured: the answer row is 50 px tall, which fits one line.
+- Pass 2: both final shots checked. Result: pass.
+
+**Blockers (open, not fixed here):**
+- The app masthead (lane B's app.ts) is 182 px tall at 1280x720 and 239 px tall at 390x844. It covers much of the scene and the 3D house. The hunt now clears it, but lane B should shorten it.
+- Measurement was done with a temporary spec, now deleted.
