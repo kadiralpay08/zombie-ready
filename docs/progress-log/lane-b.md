@@ -196,3 +196,9 @@ pm test 903 passed (82 files). Full e2e through the lock script: 131 passed, 0 f
 - **Request to Lane A (for 3.11/3.22):** pass `houseView: () => theHouseView` to `createSettingsPanel` in `app.ts` and `night.ts`, and create the HouseView with `graphics: state.settings.graphics`. Until then the setting saves and announces but switches nothing, because no screen owns a HouseView yet.
 - **Tests:** `tests/unit/services/app-state-graphics.test.ts` (5 tests). `npm test` all green (the 3D scene-graph tests time out once under machine load and pass alone).
 - **Review_Pass:** 1 pass of the settings panel at 1280x800 and 390x844 with Simple picked; "Try 3D again" state needs a live HouseView and is covered by Lane A's wiring plus the 3.38 e2e.
+
+## Showtime task 4.18: Lane B group-end for 4.1, 4.4, 3.9, 3.14 and 4.8 (2026-12-04, Lane B)
+- 4.8 moved before 4.18 by owner direction (b-early.md). `git merge main`: already up to date (main has 3.7 but not 3.22).
+- **Tests:** `npm run build` green (Three_Chunk 184 kB gzip). `npm test` 1220+5 passed. e2e through the lock script: `chromium` and `chromium-3d` in full, 158 passed, 5 failed; `webkit-3d` `@webkit-smoke` 5 passed.
+- **Failures for Lane A's task 3.17 (all from the 3.9 Requirement 26 change, listed in the 3.9 entry; none comes from 4.8 or 3.14):** `accessibility.spec.ts:83` (reads `.stamp` on a Decision_Card), `flows.spec.ts:70` and `:98` (read the old "Survived" verdict text from `card-verdict`), `live-rerun.spec.ts:50` (same verdict text), `night-stage.spec.ts:19` (asserts a 390 by 760 stage). All five specs are in the 3.17 list.
+- **Open requests to other Lanes:** Lane A: wire `houseView` into `createSettingsPanel` and the saved `settings.graphics` into `createHouseView`, and mount the creator's House_View when 3.11 gives screens a shared HouseView (see the 3.14 and 4.8 entries).

@@ -593,7 +593,7 @@ Rules that apply to every task:
     - Merge `main` into `lane-b`, resolving conflicts as task 2.14 states. From this merge on, Lane B owns `src/ui/components/avatars.ts`, `share-card.ts` and `share-layout.ts`. Run `npm test` and `$env:E2E_PORT=5174; npm run test:e2e` with 0 failed and 0 skipped. Write a `docs/progress-log/lane-b.md` entry and commit as `showtime task 4.17: ...`
     - _Requirements: 28.12, 28.14, 58.5, 58.7_
 
-  - [ ] 4.18 Lane B group-end check for the look model and AppState version 2 (required)
+  - [x] 4.18 Lane B group-end check for the look model and AppState version 2 (required)
     - After tasks 3.9, 4.1, 4.4 and 3.14, before task 4.17. This group-end covers all four. Lane C's Supplies_Hunt needs the stored `hunt` field of task 4.4, and Lane A's task 3.22 waits for 3.9 and 3.14, so Lane A merges this commit in task 3.22
     - In `../zombie-ready-lane-b`: merge `main` into `lane-b`, resolving conflicts as task 2.14 states (Lane B resolves `night.ts` conflicts from Lane A's 3.11 stage mount in its own file). Run `npm run build`, `npm test` and `$env:E2E_PORT=5174; npm run test:e2e` (every project on the branch) with 0 failed and 0 skipped tests, except the rule 7 exception of `lanes.md`: a failure in a spec that task 3.17 adapts, caused only by a Requirement 26 change of 3.9, does not block and is listed for Lane A
     - Write a `docs/progress-log/lane-b.md` entry: the date, "Look model, AppState version 2, card fixes and Graphics_Setting complete", the test results, the adapted tests, the 3.17 failures for Lane A and every request to another Lane. Commit as `showtime task 4.18: Lane B group-end for the look model, 3.9 and 3.14`. Lane A merges exactly this commit
