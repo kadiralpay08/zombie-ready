@@ -225,4 +225,9 @@
   --coat-gray: #8a8d99;
   --coat-orange: #d9843f;
   --coat-white: #f2f2f5;
+
+  /* Lane F: soundtrack controls and the dev-only Sound_Board */
+  --audio-range-height: 2.75rem;
+  --audio-value-width: 4rem;
+  --audio-board-button-min: 11rem;
 }

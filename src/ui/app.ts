@@ -26,6 +26,7 @@ import { nightScreen } from "./screens/night.ts";
 import { resultScreen } from "./screens/result.ts";
 import { suppliesScreen } from "./screens/supplies.ts";
 import { threatScreen } from "./screens/threat.ts";
+import { mountSoundtrack } from "./audio/index.ts";
 import { createStore } from "./store.ts";
 import type { Store } from "./store.ts";
 
@@ -242,6 +243,8 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
   // The saved choice drives the sound engine; the context itself waits for a user action (Requirement 14.3).
   sound.setEnabled(store.getState().settings.soundOn);
   sound.armOnGesture(document);
+  // Lane F: music, Ambience and the extra sound effects follow the screen (soundtrack spec).
+  mountSoundtrack({ store, session, main, seed: 20261203 });
   store.subscribe(() => sound.setEnabled(store.getState().settings.soundOn));
 
   store.subscribe(() => {
@@ -282,4 +285,7 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
 const root = document.getElementById("app");
 // /?proof=3d shows the 3D_Proof instead of the app (showtime task 1.13); three.js loads only there.
 if (root && isProofQuery(window.location.search)) void mountProofEntry(root);
-else if (root) mountApp(root);
+// Lane F: /?board=sound is the dev-only Sound_Board; the guard lets the production build drop it.
+else if (root && import.meta.env.DEV && new URLSearchParams(window.location.search).get("board") === "sound") {
+  void import("./audio/board.ts").then((m) => m.mountSoundBoard(root));
+} else if (root) mountApp(root);
