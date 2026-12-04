@@ -6,7 +6,6 @@
   padding: 0;
 }
 
-.app:has(.night-stage) > .masthead,
 .app:has(.night-stage) > .steps,
 .app:has(.night-stage) > .footer {
   display: none;
@@ -528,9 +527,10 @@
 }
 
 /* ==== Game HUD (lane F): a full-screen scene, a slim top bar and one popup. The page never scrolls. ==== */
+/* The night fills the space between the app's bar (top) and its Unofficial_Notice footer (bottom), so both stay clear. */
 .night-stage {
   position: fixed;
-  inset: 0;
+  inset: var(--hud-bar-h, 64px) 0 var(--hud-footer-h, 28px) 0;
   z-index: 1;
   min-height: 0;
   padding-bottom: 0;
@@ -782,4 +782,87 @@
 /* The popup holds still (the card inside has its own entrance), so Next and skip never move. */
 .night-stage .stage__card.hud-popup {
   animation: none;
+}
+
+/* ==== Ready screen (lane F round 3): the game "ready" popup over the 3D house, before the first card. ==== */
+.night-ready-screen.screen {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  max-width: none;
+}
+
+.night-ready {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.night-ready h2 {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  color: var(--night-text);
+}
+
+.night-ready__hazard {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--night-text);
+}
+
+.night-ready__line {
+  margin: 0;
+  color: var(--night-text-muted);
+}
+
+.night-ready__chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.night-ready__chip {
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width-thick) solid var(--ghost-green-deep);
+  border-radius: var(--radius-pill);
+  background: var(--night-800);
+  color: var(--night-text);
+  font-size: var(--font-size-sm);
+}
+
+.night-ready__chip--pet {
+  border-color: var(--ghost-purple-deep);
+}
+
+.night-ready .gate {
+  margin: 0;
+  color: var(--night-text);
+}
+
+.night-ready .primary {
+  min-width: 14rem;
+  min-height: 3rem;
+  border-color: var(--ghost-green);
+  background: var(--ghost-green);
+  color: var(--night-950);
+  font-size: var(--font-size-lg);
+}
+
+/* The ending (finished night) is the last part of the popup, under the last card. */
+.night-stage .stage__card .stage__ending {
+  width: 100%;
+  text-align: center;
+}
+
+.night-stage .stage__card .stage__ending .outcome-line {
+  border: var(--border-width-thick) solid var(--night-700);
 }

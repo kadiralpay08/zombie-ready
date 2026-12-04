@@ -7,6 +7,7 @@ import type { StageRoomId } from "../../data/loaders/room-map.loader.ts";
 import { buildSceneState } from "../../sim/scene.ts";
 import type { SceneCard, SceneHousehold } from "../../sim/scene.ts";
 import type { ScreenContext } from "../context.ts";
+import { h } from "../dom.ts";
 import { sharedHouseView } from "./house-view.ts";
 import type { HouseView } from "./house-view.ts";
 import type { AnyTimelineEntry, Stage } from "./stage.ts";
@@ -23,6 +24,42 @@ export interface NightSceneOptions {
 }
 
 const isEvent = (e: AnyTimelineEntry): e is Exclude<AnyTimelineEntry, { kind: "decision" }> => !("kind" in e);
+
+/** The ready screen's picture: the shared HouseView in its hero view, drawn for a calm night before the first card. Decorative. */
+export function mountReadyScene(ctx: ScreenContext): { readonly element: HTMLElement; update(): void } {
+  const view = sharedHouseView(ctx.store.getState().settings.graphics);
+  const element = h("div", { class: "game-scene night-ready__scene", "aria-hidden": "true" });
+  view.setView("hero");
+  void view.requestThree();
+  return {
+    element,
+    update() {
+      // The one shared Scene_Panel moves here while the ready screen shows, and back to the stage when a night starts.
+      if (view.scenePanel.parentElement !== element) element.prepend(view.scenePanel);
+      const state = ctx.store.getState();
+      const level = view.quality.level;
+      const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const scene = buildSceneState({
+        renderer: view.activeRenderer(),
+        household: state.household as SceneHousehold,
+        inventory: state.inventory,
+        threat: state.threat ?? "hurricane",
+        roomMap: ctx.catalogs.roomMap,
+        card: null,
+        dawnCelebration: false,
+        hour: 0,
+        presentedEventIds: [],
+        fallHour: null,
+        reduced,
+        aspect: window.innerWidth / Math.max(1, window.innerHeight),
+        quality: level === "simple" ? "high" : level,
+        cameraMoving: false,
+        contextLost: false,
+      });
+      view.setScene({ ...scene, weather: state.threat === "hurricane" ? [...RAIN] : [] });
+    },
+  };
+}
 
 /** Wrap a stage so its scene is the HouseView's Scene_Panel. Returns the stage with `focusRoom` and `setTimeline` extended. */
 export function withHouseView(stage: Stage, options: NightSceneOptions): Stage {

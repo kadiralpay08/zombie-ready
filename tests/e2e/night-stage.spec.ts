@@ -21,13 +21,12 @@ test("the stage fills the viewport and its scene is decorative", async ({ page }
   for (const size of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     await startNight(page, size);
     const box = await page.locator("#night-stage").boundingBox();
-    // Wide screens fit the viewport exactly (no document scroll). At 390 px the Scene_Panel and the card
-    // may run a little taller than the screen: the page scrolls, the card never does (Requirement 30.1).
+    // The night sits between the app bar (top) and the Unofficial_Notice footer (bottom), so both stay clear (lane F round 3).
+    const bar = await page.locator(".hud-bar").boundingBox();
+    const footer = await page.locator(".hud-notice").boundingBox();
     expect(box).toMatchObject({ x: 0, width: size.width });
-    if (size.width >= 1280) {
-      expect(box!.y).toBe(0);
-      expect(box!.height).toBe(size.height);
-    } else expect(box!.height).toBeGreaterThanOrEqual(size.height);
+    expect(Math.abs(box!.y - (bar!.y + bar!.height))).toBeLessThanOrEqual(1);
+    expect(Math.abs(box!.y + box!.height - footer!.y)).toBeLessThanOrEqual(1);
     const scene = page.locator(".simple-stage__scene");
     await expect(scene).toHaveAttribute("aria-hidden", "true");
     expect(await scene.locator("svg").count()).toBe(8);
