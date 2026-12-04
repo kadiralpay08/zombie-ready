@@ -156,7 +156,7 @@ Rules that apply to every task:
   - [x] 6.8 Write the choreography end-to-end tests
     - `tests/e2e/3d/night-choreo.spec.ts` in the chromium-3d project
     - _Requirements: 22.2_
-  - [ ] 6.9 Wire the Choreo_Player into the Night_Stage
+  - [x] 6.9 Wire the Choreo_Player into the Night_Stage
     - Only after `showtime task 3.22:` is on `main`: additive `nightChoreography` in `house3d.ts` and at most one line in `night.ts`; otherwise record that the wiring waits
     - _Requirements: 22.1_
   - [x] 6.10 Review_Pass and budgets of the choreography

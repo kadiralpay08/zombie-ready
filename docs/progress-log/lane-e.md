@@ -199,3 +199,9 @@ ight.ts presentNext called it. 	sc passed and the night specs passed (night-3d 1
 
 ## Blockers
 - Third-person 6.9 (Night_Stage wiring): the draft does not move the family on the real Night_Stage (the room stays null after a card). Next step: check that the walk host's running and tick loop starts for a card played from the Night_Stage (the Night_Playground starts it another way), then apply the patch and re-shoot.
+
+## Third-person 6.9 (retry, done)
+- Cause found: `HouseView.writeMirror` (src/ui/components/house-view.ts) deletes every `data-*` attribute of `#scene-mirror` that is not in the serialized scene or in `EXTRA_ATTRS`, on each redraw. That wiped the Choreo_Player's `data-choreo-*`, `data-family-room` and `data-figure-detail` keys, so they read as missing. The player was never disposed and was not slow.
+- Change: re-applied the draft patch (Night_Stage `nightCard`, `figures` accessor, walk host, house3d guards for `crew.update` and `setFigures`) and added those five names to `EXTRA_ATTRS` (one-line, additive, outside the 6.9 file list; needed for the fix).
+- Tests: new chromium-3d check in night-3d.spec.ts (after Next to Phone at 4%, `data-choreo-room` is bedroom and `data-choreo-action` is set). Passed: night-3d and night-choreo (chromium-3d, 17), night-stage and flows (chromium, 17), tsc clean.
+- Review_Pass: 1. Screenshots in .playwright-mcp/lane-e/night-card-family-in-room-1280.png and -390.png. At 1280 the adult stands in the bedroom beside the bed. At 390 the scene panel is very short, so the family is hidden behind Wick's bubble and the room pill (existing layout, not changed here).

@@ -30,6 +30,10 @@ import { createRenderer } from "./renderer.ts";
 import { cssTokenSource } from "./tokens.ts";
 import { rainDropCount } from "./weather3d.ts";
 import type { WalkHost } from "./player/walk-host.ts";
+import { createNightChoreography } from "./player/night-choreo.ts";
+import type { NightChoreography } from "./player/night-choreo.ts";
+import type { NightCard } from "../../sim/night.ts";
+import type { NightCard as ChoreoNightCard } from "../../sim/night-choreography.ts";
 
 export interface House3DCounters {
   /** Frames rendered since creation (the Frame_Counter). */
@@ -136,6 +140,17 @@ export interface House3D {
 const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
 const DEFAULT_SEED = 0x2b1d;
 
+/** The Night_Stage's card as the Choreo_Player plays it: an event is zombified once its meter is 0 (or it came after death), otherwise pass or fail; a decision plays its answer as given. */
+function toChoreoCard(card: NightCard, questionId: string | undefined): ChoreoNightCard | null {
+  if (card.kind === "event") {
+    const e = card.event;
+    const outcome = e.isPostDeath || e.meterAfter <= 0 ? "zombified" : e.passed ? "pass" : "fail";
+    return { kind: "event", id: e.eventId, outcome };
+  }
+  if (questionId === undefined) return null;
+  return { kind: "decision", id: questionId, answer: card.decision.outcome };
+}
+
 /** Create House_3D inside `canvasParent`. Throws if WebGL or a design token is missing. */
 export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions): House3D {
   const media = options.reducedMotion === undefined ? window.matchMedia(REDUCED_QUERY) : null;
@@ -169,6 +184,8 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   let focusHandler: ((room: StageRoomId) => void) | null = null;
   const disposeCallbacks: (() => void)[] = [];
   let host: WalkHost | null = null;
+  /** The Choreo_Player, while the Night_Stage acts out a card: it owns the family's figures (third-person Requirement 22). */
+  let night: NightChoreography | null = null;
   const runDisposeCallbacks = (): void => {
     for (const cb of disposeCallbacks.splice(0)) cb();
   };
@@ -376,7 +393,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     }
     if (viewMode !== "room") applyViewCamera(now);
     if (ambient.has("decor")) art.update(now, reduced);
-    if (!claimed && crew.count > 0) crew.update(now, reduced);
+    if (!claimed && crew.count > 0 && night === null) crew.update(now, reduced);
     if (flashing) {
       const before = view.lightning.flashes;
       lightningLevel = view.lightning.tick(now, reduced);
@@ -582,6 +599,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     setFigures(avatars, wickExpression) {
       if (disposed || lost) return;
       const now = performance.now();
+      if (night !== null) return; // the Choreo_Player owns the family while it plays the night
       const { reacting } = crew.sync(avatars, wickExpression, now);
       crew.update(now, reduced);
       if (reacting && !reduced) {
@@ -641,6 +659,20 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
         reducedMotion: () => reduced,
         invalidate: () => feed("invalidate"),
         drawCalls: () => last.drawCalls,
+        nightCard(card, questionId) {
+          if (host === null || disposed || lost) return;
+          if (card === null) {
+            night?.dispose();
+            night = null;
+            feed("invalidate");
+            return;
+          }
+          const choreo = toChoreoCard(card, questionId);
+          if (choreo === null || crew.count === 0) return;
+          night ??= createNightChoreography(host, crew.figures, { hasPet: crew.figures.some((f) => f.kind === "pet") });
+          night.play(choreo);
+          feed("invalidate");
+        },
         setTick(tick) {
           walkTick = tick;
           walkLast = 0;
@@ -686,6 +718,8 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       if (idleTimer !== null) clearTimeout(idleTimer);
       if (figuresTimer !== null) clearTimeout(figuresTimer);
       detachPointer();
+      night?.dispose();
+      night = null;
       crew.dispose();
       for (const name of INPUT_EVENTS) window.removeEventListener(name, onInput);
       post.dispose();

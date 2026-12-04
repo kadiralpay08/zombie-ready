@@ -60,6 +60,17 @@ test.describe("Night_Stage on House_3D", () => {
     await expect(page.locator("#night-stage")).toHaveAttribute("data-room", "bedroom");
   });
 
+  // Third-person task 6.9: the Choreo_Player stays alive across cards and plays each card in the card's room.
+  test("the family plays each card in the card's room", async ({ page }, testInfo) => {
+    const mirror = await openNight(page, { threat: "powerOutage" });
+    const path = await rendererPath(page, testInfo);
+    if (path === "simple") return expectSimpleFallback(page, []);
+    await nextUntilEvent(page, "phone-at-4");
+    await expect(mirror).toHaveAttribute("data-room", "bedroom");
+    await expect(mirror).toHaveAttribute("data-choreo-room", "bedroom");
+    await expect(mirror).toHaveAttribute("data-choreo-action", /.+/);
+  });
+
   // Requirements 42.15, 42.16, 55.16: the garage Cutaway lifts the garage's outside right wall.
   for (const [width, height] of [[1280, 800], [390, 844]] as const) {
     test(`the garage in focus lifts the garage's outside right wall at ${width} px`, async ({ page }, testInfo) => {

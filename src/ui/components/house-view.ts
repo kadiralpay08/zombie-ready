@@ -192,7 +192,7 @@ function loadThreeModule(): Promise<ThreeModule> {
 }
 
 /** `data-*` names the controller writes beside the serialized Scene_State (test and debugging hooks). */
-const EXTRA_ATTRS = ["data-lightning-count", "data-shadow-map", "data-quality-measuring"] as const;
+const EXTRA_ATTRS = ["data-lightning-count", "data-shadow-map", "data-quality-measuring", "data-choreo-card", "data-choreo-room", "data-choreo-action", "data-family-room", "data-figure-detail"] as const;
 
 function toElement(node: MirrorElement): HTMLElement {
   const el = document.createElement("div");

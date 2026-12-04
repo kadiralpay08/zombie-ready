@@ -217,6 +217,7 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
     disposeGame();
     reportShown = false;
     const card: NightCard | undefined = cardsOf(run.currentRun)[run.revealed];
+    currentHouseView()?.walkHost()?.nightCard?.(card ?? null, card?.kind === "decision" ? questionFor(run, card.hour).id : undefined);
     if (card === undefined) {
       finish();
       return;

@@ -43,6 +43,8 @@ interface Member {
 export interface Family3D {
   /** The first Survivor's figure (Walk_Mode and the night choreography use it), or null before the first sync. */
   readonly primary: CharacterFigure | null;
+  /** Every member's figure in slot order (the Night_Stage's Choreo_Player takes them over while a card plays). */
+  readonly figures: readonly Fig[];
   readonly wick: GhostFigure;
   readonly count: number;
   /** Place the members in the focused room, rebuild changed ones, start the new reactions at `now`. */
@@ -127,6 +129,9 @@ export function createFamily3D(options: Family3DOptions): Family3D {
   const api: Family3D = {
     get primary() {
       return primary;
+    },
+    get figures() {
+      return members.map((m) => m.fig);
     },
     wick,
     get count() {
