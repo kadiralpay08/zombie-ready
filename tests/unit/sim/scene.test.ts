@@ -18,9 +18,9 @@ const base: SceneInput = {
   household: {
     survivors: [
       { id: "s1", type: "adult", name: "Secret Name", flags: noFlags(), look: savedLook },
-      { id: "s2", type: "infant", name: null, flags: noFlags() },
+      { id: "s2", type: "infant", name: null, flags: noFlags(), look: defaultSurvivorLook("s2", "infant") },
     ],
-    pets: [{ id: "p1", type: "dog" }],
+    pets: [{ id: "p1", type: "dog", look: defaultPetLook("p1", "dog") }],
   },
   inventory: { ...emptyInventory(), flashlights: 2 },
   threat: "hurricane",

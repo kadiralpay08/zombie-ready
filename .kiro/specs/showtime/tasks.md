@@ -502,7 +502,7 @@ Rules that apply to every task:
     - _Requirements: 28.3, 28.7, 28.12, 29.17, 47.17, 58.2, 58.9, 58.13, 58.16, 58.17_
 
 - [ ] 4. Delivery Group 3 (Lane B): Title_Screen, Character_Creator and saved looks
-  - [ ] 4.1 Complete the look model
+  - [x] 4.1 Complete the look model
     - Lane B, after task 4.16 (which brings Lane A's task 3.4 into `lane-b`). From here on Lane B owns `src/model/look.ts` and `src/model/household.ts`
     - In `src/model/look.ts`, add `rollSurvivorLook` and `rollPetLook` (Seed, id, type and roll counter, valid, deterministic, infant gets no mobility aid) and `describeLook(label, look)`, which returns a capitalized sentence from i18n strings under `look.*`
     - Add `look` to `Survivor` and `Pet` in `src/model/household.ts`. New members get their Default_Look. Changing the type to infant sets the mobility aid to `none` and keeps the other fields. Other type changes keep the look
@@ -517,7 +517,7 @@ Rules that apply to every task:
     - The option list sizes are 8, 8, 7, 6, 5, 3 and 6, 6, 6. Different ids give more than one distinct look in at least 90 percent of 100 generated households of 4 or more members. Two households that differ only in looks give an equal engine result (task 5.24 adds the Shopping_List half)
     - _Requirements: 29.30, 29.31, 34.1, 34.2, 34.14_
 
-  - [ ] 4.4 Raise AppState to version 2 with migration
+  - [x] 4.4 Raise AppState to version 2 with migration
     - In `src/services/app-state.ts` (a Shared_File: Lane B owns the version, look and hunt parts; Lane A adds only the `settings.graphics` check in task 3.14): `STATE_VERSION = 2`. Accept version 1 or 2 and report `version` otherwise. A version 1 state migrates silently (Default_Look on every member, `hunt: {}`, every other field equal). A version 2 state requires valid looks and reports the field path, such as `household.survivors[1].look.hairStyle`. A missing `hunt` is empty. Export is version 2 with looks, `hunt` and `settings.graphics`. Import restores an equal state. Delete-all clears everything
     - Add a shared test builder that adds a Default_Look and a version 1 fixture under `tests/fixtures/`. Adapt the unit and e2e tests that read the state version or build literal members, and list them in `docs/progress-log/lane-b.md`
     - _Requirements: 26.22, 34.9, 34.10, 34.11, 34.12, 34.13, 34.15, 27.9_

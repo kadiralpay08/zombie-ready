@@ -40,7 +40,7 @@ describe("household", () => {
     const edited = updateSurvivor(h, "s2", { name: "Bea", type: "adult" });
     expect(edited.survivors[0]).toEqual(h.survivors[0]);
     expect(edited.survivors[1]).toMatchObject({ name: "Bea", type: "adult" });
-    expect(updatePet(h, "p1", "cat").pets).toEqual([{ id: "p1", type: "cat" }, h.pets[1]]);
+    expect(updatePet(h, "p1", "cat").pets).toEqual([{ ...h.pets[0], type: "cat" }, h.pets[1]]);
     expect(removePet(h, "p1").pets).toEqual([h.pets[1]]);
     expect(removeSurvivor(h, "s1").survivors).toEqual([h.survivors[1]]);
   });
