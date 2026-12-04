@@ -6,7 +6,7 @@ import { t } from "../i18n/index.ts";
 import { h } from "./dom.ts";
 import { tape } from "./identity.ts";
 import { createLiveRegion } from "./live-region.ts";
-import { probeWebGL2 } from "./proof-entry.ts";
+import { probeWebGL2 } from "./webgl.ts";
 
 export type PlaygroundKind = "walk" | "characters" | "night";
 

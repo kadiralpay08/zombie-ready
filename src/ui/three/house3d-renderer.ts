@@ -84,6 +84,9 @@ export function createThreeRenderer(options: ThreeRendererOptions): ThreeRendere
       house?.moveTo(panel);
     },
     setState: apply,
+    setVisible(on) {
+      house?.setScreenVisible(on);
+    },
     counters(): RenderCounters {
       const c = last;
       return c === null ? { frames: 0, drawCalls: 0, triangles: 0, dpr: 1 } : { frames: c.frames, drawCalls: c.drawCalls, triangles: c.triangles, dpr: c.dpr };

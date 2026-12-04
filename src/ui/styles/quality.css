@@ -12,13 +12,6 @@
   font-size: var(--font-size-md);
 }
 
-.proof .quality__try {
-  flex: 0 0 auto;
-  min-height: var(--tap-target-min);
-  min-width: var(--tap-target-min);
-  border-color: var(--ghost-green);
-}
-
 @media print {
   .quality__simple {
     display: none;

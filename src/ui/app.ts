@@ -19,7 +19,6 @@ import { hauntedSkyline } from "./svg/art.ts";
 import { focusHeading } from "./focus.ts";
 import { decorateCard, decorateClock, decorateFix, tape } from "./identity.ts";
 import { createLiveRegion } from "./live-region.ts";
-import { isProofQuery, mountProofEntry } from "./proof-entry.ts";
 import { householdScreen } from "./screens/household.ts";
 import { manualScreen } from "./screens/manual.ts";
 import { nightScreen } from "./screens/night.ts";
@@ -233,6 +232,7 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
     renderScreen();
   });
   const live = createLiveRegion();
+  live.id = "app-live";
   const announceDelta = (text: string): void => {
     live.textContent = "";
     setTimeout(() => {
@@ -283,10 +283,8 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
 }
 
 const root = document.getElementById("app");
-// /?proof=3d shows the 3D_Proof instead of the app (showtime task 1.13); three.js loads only there.
-if (root && isProofQuery(window.location.search)) void mountProofEntry(root);
 // /?gallery=art shows the dev-only Art_Gallery (art-pass Requirement 13); Vite drops this branch from production builds.
-else if (root && import.meta.env.DEV && new URLSearchParams(window.location.search).get("gallery") === "art") void import("./gallery-entry.ts").then((m) => m.mountGalleryEntry(root));
+if (root && import.meta.env.DEV && new URLSearchParams(window.location.search).get("gallery") === "art") void import("./gallery-entry.ts").then((m) => m.mountGalleryEntry(root));
 // Dev-only playgrounds at /?playground=walk and /?playground=characters (third-person spec). Vite
 // replaces import.meta.env.DEV with false in production, so this branch and its chunks drop out.
 else if (root && import.meta.env.DEV && new URLSearchParams(window.location.search).has("playground")) void import("./playground-entry.ts").then((m) => m.mountPlaygroundEntry(root));

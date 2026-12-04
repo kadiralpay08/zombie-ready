@@ -13,6 +13,20 @@
   }
 }
 
+/* On the Night_Stage the Scene_Panel is the scene behind the cards: the whole stage, below its other parts,
+   and out of the way of clicks (the status area keeps its own). */
+.night-stage > .scene-panel {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  pointer-events: none;
+}
+
+.night-stage > .scene-panel .scene-panel__status {
+  pointer-events: auto;
+}
+
 /* The Scene_Panel of the HouseView (showtime task 3.7): one element for the page session, placed by each
    screen. It fills its slot and holds the one 3D_Canvas or the Simple renderer. The status area (Simple
    because 3D was too slow, with "Try 3D again") sits on a solid night-blue surface, never on glow. */
