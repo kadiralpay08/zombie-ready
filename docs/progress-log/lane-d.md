@@ -29,3 +29,8 @@ Spec: `.kiro/specs/art-pass/`. Branch `lane-d`, worktree `C:\Users\Kadir Alpay\z
 - `art/footprints.ts`: the floor rectangle of every showtime Prop, `familyClearZone(room)` and `rectsOverlap`.
 - `art/art-math.ts`: `seededRandom`, `scatter`, `sagPoints`, `flicker` (0.8 to 1, smooth), `cloudOffset`, `batPose`.
 - Tests: `tests/unit/ui/art-math.test.ts` (13 tests), `tests/property/art-ao.test.ts` (Properties 1 to 3, 300 runs each): pass.
+
+## Task 1.4: Adaptive_Quality
+
+- `art/quality.ts`: `QualityLevel` (`high`, `medium`, `low`), `isSoftwareGpu`, `initialQuality` (low on SwiftShader/llvmpipe/Basic Render, medium at 480 px or less, else high), `observeFrame` (45-interval window, steps down when more than 11 exceed 20 ms, ignores intervals over 250 ms, never rises), `QUALITY_SETTINGS`.
+- Tests: `tests/unit/ui/art-quality.test.ts` (5), `tests/property/art-quality.test.ts` (Properties 4 and 5): pass.
