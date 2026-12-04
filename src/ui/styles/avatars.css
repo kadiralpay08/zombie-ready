@@ -16,7 +16,6 @@
   list-style: none;
   position: relative;
   z-index: 1;
-  order: 1;
 }
 
 .screen > .avatars {

@@ -61,7 +61,7 @@ describe("badges and settings in the App state", () => {
     const text = exportState(withExtras());
     for (const key of ["decisionAnswers", "baselineRun", "currentRun", "answers"]) expect(text).not.toContain(key);
     expect(Object.keys(JSON.parse(text)).sort()).toEqual(
-      ["badges", "household", "inventory", "lastResult", "plan", "settings", "threat", "unitSystem", "v"],
+      ["badges", "household", "hunt", "inventory", "lastResult", "plan", "settings", "threat", "unitSystem", "v"],
     );
   });
 });

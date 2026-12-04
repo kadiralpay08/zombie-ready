@@ -1,4 +1,6 @@
 // Household model: survivors, pets, generated labels and flag coupling. Pure.
+import { defaultPetLook, defaultSurvivorLook } from "./look.ts";
+import type { PetLook, SurvivorLook } from "./look.ts";
 
 export const SURVIVOR_TYPES = ["adult", "teen", "child", "infant", "olderAdult"] as const;
 export type SurvivorType = (typeof SURVIVOR_TYPES)[number];
@@ -21,11 +23,15 @@ export interface Survivor {
   /** Trimmed name of 1 to 50 characters, or null when the survivor has no name. */
   readonly name: string | null;
   readonly flags: SurvivorFlags;
+  /** The saved Survivor_Look (showtime Requirement 34). */
+  readonly look: SurvivorLook;
 }
 
 export interface Pet {
   readonly id: string;
   readonly type: PetType;
+  /** The saved Pet_Look (showtime Requirement 34). */
+  readonly look: PetLook;
 }
 
 export interface Household {
@@ -65,26 +71,27 @@ function nextId(prefix: string, ids: readonly string[]): string {
 
 export function addSurvivor(
   household: Household,
-  input: { type: SurvivorType; name: string | null; flags?: Partial<SurvivorFlags> },
+  input: { type: SurvivorType; name: string | null; flags?: Partial<SurvivorFlags>; look?: SurvivorLook },
 ): Household {
   const flags = coupleFlags({ ...noFlags(), ...input.flags });
-  const survivor: Survivor = {
-    id: nextId("s", household.survivors.map((s) => s.id)),
-    type: input.type,
-    name: input.name,
-    flags,
-  };
+  const id = nextId("s", household.survivors.map((s) => s.id));
+  const survivor: Survivor = { id, type: input.type, name: input.name, flags, look: input.look ?? defaultSurvivorLook(id, input.type) };
   return { ...household, survivors: [...household.survivors, survivor] };
 }
 
 export function updateSurvivor(
   household: Household,
   id: string,
-  changes: { type?: SurvivorType; name?: string | null },
+  changes: { type?: SurvivorType; name?: string | null; look?: SurvivorLook },
 ): Household {
   return {
     ...household,
-    survivors: household.survivors.map((s) => (s.id === id ? { ...s, ...changes } : s)),
+    survivors: household.survivors.map((s) => {
+      if (s.id !== id) return s;
+      const next = { ...s, ...changes };
+      // An infant uses no mobility aid; every other look field stays (Requirements 34.4, 34.8).
+      return next.type === "infant" && next.look.mobilityAid !== "none" ? { ...next, look: { ...next.look, mobilityAid: "none" as const } } : next;
+    }),
   };
 }
 
@@ -92,8 +99,9 @@ export function removeSurvivor(household: Household, id: string): Household {
   return { ...household, survivors: household.survivors.filter((s) => s.id !== id) };
 }
 
-export function addPet(household: Household, type: PetType): Household {
-  const pet: Pet = { id: nextId("p", household.pets.map((p) => p.id)), type };
+export function addPet(household: Household, type: PetType, look?: PetLook): Household {
+  const id = nextId("p", household.pets.map((p) => p.id));
+  const pet: Pet = { id, type, look: look ?? defaultPetLook(id, type) };
   return { ...household, pets: [...household.pets, pet] };
 }
 

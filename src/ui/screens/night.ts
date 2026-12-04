@@ -12,9 +12,12 @@ import type { NightCard } from "../../sim/night.ts";
 import { chooseDecisionQuestions, decisionSlotsFor, seededOptionOrder } from "../../sim/selection.ts";
 import type { StageRoomId } from "../../data/loaders/room-map.loader.ts";
 import type { Run, ScreenContext, Screen } from "../context.ts";
-import { h } from "../dom.ts";
+import { fromMarkup, h } from "../dom.ts";
+import { verdict } from "../../sim/verdict.ts";
+import { failIcon, passIcon } from "../svg/art.ts";
 import { createAvatars, reactionForDecision, reactionForEnd, reactionForEvent } from "../components/avatars.ts";
 import { combinedAnnouncement, createGhostGuide, ghostLine, ghostOutcomeForEvent } from "../components/ghost-guide.ts";
+import type { GhostOutcome } from "../components/ghost-guide.ts";
 import { createCandle } from "../components/candle.ts";
 import { createDecisionCard, outcomeText } from "../components/decision-card.ts";
 import { createFlashlightMoment, endMessage } from "../components/flashlight.ts";
@@ -40,6 +43,19 @@ const LIGHTS_OUT_ID = "lights-out";
 /** The event after which the Go_Bag_Game plays (events.json). */
 const EVACUATION_ID = "evacuation-order";
 
+/** The one Verdict_Stamp of an Event_Card: PASS, FAIL or ZOMBIFIED with an icon, in the page at once (Requirement 4). */
+function verdictStamp(outcome: EventOutcome): HTMLElement {
+  const v = verdict(outcome);
+  const icon = h("span", { class: "verdict__icon", "aria-hidden": "true" });
+  icon.append(fromMarkup(v === "pass" ? passIcon() : failIcon()));
+  return h(
+    "span",
+    { class: `stamp verdict outcome stamp--thunk ${v === "pass" ? "stamp--pass" : "stamp--fail"}`, "data-testid": "card-verdict", "data-verdict": v },
+    icon,
+    h("span", { class: "verdict__text", text: t(`card.verdict.${v}`) }),
+  );
+}
+
 export type CardDecorator = (card: HTMLElement, outcome: EventOutcome) => void;
 
 export function eventCard(ctx: ScreenContext, outcome: EventOutcome, index: number, decorate?: CardDecorator): HTMLLIElement {
@@ -63,17 +79,12 @@ export function eventCard(ctx: ScreenContext, outcome: EventOutcome, index: numb
       { class: "card__head" },
       h("span", { class: "card__hour", text: t("night.hour", { hour: outcome.hour }) }),
       h("h3", { id: titleId, text: t(def.titleKey) }),
-      h("span", { class: "outcome", "data-testid": "outcome", text: outcomeText }),
     ),
     h("p", { class: "story", text: fillStory(t(storyKey), storyName(household, index)) }),
     h(
       "p",
       { class: "card__numbers" },
-      h("span", {
-        class: `stamp verdict stamp--thunk ${outcome.meterAfter > 0 ? "stamp--pass" : "stamp--fail"}`,
-        "data-testid": "card-verdict",
-        text: outcome.meterAfter > 0 ? t("card.survived") : t("card.zombified"),
-      }),
+      verdictStamp(outcome),
       t("night.damage", { damage: outcome.roundedDamage }),
       h("br"),
       t("night.meter", { meter: outcome.meterAfter }),
@@ -154,6 +165,13 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
     const question = planned.questions.get(hour);
     if (question === undefined) throw new Error(`No Decision_Question for the slot at hour ${hour}`);
     return question;
+  }
+
+  /** Wick speaks a line for the card now shown: chosen by the Seed and the card id, before the card is announced (Requirement 6). */
+  function wickSays(outcome: GhostOutcome, cardId: string) {
+    const line = ghostLine(outcome, ctx.seed ?? 0, cardId);
+    guide.speak(line);
+    return line;
   }
 
   /** Every card shown so far, read from the Current_Run (Requirements 8.17 and 8.18). */
@@ -238,7 +256,7 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
     stage.setTimeline(timelineEntries(run));
     game.heading.setAttribute("tabindex", "-1");
     game.heading.focus({ preventScroll: true });
-    announce(game.startMessage);
+    announce(combinedAnnouncement(game.startMessage, wickSays("gobag", "go-bag-game").text));
   }
 
   function showReport(run: Run, outcome: GoBagOutcome, evacuation: EventOutcome, focus: boolean): void {
@@ -257,6 +275,8 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
     candle.update(evacuation.meterAfter, { silent: true });
     report.heading.setAttribute("tabindex", "-1");
     if (focus) report.heading.focus({ preventScroll: true });
+    // Wick speaks a line for the report. On a return from Supplies it is read again with the card (Requirement 6.7).
+    wickSays("gobagReport", "go-bag-report");
   }
 
   /** End the Flashlight_Moment on screen, if any, without a result. */
@@ -300,7 +320,7 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
     stage.setTimeline(timelineEntries(run).slice(0, -1));
     moment.heading.setAttribute("tabindex", "-1");
     moment.heading.focus({ preventScroll: true });
-    announce(moment.startMessage);
+    announce(combinedAnnouncement(moment.startMessage, wickSays("flashlight", "flashlight-moment").text));
   }
 
   function showEvent(run: Run, outcome: EventOutcome, index: number, animate: boolean, prefix: string): void {
@@ -366,8 +386,7 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
       const reaction = last && run.currentRun.outcome === "dawn" ? reactionForEnd(run.currentRun) : reactionForDecision(r.answer);
       avatars.update(household, reaction, { replay: true });
       cue({ kind: "decision", correct: r.answer === "correct", meterAfter: r.meterAfter, dawn: last && run.currentRun.outcome === "dawn" });
-      const line = ghostLine(r.answer, ctx.seed ?? 0, question.id);
-      guide.speak(line);
+      const line = wickSays(r.answer, `decision-${slot.hour}`);
       const correct = options.find((o) => o.id === question.correctOptionId);
       const values = {
         hour: slot.hour,
@@ -400,12 +419,16 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
     settle(view.element, animate);
     if (animate) focusHeading(view.element);
     if (given === undefined) {
+      // A question line, with no advice, so no line for a past outcome stays over the question (Requirement 6.3).
+      const asking = wickSays("question", `decision-${slot.hour}`);
       // Announce the question; where a countdown runs, only its start is announced (Requirement 7.13).
       const choices = options.map((o, i) => `${i + 1}, ${t(o.textKey)}`).join("; ");
       const prompt = t("decision.announce.prompt", { hour: slot.hour, prompt: t(question.promptKey), options: choices });
-      announce(timed ? `${prompt} ${t("decision.announce.timer")}` : prompt);
-    } else if (run.revealed >= cardsOf(run.currentRun).length) {
-      finish();
+      const spoken = timed ? `${prompt} ${t("decision.announce.timer")}` : prompt;
+      announce(combinedAnnouncement(spoken, asking.text));
+    } else {
+      wickSays(given, `decision-${slot.hour}`);
+      if (run.revealed >= cardsOf(run.currentRun).length) finish();
     }
   }
 
