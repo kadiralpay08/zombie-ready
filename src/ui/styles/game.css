@@ -1,0 +1,247 @@
+﻿/*
+ * Game_Shell (game mode). After the title the app is one full-screen 3D world with a game HUD over it.
+ * Colors, fonts, glow and motion come from tokens.css. Reduced motion: no animation, only the final state.
+ * No ancestor of .game-scene may use transform, filter, contain or will-change (they break position: fixed).
+ */
+html,
+body {
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+#app {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.app {
+  height: 100dvh;
+  overflow-y: auto;
+}
+
+.game-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--night-950);
+}
+
+.game-scene > .scene-panel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+}
+
+/* The slim top bar. */
+.hud-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: color-mix(in srgb, var(--night-950) 88%, transparent);
+  border-bottom: 2px solid var(--ghost-purple-deep);
+  box-shadow: var(--shadow-soft);
+  color: var(--night-text);
+  font-family: var(--font-body);
+}
+
+/* A translucent dark game panel. Docks to a side on desktop and is a bottom sheet on phones. */
+.hud-panel {
+  position: fixed;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-4);
+  background: color-mix(in srgb, var(--night-900) 92%, transparent);
+  color: var(--night-text);
+  border: 2px solid var(--ghost-purple-deep);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--glow-ghost), var(--shadow-lift);
+  font-family: var(--font-body);
+  left: var(--space-2);
+  right: var(--space-2);
+  bottom: var(--space-2);
+  max-height: 45dvh;
+}
+
+@media (min-width: 900px) {
+  .hud-panel {
+    left: auto;
+    right: var(--space-4);
+    top: var(--hud-bar-space, 4rem);
+    bottom: var(--space-4);
+    width: min(28rem, 40vw);
+    max-height: none;
+  }
+
+  .hud-panel--left {
+    left: var(--space-4);
+    right: auto;
+  }
+}
+
+.hud-panel a {
+  color: var(--ghost-green);
+}
+
+.hud-panel :focus-visible,
+.hud-bar :focus-visible,
+.hud-popup :focus-visible,
+.hud-prompt :focus-visible {
+  outline-color: var(--night-focus);
+}
+
+/* A card that pops over the scene: bottom center on desktop, full width on phones. */
+.hud-popup {
+  position: fixed;
+  z-index: 30;
+  left: var(--space-2);
+  right: var(--space-2);
+  bottom: var(--space-2);
+  max-height: 70dvh;
+  overflow-y: auto;
+  padding: var(--space-4);
+  background: color-mix(in srgb, var(--night-900) 96%, transparent);
+  color: var(--night-text);
+  border: 2px solid var(--ghost-green-deep);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--glow-ghost), var(--shadow-lift);
+  animation: hud-pop var(--motion-reaction) ease-out both;
+}
+
+@media (min-width: 900px) {
+  .hud-popup {
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    width: var(--hud-popup-width);
+    bottom: var(--space-5);
+  }
+}
+
+@keyframes hud-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* A short message at the top center. */
+.hud-toast {
+  position: fixed;
+  z-index: 40;
+  top: var(--hud-bar-space, 4rem);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(32rem, calc(100vw - 1.5rem));
+  padding: var(--space-3) var(--space-4);
+  background: var(--night-900);
+  color: var(--night-text);
+  border: 2px solid var(--candle-amber);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--glow-candle), var(--shadow-lift);
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  text-align: center;
+  pointer-events: none;
+  animation: hud-toast-in var(--motion-duration) ease-out both;
+}
+
+.hud-toast[data-leaving="true"] {
+  opacity: 0;
+  transition: opacity var(--motion-duration) ease-in;
+}
+
+@keyframes hud-toast-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* A small key hint near the bottom center. */
+.hud-prompt {
+  position: fixed;
+  z-index: 15;
+  left: 50%;
+  bottom: var(--space-4);
+  transform: translateX(-50%);
+  max-width: calc(100vw - 1.5rem);
+  padding: var(--space-2) var(--space-4);
+  background: color-mix(in srgb, var(--night-950) 90%, transparent);
+  color: var(--night-text);
+  border: 2px solid var(--night-700);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  pointer-events: none;
+}
+
+.hud-bar button,
+.hud-panel button,
+.hud-popup button {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-popup,
+  .hud-toast {
+    animation: none;
+  }
+
+  .hud-toast[data-leaving="true"] {
+    transition: none;
+  }
+}
+
+@media print {
+  html,
+  body,
+  #app {
+    height: auto;
+    overflow: visible;
+  }
+
+  .game-scene,
+  .hud-bar,
+  .hud-toast,
+  .hud-prompt {
+    display: none !important;
+  }
+
+  .hud-panel,
+  .hud-popup {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    background: none;
+    color: inherit;
+    border: 0;
+    box-shadow: none;
+  }
+}
