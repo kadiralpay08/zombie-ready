@@ -28,7 +28,7 @@ Lane G wrote the submission docs for the game-mode build (Dec 4). Markdown only.
 - `docs/submission/README-draft.md` is unchanged. It is now a stale draft.
 
 ## Step 5: how-we-used-kiro.md
-- Added section 11, "Game mode, Dec 4": the five game-mode lanes, the shell contract, the coordination facts (the Kiro IDE lead lane on Dec 2 and 3, the Claude Code coordination from Dec 3, the models, the rules, the records) and the 13:10 test numbers.
+- Added section 11, "Game mode, Dec 4": the five game-mode lanes, the shell contract, the coordination facts (the Kiro IDE lead lane on Dec 2 and 3, the coordinating agent from Dec 3, the models, the rules, the records) and the 13:10 test numbers.
 - Kept the rest of the file, including the "Not verified" notes.
 
 ## Step 6: checklist.md

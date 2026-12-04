@@ -145,7 +145,7 @@ The shell contract came first. Lane B committed the shared classes (`.game-scene
 
 Coordination facts:
 
-- **Who did what.** Kiro agents wrote the code, specs, tests and docs. The owner's Kiro IDE agent was the lead lane on Dec 2 and 3. From the night of Dec 3, the Kiro CLI lanes were launched and coordinated from a Claude Code session. That session wrote each lane's brief, merged the lane branches into `main`, ran the full test gate and deployed to Netlify. The owner playtested the builds and set the direction.
+- **Who did what.** Kiro agents wrote the code, specs, tests and docs. The owner's Kiro IDE agent was the lead lane on Dec 2 and 3. From the night of Dec 3, the Kiro CLI lanes were launched by a coordinating agent, which wrote each lane's brief, merged the lane branches into `main`, ran the full test gate and deployed to Netlify. The owner playtested the builds and set the direction.
 - **The models.** The Kiro CLI lanes ran on Claude Sonnet 5.5 and Claude Haiku 5.5.
 - **The rules.** Each lane got a brief with its own files, its own port, a commit message format and a hard stop time. Lanes edited only their own files. Shared files, such as the i18n file and the design tokens, took additions only. Only the coordinator merged into `main` and deployed.
 - **The records.** Each lane wrote its own progress log under `docs/progress-log/`. The lane briefs themselves were written in a scratch folder outside the repository, so they are not in the repo.
