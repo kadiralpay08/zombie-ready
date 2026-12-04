@@ -999,7 +999,7 @@ export function huntScreen(ctx: ScreenContext): Screen {
         { class: "hunt-complete__stat", id, "data-value": String(value) },
         num,
         h("span", { class: "visually-hidden", text: String(value) }),
-        h("span", { class: "hunt-complete__label", text: ` ${t(key)}` }),
+        h("span", { class: "hunt-complete__label", text: t(key) }),
       );
     };
     const card = h(

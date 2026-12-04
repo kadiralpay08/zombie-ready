@@ -129,6 +129,9 @@ for (const size of SIZES) {
     await check(page, "hunt");
 
     await page.click("#hunt-finish");
+    await expect(page.locator("#hunt-complete-card")).toBeVisible();
+    await check(page, "hunt complete");
+    await page.click("#hunt-complete-continue");
     await expect(page.locator("#hunt-meeting-card")).toBeVisible();
     await check(page, "hunt meeting");
     for (let i = 0; i < 20 && (await page.locator("#meeting-next").innerText()) !== "See the shopping list"; i++) await page.click("#meeting-next");

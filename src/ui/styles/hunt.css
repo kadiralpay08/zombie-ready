@@ -1035,6 +1035,10 @@
   color: var(--candle-amber);
 }
 
+.hunt-complete__label {
+  margin-left: var(--space-1);
+}
+
 .hunt-complete__stamp {
   display: inline-block;
   margin: var(--space-2) 0 var(--space-3);

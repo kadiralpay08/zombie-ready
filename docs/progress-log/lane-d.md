@@ -215,3 +215,10 @@ Commits `lane-d: polish 1` to `polish 4`, then a merge of `main`. Screenshots ar
 
 ## r3: hunt feel (steps 1-3)
 Hunt complete results card (counts, stamp, continue to meeting), Room cleared toast + check mark + chime, answer feedback (+1 float to bag, item drop into shopping-list counter, ? fade). Tests: hunt-stamp unit, hunt.spec (9), flows.spec (7) passed; tsc clean. Helper finishHunt now clicks the continue button. Review_Pass screenshots not taken in r3 (load rule).
+
+## r3 fix: hard-coded space and corner spec (Dec 4, 14:45 EST)
+- hunt.ts: the complete-card stat label no longer builds its text with a leading space. The gap is now .hunt-complete__label { margin-left: var(--space-1) } in hunt.css. This clears the 'no hard-coded copy in src/ui' unit test.
+- corner-safe.spec.ts: after #hunt-finish the spec waits for #hunt-complete-card, runs the corner check while the card is open, then clicks #hunt-complete-continue before the Family_Meeting check.
+- No control sat in the bottom-right corner, so hunt.css and game.css are otherwise unchanged.
+- Tests: tsc clean, vitest 140 files / 1339 tests pass, corner-safe.spec.ts 2/2 (E2E_PORT 5176, workers=1), hunt.spec.ts 9/9, npm run build passes.
+- Review_Pass: no new screenshots. The visual change is a 4 px label gap, and the spec layout checks passed at 1280x800 and 390x844.
