@@ -406,7 +406,7 @@ Rules that apply to every task:
     - **Property 35: Lights-out Lighting_State numbers**
     - **Validates: Requirements 44.3, 44.4, 44.5, 44.14, 44.15, 44.16, 55.18**
 
-  - [ ] 3.29 Checkpoint_Fix 3: raise the 3D Particle budget and keep the Simple budget (required)
+  - [x] 3.29 Checkpoint_Fix 3: raise the 3D Particle budget and keep the Simple budget (required)
     - Lane C, on `lane-c`, after task 6.1. Lane C owns `src/sim/weather.ts`, `src/sim/lightning.ts` and `src/ui/three/weather3d.ts` temporarily, for tasks 3.29 to 3.32, until Lane A merges them in task 3.41; `house3d.ts`, `proof.ts` and the proof Scene_Mirror take only additive wiring (see `lanes.md`)
     - In `src/sim/weather.ts` add `particleBudget(renderer, width, quality = "high")`: for `"3d"` 600 above 480 px and 250 at or below, halved (rounded down) at `medium` and `low`; for `"simple"` and `"iso"` 60 above 480 px and 30 at or below at every level. Keep `PARTICLE_BUDGET(width)` as the Simple alias until the proof is gone
     - The proof's rain asks for most of the 3D budget (for example 480 of 600 drops at 1280 px) as one `InstancedMesh`. Switch `tests/e2e/3d/proof.spec.ts` from `PARTICLE_BUDGET(width)` to `particleBudget("3d", width)` in this task, and check that rain `data-particles` is above 60 and within the 3D budget at 1280 and 390 px
@@ -414,12 +414,12 @@ Rules that apply to every task:
     - Run the Review_Pass of the "Rain and lightning" demo at 1280 by 800 and 390 by 844
     - _Requirements: 11.11, 15.3, 44.10, 47.5, 29.11_
 
-  - [ ] 3.30 Write property test for the Particle budget (required)
+  - [x] 3.30 Write property test for the Particle budget (required)
     - Lane C, on `lane-c`
     - **Property 34: Particle budget by renderer and Quality_Level**
     - **Validates: Requirements 11.11, 15.3, 44.10, 47.5, 56.4, 29.11, 55.1**
 
-  - [ ] 3.31 Checkpoint_Fix 4: Lightning_Events of 1 or 2 flashes that light the whole scene (required)
+  - [x] 3.31 Checkpoint_Fix 4: Lightning_Events of 1 or 2 flashes that light the whole scene (required)
     - Create `src/sim/lightning.ts` (move the scheduler of task 1.5 there, re-exported from `weather.ts` so existing imports keep working): the flash count of each Lightning_Event is 1 or 2, a pure function of the Seed and the event index, with both counts in every 20 consecutive events. Keep at most one event in any 8 s, never more than 3 flashes in any one second and no flash under reduced motion
     - Lane C, on `lane-c`. Lane A creates `src/sim/lighting.ts` in task 3.27 in parallel, so Lane C does not edit it: put the whole-scene lightning math below (lightning level to sky mix, ambient gain, flash light intensity, identity at 0) as pure exported functions and constants in `src/sim/lightning.ts`, and drive the 3D lights from them. Lane A folds them into `lightingState` after the merge in task 3.41
     - The lightning input `lightning` in [0, 1] (forced to 0 under reduced motion), which Lane A later adds to `lightingState`: the sky mixes toward a new `--scene-sky-flash` token by `l`, the ambient is multiplied by `1 + (LIGHTNING_AMBIENT_GAIN âˆ’ 1) Ã— l` with `LIGHTNING_AMBIENT_GAIN = 2.5` (must be â‰¤ 3), and one flash directional light gets `LIGHTNING_FLASH_INTENSITY Ã— l`. At `l = 0` the result equals the state without lightning
@@ -428,13 +428,13 @@ Rules that apply to every task:
     - Run the Review_Pass of a flash frame and the frame after at 1280 by 800 and 390 by 844
     - _Requirements: 13.6, 13.7, 13.14, 13.15, 44.11, 16.3_
 
-  - [ ] 3.32 Write property test and unit test for the lightning (required)
+  - [x] 3.32 Write property test and unit test for the lightning (required)
     - Lane C, on `lane-c`. Test the pure functions of `src/sim/lightning.ts`; Lane A re-points the `lightingState` part at task 3.41 without dropping a check
     - **Property 37: Lightning is seeded, lights the whole scene within bounds, and reverses**
     - Also the unit test of Requirement 29.35: same counts for the same Seed, 1 or 2 flashes per event, and both counts in every run of 20 consecutive events for 100 generated Seeds
     - **Validates: Requirements 13.6, 13.7, 13.14, 13.15, 44.11, 29.35, 55.20**
 
-  - [ ] 3.33 Checkpoint_Fix 5: make the Stormy_Sky darker and greyer (required)
+  - [x] 3.33 Checkpoint_Fix 5: make the Stormy_Sky darker and greyer (required)
     - Lane C, on `lane-c`. Lane C owns the `--scene-sky-storm` and `--scene-fog-storm` tokens and `tests/unit/storm-sky.test.ts` temporarily, until task 3.41
     - In `src/ui/styles/tokens.css`, replace `--scene-sky-storm` with a darker, greyer value such as `#15171d`, and darken `--scene-fog-storm` to match
     - Add `tests/unit/storm-sky.test.ts`: it parses `tokens.css`, computes the relative luminance and HSL saturation of `--scene-sky-night` and `--scene-sky-storm`, and fails with the measured numbers unless `L_night / L_storm â‰¥ 1.3` (plain luminance ratio) and the storm saturation is at most half the night saturation. Keep `tests/unit/contrast.test.ts` and `tests/unit/tokens.test.ts` green
@@ -475,7 +475,7 @@ Rules that apply to every task:
     - Run the Review_Pass of the Simple fallback with the message and the button at 1280 by 800 and 390 by 844
     - _Requirements: 58.17, 56.5, 56.6, 56.7, 56.8, 56.10, 56.11, 56.12, 56.13, 56.14, 56.15, 56.16, 55.14, 55.15_
 
-  - [ ] 3.39 Checkpoint_Fix 8: add the `webkit-3d` project and the `@webkit-smoke` subset (required)
+  - [x] 3.39 Checkpoint_Fix 8: add the `webkit-3d` project and the `@webkit-smoke` subset (required)
     - Lane C, on `lane-c`, after task 3.33. Lane C owns the `webkit-3d` project in `playwright.config.ts` and the `@webkit-smoke` tagging of the `tests/e2e/3d` specs temporarily, until task 3.41. On merge, Lane A keeps its `readE2EPort` version of `playwright.config.ts` and adds the `webkit-3d` project from `lane-c`. The Quality_Hold fixture of task 3.38 comes from Lane B; if it is not on `lane-c` yet, add the `{"hold":"high"}` init script locally in the `webkit-3d` tests and let Lane A unify it at task 3.41
     - Add the `webkit-3d` project to `playwright.config.ts`: `devices["Desktop Safari"]`, 1 worker, `testDir` `tests/e2e/3d`, `grep: /@webkit-smoke/`, Scene_Mirror and DOM reads only, no pixel comparison, the Quality_Hold fixture of task 3.38. Run `npx playwright install webkit` and add it to the setup notes in `README.md`
     - Add a shared helper `rendererPath(page, testInfo)` that waits for the Scene_Mirror, reads `data-renderer`, pushes the annotation `renderer-path` with `3d` or `simple`, and returns the path. Tagged tests run the 3D assertions on `3d` and on `simple` assert the fallback (the text "3D graphics are not available on this device.", `data-renderer="simple"`, `data-quality="simple"`, no Three_Chunk request). No test calls `test.skip`
@@ -601,7 +601,7 @@ Rules that apply to every task:
     - _Requirements: 28.12, 28.13, 28.14, 29.17, 58.7, 58.8, 58.12_
 
 - [ ] 5. Delivery Group 4 (Lane C): Search_Spot_Map, Supplies_Hunt, Family_Meeting, Shopping_List and found items
-  - [ ] 5.1 Add the Search_Spot_Map data and loader
+  - [x] 5.1 Add the Search_Spot_Map data and loader
     - Lane C, first task. Create `src/data/search-spots.json` with exactly the 16 spots and items of Requirement 35.3, and `src/data/loaders/search-spots.loader.ts`. It fails loudly with a `CatalogValidationError` naming the map and the item or spot if an item has zero or several spots, a Meeting_Item has a spot, a spot is empty, a room is unknown, or a room lacks an always-applicable item
     - Add the pure lookups `spotOf`, `itemsOf`, `roomOf` and `applicableItemsOf` (through `itemApplies`). Load the map in `src/data/catalogs.ts`. Add spot names and "go and check" lines under `spot.*` in `en.json` with no advice or quantities
     - _Requirements: 35.1, 35.2, 35.3, 35.4, 35.5, 35.6, 35.7, 35.8, 35.9, 27.7, 27.8_
@@ -611,7 +611,7 @@ Rules that apply to every task:
     - Add unit tests for each loader failure, checking the error names the map and the entry
     - **Validates: Requirements 35.4, 35.5, 29.21**
 
-  - [ ] 5.3 Add the hunt reducer, progress and Shopping_List
+  - [x] 5.3 Add the hunt reducer, progress and Shopping_List
     - Create `src/sim/hunt.ts` with `applyHuntAnswer` (the same writes as the Quick_List's `setCount`, `setHas` and `setWaterGallons`: `found` writes the count or true, `missing` writes 0 or false, `unsure` writes nothing), `huntProgress` (rooms searched 0 to 8, items found), `needQuantity` (water from `waterNeedGallons`, flashlights and blankets 1 per Survivor, food 3 days) and `shoppingList` (exactly the applicable `missing` and `unsure` items, each once, grouped in Room_Map order, with the Need_Quantity for counted items). The `HuntAnswer` type lives here until Lane B's task 4.4 adds the stored `hunt` field; then `app-state.ts` imports it from here
     - _Requirements: 36.6, 36.7, 37.3, 37.4, 37.5, 37.6, 37.11, 37.12, 37.13, 37.14, 37.15, 27.8_
 
@@ -627,7 +627,7 @@ Rules that apply to every task:
     - **Property 24: Hunt progress is bounded and monotonic**
     - **Validates: Requirements 36.6, 36.7, 29.33**
 
-  - [ ] 5.7 Add Wick's house layout and the Practice_Inventory reducer
+  - [x] 5.7 Add Wick's house layout and the Practice_Inventory reducer
     - Create `src/sim/wicks-house.ts` with `wicksHouseLayout(seed, round, household)`: deterministic, exactly âŒŠ0.3 Ã— nâŒ‹ missing, every other item in one of the 16 spots with at most 4 per spot, counted amounts a whole number from 1 to the Need_Quantity, first round 1. Add `applyTake`, which changes the Practice_Inventory only
     - _Requirements: 38.1, 38.2, 38.3, 38.10_
 
@@ -726,7 +726,7 @@ Rules that apply to every task:
     - **No deploy** and no `npm run test:perf`
     - _Requirements: 28.12, 28.13, 28.14, 29.17, 58.7, 58.8, 58.12_
 
-  - [ ] 5.26 Lane C group-end check for the pure Group 4 modules and the timeline positions (required)
+  - [x] 5.26 Lane C group-end check for the pure Group 4 modules and the timeline positions (required)
     - After tasks 5.1, 5.3, 5.7, 6.1 and the Checkpoint_Fixes 3.29 to 3.33 and 3.39. This group-end covers both; Lane A merges it in task 3.41. Lane C's next group-end, `showtime task 3.8-end:` after 5.10 and 3.8, is described in `lanes.md` and has no line of its own here; Lane A merges it in task 3.22. In `../zombie-ready-lane-c`: merge `main` into `lane-c`, resolving conflicts as task 2.14 states
     - Run `npm run build`, `npm test` and `$env:E2E_PORT=5175; npm run test:e2e` (every project on the branch) with 0 failed and 0 skipped tests
     - Write a `docs/progress-log/lane-c.md` entry: the date, "Group 4 pure modules and timeline positions complete", the test results and every request to another Lane. Commit as `showtime task 5.26: Lane C group-end for the pure modules`. Lane A merges exactly this commit
@@ -744,7 +744,7 @@ Rules that apply to every task:
     - _Requirements: 28.12, 28.14, 28.16, 58.4, 58.5, 58.7_
 
 - [ ] 6. Delivery Group 5 (Lane C: Timeline_Track; Lane B: Finale)
-  - [ ] 6.1 Add the timeline positions, lanes and Dawn_Mix
+  - [x] 6.1 Add the timeline positions, lanes and Dawn_Mix
     - Lane C, pure part. Create `src/sim/timeline.ts` with `hourPosition(hour)` (clamp(hour / 72) Ã— 100) and `assignLanes(markers, minGapPercent)`
     - Dawn_Mix: Lane A delivers `dawnMix(hour)` in `src/sim/lighting.ts` in task 3.5, because Lane A owns that file. This task does not add it; task 6.5 imports it after the Group 2 merge
     - _Requirements: 10.1, 10.12, 10.14, 27.1_

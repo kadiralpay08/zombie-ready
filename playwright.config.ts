@@ -38,9 +38,20 @@ export default defineConfig({
         launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] },
       },
     },
+    // Safari's engine through the same Scene_Mirror and DOM reads, no pixel comparison (Requirement 55.12):
+    // only the tests tagged @webkit-smoke run here, on one worker. WebKit may reach the simple path where
+    // WebGL2 is missing, so each tagged test asserts that fallback instead of skipping.
+    {
+      name: "webkit-3d",
+      testMatch: THREE_D_SPECS,
+      grep: /@webkit-smoke/,
+      workers: 1,
+      timeout: 90_000,
+      expect: { timeout: 20_000 },
+      use: { ...devices["Desktop Safari"] },
+    },
   ],
-  webServer: {
-    command: e2eServerCommand(PORT),
+  webServer: {    command: e2eServerCommand(PORT),
     url: ORIGIN,
     // Reuses only a server already on this exact port; --strictPort keeps Vite from moving to another.
     reuseExistingServer: !process.env.CI,

@@ -8,9 +8,8 @@ import type { SurvivorLook } from "../../model/look.ts";
 import { INITIAL_SCHEDULER, step } from "../../sim/render-scheduler.ts";
 import type { SchedulerInput, SchedulerState } from "../../sim/render-scheduler.ts";
 import { lightingState } from "../../sim/lighting.ts";
-import { PARTICLE_BUDGET } from "../../sim/weather.ts";
 import { qualitySettings } from "../../sim/quality.ts";
-import type { QualitySettings, ThreeQualityLevel } from "../../sim/quality.ts";
+import type { QualityLevel, QualitySettings, ThreeQualityLevel } from "../../sim/quality.ts";
 import type { QualityController } from "./quality-controller.ts";
 import { createCameraRig } from "./camera-rig.ts";
 import { createHouseScene } from "./house-scene.ts";
@@ -18,6 +17,7 @@ import type { SceneDescription } from "./scene-graph.ts";
 import { familyPosition } from "./kit-math.ts";
 import { createRenderer } from "./renderer.ts";
 import { cssTokenSource } from "./tokens.ts";
+import { rainDropCount } from "./weather3d.ts";
 
 export interface House3DCounters {
   /** Frames rendered since creation (the Frame_Counter). */
@@ -119,6 +119,10 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     const level = quality?.level;
     if (level === undefined || level === "simple") return null;
     return qualitySettings(level, window.innerWidth, window.devicePixelRatio);
+  }
+  /** The Quality_Level the rain budget follows (high without a controller). */
+  function rainLevel(): QualityLevel {
+    return quality?.level ?? "high";
   }
   /** Apply the pixel ratio, shadows and Particle count of the current Quality_Level. Lower levels only lower cost. */
   function enforceQuality(s: QualitySettings | null): void {
@@ -228,7 +232,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     rig.setAspect(width / height);
     if (!rig.moving) placeFamily();
     view.lights.setShadowSize(window.innerWidth);
-    if (raining) view.rain.setCount(reduced ? 0 : PARTICLE_BUDGET(window.innerWidth), window.innerWidth);
+    if (raining) view.rain.setCount(reduced ? 0 : rainDropCount(window.innerWidth, rainLevel()), window.innerWidth, rainLevel());
     enforceQuality(qualityNow());
     if (visible()) draw();
   }
@@ -252,7 +256,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       }
       view.lightning.stop();
     }
-    if (raining) view.rain.setCount(reduced ? 0 : PARTICLE_BUDGET(window.innerWidth), window.innerWidth);
+    if (raining) view.rain.setCount(reduced ? 0 : rainDropCount(window.innerWidth, rainLevel()), window.innerWidth, rainLevel());
     enforceQuality(qualityNow());
     feed(reduced ? "reducedMotionOn" : "reducedMotionOff");
   }
@@ -312,7 +316,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     startRain() {
       raining = true;
       view.setStormy(true);
-      view.rain.setCount(reduced ? 0 : PARTICLE_BUDGET(window.innerWidth), window.innerWidth);
+      view.rain.setCount(reduced ? 0 : rainDropCount(window.innerWidth, rainLevel()), window.innerWidth, rainLevel());
       enforceQuality(qualityNow());
       view.rain.update(performance.now(), view.family.position);
       feed("ambientOn");

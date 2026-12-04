@@ -1,15 +1,16 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { Box3, ConeGeometry, DirectionalLight, FrontSide, InstancedMesh, Light, Mesh, MeshBasicMaterial, MeshLambertMaterial, PointLight, SpotLight, Vector3 } from "three";
+import { Box3, Color, ConeGeometry, DirectionalLight, FrontSide, InstancedMesh, Light, Mesh, MeshBasicMaterial, MeshLambertMaterial, PointLight, SpotLight, Vector3 } from "three";
 import type { BufferGeometry, Material, Object3D } from "three";
 import { describe, expect, it } from "vitest";
 import { STAGE_ROOM_IDS } from "../../../src/data/loaders/room-map.loader.ts";
 import { ACCESSORIES, HAIR_STYLES, MOBILITY_AIDS } from "../../../src/model/look.ts";
 import type { SurvivorLook } from "../../../src/model/look.ts";
+import { LIGHTNING_AMBIENT_GAIN_LIMIT } from "../../../src/sim/lightning.ts";
 import { LIFTABLE_WALLS, ROOM_BOXES, cutawayFor } from "../../../src/sim/house-layout.ts";
 import { lightingState } from "../../../src/sim/lighting.ts";
 import { PROP_BOXES, PROP_IDS, ROOM_PROPS } from "../../../src/sim/room-props.ts";
-import { PARTICLE_BUDGET } from "../../../src/sim/weather.ts";
+import { PARTICLE_BUDGET, particleBudget } from "../../../src/sim/weather.ts";
 import { buildSurvivor } from "../../../src/ui/three/avatar3d.ts";
 import { AVATAR_MAX_MESHES, DRAW_CALL_BUDGET, MAX_POINT_LIGHTS, SHADOW_MAP_NARROW, SHADOW_MAP_WIDE, TRIANGLE_BUDGET, WICK_MAX_MESHES } from "../../../src/ui/three/constants.ts";
 import { createHouseScene } from "../../../src/ui/three/house-scene.ts";
@@ -19,6 +20,7 @@ import { meshCount } from "../../../src/ui/three/primitives.ts";
 import type { Kit } from "../../../src/ui/three/primitives.ts";
 import { createPalette } from "../../../src/ui/three/tokens.ts";
 import type { TokenSource } from "../../../src/ui/three/tokens.ts";
+import { rainDropCount } from "../../../src/ui/three/weather3d.ts";
 import { ROOT, stripCssComments } from "../helpers/source-files.ts";
 
 // The House_3D scene graph is built without a WebGL context, so its structure and budgets are
@@ -77,7 +79,8 @@ describe("House_3D scene graph", () => {
 
   it("stays within the draw-call and triangle budgets with rain on (Requirements 47.1, 47.2)", () => {
     const view = makeScene();
-    view.rain.setCount(PARTICLE_BUDGET(1280), 1280);
+    // The full Particle_Budget_3D (600 drops at 1280 px), not only what the rain asks for.
+    view.rain.setCount(particleBudget("3d", 1280), 1280);
     // Lights out with the Flashlight_Beam on: the costliest lighting (Requirement 44.17).
     view.applyLighting(lighting(view, true, 1));
     const cost = frameCost(view.scene);
@@ -166,7 +169,10 @@ describe("House_3D scene graph", () => {
       expect((casters[0] as DirectionalLight).shadow.mapSize.x).toBe(size);
       expect(lights.filter((l) => l instanceof PointLight).length).toBeLessThanOrEqual(MAX_POINT_LIGHTS);
       expect(lights.filter((l) => l instanceof SpotLight)).toHaveLength(1);
-      expect(lights.filter((l) => l instanceof DirectionalLight)).toHaveLength(1);
+      // The moonlight and the one Lightning_Flash light (Requirement 13.7); only the moonlight casts shadows.
+      expect(lights.filter((l) => l instanceof DirectionalLight)).toHaveLength(2);
+      expect(view.lights.flash.castShadow).toBe(false);
+      expect(view.lights.flash.intensity).toBe(0);
       expect(view.lights.flashlight.intensity).toBe(0);
       expect(view.scene.fog).not.toBeNull();
       view.dispose();
@@ -268,14 +274,24 @@ describe("House_3D scene graph", () => {
     view.dispose();
   });
 
-  it("draws rain within the Particle_Budget and none when stopped (Requirements 44.10, 47.5)", () => {
+  it("draws rain within the Particle_Budget_3D and none when stopped (Requirements 11.11, 44.10, 47.5)", () => {
     const view = makeScene();
     for (const width of [1280, 390]) {
       view.rain.setCount(1000, width);
-      expect(view.rain.count).toBe(PARTICLE_BUDGET(width));
-      expect(view.rain.mesh.count).toBe(PARTICLE_BUDGET(width));
+      expect(view.rain.count).toBe(particleBudget("3d", width));
+      expect(view.rain.mesh.count).toBe(particleBudget("3d", width));
       view.rain.update(1234, view.family.position);
+      for (const quality of ["medium", "low"] as const) {
+        view.rain.setCount(1000, width, quality);
+        expect(view.rain.count, `${width} px at ${quality}`).toBe(particleBudget("3d", width, quality));
+      }
+      // The proof's rain asks for most of the 3D budget, well above the old Simple budget.
+      view.rain.setCount(rainDropCount(width), width);
+      expect(view.rain.count).toBe(rainDropCount(width));
+      expect(view.rain.count).toBeGreaterThan(PARTICLE_BUDGET(width));
+      expect(view.rain.count).toBeLessThanOrEqual(particleBudget("3d", width));
     }
+    expect(rainDropCount(1280)).toBe(480);
     view.rain.setCount(0, 1280);
     expect(view.rain.mesh.visible).toBe(false);
     view.dispose();
@@ -296,6 +312,30 @@ describe("House_3D scene graph", () => {
     expect(view.lightning.flashes).toBeLessThanOrEqual(2);
     expect(lit).toBeGreaterThan(0);
     view.dispose();
+  });
+
+  it("lights the sky, the house and the ground together and returns exactly (Requirements 13.7, 13.15, 44.11)", () => {
+    for (const stormy of [true, false]) {
+      const view = makeScene();
+      view.setStormy(stormy);
+      const sky = (view.scene.background as Color).clone();
+      const hemi = view.lights.hemisphere.intensity;
+      const moon = view.lights.moon.intensity;
+      view.setLightning(1);
+      expect(view.lights.hemisphere.intensity).toBeGreaterThan(hemi);
+      expect(view.lights.hemisphere.intensity).toBeLessThanOrEqual(hemi * LIGHTNING_AMBIENT_GAIN_LIMIT);
+      expect(view.lights.flash.intensity).toBeGreaterThan(0);
+      const flashSky = view.scene.background as Color;
+      expect(flashSky.getHexString()).toBe(createPalette(tokens).color("scene-sky-flash").getHexString());
+      expect(view.lights.moon.intensity).toBe(moon);
+      view.setLightning(0.5);
+      expect(view.lights.hemisphere.intensity).toBeGreaterThan(hemi);
+      view.setLightning(0);
+      expect((view.scene.background as Color).equals(sky)).toBe(true);
+      expect(view.lights.hemisphere.intensity).toBe(hemi);
+      expect(view.lights.flash.intensity).toBe(0);
+      view.dispose();
+    }
   });
 });
 
