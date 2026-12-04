@@ -115,7 +115,14 @@ export function huntScreen(ctx: ScreenContext): Screen {
   const index = bundledSpotIndex();
   const view = sharedHouseView(store.getState().settings.graphics);
   const root = h("section", { class: "screen hunt", "aria-labelledby": "hunt-title" });
-  void view.requestThree().then(syncWalk);
+  // The app masthead holds the steps and the notice, so it can be far taller than the hunt's default offset.
+  // The rooms panel and Wick's bubble read its real height from --hunt-masthead-h, so nothing starts under it.
+  const masthead = document.querySelector<HTMLElement>(".masthead");
+  const mastheadWatch: ResizeObserver | null =
+    typeof ResizeObserver === "function" && masthead !== null
+      ? new ResizeObserver(() => root.style.setProperty("--hunt-masthead-h", `${masthead.offsetHeight}px`))
+      : null;
+  if (masthead !== null) mastheadWatch?.observe(masthead);
 
   const labelOf = (id: string): string => {
     const item = catalogs.items.find((i) => i.id === id);
@@ -328,6 +335,7 @@ export function huntScreen(ctx: ScreenContext): Screen {
   function leave(): void {
     leftScreen = true;
     leaveWatch.disconnect();
+    mastheadWatch?.disconnect();
     if (walkRetry !== null) clearTimeout(walkRetry);
     walkRetry = null;
     disposeWalk();
