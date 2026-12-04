@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   ANTICIPATION_MS,
+  DRAPE_SWAY,
+  DRAPE_WALK_SWING,
+  WING_FLAP,
+  drapeSwayAt,
+  wingFlapAt,
   REACTION_IDS,
   REACTION_MS,
   REST_POSE,
@@ -105,5 +110,33 @@ describe("Pose_Function (third-person Requirements 1 and 6)", () => {
     expect(damp(0, 10, 6, 1000)).toBeGreaterThan(9.9);
     expect(damp(3, 10, 6, 0)).toBe(3);
     expect(walkPhaseOf(0)).toBe(0);
+  });
+});
+
+describe("costume motion (third-person Requirement 18)", () => {
+  it("holds capes, tails and wings still under reduced motion", () => {
+    for (const t of [0, 400, 1234, 9999]) {
+      expect(drapeSwayAt(t, 3, 0, true)).toEqual({ x: 0, z: 0 });
+      expect(drapeSwayAt(t, 3, 1, true)).toEqual({ x: 0, z: 0 });
+      expect(wingFlapAt(t, 3, true)).toBe(0);
+    }
+  });
+
+  it("sways gently at rest, swings back while walking and flaps within limits", () => {
+    let moved = false;
+    for (let t = 0; t < 6000; t += 37) {
+      const rest = drapeSwayAt(t, 5, 0, false);
+      expect(Math.abs(rest.x)).toBeLessThanOrEqual(DRAPE_SWAY + 1e-9);
+      expect(Math.abs(rest.z)).toBeLessThanOrEqual(DRAPE_SWAY + 1e-9);
+      if (Math.abs(rest.x) > 0.01) moved = true;
+      const walk = drapeSwayAt(t, 5, 1, false);
+      expect(walk.x).toBeGreaterThan(0.2);
+      expect(walk.x).toBeLessThanOrEqual(DRAPE_WALK_SWING + DRAPE_SWAY);
+      const flap = wingFlapAt(t, 5, false);
+      expect(flap).toBeGreaterThanOrEqual(0);
+      expect(flap).toBeLessThanOrEqual(WING_FLAP + 1e-9);
+    }
+    expect(moved).toBe(true);
+    expect(drapeSwayAt(700, 9, 0.5, false)).toEqual(drapeSwayAt(700, 9, 0.5, false));
   });
 });

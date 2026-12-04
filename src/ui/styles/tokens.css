@@ -181,6 +181,24 @@
   --scene-mouth: #5c2446;
   --scene-pet-nose: #2a2232;
   --scene-ghost-glow: #b8ffd4;
+  /* Lane E: Halloween costume colors (decorative 3D only, never text or light). The pumpkin
+     orange is a muted costume fabric, not a warm light. */
+  --costume-witch: #4b3a8c;
+  --costume-witch-band: #8ff0b4;
+  --costume-cape-dark: #2c2f55;
+  --costume-cape-lining: #8a4fa8;
+  --costume-pumpkin: #e0843a;
+  --costume-pumpkin-dark: #a85a2a;
+  --costume-stem: #5f7d3c;
+  --costume-sheet: #eceef8;
+  --costume-hero: #2f8f9e;
+  --costume-hero-mask: #3b2f6e;
+  --costume-suit: #3a3560;
+  --costume-bone: #f2ecd9;
+  --costume-cat: #34304a;
+  --costume-robot: #9aa6c4;
+  --costume-robot-dark: #5d6788;
+  --costume-bat: #3d345c;
 
   /* Stage_Room floor, wall and trim colors: neighboring rooms differ (Requirement 2.11). */
   --room-living-room-floor: #5a4a6e;

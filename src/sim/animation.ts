@@ -160,6 +160,40 @@ export function bobAt(timeMs: number, seed: number): number {
   return Number.isFinite(timeMs) ? 0.06 * Math.sin((TAU * timeMs) / 2400 + hash01(seed, 7) * TAU) : 0;
 }
 
+// ---- Costume motion (third-person Requirement 18) ----
+/** Largest sway of a cape or tail at rest, radians, on each axis. */
+export const DRAPE_SWAY = 0.06;
+/** How far a cape swings back while walking at full speed, radians. */
+export const DRAPE_WALK_SWING = 0.35;
+export const DRAPE_SWAY_X_MS = 2300;
+export const DRAPE_SWAY_Z_MS = 2900;
+/** Largest flap of the pet bat wings, radians, and its period. */
+export const WING_FLAP = 0.3;
+export const WING_FLAP_MS = 1600;
+
+/**
+ * The turn of a Drape (cape or tail) about its pivot: `x` swings it back (positive) and forward,
+ * `z` tilts it to the side. A slow sway at rest, a swing back while walking with a small step bounce,
+ * and exactly 0 under reduced motion, so the costume holds one still pose.
+ */
+export function drapeSwayAt(timeMs: number, seed: number, walkAmount: number, reduced: boolean): { readonly x: number; readonly z: number } {
+  if (reduced || !Number.isFinite(timeMs)) return { x: 0, z: 0 };
+  const w = clamp01(walkAmount);
+  const px = hash01(seed, 11) * TAU;
+  const pz = hash01(seed, 13) * TAU;
+  const rest = 1 - 0.5 * w;
+  return {
+    x: DRAPE_SWAY * rest * Math.sin((TAU * timeMs) / DRAPE_SWAY_X_MS + px) + DRAPE_WALK_SWING * w * (0.85 + 0.15 * Math.sin((TAU * timeMs) / 420 + px)),
+    z: DRAPE_SWAY * rest * Math.sin((TAU * timeMs) / DRAPE_SWAY_Z_MS + pz),
+  };
+}
+
+/** The flap of a pet's bat wings, radians (up positive), 0 under reduced motion. */
+export function wingFlapAt(timeMs: number, seed: number, reduced: boolean): number {
+  if (reduced || !Number.isFinite(timeMs)) return 0;
+  return WING_FLAP * (0.5 + 0.5 * Math.sin((TAU * timeMs) / WING_FLAP_MS + hash01(seed, 17) * TAU));
+}
+
 const LIMB_REST: Limb = { swing: 0, raise: 0 };
 
 export const REST_POSE: Pose = {

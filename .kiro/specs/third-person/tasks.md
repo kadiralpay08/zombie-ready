@@ -108,7 +108,7 @@ Rules that apply to every task:
   - [x] 4.7 Final gate: merge main, run `npm run build`, `npm test` and `npm run test:e2e` with `--workers=2`, fix failures, update the lane log, commit
 
 - [ ] 5. Halloween costumes
-  - [ ] 5.1 Add the costume catalog, tokens and costume motion timing
+  - [x] 5.1 Add the costume catalog, tokens and costume motion timing
     - `characters/costumes.ts` (`COSTUMES`, `PET_COSTUMES`, guards, `costumeOfLook`, `COSTUME_PLANS`, `COSTUME_TOKENS`); the costume tokens in the Lane E block of `tokens.css`; `drapeSwayAt` and `wingFlapAt` in `src/sim/animation.ts` with unit tests
     - _Requirements: 15.1, 18.1, 18.2_
   - [ ] 5.2 Build the Survivor costumes
