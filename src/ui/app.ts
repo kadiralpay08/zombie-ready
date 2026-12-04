@@ -286,6 +286,34 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
     backdrop.remove();
   }
 
+  /** The docked HUD panel that the house keeps clear of (a right-docked panel on desktop, a bottom sheet on phones). */
+  let insetPanel: HTMLElement | null = null;
+  const insetObserver = typeof ResizeObserver === "function" ? new ResizeObserver(() => syncFrameInset()) : null;
+  /** Centers the house in the free area: the Scene_Panel stops at a right-docked panel's left edge, or above a bottom sheet. */
+  function syncFrameInset(): void {
+    const view = sharedHouseView(store.getState().settings.graphics);
+    const panel = insetPanel;
+    if (panel === null || !panel.isConnected) {
+      view.setFrameInset({ right: 0, bottom: 0 });
+      return;
+    }
+    const rect = panel.getBoundingClientRect();
+    const desktop = typeof matchMedia === "function" && matchMedia("(min-width: 900px)").matches;
+    if (desktop) {
+      // A panel docked on the left would need a left inset, which the scene does not offer: it stays uncovered.
+      const docksRight = rect.left > window.innerWidth / 2;
+      view.setFrameInset({ right: docksRight ? window.innerWidth - rect.left : 0, bottom: 0 });
+    } else {
+      view.setFrameInset({ right: 0, bottom: Math.max(0, window.innerHeight - rect.top) });
+    }
+  }
+  function watchInsetPanel(): void {
+    insetPanel = main.classList.contains("hud-panel") ? main : main.querySelector<HTMLElement>(".hud-panel");
+    insetObserver?.disconnect();
+    if (insetPanel !== null) insetObserver?.observe(insetPanel);
+    syncFrameInset();
+  }
+
   function renderScreen(): void {
     screen = FACTORIES[current](ctx);
     main.replaceChildren(screen.element);
@@ -295,6 +323,7 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
     appEl.classList.toggle("app--game", panel);
     if (panel) mountBackdrop();
     else unmountBackdrop();
+    watchInsetPanel();
     updateNav();
   }
 
@@ -373,6 +402,7 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
   const syncBarSpace = (): void => document.documentElement.style.setProperty("--hud-bar-space", `${bar.offsetHeight}px`);
   if (typeof ResizeObserver === "function") new ResizeObserver(syncBarSpace).observe(bar);
   window.addEventListener("resize", syncBarSpace);
+  window.addEventListener("resize", () => syncFrameInset());
   function showApp(): void {
     title?.close();
     title = null;
@@ -385,6 +415,9 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
 
   function showTitle(): void {
     store.flush();
+    // The title has no HUD panel, so the house takes the whole screen again.
+    insetPanel = null;
+    syncFrameInset();
     title = titleScreen({ catalogs, onStart: showApp, announce: announceText });
     root.replaceChildren(title.element, live);
     title.opened();
