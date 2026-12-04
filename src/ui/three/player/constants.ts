@@ -26,13 +26,14 @@ export const WICK_DAMPING = 4;
 
 // ---- Markers (Requirements 10.4, 11.1) ----
 export const SPOT_RING_RADIUS = 0.34;
-export const SPOT_RING_HEIGHT = 0.03;
+/** Tube radius of the floor ring. */
+export const SPOT_RING_HEIGHT = 0.04;
 export const SPOT_ORB_RADIUS = 0.09;
 export const SPOT_ORB_HEIGHT = 0.95;
 export const SPOT_ORB_BOB = 0.06;
 export const SPOT_ORB_BOB_MS = 1800;
-export const SPOT_GLOW_DIM = 0.32;
-export const SPOT_GLOW_NEAR = 0.85;
+export const SPOT_GLOW_DIM = 0.45;
+export const SPOT_GLOW_NEAR = 0.9;
 export const SPOT_NEAR_SCALE = 1.35;
 export const MARKER_LIFT = 0.012;
 export const PAD_HEIGHT = 0.035;

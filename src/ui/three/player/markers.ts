@@ -2,11 +2,11 @@
 // floating orb at each Search_Spot, brighter and larger at the Near_Spot, and a rounded Portal_Pad
 // with an arrow at each end of a Portal. Four instanced meshes in total, no shadows, decorative.
 // Markers of other Levels are scaled to 0. Under reduced motion the orbs do not bob.
-import { AdditiveBlending, Color, InstancedMesh, Matrix4, MeshBasicMaterial, Quaternion, Vector3, Group } from "three";
+import { AdditiveBlending, Color, Group, InstancedMesh, Matrix4, MeshBasicMaterial, Quaternion, TorusGeometry, Vector3 } from "three";
 import type { BufferGeometry } from "three";
 import { floorY } from "../../../sim/navigation.ts";
 import type { Level, PlacedSpot, Portal, PortalEnd } from "../../../sim/navigation.ts";
-import { PartSet, box, capsule, cylinder, sphere } from "../primitives.ts";
+import { PartSet, box, capsule, sphere } from "../primitives.ts";
 import type { Kit } from "../primitives.ts";
 import {
   ARROW_HEIGHT,
@@ -74,7 +74,11 @@ export class WalkMarkers {
     };
     const white = new MeshBasicMaterial({ transparent: true, opacity: 1, depthWrite: false, blending: AdditiveBlending });
     this.materials.push(white);
-    this.rings = new InstancedMesh(geometry(new PartSet().add(cylinder(SPOT_RING_RADIUS, SPOT_RING_RADIUS, SPOT_RING_HEIGHT, 20), "ghost-green")), white, Math.max(1, this.spots.length));
+    // A soft round ring on the floor (lying flat), not a solid disc, so the floor shows through.
+    const ring = new TorusGeometry(SPOT_RING_RADIUS, SPOT_RING_HEIGHT, 8, 32);
+    ring.rotateX(Math.PI / 2);
+    this.geometries.push(ring);
+    this.rings = new InstancedMesh(ring, white, Math.max(1, this.spots.length));
     this.orbs = new InstancedMesh(geometry(new PartSet().add(sphere(SPOT_ORB_RADIUS), "scene-ghost-glow")), additive("scene-ghost-glow", 0.95), Math.max(1, this.spots.length));
     const padMat = new MeshBasicMaterial({ color: kit.palette.color("ghost-purple").clone(), transparent: true, opacity: PAD_OPACITY, depthWrite: false });
     this.materials.push(padMat);
