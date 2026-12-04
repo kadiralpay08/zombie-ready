@@ -51,3 +51,49 @@
     break-inside: avoid;
   }
 }
+/* Shopping_List (showtime task 5.17): black on white with a box before each item. No scene art, avatars,
+   Wick, Go_Bag_Bar or buttons. */
+@media print {
+  .hunt {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: var(--color-white);
+    box-shadow: none;
+    color: var(--color-black);
+  }
+
+  .hunt__scene,
+  .hunt-wick,
+  .hunt-hud,
+  .hunt-bag,
+  .hunt-fly,
+  .hunt__head button {
+    display: none !important;
+  }
+
+  .shopping {
+    padding: 0;
+    background: var(--color-white);
+    box-shadow: none;
+    color: var(--color-black);
+  }
+
+  .shopping__item {
+    break-inside: avoid;
+    animation: none;
+  }
+
+  .shopping__box {
+    border-color: var(--color-black);
+  }
+
+  .shopping h3 {
+    border-color: var(--color-black);
+  }
+
+  .hunt a,
+  .hunt .shopping a {
+    color: var(--color-black);
+  }
+}

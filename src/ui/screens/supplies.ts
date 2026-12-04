@@ -12,6 +12,7 @@ import type { ScreenContext, Screen } from "../context.ts";
 import { h } from "../dom.ts";
 import { sourceText, unitWord } from "../format.ts";
 import { announce } from "../live-region.ts";
+import { withoutHuntAnswer } from "../store.ts";
 
 const MEDICAL_ITEMS = new Set(["medicationPlanConfirmed", "refrigeratedMedicinePlanConfirmed", "devicePowerPlanConfirmed"]);
 
@@ -80,9 +81,9 @@ export function suppliesScreen(ctx: ScreenContext, decorateClock?: Parameters<ty
       show(null);
       const n = checked.value;
       store.update((s) => {
-        if (item.id === "water") return { ...s, inventory: setWaterGallons(s.inventory, unitToGallons(n, s.unitSystem)) };
+        if (item.id === "water") return withoutHuntAnswer({ ...s, inventory: setWaterGallons(s.inventory, unitToGallons(n, s.unitSystem)) }, item.id);
         if (item.id === "flashlights" || item.id === "daysOfFood" || item.id === "blankets") {
-          return { ...s, inventory: setCount(s.inventory, item.id, n) };
+          return withoutHuntAnswer({ ...s, inventory: setCount(s.inventory, item.id, n) }, item.id);
         }
         return s;
       });
@@ -112,7 +113,7 @@ export function suppliesScreen(ctx: ScreenContext, decorateClock?: Parameters<ty
         const value = (event.currentTarget as HTMLInputElement).checked;
         store.update((s) => {
           if (item.group === "plan" && isPlanItemId(item.id)) return { ...s, plan: setPlanItem(s.plan, item.id, value) };
-          if (isBooleanItemId(item.id)) return { ...s, inventory: setHas(s.inventory, item.id, value) };
+          if (isBooleanItemId(item.id)) return withoutHuntAnswer({ ...s, inventory: setHas(s.inventory, item.id, value) }, item.id);
           return s;
         });
       },
@@ -171,6 +172,7 @@ export function suppliesScreen(ctx: ScreenContext, decorateClock?: Parameters<ty
     );
   };
 
+  const noThreatNote = h("p", { class: "hint", id: "supplies-no-threat", hidden: true });
   const gate = h("p", { class: "gate", role: "status", id: "start-gate" });
   const start = h("button", {
     type: "button",
@@ -194,11 +196,17 @@ export function suppliesScreen(ctx: ScreenContext, decorateClock?: Parameters<ty
     h(
       "div",
       { class: "supplies-layout" },
-      h("aside", { class: "supplies-aside" }, clock.element),
+      h("aside", { class: "supplies-aside" }, clock.element, noThreatNote),
       h(
         "div",
         { class: "supplies-main" },
         h("p", { text: t("supplies.intro") }),
+        h(
+          "p",
+          { class: "hint no-print", id: "supplies-hunt-line" },
+          `${t("supplies.huntLine")} `,
+          h("button", { type: "button", id: "supplies-to-hunt", text: t("supplies.huntButton"), onclick: () => ctx.go("hunt") }),
+        ),
         h("fieldset", {}, h("legend", { text: t("supplies.units") }), ...unitRadios),
         h("fieldset", {}, h("legend", { text: t("supplies.supplies") }), ...supplyItems.map((i) => (i.kind === "count" ? countRow(i) : checkRow(i)))),
         h("fieldset", {}, h("legend", { text: t("supplies.plan") }), ...planItems.map(checkRow), h("h3", { text: t("supplies.notes") }), note("meetingPlace"), note("outOfAreaContact")),
@@ -218,11 +226,18 @@ export function suppliesScreen(ctx: ScreenContext, decorateClock?: Parameters<ty
     }
     const need = waterNeedGallons(state.household.survivors.length);
     waterNeed.textContent = t("supplies.waterNeed", { amount: displayWaterNeeded(need, unit), unit: unitWord(unit) });
-    clock.update(ctx.store.getDerived().result);
+    const derivedResult = ctx.store.getDerived().result;
+    clock.update(derivedResult);
+    // Without a Threat there is no run to clock: say so in words and keep the night closed (Requirement 39.11).
+    const noThreat = state.threat === null && state.household.survivors.length > 0;
+    clock.element.hidden = noThreat;
+    noThreatNote.hidden = !noThreat;
+    noThreatNote.textContent = noThreat ? t("supplies.noThreat") : "";
     const blocked = state.household.survivors.length === 0;
-    start.disabled = blocked;
-    gate.textContent = blocked ? t("gate.survivorRequired") : "";
-    gate.hidden = !blocked;
+    start.disabled = blocked || state.threat === null;
+    const gateText = blocked ? t("gate.survivorRequired") : state.threat === null ? t("gate.threatRequired") : "";
+    gate.textContent = gateText;
+    gate.hidden = gateText === "";
   };
   update();
   return { element, update };

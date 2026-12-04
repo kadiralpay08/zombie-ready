@@ -1,0 +1,148 @@
+// Pieces of the Supplies_Hunt screens (showtime tasks 5.14 to 5.17): the progress meter, the Go_Bag_Bar
+// with its flying chips, Wick's speech bubble and the paper stamp. DOM only; the rules live in src/sim/hunt.ts.
+import { t } from "../../i18n/index.ts";
+import type { HuntAnswers } from "../../sim/hunt.ts";
+import { fromMarkup, h } from "../dom.ts";
+import { wickSvg } from "../svg/art.ts";
+import type { WickExpression } from "../../sim/scene.ts";
+
+/** Longest flight of a found chip into the Go_Bag_Bar, in ms (art direction: reactions are 600 ms or less). */
+export const FLY_MS = 560;
+/** The stamp "On the shopping list" lands in 400 ms or less. */
+export const STAMP_MS = 380;
+
+export const reducedMotion = (): boolean => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Escape closes a card and gives focus back to the button that opened it. */
+export function closeOnEscape(card: HTMLElement, close: () => void): void {
+  card.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      close();
+    }
+  });
+}
+
+export interface Meter {
+  readonly element: HTMLElement;
+  update(done: number, total: number): void;
+}
+
+/** A glowing track that fills with `transform: scaleX` only. Decorative: the numbers are text beside it. */
+export function createMeter(): Meter {
+  const fill = h("span", { class: "hunt-meter__fill" });
+  const element = h("div", { class: "hunt-meter", "aria-hidden": "true" }, fill);
+  return {
+    element,
+    update(done, total) {
+      fill.style.transform = `scaleX(${total > 0 ? Math.min(1, done / total) : 0})`;
+    },
+  };
+}
+
+export interface BagEntry {
+  readonly id: string;
+  readonly label: string;
+}
+
+export interface Bag {
+  readonly element: HTMLElement;
+  /** Show exactly these entries. New ones fly in from `origins[id]` when it is given and motion is allowed. */
+  sync(entries: readonly BagEntry[], origins?: Readonly<Record<string, HTMLElement | null>>): void;
+}
+
+/** One chip flies from `from` to `to` along a short arc, then is gone. Nothing is moved by layout properties. */
+export function flyChip(from: HTMLElement, to: HTMLElement, label: string): void {
+  if (reducedMotion() || typeof from.animate !== "function") return;
+  const a = from.getBoundingClientRect();
+  const b = to.getBoundingClientRect();
+  const dx = b.left + b.width / 2 - (a.left + a.width / 2);
+  const dy = b.top + b.height / 2 - (a.top + a.height / 2);
+  const chip = h("span", { class: "hunt-fly", "aria-hidden": "true", text: label });
+  chip.style.left = `${a.left + a.width / 2}px`;
+  chip.style.top = `${a.top + a.height / 2}px`;
+  document.body.append(chip);
+  const move = (x: number, y: number, scale: number): string => `translate(-50%, -50%) translate(${x}px, ${y}px) scale(${scale})`;
+  const flight = chip.animate(
+    [
+      { transform: move(0, 0, 0.6), opacity: 0.9 },
+      { transform: move(dx * 0.45, dy * 0.45 - 48, 1.15), opacity: 1, offset: 0.45 },
+      { transform: move(dx, dy, 0.5), opacity: 0.4 },
+    ],
+    { duration: FLY_MS, easing: "ease-in-out" },
+  );
+  const done = (): void => chip.remove();
+  flight.onfinish = done;
+  flight.oncancel = done;
+}
+
+/** The Go_Bag_Bar: what the player has found or taken so far, as a list of chips (text, never only art). */
+export function createBag(): Bag {
+  const list = h("ul", { class: "hunt-bag__list", id: "hunt-bag-list" });
+  const empty = h("p", { class: "hunt-bag__empty", id: "hunt-bag-empty", text: t("hunt.bag.empty") });
+  const element = h(
+    "section",
+    { class: "hunt-bag", id: "hunt-bag", "aria-label": t("hunt.bag.label"), "data-testid": "hunt-bag" },
+    h("h3", { class: "hunt-bag__title", text: t("hunt.bag.label") }),
+    list,
+    empty,
+  );
+  return {
+    element,
+    sync(entries, origins = {}) {
+      const have = new Map<string, HTMLElement>();
+      for (const li of Array.from(list.children)) if (li instanceof HTMLElement) have.set(li.dataset.item ?? "", li);
+      const wanted = new Set(entries.map((e) => e.id));
+      for (const [id, li] of have) if (!wanted.has(id)) li.remove();
+      for (const entry of entries) {
+        if (have.has(entry.id)) continue;
+        const chip = h("li", { class: "hunt-bag__chip", "data-item": entry.id }, h("span", { class: "hunt-bag__mark", "aria-hidden": "true", text: "✓" }), ` ${entry.label}`);
+        list.append(chip);
+        const from = origins[entry.id];
+        if (from) {
+          chip.classList.add("hunt-bag__chip--arriving");
+          flyChip(from, element, entry.label);
+        }
+      }
+      empty.hidden = entries.length > 0;
+      element.dataset.count = String(entries.length);
+    },
+  };
+}
+
+/** Wick's speech bubble with his picture. The line is real text; the picture is decorative. */
+export interface Wick {
+  readonly element: HTMLElement;
+  say(text: string, expression?: WickExpression): void;
+}
+
+export function createWick(): Wick {
+  const art = h("span", { class: "hunt-wick__art", "aria-hidden": "true" });
+  const line = h("span", { class: "hunt-wick__line", "data-testid": "hunt-wick-line" });
+  let shown: WickExpression | null = null;
+  const element = h(
+    "div",
+    { class: "hunt-wick", "data-testid": "hunt-wick" },
+    art,
+    h("p", { class: "hunt-wick__bubble" }, h("span", { class: "visually-hidden", text: `${t("ghost.says")} ` }), line),
+  );
+  return {
+    element,
+    say(text, expression = "neutral") {
+      if (shown !== expression) {
+        art.replaceChildren(fromMarkup(wickSvg(expression)));
+        shown = expression;
+      }
+      element.dataset.expression = expression;
+      line.textContent = text;
+    },
+  };
+}
+
+/** Pick one of the numbered Wick lines `<prefix>.1`, `<prefix>.2`, ... by a counter. */
+export function wickLine(prefix: string, count: number, n: number): string {
+  return t(`${prefix}.${(Math.abs(n) % count) + 1}`);
+}
+
+/** Answers that put an item on the shopping list. */
+export const onList = (answers: HuntAnswers, itemId: string): boolean => answers[itemId] === "missing" || answers[itemId] === "unsure";

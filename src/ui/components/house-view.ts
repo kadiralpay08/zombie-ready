@@ -28,6 +28,7 @@ import { onLightning } from "../audio/index.ts";
 import { fromMarkup, h } from "../dom.ts";
 import { announce } from "../live-region.ts";
 import { stageRoomArt } from "../svg/art.ts";
+import { createSimpleStage } from "./simple-stage.ts";
 import { createQualityController } from "../quality-controller.ts";
 import type { QualityController } from "../quality-controller.ts";
 import { probeWebGL2 } from "../webgl.ts";
@@ -154,8 +155,8 @@ export function createLegacySimpleRenderer(): HouseRenderer {
   };
 }
 
-/** Lane C's Simple_Stage replaces this one line at task 3.8. */
-const DEFAULT_SIMPLE: () => HouseRenderer = createLegacySimpleRenderer;
+/** The Simple renderer is Lane C's Simple_Stage (task 3.8); the legacy cross-section stays exported for tests. */
+const DEFAULT_SIMPLE: () => HouseRenderer = createSimpleStage;
 
 function loadThreeModule(): Promise<ThreeModule> {
   return import("../three/house3d-renderer.ts");

@@ -30,20 +30,19 @@ async function playWholeNightVerdicts(page: Page): Promise<string[]> {
 test("screens come in order and lock until a threat and a survivor exist", async ({ page }) => {
   await page.goto("/");
   const steps = await page.locator(".steps button").allTextContents();
-  expect(steps).toEqual(["1. Household", "2. Threat", "3. Supplies & Plan", "4. The Night", "5. Autopsy", "6. Field Manual"]);
-  for (const id of ["supplies", "night", "result"]) await expect(page.locator(`#nav-${id}`)).toBeDisabled();
+  expect(steps).toEqual(["1. Household", "Supplies hunt", "2. Threat", "3. Supplies & Plan", "4. The Night", "5. Autopsy", "6. Field Manual"]);
+  for (const id of ["hunt", "supplies", "night", "result"]) await expect(page.locator(`#nav-${id}`)).toBeDisabled();
   await expect(page.locator("#nav-gate")).toContainText("A threat is required");
   await expect(page.locator("#nav-gate")).toContainText("At least one survivor is required");
 
   await chooseThreat(page, "powerOutage");
-  await expect(page.locator("#nav-supplies")).toBeEnabled();
+  await expect(page.locator("#nav-supplies")).toBeDisabled();
   await expect(page.locator("#nav-night")).toBeDisabled();
-  await page.click("#nav-supplies");
-  await expect(page.locator("#start-night")).toBeDisabled();
-  await expect(page.locator("#start-gate")).toHaveText("At least one survivor is required before the night can start.");
 
   await page.click("#nav-household");
   await addSurvivor(page, "adult");
+  await expect(page.locator("#nav-supplies")).toBeEnabled();
+  await expect(page.locator("#nav-hunt")).toBeEnabled();
   await expect(page.locator("#nav-night")).toBeEnabled();
   await expect(page.locator("#nav-gate")).toBeHidden();
 

@@ -20,6 +20,7 @@ import { focusHeading } from "./focus.ts";
 import { decorateCard, decorateClock, decorateFix, tape } from "./identity.ts";
 import { createLiveRegion } from "./live-region.ts";
 import { householdScreen } from "./screens/household.ts";
+import { huntScreen } from "./screens/hunt.ts";
 import { manualScreen } from "./screens/manual.ts";
 import { nightScreen } from "./screens/night.ts";
 import { resultScreen } from "./screens/result.ts";
@@ -50,7 +51,8 @@ function browserStorage(): StorageLike {
 /** Why a screen is locked, as an en.json key, or null when it is open. */
 export function lockReason(id: ScreenId, store: Store): string | null {
   const state = store.getState();
-  if ((id === "supplies" || id === "night" || id === "result") && state.threat === null) return "gate.threatRequired";
+  if ((id === "hunt" || id === "supplies") && state.household.survivors.length === 0) return "gate.survivorRequired";
+  if ((id === "night" || id === "result") && state.threat === null) return "gate.threatRequired";
   if ((id === "night" || id === "result") && state.household.survivors.length === 0) return "gate.survivorRequired";
   return null;
 }
@@ -197,6 +199,7 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
 
   const FACTORIES: Record<ScreenId, (c: ScreenContext) => Screen> = {
     household: householdScreen,
+    hunt: huntScreen,
     threat: threatScreen,
     supplies: (c) => suppliesScreen(c, decorateClock),
     night: (c) => nightScreen(c, decorateCard),

@@ -1,5 +1,6 @@
 // Screen 5: result and autopsy, with fix and replay (Requirements 5 and 6).
 import { t } from "../../i18n/index.ts";
+import { huntInvite } from "../components/hunt-invite.ts";
 import { buildAutopsy } from "../../sim/autopsy.ts";
 import type { AutopsyEntry } from "../../sim/autopsy.ts";
 import { BADGE_IDS, evaluateBadges } from "../../sim/badges.ts";
@@ -230,6 +231,7 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
     failure,
     h("h3", { id: "badge-shelf-title", text: t("badge.shelf.heading") }),
     shelf,
+    huntInvite(ctx),
     h("p", { text: t("result.intro") }),
     h("h3", { id: "autopsy-title", text: t("autopsy.cause") }),
     list,

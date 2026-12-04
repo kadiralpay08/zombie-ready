@@ -9,6 +9,7 @@ import { dawnMix } from "../../../src/sim/lighting.ts";
 import { ROOM_PROPS } from "../../../src/sim/room-props.ts";
 import { DEFAULT_ROOM, buildSceneState, forRenderer } from "../../../src/sim/scene.ts";
 import type { SceneInput } from "../../../src/sim/scene.ts";
+import { stageItemProps } from "../../../src/sim/stage-items.ts";
 import { parseScene, serializeScene } from "../../../src/sim/scene-mirror.ts";
 
 const savedLook: SurvivorLook = { skinTone: "skin-5", hairStyle: "curly", hairColor: "auburn", outfitColor: "outfit-3", accessory: "glasses", mobilityAid: "wheelchair" };
@@ -90,9 +91,10 @@ describe("buildSceneState", () => {
     expect(s.quality).toBe("simple");
   });
 
-  it("starts weather, items, particles and preview at their neutral values and holds dawn at the Fall_Hour", () => {
+  it("starts weather, particles and preview at their neutral values and takes items from stageItemProps and holds dawn at the Fall_Hour", () => {
     const s = buildSceneState({ ...base, hour: 72, fallHour: 50, reduced: true, cameraMoving: true });
-    expect([s.weather, s.items, s.particles, s.shakeCount, s.waterLevel, s.preview]).toEqual([[], [], 0, 0, 0, null]);
+    expect([s.weather, s.particles, s.shakeCount, s.waterLevel, s.preview]).toEqual([[], 0, 0, 0, null]);
+    expect(s.items).toEqual(stageItemProps(base.household, base.inventory));
     expect(s.dawnMix).toBe(Math.round(dawnMix(50) * 100) / 100);
     expect([s.motion, s.camera]).toEqual(["reduced", "still"]);
   });

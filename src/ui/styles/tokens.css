@@ -342,6 +342,13 @@
   /* Sky color at the peak of a Lightning_Flash: a cool slate whose relative luminance stays less
      than 0.1 above the stormy sky, below the WCAG 2.3.1 general-flash step (Requirement 13.7). */
   --scene-sky-flash: #4b5375;
+  /* Lane C: Supplies_Hunt (showtime tasks 5.14 to 5.17). */
+  --hunt-scene-height-wide: 26rem;
+  --hunt-scene-height-narrow: 14rem;
+  --hunt-panel-width: 30rem;
+  --hunt-meter-height: 0.875rem;
+  --motion-stamp: 380ms;
+  --motion-fly: 560ms;
   /* Lane F: soundtrack controls and the dev-only Sound_Board */
   --audio-range-height: 2.75rem;
   --audio-value-width: 4rem;
