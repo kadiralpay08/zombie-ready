@@ -396,7 +396,7 @@ Rules that apply to every task:
     - **Property 35: Lights-out Lighting_State numbers**
     - **Validates: Requirements 44.3, 44.4, 44.5, 44.14, 44.15, 44.16, 55.18**
 
-  - [ ] 3.29 Checkpoint_Fix 3: raise the 3D Particle budget and keep the Simple budget (required)
+  - [x] 3.29 Checkpoint_Fix 3: raise the 3D Particle budget and keep the Simple budget (required)
     - Lane C, on `lane-c`, after task 6.1. Lane C owns `src/sim/weather.ts`, `src/sim/lightning.ts` and `src/ui/three/weather3d.ts` temporarily, for tasks 3.29 to 3.32, until Lane A merges them in task 3.41; `house3d.ts`, `proof.ts` and the proof Scene_Mirror take only additive wiring (see `lanes.md`)
     - In `src/sim/weather.ts` add `particleBudget(renderer, width, quality = "high")`: for `"3d"` 600 above 480 px and 250 at or below, halved (rounded down) at `medium` and `low`; for `"simple"` and `"iso"` 60 above 480 px and 30 at or below at every level. Keep `PARTICLE_BUDGET(width)` as the Simple alias until the proof is gone
     - The proof's rain asks for most of the 3D budget (for example 480 of 600 drops at 1280 px) as one `InstancedMesh`. Switch `tests/e2e/3d/proof.spec.ts` from `PARTICLE_BUDGET(width)` to `particleBudget("3d", width)` in this task, and check that rain `data-particles` is above 60 and within the 3D budget at 1280 and 390 px

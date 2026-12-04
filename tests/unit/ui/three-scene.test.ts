@@ -7,7 +7,7 @@ import { STAGE_ROOM_IDS } from "../../../src/data/loaders/room-map.loader.ts";
 import { ACCESSORIES, HAIR_STYLES, MOBILITY_AIDS } from "../../../src/model/look.ts";
 import type { SurvivorLook } from "../../../src/model/look.ts";
 import { ROOM_PROPS } from "../../../src/sim/room-props.ts";
-import { PARTICLE_BUDGET } from "../../../src/sim/weather.ts";
+import { PARTICLE_BUDGET, particleBudget } from "../../../src/sim/weather.ts";
 import { buildSurvivor } from "../../../src/ui/three/avatar3d.ts";
 import { AVATAR_MAX_MESHES, DRAW_CALL_BUDGET, MAX_POINT_LIGHTS, SHADOW_MAP_NARROW, SHADOW_MAP_WIDE, TRIANGLE_BUDGET, WICK_MAX_MESHES } from "../../../src/ui/three/constants.ts";
 import { createHouseScene } from "../../../src/ui/three/house-scene.ts";
@@ -16,6 +16,7 @@ import { meshCount } from "../../../src/ui/three/primitives.ts";
 import type { Kit } from "../../../src/ui/three/primitives.ts";
 import { createPalette } from "../../../src/ui/three/tokens.ts";
 import type { TokenSource } from "../../../src/ui/three/tokens.ts";
+import { rainDropCount } from "../../../src/ui/three/weather3d.ts";
 import { ROOT, stripCssComments } from "../helpers/source-files.ts";
 
 // The House_3D scene graph is built without a WebGL context, so its structure and budgets are
@@ -70,12 +71,16 @@ describe("House_3D scene graph", () => {
   });
 
   it("stays within the draw-call and triangle budgets with rain on (Requirements 47.1, 47.2)", () => {
-    const view = makeScene();
-    view.rain.setCount(PARTICLE_BUDGET(1280), 1280);
-    const cost = frameCost(view.scene);
-    expect(cost.drawCalls).toBeLessThanOrEqual(DRAW_CALL_BUDGET);
-    expect(cost.triangles).toBeLessThanOrEqual(TRIANGLE_BUDGET);
-    view.dispose();
+    for (const width of [1280, 390]) {
+      const view = makeScene(width);
+      // The full Particle_Budget_3D (600 drops at 1280 px, 250 at 390 px), not only what the rain asks for.
+      view.rain.setCount(particleBudget("3d", width), width);
+      expect(view.rain.count).toBe(particleBudget("3d", width));
+      const cost = frameCost(view.scene);
+      expect(cost.drawCalls, `draw calls at ${width} px`).toBeLessThanOrEqual(DRAW_CALL_BUDGET);
+      expect(cost.triangles, `triangles at ${width} px`).toBeLessThanOrEqual(TRIANGLE_BUDGET);
+      view.dispose();
+    }
   });
 
   it("uses flat-shaded Lambert or unlit materials and no textures (Requirement 42.3)", () => {
@@ -140,14 +145,24 @@ describe("House_3D scene graph", () => {
     view.dispose();
   });
 
-  it("draws rain within the Particle_Budget and none when stopped (Requirements 44.10, 47.5)", () => {
+  it("draws rain within the Particle_Budget_3D and none when stopped (Requirements 11.11, 44.10, 47.5)", () => {
     const view = makeScene();
     for (const width of [1280, 390]) {
       view.rain.setCount(1000, width);
-      expect(view.rain.count).toBe(PARTICLE_BUDGET(width));
-      expect(view.rain.mesh.count).toBe(PARTICLE_BUDGET(width));
+      expect(view.rain.count).toBe(particleBudget("3d", width));
+      expect(view.rain.mesh.count).toBe(particleBudget("3d", width));
       view.rain.update(1234, view.family.position);
+      for (const quality of ["medium", "low"] as const) {
+        view.rain.setCount(1000, width, quality);
+        expect(view.rain.count, `${width} px at ${quality}`).toBe(particleBudget("3d", width, quality));
+      }
+      // The proof's rain asks for most of the 3D budget, well above the old Simple budget.
+      view.rain.setCount(rainDropCount(width), width);
+      expect(view.rain.count).toBe(rainDropCount(width));
+      expect(view.rain.count).toBeGreaterThan(PARTICLE_BUDGET(width));
+      expect(view.rain.count).toBeLessThanOrEqual(particleBudget("3d", width));
     }
+    expect(rainDropCount(1280)).toBe(480);
     view.rain.setCount(0, 1280);
     expect(view.rain.mesh.visible).toBe(false);
     view.dispose();

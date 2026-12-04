@@ -1,10 +1,10 @@
 // House_3D weather: hurricane rain as one InstancedMesh whose drawn count stays within the
-// Particle_Budget (Requirements 44.10, 47.5), and the Lightning_Flash driven by the pure lightning
+// Particle_Budget_3D (Requirements 11.11, 44.10, 47.5), and the Lightning_Flash driven by the pure lightning
 // scheduler of src/sim/weather.ts (Requirements 13.6, 13.7, 44.11, 44.12). Nothing flashes and no
 // rain is drawn under reduced motion.
 import { CapsuleGeometry, InstancedMesh, Matrix4, Quaternion, Vector3, Euler } from "three";
-import { createLightning, lightningTick, LIGHTNING_FLASH_MS, PARTICLE_BUDGET } from "../../sim/weather.ts";
-import type { LightningState } from "../../sim/weather.ts";
+import { createLightning, lightningTick, LIGHTNING_FLASH_MS, particleBudget } from "../../sim/weather.ts";
+import type { BudgetQuality, LightningState } from "../../sim/weather.ts";
 import type { Vec3 } from "../../sim/house-layout.ts";
 import { GROUND_Y, LIGHTNING_PROOF_DELAY_MS, RAIN_DROP_LENGTH, RAIN_DROP_RADIUS, RAIN_SPEED, RAIN_TILT, RAIN_VOLUME } from "./constants.ts";
 import { rainDropHeight, rainDropSeed } from "./kit-math.ts";
@@ -12,19 +12,29 @@ import type { MaterialCache } from "./materials.ts";
 
 const RAIN_SEED = 0x7a1d;
 
+/** Share of the Particle_Budget_3D that the hurricane rain asks for (480 of 600 drops at 1280 px). */
+export const RAIN_BUDGET_SHARE = 0.8;
+/** Width factor of each drop against RAIN_DROP_RADIUS, for the denser 3D rain. */
+export const RAIN_DROP_THIN = 0.65;
+
+/** Drops the rain asks for at a viewport width and Quality_Level: most of the 3D budget, never more. */
+export function rainDropCount(viewportWidth: number, quality: BudgetQuality = "high"): number {
+  return Math.floor(particleBudget("3d", viewportWidth, quality) * RAIN_BUDGET_SHARE);
+}
+
 export interface Rain {
   readonly mesh: InstancedMesh;
   /** Drops drawn now (0 while stopped or under reduced motion). */
   readonly count: number;
-  /** Show `count` drops (clamped to the Particle_Budget of the viewport width), or 0 to hide. */
-  setCount(count: number, viewportWidth: number): void;
+  /** Show `count` drops (clamped to the Particle_Budget_3D of the width and Quality_Level), or 0 to hide. */
+  setCount(count: number, viewportWidth: number, quality?: BudgetQuality): void;
   /** Place every drop for this time, in a volume in front of the focused room. */
   update(timeMs: number, center: Vec3): void;
   dispose(): void;
 }
 
 export function createRain(materials: MaterialCache): Rain {
-  const maxDrops = PARTICLE_BUDGET(Number.POSITIVE_INFINITY);
+  const maxDrops = particleBudget("3d", Number.POSITIVE_INFINITY);
   const geometry = new CapsuleGeometry(RAIN_DROP_RADIUS, RAIN_DROP_LENGTH, 1, 4);
   const mesh = new InstancedMesh(geometry, materials.get("rain", "scene-rain"), maxDrops);
   mesh.name = "weather:rain";
@@ -34,7 +44,9 @@ export function createRain(materials: MaterialCache): Rain {
   mesh.castShadow = false;
   mesh.receiveShadow = false;
   const tilt = new Quaternion().setFromEuler(new Euler(0, 0, RAIN_TILT));
-  const scale = new Vector3(1, 1, 1);
+  // With eight times the drops of the Simple budget, each drop is drawn thinner, so the storm
+  // reads as dense rain and the drops nearest the camera do not look like bars over the room.
+  const scale = new Vector3(RAIN_DROP_THIN, 1, RAIN_DROP_THIN);
   const pos = new Vector3();
   const m = new Matrix4();
   let count = 0;
@@ -44,8 +56,8 @@ export function createRain(materials: MaterialCache): Rain {
     get count() {
       return count;
     },
-    setCount(n, width) {
-      count = Math.max(0, Math.min(Math.floor(n), PARTICLE_BUDGET(width), maxDrops));
+    setCount(n, width, quality = "high") {
+      count = Math.max(0, Math.min(Math.floor(n) || 0, particleBudget("3d", width, quality), maxDrops));
       mesh.count = count;
       mesh.visible = count > 0;
     },

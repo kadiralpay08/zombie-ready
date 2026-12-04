@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { ROOM_PROPS } from "../../../src/sim/room-props.ts";
-import { PARTICLE_BUDGET } from "../../../src/sim/weather.ts";
+import { PARTICLE_BUDGET, particleBudget } from "../../../src/sim/weather.ts";
 
 // The 3D_Proof at /?proof=3d, read through the Scene_Mirror only (showtime task 1.14,
 // Requirements 51.4, 51.6, 51.12 to 51.14, 55.3). Runs in the chromium-3d project with WebGL
@@ -115,7 +115,9 @@ test.describe("3D_Proof", () => {
         .poll(async () => Number(await mirror.getAttribute("data-particles")))
         .toBeGreaterThan(0);
       const particles = Number(await mirror.getAttribute("data-particles"));
-      expect(particles).toBeLessThanOrEqual(PARTICLE_BUDGET(width));
+      // The 3D rain asks for most of the Particle_Budget_3D: above the old Simple budget of 60, within the 3D budget.
+      expect(particles).toBeGreaterThan(PARTICLE_BUDGET(1280));
+      expect(particles).toBeLessThanOrEqual(particleBudget("3d", width));
 
       // The one Lightning_Flash event: the count reaches 1 or 2 ...
       await expect.poll(async () => Math.max(...(await lightningSeen(page)))).toBeGreaterThanOrEqual(1);

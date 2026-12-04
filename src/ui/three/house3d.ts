@@ -7,13 +7,13 @@ import type { StageRoomId } from "../../data/loaders/room-map.loader.ts";
 import type { SurvivorLook } from "../../model/look.ts";
 import { INITIAL_SCHEDULER, step } from "../../sim/render-scheduler.ts";
 import type { SchedulerInput, SchedulerState } from "../../sim/render-scheduler.ts";
-import { PARTICLE_BUDGET } from "../../sim/weather.ts";
 import { createCameraRig } from "./camera-rig.ts";
 import { createHouseScene } from "./house-scene.ts";
 import type { SceneDescription } from "./scene-graph.ts";
 import { familyPosition } from "./kit-math.ts";
 import { createRenderer } from "./renderer.ts";
 import { cssTokenSource } from "./tokens.ts";
+import { rainDropCount } from "./weather3d.ts";
 
 export interface House3DCounters {
   /** Frames rendered since creation (the Frame_Counter). */
@@ -162,7 +162,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     rig.setAspect(width / height);
     if (!rig.moving) placeFamily();
     view.lights.setShadowSize(window.innerWidth);
-    if (raining) view.rain.setCount(reduced ? 0 : PARTICLE_BUDGET(window.innerWidth), window.innerWidth);
+    if (raining) view.rain.setCount(reduced ? 0 : rainDropCount(window.innerWidth), window.innerWidth);
     if (visible()) draw();
   }
 
@@ -185,7 +185,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       }
       view.lightning.stop();
     }
-    if (raining) view.rain.setCount(reduced ? 0 : PARTICLE_BUDGET(window.innerWidth), window.innerWidth);
+    if (raining) view.rain.setCount(reduced ? 0 : rainDropCount(window.innerWidth), window.innerWidth);
     feed(reduced ? "reducedMotionOn" : "reducedMotionOff");
   }
 
@@ -235,7 +235,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     startRain() {
       raining = true;
       view.setStormy(true);
-      view.rain.setCount(reduced ? 0 : PARTICLE_BUDGET(window.innerWidth), window.innerWidth);
+      view.rain.setCount(reduced ? 0 : rainDropCount(window.innerWidth), window.innerWidth);
       view.rain.update(performance.now(), view.family.position);
       feed("ambientOn");
       feed("invalidate");
