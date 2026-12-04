@@ -1,12 +1,13 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { DirectionalLight, InstancedMesh, Light, Mesh, MeshBasicMaterial, MeshLambertMaterial, PointLight, SpotLight } from "three";
+import { Box3, DirectionalLight, InstancedMesh, Light, Mesh, MeshBasicMaterial, MeshLambertMaterial, PointLight, SpotLight } from "three";
 import type { BufferGeometry, Material, Object3D } from "three";
 import { describe, expect, it } from "vitest";
 import { STAGE_ROOM_IDS } from "../../../src/data/loaders/room-map.loader.ts";
 import { ACCESSORIES, HAIR_STYLES, MOBILITY_AIDS } from "../../../src/model/look.ts";
 import type { SurvivorLook } from "../../../src/model/look.ts";
-import { ROOM_PROPS } from "../../../src/sim/room-props.ts";
+import { LIFTABLE_WALLS, cutawayFor } from "../../../src/sim/house-layout.ts";
+import { PROP_BOXES, PROP_IDS, ROOM_PROPS } from "../../../src/sim/room-props.ts";
 import { PARTICLE_BUDGET } from "../../../src/sim/weather.ts";
 import { buildSurvivor } from "../../../src/ui/three/avatar3d.ts";
 import { AVATAR_MAX_MESHES, DRAW_CALL_BUDGET, MAX_POINT_LIGHTS, SHADOW_MAP_NARROW, SHADOW_MAP_WIDE, TRIANGLE_BUDGET, WICK_MAX_MESHES } from "../../../src/ui/three/constants.ts";
@@ -75,6 +76,60 @@ describe("House_3D scene graph", () => {
     const cost = frameCost(view.scene);
     expect(cost.drawCalls).toBeLessThanOrEqual(DRAW_CALL_BUDGET);
     expect(cost.triangles).toBeLessThanOrEqual(TRIANGLE_BUDGET);
+    // The garage view lifts the least, so it is the costliest focus.
+    view.setCutaway(["garage"]);
+    const garage = frameCost(view.scene);
+    expect(garage.drawCalls).toBeLessThanOrEqual(DRAW_CALL_BUDGET);
+    expect(garage.triangles).toBeLessThanOrEqual(TRIANGLE_BUDGET);
+    view.dispose();
+  });
+
+  it("builds one group per Liftable_Wall and hides exactly the Lifted_Walls (Requirements 42.12, 42.15)", () => {
+    const view = makeScene();
+    expect([...view.house.walls.keys()].sort()).toEqual(LIFTABLE_WALLS.map((w) => w.id).sort());
+    for (const [id, group] of view.house.walls) expect(group.name, id).toBe(id);
+    for (const room of STAGE_ROOM_IDS) {
+      for (const aspect of [0.8, 1.6]) {
+        view.setCutaway([room], aspect);
+        const lifted = cutawayFor(room, aspect);
+        expect(view.liftedWalls).toEqual(lifted);
+        for (const [id, group] of view.house.walls) expect(group.visible, `${room} ${id}`).toBe(!lifted.includes(id));
+        // Every Prop of the focused room stays drawn.
+        view.scene.updateMatrixWorld(true);
+        for (const prop of ROOM_PROPS[room]) {
+          let shown = true;
+          view.scene.getObjectByName(prop)?.traverseAncestors((a) => {
+            if (!a.visible) shown = false;
+          });
+          expect(shown, `${room}/${prop}`).toBe(true);
+        }
+      }
+    }
+    view.setCutaway(["garage"], 1.6);
+    const garageWall = view.house.walls.get("outer:garage:right");
+    expect(garageWall?.visible).toBe(false);
+    expect(garageWall?.children.some((c) => c.name.endsWith(":window")), "the garage window lifts with its wall").toBe(true);
+    view.dispose();
+  });
+
+  it("draws every Prop inside its Prop box (Requirement 42.13)", () => {
+    const view = makeScene();
+    view.scene.updateMatrixWorld(true);
+    for (const prop of PROP_IDS) {
+      const built = new Box3();
+      view.scene.getObjectByName(prop)?.traverse((o) => {
+        if (o instanceof Mesh && !o.name.endsWith(":outline")) built.expandByObject(o, true);
+      });
+      const b = PROP_BOXES[prop];
+      const eps = 1e-6;
+      expect(built.isEmpty(), prop).toBe(false);
+      expect(built.min.x, prop).toBeGreaterThanOrEqual(b.min.x - eps);
+      expect(built.min.y, prop).toBeGreaterThanOrEqual(b.min.y - eps);
+      expect(built.min.z, prop).toBeGreaterThanOrEqual(b.min.z - eps);
+      expect(built.max.x, prop).toBeLessThanOrEqual(b.max.x + eps);
+      expect(built.max.y, prop).toBeLessThanOrEqual(b.max.y + eps);
+      expect(built.max.z, prop).toBeLessThanOrEqual(b.max.z + eps);
+    }
     view.dispose();
   });
 

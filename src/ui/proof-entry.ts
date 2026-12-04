@@ -63,6 +63,7 @@ export function showUnavailable(shell: ProofShell, contextLost: boolean): void {
     triangles: "0",
     particles: "0",
     "lightning-count": "0",
+    "lifted-walls": "",
     "context-lost": String(contextLost),
   };
   for (const [name, value] of Object.entries(attrs)) shell.mirror.setAttribute(`data-${name}`, value);

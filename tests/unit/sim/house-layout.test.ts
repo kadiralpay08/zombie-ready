@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { STAGE_ROOM_IDS } from "../../../src/data/loaders/room-map.loader.ts";
-import { FLOOR_HEIGHT, ROOM_BOXES, cutawayFor } from "../../../src/sim/house-layout.ts";
+import { FLOOR_HEIGHT, LIFTABLE_WALLS, ROOM_BOXES, cutawayFor, cutawayForRooms, floorWallId, segmentCrossesBox } from "../../../src/sim/house-layout.ts";
 import type { RoomBox } from "../../../src/sim/house-layout.ts";
 
 const overlaps = (a: RoomBox, b: RoomBox): boolean =>
@@ -25,24 +25,59 @@ describe("house layout (Requirement 42.2)", () => {
   });
 });
 
-describe("dollhouse cutaway (showtime task 1.13, Requirement 3.5)", () => {
+// The proof's Scene_Panel aspects: 1280 by 800 (scene beside the panels) and 390 by 844 (scene on top).
+const PROOF_ASPECTS = [1.6, 0.8, 2.2] as const;
+const floorsOf = (ids: readonly string[]): string[] => ids.filter((id) => id.startsWith("floor:")).map((id) => id.slice("floor:".length));
+const ROOF = ["roof:garage", "roof:upper"];
+
+describe("dollhouse cutaway (showtime tasks 1.13 and 3.25, Requirements 3.5, 42.12 to 42.15)", () => {
   it("lifts the upper floor, the roof and the right partition off the kitchen", () => {
-    expect(cutawayFor(["kitchen"])).toEqual({ rooms: ["bedroom", "bathroom"], walls: ["frontDoor"], roof: true });
+    for (const aspect of PROOF_ASPECTS) {
+      const c = cutawayFor("kitchen", aspect);
+      expect(floorsOf(c).sort()).toEqual(["bathroom", "bedroom"]);
+      expect(c).toContain("partition:kitchen|frontDoor");
+      for (const id of ROOF) expect(c).toContain(id);
+    }
   });
 
-  it("lifts nothing off the garage, the yard or an upper-floor room's floor", () => {
-    expect(cutawayFor(["garage"])).toEqual({ rooms: [], walls: [], roof: false });
-    expect(cutawayFor(["yard"])).toEqual({ rooms: [], walls: [], roof: false });
-    expect(cutawayFor(["bedroom"])).toEqual({ rooms: [], walls: ["bathroom"], roof: false });
+  it("lifts no room off the garage, the yard or an upper-floor room, and the garage's outside right wall off the garage", () => {
+    for (const aspect of PROOF_ASPECTS) {
+      const garage = cutawayFor("garage", aspect);
+      expect(floorsOf(garage)).toEqual([]);
+      expect(garage).toContain("outer:garage:right");
+      expect(garage).not.toContain("roof:upper");
+      expect(cutawayFor("yard", aspect)).toEqual([]);
+      expect(cutawayFor("bedroom", aspect)).toEqual(["partition:bedroom|bathroom"]);
+    }
   });
 
   it("lifts the main floor off the basement, and never lifts a room in focus", () => {
-    expect(cutawayFor(["basement"]).rooms).toEqual(["kitchen", "livingRoom", "bedroom", "bathroom"]);
-    for (const a of STAGE_ROOM_IDS) {
-      for (const b of STAGE_ROOM_IDS) {
-        const c = cutawayFor([a, b]);
-        expect(c.rooms.includes(a) || c.rooms.includes(b), `${a}/${b}`).toBe(false);
+    for (const aspect of PROOF_ASPECTS) {
+      expect(floorsOf(cutawayFor("basement", aspect))).toEqual(expect.arrayContaining(["kitchen", "livingRoom", "bedroom", "bathroom"]));
+      for (const a of STAGE_ROOM_IDS) {
+        for (const b of STAGE_ROOM_IDS) {
+          const c = cutawayForRooms([a, b], aspect);
+          expect(c.includes(floorWallId(a)) || c.includes(floorWallId(b)), `${a}/${b}`).toBe(false);
+        }
       }
     }
+  });
+
+  it("lists each piece House_3D builds once, with a non-empty box and a known kind", () => {
+    const ids = LIFTABLE_WALLS.map((w) => w.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toEqual(expect.arrayContaining(["outer:garage:right", "partition:kitchen|frontDoor", "floor:bathroom", ...ROOF]));
+    for (const w of LIFTABLE_WALLS) {
+      expect(w.box.min.x < w.box.max.x && w.box.min.y < w.box.max.y && w.box.min.z < w.box.max.z, w.id).toBe(true);
+      expect(["partition", "outer", "floor", "roof"]).toContain(w.kind);
+    }
+  });
+
+  it("counts a segment through a box, but not one that only touches a face", () => {
+    const b: RoomBox = { min: { x: 0, y: 0, z: 0 }, max: { x: 1, y: 1, z: 1 } };
+    expect(segmentCrossesBox({ x: -1, y: 0.5, z: 0.5 }, { x: 2, y: 0.5, z: 0.5 }, b)).toBe(true);
+    expect(segmentCrossesBox({ x: 3, y: 0.5, z: 0.5 }, { x: 1, y: 0.5, z: 0.5 }, b)).toBe(false);
+    expect(segmentCrossesBox({ x: -1, y: 1, z: 0.5 }, { x: 2, y: 1, z: 0.5 }, b)).toBe(false);
+    expect(segmentCrossesBox({ x: -1, y: 2, z: 0.5 }, { x: 2, y: 1.5, z: 0.5 }, b)).toBe(false);
   });
 });
