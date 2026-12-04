@@ -576,7 +576,7 @@ Rules that apply to every task:
     - Simple: the Title_Screen, and the Creator with a card open and closed. `chromium-3d`: the Title_Screen and the Creator
     - _Requirements: 22.8, 55.4_
 
-  - [ ] 4.15 Lane B group-end check for Group 3 (required)
+  - [x] 4.15 Lane B group-end check for Group 3 (required)
     - In `../zombie-ready-lane-b`: merge `main` into `lane-b`, resolving conflicts as task 2.14 states
     - Run `npm run build`, `npm test` and `$env:E2E_PORT=5174; npm run test:e2e` (all three projects) with 0 failed and 0 skipped tests
     - Write a `docs/progress-log/lane-b.md` entry: the date, "Group 3 complete", the test results, the adapted tests and every request to another Lane. Commit as `showtime task 4.15: Lane B group-end for Group 3`. Lane A merges exactly this commit
@@ -883,7 +883,7 @@ Rules that apply to every task:
     - Add a `docs/progress-log.md` entry with the date, the deploy URL, the merged commit of each of the four lanes and what shipped. Confirm the README and `docs/assets.md` list every new asset and library. Add no Service_Worker. When one exists (main spec Phase 2), it must precache every static asset of this spec, including the Three_Chunk. Commit as `showtime task 7.18: ...`, then run `git push origin main`
     - _Requirements: 15.14, 15.15, 15.16, 15.17, 15.18, 15.19, 23.8, 23.10, 28.3, 28.7, 28.8, 28.9, 28.12, 29.17, 47.17, 58.9, 58.10, 58.11, 58.13, 58.16, 58.17_
 
-  - [ ] 7.19 Lane A merge during Group 6, with production redeploy (required)
+  - [x] 7.19 Lane A merge during Group 6, with production redeploy (required)
     - After task 7.11. Follow the merge procedure of task 3.22 on the trial branch `merge-7.19`: the newest unmerged group-end commits of `lane-b` and `lane-c` (expected: Lane B's 4.15; a lane with no new group-end is not merged and is not waited for), and the current tip of `lane-d` and `lane-e`, each only up to its newest green commit if the gate fails because of it. Resolve conflicts, keep both sides' additions in Shared_Files, reconcile the one quality system, fold all four Lane_Logs and take the union of completed statuses
     - Run `npm run build`, `npm test` and `$env:E2E_PORT=5173; npm run test:e2e` with every Playwright project on the trial branch, 0 failed and 0 skipped, then fast-forward `main` to it. No `npm run test:perf`
     - Record the Three_Chunk gzip size. Redeploy with `netlify deploy --prod --build` and verify HTTP 200, so the Title_Screen and the Character_Creator reach the Live_Site before the final gate

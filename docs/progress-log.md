@@ -1650,3 +1650,23 @@ The Night_Choreography move property failed about one run in ten after the clear
 - **Results:** `npm run build` passed. `npm test` 1290 passed. E2E through the lock script on E2E_PORT 5173: `chromium` and `chromium-3d` 168 passed, 0 failed after the two selector fixes (the run before them: 166 passed, 2 failed, both fixed and re-run green). `webkit-3d` `@webkit-smoke`: 5 of 5 on the first targeted run; later one test failed once under load and passed alone (blockers). Lane E's 3.16 is done and not open.
 - **Review_Pass (1 pass, no refinement):** Night_Stage on 3D and Simple at 1280 by 800 and 390 by 844 (`.playwright-mcp/a-322-*`). At 1280 the house, rain, status box, Wick and the card match the art direction. At 390 the house is a small strip with the status box over it (blocker listed). Preparedness check: the card text and sources are unchanged real DOM text.
 - **Not done here:** 3.40 and Group 6 wait for the owner (budget.md). `npm run test:perf` is not run.
+
+## Lane_Log entries folded at task 7.19 (2026-12-04, Lane A)
+
+Additions to the Lane_Logs since task 3.22, copied unchanged. Lanes C, D and E have none.
+
+### Lane B: `docs/progress-log/lane-b.md`
+
+
+## Showtime task 4.7: Title_Screen (2026-12-04, Lane B)
+- **What changed:** new `src/ui/components/title-screen.ts` and `styles/title.css` (Lane B tokens block). The Title_Screen is the first screen of a browser session (`sessionStorage` key `zombie-ready:title-seen`). It shows the shared HouseView in the Hero_View (3D) or the inline SVG house with Wick bobbing (Simple, or while the chunk loads), an h1 "Zombie-Ready", the question, one big amber Start button (focused first) and the Unofficial_Notice, all on a solid night panel inside one viewport; print hides it. `performance.mark("title-interactive")` is set, then `houseView.requestThree()`. `app.ts` got the title route and a "Back to the title screen" button in the masthead (data stays, it is saved). `HouseView.setView` and `ThreeRenderer.setView` are additive wiring so the Hero_View works through the HouseView; the view is kept across a renderer switch and returns to `room` on Start.
+- **Specs adapted with the new `skipTitle` helper (`tests/e2e/helpers.ts`):** accessibility, avatars, axe, candle, decision-card, decision-helpers, flashlight, flows, ghost-guide, night-fallback, night-stage, playtest, privacy, settings, sound, soundtrack, 3d/helpers. New `tests/e2e/title.spec.ts` (2 tests).
+- **Tests:** `npm test` 1224 passed. e2e chromium: title, smoke, accessibility, settings, night-stage: 19 passed, 2 failed (`accessibility` reduced-motion `.stamp` and `night-stage` `.stage__scene`, both fail the same way without my change; they are in Lane A's 3.17 list).
+- **Review_Pass:** 1 pass, both renderers, 1280x800 and 390x844, one refinement (the Start button and notice text lost to `button.primary` and `.notice` colors; fixed by specificity). No scroll, text on solid panels. Preparedness: the title carries only the question and the unofficial/follow-local-officials notice.
+
+## Showtime task 4.15: Lane B group-end for 4.7 (2026-12-04, Lane B)
+- `git merge main` clean. `npm run build` green (Three_Chunk 178.9 kB gzip). `npm test` 1224 passed.
+- e2e through the lock script, `chromium` and `chromium-3d` in full: 153 passed, 7 failed before two fixes. Fixed: `night-fallback` (the 3.9 `.stage__scenepanel` wrapper hid the flat scene from 3.11's `:scope > .stage__scene` lookup, so a second Simple scene stayed in the stage; `night-scene.ts` now finds `.stage__scene` anywhere in the stage, and `stage.css` places the HouseView panel inside `.stage__scenepanel`; checked in 3D at 1280x800) and `adaptive-quality` (its sessionStorage key check now ignores `zombie-ready:title-seen`).
+- **Still failing, all in Lane A's 3.17 list, not from 4.7:** `accessibility.spec.ts` reduced-motion (`.stamp`), `flows.spec.ts` 71 and 100 and `live-rerun.spec.ts` 50 (old verdict text), `night-stage.spec.ts` 20 (`.stage__scene` aria-hidden and size; the flat scene is now replaced by the HouseView panel). Same failures without 4.7 (checked with a stash).
+- webkit-3d `@webkit-smoke` was not re-run (no change to those specs; passed at 4.18). 
+- Not done by budget rule: 6.6, 4.9, 4.11.
