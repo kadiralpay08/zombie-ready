@@ -126,10 +126,10 @@ Rules that apply to every task:
   - [x] 5.6 Add the costume sets to the lineup, the strings and the handoff
     - `costumes` and `pet-costumes` sets in `characters/lineup.ts`; `costume.*` and `character.lineup.set.*` strings; fix the playground heading keys; the "Costume handoff" section in the Lane_Log
     - _Requirements: 15.5, 19.1, 19.2_
-  - [ ] 5.7 Review_Pass of the costumes
+  - [x] 5.7 Review_Pass of the costumes
     - Screenshots of every Costume and Pet_Costume at 1280 and 390, close-ups of the pumpkin, sheet ghost, robot and the wheelchair and cane with capes, up to two refinement passes
     - _Requirements: 16.1 to 17.2_
-  - [ ] 5.8 Group gate: merge main, run build, unit and e2e tests, commit
+  - [x] 5.8 Group gate: merge main, run build, unit and e2e tests, commit
 
 - [ ] 6. The family acts out the night
   - [ ] 6.1 Write the Night_Choreography tables

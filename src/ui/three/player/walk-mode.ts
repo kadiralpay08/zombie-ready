@@ -212,7 +212,7 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
     if (r) follow.cutToRoom(room, snap);
     else if (snap) follow.snap(pos3());
     else follow.follow(pos3(), dt);
-    view.setCutaway([room]);
+    view.setCutaway([room], host.camera.aspect);
     if (view.lights.flashlight.intensity > 0) view.aimFlashlight(room);
     markers.update(walker.level, near, now, r);
     const busy = walker.speed > 0 || walker.path.length > 0 || surface.held().dx !== 0 || surface.held().dz !== 0;

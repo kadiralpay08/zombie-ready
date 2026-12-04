@@ -108,9 +108,12 @@ test.describe("Walk_Mode", () => {
     await expect(mirror).toHaveAttribute("data-motion", "reduced");
     await page.locator("#walk-surface").focus();
     const x0 = Number(await mirror.getAttribute("data-player-x"));
+    const f0 = Number(await mirror.getAttribute("data-frames"));
     await page.keyboard.press("ArrowRight");
     await expect.poll(async () => Number(await mirror.getAttribute("data-player-x"))).toBeCloseTo(x0 + 0.5, 2);
-    await page.waitForTimeout(500);
+    // The key press draws its frame (a slow software renderer may need a second); then the loop is idle.
+    await expect.poll(async () => Number(await mirror.getAttribute("data-frames"))).toBeGreaterThan(f0);
+    await page.waitForTimeout(1_500);
     const frames = await mirror.getAttribute("data-frames");
     await page.waitForTimeout(2_000);
     await expect(mirror).toHaveAttribute("data-frames", frames ?? "");

@@ -95,6 +95,14 @@ Spec: `.kiro/specs/third-person/`. Branch `lane-e`, worktree `zombie-ready-lane-
 - Lane B adds the optional `costume?: CostumeId` field to `SurvivorLook` (and `costume?: PetCostumeId` to `PetLook`) in `src/model/look.ts`, its validation, save, export and import (an unknown value must read as `none`, which `costumeOfLook` already does), and the Character_Creator control.
 - Visible names: `costume.survivor.<id>` and `costume.pet.<id>` in `en.json` (for example `costume.survivor.pumpkin-head` = "Pumpkin head"). Lane E added these keys; lane B may add its control label under `creator.*`.
 - After `applyCostume`, create a new `FigureAnimator` for the returned figure (the old geometries are disposed).
+
+### Task 5.7: Review_Pass of the costumes
+- Screenshots in `.playwright-mcp/lane-e/` (c1 to c6: all costumes, backs with capes, wheelchair and cane rows, pets; d1: close-ups of the pumpkin head, bedsheet ghost, robot, superhero, skeleton, cat, vampire; 390 px lineups). Pass 1 enlarged the pet witch hat and the bat wings so they read from the house camera, and moved the lineup to five figures a page. Pass 2: the sheet ghost's shoulder yoke poked small shards through the cone; the cone top is now wider than the yoke, so the sheet is smooth.
+- Result: rounded, friendly and distinct in silhouette; faces stay visible in every costume (pumpkin cut-out, open robot helmet, eye holes on the sheet); capes hang behind the wheelchair backrest and push handles; no spikes, fangs or gore. Remaining difference: the lineup page at 390 px shows the figures small (the scene panel is wide and short there). It is a dev-only page.
+
+### Task 5.8: group gate (round 2, group 5)
+- `git merge main` (lane A's tasks 3.1, 3.4, 3.5, 3.25, 3.27): `walk-mode.ts` now calls `view.aimFlashlight(room)` (the `on` argument was removed in 3.27) and passes the camera aspect to `setCutaway`. `npm run build` green (Three_Chunk 157.7 kB gzip, no three.js in the main chunk). `npm test`: 83 files, 873 tests pass.
+- `walk.spec.ts` alone, `--workers=1`: 5 of 5 pass. The reduced-motion idle test failed alone before the fix: the frame of the key press needs about a second on SwiftShader with the heavier merged house, so the 500 ms wait read the count too early. The test now waits for that frame (a poll on `data-frames`) and then checks 1.5 s of idle; the assertion (no frames while idle) is unchanged.
 ## Blockers
 
 None so far.
