@@ -4,9 +4,9 @@
 
 The design uses TypeScript, so all tasks use TypeScript (strict mode, Vite, Vitest, fast-check, Playwright) and three.js `0.187.0`. Group 1a is complete and the owner kept the 3D_Track at the Checkpoint. The rest of the work runs in three Lanes, each in its own git worktree, as Requirement 58 and `.kiro/specs/showtime/lanes.md` state. `lanes.md` is the authority on which Lane runs which task and owns which file.
 
-- **Lane A** (`main`, this folder, E2E_PORT 5173): the E2E_PORT (task 3.23), the lane setup (3.24), the Checkpoint_Fixes (3.25 to 3.40), Group 2 and Group 6. Lane A makes every merge into `main` (tasks 3.41, 3.22, 7.19, 7.18) and every Netlify deploy.
-- **Lane B** (`../zombie-ready-lane-b`, branch `lane-b`, E2E_PORT 5174): Group 1b, Group 3 and the Finale of Group 5. Never deploys.
-- **Lane C** (`../zombie-ready-lane-c`, branch `lane-c`, E2E_PORT 5175): the pure modules of Group 4 and the timeline positions, then, after the Group 2 merge, the Timeline_Track and the Supplies_Hunt screens of Group 4. Never deploys.
+- **Lane A** (`main`, this folder, E2E_PORT 5173): the E2E_PORT (task 3.23), the lane setup (3.24), the Checkpoint_Fixes 3.25 to 3.28 and 3.40, Group 2 and Group 6. Lane A makes every merge into `main` (tasks 3.41, 3.22, 7.19, 7.18) and every Netlify deploy.
+- **Lane B** (`../zombie-ready-lane-b`, branch `lane-b`, E2E_PORT 5174): Group 1b, the adaptive-quality Checkpoint_Fixes 3.34 to 3.38 (before its group-end 2.14, with temporary ownership of their files until Lane A merges them in 3.41), Group 3 and the Finale of Group 5. Never deploys.
+- **Lane C** (`../zombie-ready-lane-c`, branch `lane-c`, E2E_PORT 5175): the pure modules of Group 4 and the timeline positions, the weather, lightning, storm-sky and `webkit-3d` Checkpoint_Fixes 3.29 to 3.33 and 3.39 (before its group-end 5.26, with temporary ownership of their files until Lane A merges them in 3.41), then, after the Group 2 merge, the Timeline_Track and the Supplies_Hunt screens of Group 4. Never deploys.
 - **Lane D** (`../zombie-ready-lane-d`, branch `lane-d`, E2E_PORT 5176) and **Lane E** (`../zombie-ready-lane-e`, branch `lane-e`, E2E_PORT 5177) run their own specs, `.kiro/specs/art-pass/` and `.kiro/specs/third-person/`. Their tasks are not in this file. Lane A merges both branches in each of its merge tasks. Neither Lane deploys. Lane E owns the character and walk files (`src/ui/three/avatar3d.ts`, `wick3d.ts`, `characters/**`, `player/**`, `src/sim/navigation.ts`, `src/sim/animation.ts`) and Lane D owns `src/ui/three/art/**`; Lane A does not edit them (Requirement 58.16).
 
 **Optional tasks are skipped.** From the Checkpoint on, every task marked with `*` is skipped and is not run by any Lane (Requirements 28.15, 58.15). The `*` markers stay so the plan shows what was left out.
@@ -205,6 +205,7 @@ Rules that apply to every task:
     - _Requirements: 21.3, 21.4, 21.6, 30.12_
 
   - [ ] 2.14 Lane B group-end check for Group 1b (required)
+    - After tasks 2.1 to 2.12 and the Checkpoint_Fixes 3.34 to 3.38. This group-end covers both; Lane A merges it in task 3.41
     - In `../zombie-ready-lane-b`: merge `main` into `lane-b` (`git merge main`). Resolve conflicts by keeping both sides' additions in Shared_Files and taking the union of completed statuses in `tasks.md` and `tasks.meta.json`
     - Run `npm run build`, `npm test` and `$env:E2E_PORT=5174; npm run test:e2e` (every Playwright project on the branch) with 0 failed and 0 skipped tests. Fix failures in Lane B files; record a failure in another Lane's file as a request in the Lane_Log and in `docs/blockers.md`
     - Write a `docs/progress-log/lane-b.md` entry: the date, "Group 1b complete", the test results of this group's test tasks, the adapted tests and every request to another Lane. Commit as `showtime task 2.14: Lane B group-end for Group 1b`. Lane A merges exactly this commit
@@ -231,7 +232,7 @@ Rules that apply to every task:
     - _Requirements: 34.4, 34.6, 27.7_
 
   - [ ] 3.5 Add the Scene_State, the Scene_Mirror serializer and the first Lighting_State rule
-    - `src/sim/lighting.ts` (it holds the lights-out numbers of task 3.27 and the lightning gain of task 3.31): warm lights and lit windows on exactly while "Lights out" has not been presented, the flashlight and the Flashlight_Beam on exactly when it has been presented and the Inventory holds at least one flashlight, and the far windows dark from hour 0 under a power outage. Add `dawnMix(hour)` here (0 up to hour 40, 1 at 72, nondecreasing), because Lane A owns `lighting.ts`; Lane C's Timeline_Track imports it
+    - `src/sim/lighting.ts` (it holds the lights-out numbers of task 3.27; the lightning gain of task 3.31 arrives from Lane C's `src/sim/lightning.ts` and is folded in at task 3.41): warm lights and lit windows on exactly while "Lights out" has not been presented, the flashlight and the Flashlight_Beam on exactly when it has been presented and the Inventory holds at least one flashlight, and the far windows dark from hour 0 under a power outage. Add `dawnMix(hour)` here (0 up to hour 40, 1 at 72, nondecreasing), because Lane A owns `lighting.ts`; Lane C's Timeline_Track imports it
     - `src/sim/scene.ts`: `buildSceneState(input)` with the eight rooms and their Props (a `ROOM_PROPS` table), the focused room from the Room_Map, avatars with reaction and a look that is `member.look` when present and the Default_Look of task 3.4 otherwise (so Lane B's stored looks show with no change here), the Wick expression, the `liftedWalls` from `cutawayFor`, `flashlightBeam`, `quality`, `dawnMix`, a `preview` field that stays `null` until task 4.9, and the renderer, motion and camera fields. Weather, Water_Level, particles and shake count start at their neutral values until Group 6 fills them in. Items stay empty until task 5.10 adds the `stageItemProps` call
     - `src/sim/scene-mirror.ts`: `serializeScene` and `parseScene` as a round-trip pair over the root attributes (including `data-lifted-walls`, `data-flashlight-beam` and `data-quality`) and the room, prop, item, avatar, Wick and preview children of Requirement 50. It holds member ids only, never typed names
     - _Requirements: 2.10, 3.8, 13.4, 13.5, 13.9, 44.1, 44.3, 44.4, 44.5, 50.1, 50.4, 50.5, 50.6, 50.9, 50.11, 50.12, 27.1, 27.7_
@@ -396,6 +397,7 @@ Rules that apply to every task:
     - **Validates: Requirements 44.3, 44.4, 44.5, 44.14, 44.15, 44.16, 55.18**
 
   - [ ] 3.29 Checkpoint_Fix 3: raise the 3D Particle budget and keep the Simple budget (required)
+    - Lane C, on `lane-c`, after task 6.1. Lane C owns `src/sim/weather.ts`, `src/sim/lightning.ts` and `src/ui/three/weather3d.ts` temporarily, for tasks 3.29 to 3.32, until Lane A merges them in task 3.41; `house3d.ts`, `proof.ts` and the proof Scene_Mirror take only additive wiring (see `lanes.md`)
     - In `src/sim/weather.ts` add `particleBudget(renderer, width, quality = "high")`: for `"3d"` 600 above 480 px and 250 at or below, halved (rounded down) at `medium` and `low`; for `"simple"` and `"iso"` 60 above 480 px and 30 at or below at every level. Keep `PARTICLE_BUDGET(width)` as the Simple alias until the proof is gone
     - The proof's rain asks for most of the 3D budget (for example 480 of 600 drops at 1280 px) as one `InstancedMesh`. Switch `tests/e2e/3d/proof.spec.ts` from `PARTICLE_BUDGET(width)` to `particleBudget("3d", width)` in this task, and check that rain `data-particles` is above 60 and within the 3D budget at 1280 and 390 px
     - Update the existing budget tests without weakening them: `tests/unit/sim/weather.test.ts` gains rows for both renderers, both widths and every Quality_Level and keeps the 60 and 30 Simple rows; `tests/unit/ui/three-scene.test.ts` checks the rain mesh clamps to `particleBudget("3d", width)` and that the draw-call and triangle budgets hold with 600 drops
@@ -403,29 +405,34 @@ Rules that apply to every task:
     - _Requirements: 11.11, 15.3, 44.10, 47.5, 29.11_
 
   - [ ] 3.30 Write property test for the Particle budget (required)
+    - Lane C, on `lane-c`
     - **Property 34: Particle budget by renderer and Quality_Level**
     - **Validates: Requirements 11.11, 15.3, 44.10, 47.5, 56.4, 29.11, 55.1**
 
   - [ ] 3.31 Checkpoint_Fix 4: Lightning_Events of 1 or 2 flashes that light the whole scene (required)
     - Create `src/sim/lightning.ts` (move the scheduler of task 1.5 there, re-exported from `weather.ts` so existing imports keep working): the flash count of each Lightning_Event is 1 or 2, a pure function of the Seed and the event index, with both counts in every 20 consecutive events. Keep at most one event in any 8 s, never more than 3 flashes in any one second and no flash under reduced motion
-    - Extend `lightingState` with the input `lightning` in [0, 1] (forced to 0 under reduced motion): the sky mixes toward a new `--scene-sky-flash` token by `l`, the ambient is multiplied by `1 + (LIGHTNING_AMBIENT_GAIN − 1) × l` with `LIGHTNING_AMBIENT_GAIN = 2.5` (must be ≤ 3), and one flash directional light gets `LIGHTNING_FLASH_INTENSITY × l`. At `l = 0` the result equals the state without lightning
+    - Lane C, on `lane-c`. Lane A creates `src/sim/lighting.ts` in task 3.27 in parallel, so Lane C does not edit it: put the whole-scene lightning math below (lightning level to sky mix, ambient gain, flash light intensity, identity at 0) as pure exported functions and constants in `src/sim/lightning.ts`, and drive the 3D lights from them. Lane A folds them into `lightingState` after the merge in task 3.41
+    - The lightning input `lightning` in [0, 1] (forced to 0 under reduced motion), which Lane A later adds to `lightingState`: the sky mixes toward a new `--scene-sky-flash` token by `l`, the ambient is multiplied by `1 + (LIGHTNING_AMBIENT_GAIN − 1) × l` with `LIGHTNING_AMBIENT_GAIN = 2.5` (must be ≤ 3), and one flash directional light gets `LIGHTNING_FLASH_INTENSITY × l`. At `l = 0` the result equals the state without lightning
     - In `src/ui/three/lights.ts` and `weather3d.ts`, drive the sky, the hemisphere light and the flash light together from the scheduler, and return them to the current Lighting_State when the event ends. Add `--scene-sky-flash` to `tokens.css` with a contrast or flash unit test that its luminance stays below the WCAG 2.3.1 general-flash step against the stormy sky
     - In `tests/e2e/3d/proof.spec.ts`, a MutationObserver on the lightning count sees 1 or 2 flashes per event and never more than 2. Keep `tests/property/lightning.test.ts` (Property 31) passing unchanged or point it at the new module without dropping a check
     - Run the Review_Pass of a flash frame and the frame after at 1280 by 800 and 390 by 844
     - _Requirements: 13.6, 13.7, 13.14, 13.15, 44.11, 16.3_
 
   - [ ] 3.32 Write property test and unit test for the lightning (required)
+    - Lane C, on `lane-c`. Test the pure functions of `src/sim/lightning.ts`; Lane A re-points the `lightingState` part at task 3.41 without dropping a check
     - **Property 37: Lightning is seeded, lights the whole scene within bounds, and reverses**
     - Also the unit test of Requirement 29.35: same counts for the same Seed, 1 or 2 flashes per event, and both counts in every run of 20 consecutive events for 100 generated Seeds
     - **Validates: Requirements 13.6, 13.7, 13.14, 13.15, 44.11, 29.35, 55.20**
 
   - [ ] 3.33 Checkpoint_Fix 5: make the Stormy_Sky darker and greyer (required)
+    - Lane C, on `lane-c`. Lane C owns the `--scene-sky-storm` and `--scene-fog-storm` tokens and `tests/unit/storm-sky.test.ts` temporarily, until task 3.41
     - In `src/ui/styles/tokens.css`, replace `--scene-sky-storm` with a darker, greyer value such as `#15171d`, and darken `--scene-fog-storm` to match
     - Add `tests/unit/storm-sky.test.ts`: it parses `tokens.css`, computes the relative luminance and HSL saturation of `--scene-sky-night` and `--scene-sky-storm`, and fails with the measured numbers unless `L_night / L_storm ≥ 1.3` (plain luminance ratio) and the storm saturation is at most half the night saturation. Keep `tests/unit/contrast.test.ts` and `tests/unit/tokens.test.ts` green
     - Run the Review_Pass of the stormy proof sky at 1280 by 800 and 390 by 844
     - _Requirements: 44.20, 29.34_
 
   - [ ] 3.34 Checkpoint_Fix 6a: add the pure adaptive-quality module (required)
+    - Lane B, on `lane-b`, after task 2.12. Lane B owns `src/sim/quality.ts`, `src/sim/renderer-choice.ts` and its tests, `src/ui/three/quality-controller.ts` and the quality message and "Try 3D again" UI temporarily, for tasks 3.34 to 3.38, until Lane A merges them in task 3.41; `house3d.ts`, `proof.ts` and the proof Scene_Mirror take only additive wiring (see `lanes.md`)
     - Create `src/sim/quality.ts` as the design states: `QualityLevel`, `QUALITY_ORDER`, `STEP_P95_MS = 25`, `SIMPLE_P95_MS = 40`, `WARM_UP_MS = 3000`, `MIN_SAMPLES = 20`, `p95` (nearest rank), `nextQualityLevel(samples, level)` (never steps up, deterministic), `qualitySettings(level, width, dpr)` (`high` = DPR_Cap, the 47.3 shadow map and the full budget; `medium` = pixel ratio at most 1, shadow map at most 1024, half budget, no point-light or spotlight shadow; `low` = `medium` with no shadow-casting light), the warm-up sampler `addFrame` and `windowReady`, and `parseQualityHold(raw)` (valid `hold` of `high`, `medium` or `low`, valid `frameMs` from 1 to 1000, anything else `null`)
     - Add the `quality` input to `activeRenderer` in `src/sim/renderer-choice.ts` (Simple at `simple`). Update `tests/property/renderer-choice.test.ts` and `tests/unit/sim/renderer-choice.test.ts` for the new input without dropping a case
     - Unit tests in `tests/unit/sim/quality.test.ts`: an example for each step, the fixed point within three steps, and `parseQualityHold` with valid and invalid input
@@ -433,18 +440,22 @@ Rules that apply to every task:
     - _Requirements: 56.1, 56.2, 56.3, 56.4, 56.6, 56.7, 56.12, 56.13, 56.16, 48.4_
 
   - [ ] 3.35 Write property test for the quality step-down (required)
+    - Lane B, on `lane-b`
     - **Property 33: Quality step-down is monotonic, bounded and deterministic**
     - **Validates: Requirements 56.2, 56.3, 55.17**
 
   - [ ] 3.36 Write property test for the warm-up sampler (required)
+    - Lane B, on `lane-b`
     - **Property 38: The warm-up sampler only measures rendered, running, visible frames**
     - **Validates: Requirements 56.6, 56.7, 56.16**
 
   - [ ] 3.37 Write property test for the quality settings (required)
+    - Lane B, on `lane-b`
     - **Property 39: Lower Quality_Levels never raise rendering cost**
     - **Validates: Requirements 46.7, 47.3, 56.4**
 
   - [ ] 3.38 Checkpoint_Fix 6b: add the Quality_Controller, its message and "Try 3D again" (required)
+    - Lane B, on `lane-b`. The wiring into the proof render loop in `house3d.ts` is additive only; on a conflict Lane A keeps its version and re-applies the wiring in task 3.41 if needed
     - Create `src/ui/three/quality-controller.ts` and wire it into the proof's render loop (task 3.7 moves it into HouseView). After every frame House_3D renders, call `addFrame` with `performance.now()`, the Render_Scheduler state and the document visibility. Scheduler moves to `idle` or `once` and visibility changes push a `gap`. It never requests a frame, so under reduced motion the level stays `high`
     - When `windowReady`: the same level stops measuring for the page session; `medium` or `low` applies `qualitySettings` within the frame (pixel ratio, shadow map size and dispose, shadows on or off, weather instance count), renders once and opens a new window, with no announcement; `simple` switches the Active_Renderer to Simple within 1 s, keeps the game state and focus, announces "3D graphics were too slow on this device. Switched to Simple graphics." once in the polite live region, and shows a "Try 3D again" button in the Scene_Panel status area. "Try 3D again" sets `high`, re-creates House_3D, opens a new window, hides the button and moves focus to the screen heading. `settings.graphics` is never written
     - The Quality_Hold: read `parseQualityHold(sessionStorage["zr-quality-test"])`; `hold` fixes the level and closes no window; `frameMs` replaces every sample. No UI control. Add a shared fixture under `tests/e2e/3d/` that sets `{"hold":"high"}` by `addInitScript` for every `chromium-3d` and `webkit-3d` test except the adaptive-quality spec
@@ -455,10 +466,11 @@ Rules that apply to every task:
     - _Requirements: 58.17, 56.5, 56.6, 56.7, 56.8, 56.10, 56.11, 56.12, 56.13, 56.14, 56.15, 56.16, 55.14, 55.15_
 
   - [ ] 3.39 Checkpoint_Fix 8: add the `webkit-3d` project and the `@webkit-smoke` subset (required)
+    - Lane C, on `lane-c`, after task 3.33. Lane C owns the `webkit-3d` project in `playwright.config.ts` and the `@webkit-smoke` tagging of the `tests/e2e/3d` specs temporarily, until task 3.41. On merge, Lane A keeps its `readE2EPort` version of `playwright.config.ts` and adds the `webkit-3d` project from `lane-c`. The Quality_Hold fixture of task 3.38 comes from Lane B; if it is not on `lane-c` yet, add the `{"hold":"high"}` init script locally in the `webkit-3d` tests and let Lane A unify it at task 3.41
     - Add the `webkit-3d` project to `playwright.config.ts`: `devices["Desktop Safari"]`, 1 worker, `testDir` `tests/e2e/3d`, `grep: /@webkit-smoke/`, Scene_Mirror and DOM reads only, no pixel comparison, the Quality_Hold fixture of task 3.38. Run `npx playwright install webkit` and add it to the setup notes in `README.md`
     - Add a shared helper `rendererPath(page, testInfo)` that waits for the Scene_Mirror, reads `data-renderer`, pushes the annotation `renderer-path` with `3d` or `simple`, and returns the path. Tagged tests run the 3D assertions on `3d` and on `simple` assert the fallback (the text "3D graphics are not available on this device.", `data-renderer="simple"`, `data-quality="simple"`, no Three_Chunk request). No test calls `test.skip`
     - Tag at least one test each with `@webkit-smoke`: rooms and Props in the Scene_Mirror, lights out with `data-flashlight-beam`, weather Particles within `particleBudget`, the reduced-motion still state, and a new test that the page makes only own-origin requests
-    - Run `$env:E2E_PORT=5173; npm run test:e2e` with all three projects, 0 failed and 0 skipped. Record in `docs/progress-log.md` which `renderer-path` each tagged test took on this machine
+    - Run `$env:E2E_PORT=5175; npm run test:e2e` with all three projects, 0 failed and 0 skipped. Record in `docs/progress-log/lane-c.md` which `renderer-path` each tagged test took on this machine
     - _Requirements: 55.3, 55.11, 55.12, 55.13, 55.14, 29.17, 54.8_
 
   - [ ] 3.40 Checkpoint_Fix 7: run the Perf_Test on the Baseline_GPU and the High_Power_GPU (required)
@@ -469,8 +481,10 @@ Rules that apply to every task:
     - _Requirements: 15.6, 15.7, 15.8, 15.16, 15.17, 15.18, 15.19, 15.20, 28.6_
 
   - [ ] 3.41 Lane A merge after the Checkpoint_Fixes and the pure scene modules, with production redeploy (required)
-    - After tasks 3.25 to 3.39, 3.1, 3.4 and 3.5. Follow the merge procedure of task 3.22 on the trial branch `merge-3.41`: the latest unmerged group-end commit of `lane-b` and `lane-c` (expected: `lane-b` at `showtime task 2.14`, `lane-c` at `showtime task 5.26`; a lane with no finished group is not merged and is not waited for), and the current tip of `lane-d` and `lane-e`, each only up to its newest green commit if the gate fails because of it
-    - Resolve conflicts, keep both sides' additions in Shared_Files, reconcile the one quality system, fold all four Lane_Logs and take the union of completed statuses, as task 3.22 states
+    - After Lane A's tasks 3.25 to 3.28, 3.1, 3.4 and 3.5. Wait until Lane B's task 2.14 and Lane C's task 5.26 are committed on their branches (`git log lane-b --oneline --grep "^showtime task 2.14:"`, and `lane-c` for 5.26), because they carry the Checkpoint_Fixes 3.34 to 3.38 (Lane B) and 3.29 to 3.33 and 3.39 (Lane C). Until then, stop and report that Lane A is waiting
+    - Follow the merge procedure of task 3.22 on the trial branch `merge-3.41`: `lane-b` at `showtime task 2.14`, `lane-c` at `showtime task 5.26`, and the current tip of `lane-d` and `lane-e`, each of those two only up to its newest green commit if the gate fails because of it
+    - Resolve conflicts, keep both sides' additions in Shared_Files, reconcile the one quality system, fold all four Lane_Logs and take the union of completed statuses, as task 3.22 states. In `playwright.config.ts` keep Lane A's `readE2EPort` version and add the `webkit-3d` project from `lane-c`. In `house3d.ts`, `proof.ts` and the proof Scene_Mirror keep Lane A's code and re-apply the additive wiring of tasks 3.29 to 3.39 where a conflict dropped it
+    - Fold Lane C's whole-scene lightning math from `src/sim/lightning.ts` (sky mix, ambient gain ≤ 3, flash light intensity, identity at 0) into `lightingState` in `src/sim/lighting.ts` as the input `lightning`, and point the lightning tests at it without dropping a check. From this merge on, ownership of every file Lanes B and C held temporarily for tasks 3.29 to 3.39 returns to Lane A
     - Run `npm run build`, `npm test` and `$env:E2E_PORT=5173; npm run test:e2e` with every Playwright project on the trial branch, 0 failed and 0 skipped, then fast-forward `main` to it. No `npm run test:perf`
     - Record the Three_Chunk gzip size. Redeploy with `netlify deploy --prod --build` and verify HTTP 200 on the Live_Site URL, so the Checkpoint_Fixes reach the live proof at `/?proof=3d`
     - Add a `docs/progress-log.md` entry with the date, the deploy URL, the merged commit of each of the four lanes and what shipped. Commit as `showtime task 3.41: ...`, then run `git push origin main`. Lane B (task 4.16) and Lane C (task 5.27) wait for this commit, then merge `main`
@@ -702,7 +716,7 @@ Rules that apply to every task:
     - _Requirements: 28.12, 28.13, 28.14, 29.17, 58.7, 58.8, 58.12_
 
   - [ ] 5.26 Lane C group-end check for the pure Group 4 modules and the timeline positions (required)
-    - After tasks 5.1, 5.3, 5.7 and 6.1. In `../zombie-ready-lane-c`: merge `main` into `lane-c`, resolving conflicts as task 2.14 states
+    - After tasks 5.1, 5.3, 5.7, 6.1 and the Checkpoint_Fixes 3.29 to 3.33 and 3.39. This group-end covers both; Lane A merges it in task 3.41. In `../zombie-ready-lane-c`: merge `main` into `lane-c`, resolving conflicts as task 2.14 states
     - Run `npm run build`, `npm test` and `$env:E2E_PORT=5175; npm run test:e2e` (every project on the branch) with 0 failed and 0 skipped tests
     - Write a `docs/progress-log/lane-c.md` entry: the date, "Group 4 pure modules and timeline positions complete", the test results and every request to another Lane. Commit as `showtime task 5.26: Lane C group-end for the pure modules`. Lane A merges exactly this commit
     - **No deploy** and no `npm run test:perf`
@@ -869,10 +883,10 @@ Rules that apply to every task:
 
 - **Optional tasks are skipped.** Every task marked with `*` is skipped from the Checkpoint on and is not run by any Lane (Requirements 28.15, 58.15). They stay in the list and in the dependency graph only to show what was left out. The required test tasks carry "(required)" in their titles.
 - **Lanes.** `.kiro/specs/showtime/lanes.md` lists, for each Lane, its ordered task ids, its files and its waits. Lane A runs in this folder on `main`, Lane B in `../zombie-ready-lane-b` on `lane-b`, Lane C in `../zombie-ready-lane-c` on `lane-c`. Lanes D (`../zombie-ready-lane-d`, `lane-d`, art-pass spec) and E (`../zombie-ready-lane-e`, `lane-e`, third-person spec) keep their task lists in their own spec folders; their ids are not in this file or its graph. Each Lane updates task statuses only in its own worktree's `tasks.md` and `tasks.meta.json`. On every merge, conflicts in those two files are resolved by the union of completed statuses.
-- **Group ends and merges.** Lanes B and C end each of their groups with a group-end task (2.14, 4.18, 4.15 and 6.9 for Lane B; 5.26 and 5.25 for Lane C) that merges `main`, runs `npm run build`, `npm test` and `npm run test:e2e` on the Lane's port and writes the Lane_Log, with no deploy. Lane A merges only those group-end commits of Lanes B and C, plus the current tips of `lane-d` and `lane-e` (each only up to its newest green commit if it breaks the gate), in tasks 3.41, 3.22, 7.19 and 7.18, on a trial branch. Only Lane A deploys, after the full gate with every Playwright project, and then runs `git push origin main`.
+- **Group ends and merges.** Lanes B and C end each of their groups with a group-end task (2.14, 4.18, 4.15 and 6.9 for Lane B; 5.26 and 5.25 for Lane C; 2.14 and 5.26 also cover the moved Checkpoint_Fixes 3.34 to 3.38 and 3.29 to 3.33 and 3.39) that merges `main`, runs `npm run build`, `npm test` and `npm run test:e2e` on the Lane's port and writes the Lane_Log, with no deploy. Lane A merges only those group-end commits of Lanes B and C, plus the current tips of `lane-d` and `lane-e` (each only up to its newest green commit if it breaks the gate), in tasks 3.41, 3.22, 7.19 and 7.18, on a trial branch. Only Lane A deploys, after the full gate with every Playwright project, and then runs `git push origin main`.
 - **Waits.** A task that waits checks `main` (or the lane branch) for the commit message `showtime task <id>:`. When it is not there, the Lane stops and reports that it is waiting. All worktrees share one repository, so every branch is visible from every folder.
 - **Task 1.16 was a hard stop**, now passed: the owner kept the 3D_Track.
-- Property tests cover the Properties of the design, each with at least 100 generated cases (the project convention is `numRuns: 300`), tagged `// Feature: showtime, Property {n}: {text}`. The required ones are Properties 11, 12 and 13 (Lane B) and 33 to 39 (Lane A).
+- Property tests cover the Properties of the design, each with at least 100 generated cases (the project convention is `numRuns: 300`), tagged `// Feature: showtime, Property {n}: {text}`. The required ones are Properties 11, 12 and 13 (Lane B) and 33 to 39 (Checkpoint_Fixes: 33, 38 and 39 on Lane B, 34 and 37 on Lane C, the rest on Lane A).
 - `npm run test:perf` is never part of the 0-failed gate and runs only in task 7.18, with no suite or dev server of Lanes B to E running. Its failures after reductions go to `docs/blockers.md`.
 - Same-wave tasks of different Lanes run in separate worktrees, so two Lanes may add to the same Shared_File in one wave; Lane A merges both additions. Within one Lane, each wave holds at most one implementation task.
 
