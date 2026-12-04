@@ -59,3 +59,12 @@
 - **Merge:** `main` merged into `lane-c`. Conflicts in `src/ui/three/lights.ts`, `house3d.ts` and `tests/unit/ui/three-scene.test.ts` resolved by keeping both sides: Lane A's `apply`, `aim` and Flashlight_Beam, and my flash `DirectionalLight` and `lightningLook`; `setLightning(level, reduced)` now drives hemisphere and flash light from the stored ambient of the last `apply`.
 - **Tests:** `npm run build` ok (Three_Chunk 151 kB gzip), `npm test` 866 tests passed (83 files), `E2E_PORT=5175` full e2e through the lock script: 141 passed, 0 failed, 0 skipped (`chromium`, `chromium-3d`, `webkit-3d`). One fix: the Property 37 scheduler test ignored that the last event of a run can be cut before its second flash.
 - **Requests to Lane A (task 3.41):** fold `lightningLook`, `LIGHTNING_AMBIENT_GAIN`, `LIGHTNING_FLASH_INTENSITY` and `effectiveLightning` from `src/sim/lightning.ts` into `lightingState`; replace the local `holdQuality` in `tests/e2e/3d/helpers.ts` with Lane B's Quality_Hold fixture; keep `readE2EPort` in `playwright.config.ts` and add the `webkit-3d` project. `lightningState` on main takes `lightning` already; `data-flashlight-beam` is read when present.
+
+## Showtime task 5.27: merge main after Lane A's 3.41 (2026-12-04, Lane C)
+- **Merge:** `main` (3.41 and its fix commit 252a166) merged into `lane-c` as a fast-forward, no conflicts.
+- **Tests:** `tsc --noEmit` clean, `npm test` 1202 passed (120 files), full e2e through the lock script on port 5175: 168 passed, 0 failed, 0 skipped (chromium, chromium-3d, webkit-3d smoke).
+
+## Showtime task 5.10: stage item props in the Scene_State (2026-12-04, Lane C)
+- **Changes:** new `src/sim/stage-items.ts`: `stageItemProps(household, inventory)` returns the Applicable Physical_Items in Search_Spot_Map order, each with spot and room, `held` true when a count is above 0 (water in gallons) or the yes/no item is yes. At most 23, each once. `buildSceneState` now calls it for `items` (the one named exception to `src/sim/scene.ts`).
+- **Tests:** new `tests/unit/sim/stage-items.test.ts`; `scene.test.ts` now expects `items` to equal `stageItemProps`. Unit and property suites in sim passed. No UI change, so no Review_Pass. Preparedness check: item ids and applicability come only from the existing catalogs; no new advice text.
+- **Choice:** "held" for counted items means above 0; shortfall against the Need_Quantity is shown elsewhere (hunt screens).

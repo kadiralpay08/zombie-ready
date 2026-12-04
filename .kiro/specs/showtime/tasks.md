@@ -639,7 +639,7 @@ Rules that apply to every task:
     - **Property 18: Wicks_House_Layout is deterministic and within limits**
     - **Validates: Requirements 38.1, 38.2, 38.3, 29.25**
 
-  - [ ] 5.10 Add the stage item props to the Scene_State
+  - [x] 5.10 Add the stage item props to the Scene_State
     - Lane C, after task 5.27 (Lane A's `src/sim/scene.ts` of task 3.5 is in `lane-c`). Create `src/sim/stage-items.ts` with `stageItemProps(household, inventory)`: the Applicable Physical_Items, held as Item_Props and not held as Missing_Outlines, each at its spot and room, at most 23
     - Add the one `stageItemProps` call to `buildSceneState` in `src/sim/scene.ts` (the named exception in `lanes.md`). The Scene_Mirror of task 3.5 already writes `data-item`, `data-spot` and `data-held`
     - Extend the Property 22 test generator (task 3.6) with households and inventories for the item clause, if that optional test exists
@@ -733,7 +733,7 @@ Rules that apply to every task:
     - **No deploy** and no `npm run test:perf`
     - _Requirements: 28.12, 28.13, 28.14, 29.17, 58.4, 58.7, 58.8, 58.12_
 
-  - [ ] 5.27 Lane C: merge `main` after Lane A's merge 3.41 (required)
+  - [x] 5.27 Lane C: merge `main` after Lane A's merge 3.41 (required)
     - Wait until `main` holds a commit whose message starts with `showtime task 3.41` (`git log main --oneline --grep "^showtime task 3.41"`). Until then, stop and report that Lane C is waiting
     - Merge `main` into `lane-c`, resolving conflicts as task 2.14 states. Run `npm test` and `$env:E2E_PORT=5175; npm run test:e2e` with 0 failed and 0 skipped. Write a `docs/progress-log/lane-c.md` entry and commit as `showtime task 5.27: ...`
     - _Requirements: 28.12, 28.14, 58.5, 58.7_
