@@ -136,7 +136,7 @@ export interface HouseView {
   tryAgain(): void;
   /** One Lightning_Flash event; nothing unless House_3D runs and motion is allowed. */
   triggerLightning(): void;
-  /** Choose the camera view; kept across a renderer switch. Simple draws the same picture for every view. */
+  /** Choose the camera view; kept across a renderer switch. Simple shows the whole cross-section for hero and exterior. */
   setView(view: HouseViewMode): void;
   /** Keep the house out from under a docked HUD panel: the free area is the Scene_Panel minus these pixels (right, bottom). */
   setFrameInset(inset: FrameInset): void;

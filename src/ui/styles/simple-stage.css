@@ -36,6 +36,24 @@
   transition: none;
 }
 
+/* Hero and exterior views (the Title_Screen, the Threat and Supplies backgrounds): the whole 4 x 2 cross-section
+   fits the scene area and sits centred in it. Its width is 8 units to 3 units high (4:3 rooms), so it fits the
+   tighter of the width and the height. The scene area already excludes a docked HUD panel (frame inset). */
+.simple-stage__scene {
+  container-type: size;
+}
+
+.simple-stage[data-view="hero"] .simple-stage__world,
+.simple-stage[data-view="exterior"] .simple-stage__world {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(92cqw, 245cqh);
+  height: min(34.5cqw, 91.9cqh);
+  transform: translate(-50%, -50%);
+  transition: none;
+}
+
 .simple-stage__tile {
   min-width: 0;
   min-height: 0;

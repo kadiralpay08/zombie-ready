@@ -108,7 +108,7 @@ export function createSimpleStage(): SimpleStage {
   const list = h("ul", { class: "cast", "data-testid": "cast-strip", "aria-label": t("stage.cast.label") });
   const more = h("p", { class: "cast__more", "data-testid": "cast-more", hidden: true });
   const cast = h("div", { class: "simple-stage__cast" }, list, more);
-  const root = h("div", { class: "simple-stage", "data-simple-stage": "", "data-windows": "lit" }, scene, roomName, cast);
+  const root = h("div", { class: "simple-stage", "data-simple-stage": "", "data-windows": "lit", "data-view": "room" }, scene, roomName, cast);
 
   let slots: Slot[] = [];
   let listKey = "";
@@ -200,6 +200,10 @@ export function createSimpleStage(): SimpleStage {
     setLabels(labels) {
       typed = labels;
       if (last !== null) paint(last);
+    },
+    // The room view slides one room in front of the viewer; hero and exterior show the whole cross-section.
+    setView(view) {
+      root.dataset["view"] = view;
     },
     counters: () => ZERO,
     unmount: () => root.remove(),
