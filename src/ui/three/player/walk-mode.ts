@@ -46,7 +46,8 @@ import { FOLLOW_YAW_DEG, SETTLE_EPSILON } from "./constants.ts";
 import { FollowCamera } from "./follow-camera.ts";
 import { WalkMarkers } from "./markers.ts";
 import type { WalkHost } from "./walk-host.ts";
-import { WalkSurface } from "./walk-surface.ts";
+import { createGamepadInput } from "./gamepad-input.ts";
+import { WalkSurface, pauseOpen } from "./walk-surface.ts";
 
 export type { WalkHost } from "./walk-host.ts";
 
@@ -147,23 +148,55 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
   const lifter = new WallLifter();
   const surface = new WalkSurface(host.panel, {
     onKeys: () => wake(),
-    onStep: (input) => {
-      if (host.reducedMotion() && !transitioning) {
-        lastInput = performance.now();
-        walker = stepOnce(walker, input);
-        afterMove();
-        stepSounds();
-        host.invalidate();
-      }
-    },
+    onStep: (input) => stepReduced(input),
     onSearch: () => search(),
-    onNudge: (dir) => {
-      nudge = Math.max(-1, Math.min(1, nudge + dir)) as -1 | 0 | 1;
-      lastInput = performance.now();
-      writeMirror();
-      wake();
-    },
+    onNudge: (dir) => nudgeBy(dir),
     onTap: (x, y) => tap(x, y),
+  });
+
+  /** One reduced-motion step in the key direction (no walk blend). */
+  function stepReduced(input: { dx: -1 | 0 | 1; dz: -1 | 0 | 1 }): void {
+    if (host.reducedMotion() && !transitioning && !pauseOpen()) {
+      lastInput = performance.now();
+      walker = stepOnce(walker, input);
+      afterMove();
+      stepSounds();
+      host.invalidate();
+    }
+  }
+  /** Turn the view one notch (Q and E, the shoulder buttons, the right stick). */
+  function nudgeBy(dir: -1 | 1): void {
+    if (pauseOpen()) return;
+    nudge = Math.max(-1, Math.min(1, nudge + dir)) as -1 | 0 | 1;
+    lastInput = performance.now();
+    writeMirror();
+    wake();
+  }
+
+  // Controller: A searches, B closes the open popup (Escape), the left stick or d-pad walks, the right stick or shoulders turn the view.
+  let padDx = 0;
+  let padDz = 0;
+  const pad = createGamepadInput({
+    onPoll: (o) => {
+      const dialog = document.querySelector("[role=\"dialog\"],[aria-modal=\"true\"]") !== null;
+      // A popup has the controller: the Player stands still until it closes.
+      surface.setPad(dialog ? 0 : o.dx, dialog ? 0 : o.dz, o.run);
+      const changed = o.dx !== padDx || o.dz !== padDz;
+      padDx = o.dx;
+      padDz = o.dz;
+      if (changed && (o.dx !== 0 || o.dz !== 0) && !dialog) {
+        if (reduced()) stepReduced({ dx: o.dx, dz: o.dz });
+        else wake();
+      }
+      if (o.close && dialog) (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true, cancelable: true }));
+      else if (o.search && !dialog) search();
+      if (o.nudge !== 0 && !dialog) nudgeBy(o.nudge);
+    },
+    onLost: () => {
+      padDx = 0;
+      padDz = 0;
+      surface.setPad(0, 0, false);
+    },
   });
 
   const reduced = (): boolean => host.reducedMotion();
@@ -317,9 +350,11 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
   function tick(now: number, dt: number): void {
     if (disposed) return;
     lastNow = now;
-    if (!transitioning && !reduced()) {
+    // The pause menu is open: the Player stands still, a half-walked path is dropped.
+    if (pauseOpen() && (walker.path.length > 0 || walker.speed > 0)) walker = { ...walker, path: [], speed: 0 };
+    if (!transitioning && !reduced() && !pauseOpen()) {
       const before = walker;
-      walker = stepWalker(walker, surface.held(), dt);
+      walker = stepWalker(walker, surface.held(), dt, surface.running());
       if (walker.x !== before.x || walker.z !== before.z || walker.path.length !== before.path.length) afterMove();
       stepSounds();
       if (surface.held().dx !== 0 || surface.held().dz !== 0 || walker.path.length > 0) lastInput = now;
@@ -357,6 +392,7 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
   }
 
   function search(): void {
+    if (pauseOpen()) return;
     lastInput = performance.now();
     if (near !== null) {
       searched(near);
@@ -366,7 +402,7 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
 
   const ndc = new Vector2();
   function tap(clientX: number, clientY: number): void {
-    if (transitioning) return;
+    if (transitioning || pauseOpen()) return;
     lastInput = performance.now();
     const rect = host.canvas.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return;
@@ -425,6 +461,7 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
     host.setTick(null);
     host.setFocusHandler(null);
     host.running(false);
+    pad.dispose();
     surface.dispose();
     markers.dispose();
     playerAnim?.react("idle", -1e9);

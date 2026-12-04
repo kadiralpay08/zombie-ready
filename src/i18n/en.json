@@ -803,6 +803,7 @@
   "proof.reducedLightning": "Lightning is off because reduced motion is on.",
   "walk.surfaceLabel": "Walk mode. Use the arrow keys or W, A, S and D to walk, F, Space or Enter to search a glowing spot, and Q and E to turn the view.",
   "walk.hint": "Use the arrow keys to walk, Space to search",
+  "walk.pad.connected": "Controller connected",
   "walk.near": "Press Space to search the {spot}.",
   "walk.found": "You searched the {spot}.",
   "quality.switchedSimple": "3D graphics were too slow on this device. Switched to Simple graphics.",
