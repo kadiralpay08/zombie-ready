@@ -9,14 +9,16 @@
 import type { StageRoomId } from "../data/loaders/room-map.loader.ts";
 import { damp } from "./animation.ts";
 import { HOUSE_DEPTH, ROOM_BOXES } from "./house-layout.ts";
+import { PROP_BOXES } from "./room-props.ts";
+import type { PropId } from "./room-props.ts";
 
 export const LEVELS = ["basement", "main", "upper"] as const;
 export type Level = (typeof LEVELS)[number];
 
 export const CELL_SIZE = 0.25;
 export const PLAYER_RADIUS = 0.28;
-/** Furniture is soft-edged and low, so it keeps a smaller clearance than the walls. */
-export const FURNITURE_CLEARANCE = 0.2;
+/** A furniture footprint is blocked out to the Player radius, so the body never overlaps a Prop (feedback Requirement 23). */
+export const FURNITURE_CLEARANCE = 0.28;
 /** Mirrors WALL_THICKNESS and DOORWAY_DEPTH of src/ui/three/constants.ts (checked by a unit test). */
 export const NAV_WALL_THICKNESS = 0.25;
 export const NAV_DOORWAY_DEPTH = 1.7;
@@ -102,33 +104,38 @@ const DOORWAYS: Readonly<Record<Level, readonly Rect[]>> = {
   upper: DOORWAY_X.upper.map((x) => rect(x - W / 2 - R, -NAV_DOORWAY_DEPTH + R, x + W / 2 + R, FRONT_LIMIT_Z)),
 };
 
-/** Furniture blocks (footprints of the Props), before inflation by the Player radius. */
+/** The footprint of a floor-standing Prop, from its drawn bounding box (src/sim/room-props.ts). */
+const footprint = (id: PropId): Rect => {
+  const b = PROP_BOXES[id];
+  return rect(b.min.x, b.min.z, b.max.x, b.max.z);
+};
+const prop = (id: PropId): { readonly name: string; readonly rect: Rect } => ({ name: id, rect: footprint(id) });
+
+/**
+ * Furniture blocks (footprints of the Props), before inflation by the Player radius. Every Prop that
+ * stands on the floor takes its footprint from PROP_BOXES, so the grid cannot drift away from what is
+ * drawn (feedback Requirement 23); a unit test checks that each of them is covered. The stairs, the
+ * tree trunks and the hedge keep their own rectangles. Wall-mounted Props (tool wall, window, coat
+ * hooks board, door) leave the floor free.
+ */
 export const OBSTACLES: Readonly<Record<Level, readonly { readonly name: string; readonly rect: Rect }[]>> = {
-  basement: [
-    { name: "stairs", rect: rect(0.25, -3.65, 1.25, -1.15) },
-    { name: "shelves", rect: rect(2.57, -4.97, 4.23, -4.53) },
-    { name: "water-heater", rect: rect(6.98, -4.87, 7.82, -4.03) },
-  ],
+  basement: [{ name: "stairs", rect: rect(0.25, -3.65, 1.25, -1.15) }, prop("shelves"), prop("water-heater")],
   main: [
-    { name: "sofa", rect: rect(0.3, -4.95, 2.7, -3.98) },
-    { name: "tv", rect: rect(3.0, -4.95, 4.2, -4.45) },
-    { name: "stove", rect: rect(4.77, -4.98, 5.73, -4.28) },
-    { name: "fridge", rect: rect(7.47, -4.98, 8.33, -4.26) },
-    { name: "table", rect: rect(5.7, -3.05, 7.1, -2.15) },
+    prop("sofa"),
+    prop("tv"),
+    prop("stove"),
+    prop("fridge"),
+    prop("table"),
     { name: "coat-hooks", rect: rect(8.62, -3.6, 9.0, -2.2) },
-    { name: "car", rect: rect(12.1, -3.62, 15.25, -1.98) },
-    { name: "generator", rect: rect(11.3, -4.7, 12.2, -4.12) },
+    prop("car"),
+    prop("generator"),
     { name: "tool-wall", rect: rect(13.7, -4.98, 15.5, -4.72) },
     { name: "hedge", rect: rect(16.5, -5, 17.4, -3.25) },
     { name: "tree-1", rect: rect(17.05, -3.85, 17.75, -3.15) },
     { name: "tree-2", rect: rect(18.6, -4.5, 19.2, -3.9) },
     { name: "tree-3", rect: rect(19.87, -3.33, 20.53, -2.67) },
   ],
-  upper: [
-    { name: "bed", rect: rect(0.4, -5, 1.95, -2.75) },
-    { name: "lamp", rect: rect(2.05, -4.95, 2.55, -4.45) },
-    { name: "tub", rect: rect(5.45, -4.9, 7.35, -4.0) },
-  ],
+  upper: [prop("bed"), prop("lamp"), prop("tub")],
 };
 const BLOCKS: Readonly<Record<Level, readonly Rect[]>> = {
   basement: OBSTACLES.basement.map((o) => grow(o.rect, FURNITURE_CLEARANCE)),

@@ -132,3 +132,9 @@ Spec: `.kiro/specs/third-person/`. Branch `lane-e`, worktree `zombie-ready-lane-
 
 - Draw calls: a family of 3 Survivors and a dog in the bathroom at 390 by 844 reaches 156 draw calls (limit 150). The Night_Playground only; the real Night_Stage has no family wiring yet. See task 6.10. Owner: lane E showtime task 3.12 with Lane A's baseline reduction.
 - Wiring of the Choreo_Player into the Night_Stage (task 6.9) waits for showtime task 3.22: on main.
+
+## Round 3 (owner playtest fixes)
+
+### Task 7.1 Collision from the Prop footprints
+OBSTACLES now takes each floor-standing Prop's footprint from PROP_BOXES and the clearance equals the Player radius (0.28). The generator block had been at x 11.3 while the prop is drawn at x 15.35, and other props could be entered by up to 0.08. New tests: tests/unit/sim/navigation-collision.test.ts (6 pass); existing navigation unit and property tests pass. No visual change.
+

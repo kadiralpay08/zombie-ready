@@ -381,3 +381,28 @@ Wiring: after `showtime task 3.22:` is on `main`, `house3d.ts` gets an additive 
 - `tests/unit/sim/night-choreography.test.ts`: every bundled Event for every outcome and every bundled question for every answer maps to its Room_Map room, a valid Formation, Night_Action and mood; zombified is the shuffle; the earthquake and tornado questions crouch.
 - `tests/property/night-choreography.test.ts`: slots are walkable, in the room and apart for every room, Formation and family size from 1 to 8; every planned move lasts at most 2 seconds and samples only walkable points; reduced-motion plans have zero duration; drape sway and wing flap are 0 under reduced motion and bounded otherwise.
 - `tests/e2e/3d/night-choreo.spec.ts` (chromium-3d): the Night_Playground plays cards with Next, and `data-family-room` follows `data-choreo-room` within the move time; under reduced motion it matches right after each Next.
+
+## Round 3: playtest fixes
+
+### Collision (`src/sim/navigation.ts`)
+`OBSTACLES` takes the footprint of each floor-standing Prop from `PROP_BOXES` (`footprint(id)`), and `FURNITURE_CLEARANCE` equals `PLAYER_RADIUS`. The old table had the generator at x 11.3 while it is drawn at x 15.35; that was the clipping the owner met. `tests/unit/sim/navigation-collision.test.ts` guards the link.
+
+### Camera_Zones (`src/sim/walk-camera.ts`)
+```ts
+interface CameraZone { id: string; room: StageRoomId; x0: number; x1: number }
+zonesOf(room): readonly CameraZone[]                 // one zone, or two halves for rooms wider than 4.2
+zoneAt(room, x, current?): CameraZone                // hysteresis: ZONE_MARGIN 0.35
+zoneFraming(zone, aspect, spots): {target, position} // box of zone floor + spots, at the walk yaw and pitch
+walkCutaway(room, eye, points): LiftableWallId[]     // cutawayForRooms([room]) plus walls crossed by eye->points
+```
+`FollowCamera` gets `setZone(framing, instant)`. It eases with the existing damping (an ease of 600 ms or less is `FOLLOW_DAMPING` 4.8/s, settled in 0.6 s at the 0.01 epsilon; tested). `nudgeYaw(+-1)` adds 45 degrees of yaw to the framing direction and resets when the zone changes. The camera looks at a point between the Player and the zone center so the Player is always in the frame. Under reduced motion the room framing of Showtime is cut to at once and the zone is not used.
+`HouseScene.setLiftedWalls(ids)` is an additive hook beside `setCutaway`; it hides exactly the ids.
+
+### Search (`walk-surface.ts`, `walk-mode.ts`)
+The key set is `f`, space and enter. The surface takes focus when created (`focus({ preventScroll: true })`) and on every pointerdown. The prompt is the visible Near_Spot line (`walk.near`), and `walk.found` is the visible result line. Q and E are the camera keys.
+
+### Wick's flight (`src/sim/wick-flight.ts`)
+`wickOffset(t, seed, state)` is a pure function of time. `maneuverAt(seed, k)` picks the k-th maneuver and its start; the maneuver curves are parametric (swoop: half circle around the Player; figure-eight: Lissajous 1:2; loop: vertical circle ahead; peek: slide to the nearest doorway and back). `WickFlight` clamps the result to the room box. The walk mode places Wick from it and turns him with the motion direction.
+
+### Calm idles
+`poseAt` already has `idle`. Round 3 adds `idleVariant(seed)` (phase, rate, glance period, sway) in `src/sim/animation.ts`, used by the FigureAnimator for every member. The scared reactions (`wince`, `zombified`, `shrug`) are triggered only by the events of Requirement 27.2.

@@ -311,3 +311,72 @@ Round 2 adds two features. Their glossary terms:
 1. WHERE the Group 2 House_View is on `main` (the commit `showtime task 3.22:`), THE Night_Stage SHALL call the Choreo_Player when it shows a card in 3D, through additive wiring in `house3d.ts` and at most one additive line in `src/ui/screens/night.ts`; until then the wiring waits, and the Night_Playground plays a scripted sequence of cards.
 2. THE `chromium-3d` end-to-end tests SHALL play a short sequence of cards and check through the Scene_Mirror that `data-family-room` follows each card's Stage_Room, that the Next control works at once, and that under the Reduced_Motion_Preference the family is in the room right after each card.
 3. WHERE the build is a development build, THE Night_Playground SHALL show House_3D with a family of two adults, a child and a dog plus Wick, the scripted cards with their visible titles and outcomes, Next and Previous buttons, and a query option to dress the family in a Costume.
+
+## Round 3: owner playtest fixes (Dec 4, 01:00)
+
+The owner played the walk playground. Walk_Mode must block Props, show the walls and the floor ahead, search with a key that works, and Wick and the family must feel alive. This round changes these Showtime and round 1 rules: the Search key of Requirement 11 (E, Space or Enter) becomes F, Space or Enter, because Q and E now nudge the camera; the Follow_Camera of Requirement 9 gains Camera_Zones (a per-room framing) in place of one fixed framing, in walk mode only; Wick's follow of Requirement 10.5 becomes a float with maneuvers.
+
+### Requirement 23: Props block the walk
+
+**User Story:** As a player, I want to bump into the kitchen counter instead of walking through it.
+
+#### Acceptance Criteria
+
+1. THE Nav_Grid SHALL block the footprint of every Prop that stands on the floor (stove, fridge, table, car, generator, sofa, tv, bed, lamp, tub, shelves, water heater) plus the Player radius, with the footprint taken from `PROP_BOXES` so the grid cannot drift from what is drawn.
+2. THE walls, doorways and Portals SHALL keep working as before.
+3. FOR every floor-standing Prop, NO walkable cell center SHALL lie inside its footprint, and every Search_Spot SHALL stay within half of the Near_Spot radius of its anchor and be reachable from its room's entry.
+
+### Requirement 24: The camera shows what is ahead
+
+**User Story:** As a player, I want to see the wall I walk into and the spots in the room without moving the camera by hand.
+
+#### Acceptance Criteria
+
+1. THE module `src/sim/walk-camera.ts` SHALL give every Stage_Room one or two Camera_Zones, each with a rectangle on the floor and a framing (target and position) that shows the zone's floor, the Player and the room's Search_Spots.
+2. WHEN the Player enters another Camera_Zone, THE Follow_Camera SHALL ease to its framing in 600 ms or less, and WHILE the Reduced_Motion_Preference is set it SHALL cut at once.
+3. THE zone SHALL change only after the Player is a small margin inside the new zone, so the camera never flickers at an edge.
+4. THE Follow_Camera SHALL keep the camera-claim contract with House_3D: while claimed, the host leaves the camera, the family and the cutaway to Walk_Mode.
+5. WHEN a wall, slab, roof or tall Prop of a Liftable_Wall group lies between the camera and the Player, a Search_Spot of the room or the floor ahead, THE Walk_Mode SHALL lift it, by the sightline test of the pure function `walkCutaway`, through the additive `setLiftedWalls` of the House_Scene.
+6. WHEN Q or E is pressed, THE camera SHALL turn its yaw by 45 degrees (at most one step either way) with its normal ease, and SHALL spring back to the zone framing when the Player enters another Camera_Zone; this works the same by keyboard only.
+
+### Requirement 25: Searching works
+
+**User Story:** As a player, I want to stand next to a glowing spot, see what to press, and have the search happen.
+
+#### Acceptance Criteria
+
+1. THE search keys SHALL be F, Space and Enter, and every hint, label and string SHALL name them (no string names E).
+2. WHILE the Player is a Near_Spot, THE Walk_Surface SHALL show the visible prompt "Press Space to search the {spot}" on a solid panel and announce it once.
+3. WHEN a search key is pressed at a Near_Spot, THE Walk_Mode SHALL call `onSearch` once, the same call as the DOM spot button, and SHALL show and announce a visible result line in the Walk_Surface.
+4. WHEN the Walk_Surface is created, THE Walk_Mode SHALL focus it, so the keys work at once, and a click or tap on the 3D picture SHALL focus it again.
+5. THE end-to-end tests SHALL walk to a Search_Spot by keyboard and search it with each of F and Space.
+
+### Requirement 26: Wick floats and does maneuvers
+
+**User Story:** As a player, I want Wick to swoop and loop around me as I walk.
+
+#### Acceptance Criteria
+
+1. THE pure module `src/sim/wick-flight.ts` SHALL give Wick's offset from the Player over time: a bobbing float at a short distance, and every 4 to 7 seconds (seeded) one maneuver of the list swoop, figure-eight, loop-the-loop, doorframe peek and, when the Player finds an item, a spin.
+2. WHILE Wick travels, THE ghost SHALL face where it goes, and WHEN it talks (a Speech_Bubble or a found item) it SHALL turn to the Player.
+3. WHILE the Reduced_Motion_Preference is set, THE ghost SHALL hold its place beside the Player with no maneuvers and no bob.
+4. THE maneuvers SHALL stay inside the walkable room (clamped to the room box), last 2.5 seconds or less, never hide the Player's face, and cost no extra meshes.
+
+### Requirement 27: Calm by default
+
+**User Story:** As a player, I want my family to stand calmly until something scary happens.
+
+#### Acceptance Criteria
+
+1. THE idle pose of every Survivor and Pet SHALL be calm: breathing, looking around and small weight shifts, with a phase and a rate that differ per member so no two move in sync.
+2. THE scared and fleeing poses SHALL play only for the scary moments: lights out, a lightning flash, a failed or zombified card, the storm's peak and the Night_Choreography beats whose mood is afraid.
+3. THE unit tests SHALL check that the idle pose of every Survivor_Type and Pet type has no scared or fleeing part, and that members with different seeds differ.
+
+### Requirement 28: Gate for round 3
+
+**User Story:** As the lead developer, I want the round proven before the merge.
+
+#### Acceptance Criteria
+
+1. THE property and unit tests of Requirements 23 to 27 SHALL pass, and the `chromium-3d` end-to-end tests SHALL walk between rooms, change a Camera_Zone and search a spot by keyboard.
+2. THE Review_Pass SHALL show the kitchen counter collision, a zone change, a search, Wick's maneuvers and calm idles at 1280 and 390.
