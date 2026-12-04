@@ -1681,3 +1681,16 @@ Additions to the Lane_Logs since task 3.22, copied unchanged. Lanes C, D and E h
 - **Results:** `npm run build` passed. `npm test` 1290 passed. E2E through the lock script on E2E_PORT 5173, `chromium` and `chromium-3d`: 164 passed and 6 failed (the three specs above); after the fix those specs passed (hunt, room-list and stage-status 6 of 6, `night-3d` 12 of 12). `webkit-3d` `@webkit-smoke` 5 of 5. After the last CSS change: build, unit tests and the night-stage, stage-status, room-list and avatars specs (15) passed; the full suite was not re-run after that one CSS rule. Every project runs in full at 7.18.
 - **Review_Pass (1 pass):** Title_Screen at 1280 by 800 and 390 by 844. Palette, shapes and the 44 px Start button match the art direction; the unofficial notice, the question and the heading are in the viewport with no horizontal scroll. The Title house is the Simple_Stage drawing until House_3D is ready. Preparedness check: no safety text changed.
 - **Waiting:** 3.40, Group 6 and 7.18 wait for the owner (budget.md). Open items are in `docs/blockers.md` (390 px 3D Night_Stage is cramped; webkit smoke flakes under load).
+
+## Showtime task 7.19, second pass: Lane C walk mode, Lane E third-person 6.9, stage status strip (2026-12-04, Lane A)
+
+- **Merged:** Lane C 68c031 (showtime task 5.25, second group-end: Walk_Mode in the Supplies_Hunt, 5.28) and Lane E 5e64b2f (third-person 6.9, the Choreo_Player on the Night_Stage, with 
+ightChoreography in house3d.ts and one line in 
+ight.ts). Both were already in the coordinator's merge 7023130 on merge-late; the work continued from that tip with no conflicts. Lanes B, D and F had nothing new.
+- **Stage status placement:** at 480 px or less the stage status (.stage-status) was drawn over Wick, his Speech_Bubble and the first line of its own text (Review_Pass at 390 by 844). It now sits in its own 2 by 2 strip along the bottom of the Night_Stage Scene_Panel (house3d.css), and the scene gets the strip's height. At 1280 by 800 it already sat in the free top-left corner of the scene and stays there. No new test: the existing stage-status and night-stage specs pass.
+- **Results:** 
+pm run build passed. 
+pm test 1290 passed. E2E through the lock script, chromium and chromium-3d: 171 passed. webkit-3d @webkit-smoke: 4 passed, 1 failed under load (
+ight-3d.spec.ts "lists the eight rooms"); run alone with --workers=1 it passed. Every project still runs in full at 7.18.
+- **Review_Pass (1 pass):** Night_Stage at 1280 by 800 and 390 by 844. Status text is visible and clear of Wick, the bubble and the family at both widths; no horizontal scroll. Preparedness check: no safety text changed.
+- **Open:** 3.40, Group 6 and 7.18 wait for the owner. Third-person 6.9 and Lane C's walk mode are in the build for the 8 am playtest.

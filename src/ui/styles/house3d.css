@@ -182,6 +182,31 @@
   }
 }
 
+/* On a narrow Night_Stage the status sits in its own strip along the bottom of the Scene_Panel, so it never
+   covers Wick, his Speech_Bubble or the family (showtime task 7.19, Review_Pass). The scene gets the strip's
+   height on top of its minimum, and the family stands above it. */
+@media (max-width: 480px) {
+  .stage__scenepanel {
+    --stage-status-strip: calc(var(--space-7) + var(--space-5));
+    min-height: calc(var(--night-scene-min-height) + var(--stage-status-strip));
+    padding-block-end: var(--stage-status-strip);
+  }
+
+  .stage__scenepanel .stage-status {
+    inset-block: auto var(--space-2);
+    inset-inline: var(--space-2);
+    max-inline-size: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--space-3);
+    padding-block: var(--space-1);
+  }
+
+  .stage__scenepanel .stage-status__extra:not(:empty) {
+    grid-column: 1 / -1;
+  }
+}
+
 @media print {
   .stage-status,
   .room-list,
