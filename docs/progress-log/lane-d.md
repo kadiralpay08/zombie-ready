@@ -207,3 +207,8 @@ Commits `lane-d: polish 1` to `polish 4`, then a merge of `main`. Screenshots ar
 - Black flash after each answer on the 3D renderer: not reproduced, not fixed. Needs a GPU or a headed run to see the canvas state.
 - go-bag.spec.ts: 8 failing tests (Night flow, waits on #nav-supplies). Not verified against main.
 - Round 3 time limit: tsc and npm run build were not run.
+
+## Game feel round (Dec 4)
+- Objective card (desktop; hidden on phones, where the top row shows the same counts and the card covered Wick's bubble), room-complete toast, room banner (1.5 s, e.g. 'Bedroom - 0 of 3 spots'), bag bounce after the existing item flight (none under reduced motion). New e2e test in hunt.spec.ts.
+- Step 4 (spot glow) skipped: markers.ts / walk-mode.ts expose no marker color API (Lane E owns them).
+- Tests: tsc clean, vitest 1330 pass, hunt/room-list/go-bag/game-shell specs pass. Review_Pass: 1 pass, shots in .playwright-mcp/lane-d/game-feel-*.png. Preparedness: no safety text changed.

@@ -31,7 +31,7 @@ import type { AvatarReaction, SceneAvatar, SceneHousehold, WickExpression } from
 import { HUNT_CLOCK_SECONDS, allTaken, applyTake, emptyPractice, hiddenIn, wicksHouseLayout, wicksResult, wicksRoomsSearched } from "../../sim/wicks-house.ts";
 import type { WicksLayout } from "../../sim/wicks-house.ts";
 import { sound } from "../components/sound.ts";
-import { closeOnEscape, createBag, createMeter, createPrompt, createToaster, createWick, onList, reducedMotion, trapFocus, wickLine } from "../components/hunt.ts";
+import { closeOnEscape, createBag, createBanner, createMeter, createPrompt, createToaster, createWick, onList, reducedMotion, trapFocus, wickLine } from "../components/hunt.ts";
 import { sharedHouseView } from "../components/house-view.ts";
 import type { WalkHost } from "../three/player/walk-host.ts";
 import type { WalkMode } from "../three/player/walk-mode.ts";
@@ -213,6 +213,7 @@ export function huntScreen(ctx: ScreenContext): Screen {
 
   // ----- the prompt, the toast and the popup's focus --------------------------------------------------------------
   const toaster = createToaster(root);
+  const banner = createBanner(root);
   const prompt = createPrompt();
   let nearWatch: MutationObserver | null = null;
   /** The element that had focus when the popup opened; Close gives focus back to it. */
@@ -414,11 +415,16 @@ export function huntScreen(ctx: ScreenContext): Screen {
     }
     function goRoom(room: StageRoomId, fromWalk: boolean): void {
       if (fromWalk && room === hs.room) return;
+      const changed = room !== hs.room;
       hs.room = room;
       hs.spot = null;
       buildSpots();
       api.refresh();
       pushScene();
+      if (changed && (hs.step === "real" || hs.step === "wick")) {
+        const c = opts.roomCounts(room);
+        banner.show(t("hunt.banner.room", { room: roomName(room), done: c.done, total: c.total }));
+      }
       if (fromWalk) return;
       // The DOM room button moves the Walk_Mode player too; the walk's own room change does not echo back.
       if (walkMode !== null && walkMode.room !== room) walkMode.goToRoom(room);
@@ -506,17 +512,23 @@ export function huntScreen(ctx: ScreenContext): Screen {
     const household = store.getState().household;
     const bar = hud();
     const cardBox = h("div", { class: "hunt__card-box", id: "hunt-card-box" });
+    const roomCountsReal = (room: StageRoomId): { done: number; total: number } => {
+      const offered = new Set(offeredSpots(household, index));
+      const spots = index.spotsIn(room).filter((s) => offered.has(s.id));
+      const answers = store.getState().hunt;
+      const done = spots.filter((s) => {
+        const c = spotCounts(s.id, household, answers, index);
+        return c.applicable > 0 && c.answered >= c.applicable;
+      }).length;
+      return { done, total: spots.length };
+    };
+    const doneRooms = new Set<StageRoomId>();
+    for (const room of STAGE_ROOM_IDS) {
+      const c = roomCountsReal(room);
+      if (c.total > 0 && c.done >= c.total) doneRooms.add(room);
+    }
     const nav = buildNav({
-      roomCounts(room) {
-        const offered = new Set(offeredSpots(household, index));
-        const spots = index.spotsIn(room).filter((s) => offered.has(s.id));
-        const answers = store.getState().hunt;
-        const done = spots.filter((s) => {
-          const c = spotCounts(s.id, household, answers, index);
-          return c.applicable > 0 && c.answered >= c.applicable;
-        }).length;
-        return { done, total: spots.length };
-      },
+      roomCounts: roomCountsReal,
       spotInfo(spot) {
         const c = spotCounts(spot, household, store.getState().hunt, index);
         return {
@@ -543,7 +555,10 @@ export function huntScreen(ctx: ScreenContext): Screen {
         if (done.markedUnsure.length > 0) root.querySelector(".hunt-meeting__note")?.replaceChildren(t("hunt.finish.marked", { n: done.markedUnsure.length }));
       },
     });
-    shell(t("hunt.mode.real"), bar.nodes, [roomsPanel(nav.element), cardBox, h("div", { class: "hunt__finish-row" }, finishNote, finish)]);
+    const objTitle = h("p", { class: "hunt-objective__title", text: t("hunt.objective.title") });
+    const objLine = h("p", { class: "hunt-objective__line", id: "hunt-objective-line", "data-testid": "hunt-objective" });
+    const objective = h("section", { class: "hunt-objective", id: "hunt-objective" }, objTitle, objLine);
+    shell(t("hunt.mode.real"), bar.nodes, [objective, roomsPanel(nav.element), cardBox, h("div", { class: "hunt__finish-row" }, finishNote, finish)]);
     say("hunt.intro", 3);
     syncWalk();
 
@@ -579,6 +594,18 @@ export function huntScreen(ctx: ScreenContext): Screen {
       bar.bag.sync(found.map((id) => ({ id, label: labelOf(id) })), pendingOrigins);
       pendingOrigins = {};
       nav.refresh();
+      objLine.textContent = p.roomsSearched >= 8 ? t("hunt.objective.done") : t("hunt.objective.line", { n: p.roomsSearched, m: p.itemsFound });
+      for (const room of STAGE_ROOM_IDS) {
+        const c = roomCountsReal(room);
+        const complete = c.total > 0 && c.done >= c.total;
+        if (complete && !doneRooms.has(room)) {
+          doneRooms.add(room);
+          // After the item's own toast has been seen.
+          setTimeout(() => {
+            if (root.isConnected && hs.step === "real") toaster.show(t("hunt.toast.room", { room: roomName(room) }));
+          }, 900);
+        } else if (!complete) doneRooms.delete(room);
+      }
     };
     refresh();
   }
