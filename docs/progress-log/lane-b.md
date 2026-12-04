@@ -81,3 +81,7 @@
 ## Showtime task 2.6: property test for balanced option lengths (2026-12-03, Lane B)
 - **What changed:** new `tests/property/decision-lengths.test.ts` (Property 11, Requirements 18.1 and 29.1). For any question of the bundled catalog and any Seed (300 runs), the three final English texts in the seeded display order have a Length_Ratio of 1.2 or less, checked with the loader's `isBalanced` and `lengthRatio`. A second test lists every unbalanced question by id and ratio, so a failure names the question.
 - **Result:** 2 passed.
+
+## Showtime task 2.7: property test for verbatim correct options (2026-12-03, Lane B)
+- **What changed:** new `tests/property/decision-verbatim.test.ts` (Property 12, Requirements 18.12 and 29.18). For any question and any Seed (300 runs), the correct option shown after the seeded shuffle has the same text as the catalog's correct option, and that text appears word for word in `docs/official-guidance.md`, comparing case-insensitively and ignoring whitespace differences only. A second test lists every question whose correct option is missing from the guidance.
+- **Result:** 2 passed. All 28 final correct options (12 unchanged, 16 shortened in task 2.4) are guidance excerpts.

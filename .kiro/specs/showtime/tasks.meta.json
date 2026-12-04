@@ -27,6 +27,10 @@
     "2.6 Write property test for balanced option lengths (required)": {
       "status": "passed",
       "lastRunTimestamp": 1796348292879
+    },
+    "2.7 Write property test for verbatim correct options (required)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796348322661
     }
   },
   "executionHistory": {

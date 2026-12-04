@@ -173,7 +173,7 @@ Rules that apply to every task:
     - **Property 11: Option lengths are balanced**
     - **Validates: Requirements 18.1, 29.1**
 
-  - [ ] 2.7 Write property test for verbatim correct options (required)
+  - [x] 2.7 Write property test for verbatim correct options (required)
     - **Property 12: Every final correct option appears verbatim in the guidance**
     - **Validates: Requirements 18.12, 29.18**
 
