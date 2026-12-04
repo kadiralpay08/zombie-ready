@@ -99,7 +99,7 @@
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
-  margin: -1px;
+  margin: 0;
   padding: 0;
   border: 0;
   overflow: hidden;
@@ -138,4 +138,44 @@
    clicks through to the page; cards and controls sit above it and keep their own events (Requirement 53.5). */
 .scene-panel canvas {
   pointer-events: auto;
+}
+
+/* The stage status (showtime task 3.16, Requirement 53.7): the room, lights, windows and weather as visible
+   text on a solid night-blue panel, above the 3D_Canvas and clear of the pointer (the canvas keeps its picks). */
+.stage-status {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline-start: var(--space-3);
+  z-index: 1;
+  max-inline-size: 11rem;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width-thick) solid var(--night-700);
+  border-radius: var(--radius-xl);
+  background: var(--night-900);
+  color: var(--night-text);
+  font-size: var(--font-size-base);
+  pointer-events: none;
+}
+
+.stage-status__line {
+  margin: 0;
+}
+
+.stage-status__extra:empty {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .stage-status {
+    inset-inline-end: var(--space-3);
+    max-inline-size: 9rem;
+  }
+}
+
+@media print {
+  .stage-status,
+  .room-list,
+  .house3d-canvas {
+    display: none;
+  }
 }

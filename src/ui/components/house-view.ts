@@ -32,6 +32,8 @@ import { createQualityController } from "../quality-controller.ts";
 import type { QualityController } from "../quality-controller.ts";
 import { probeWebGL2 } from "../webgl.ts";
 import { createRoomList } from "./room-list.ts";
+import { createStageStatus } from "./stage-status.ts";
+import type { StageStatus } from "./stage-status.ts";
 import type { RoomList, RoomListSpot } from "./room-list.ts";
 
 /** What a renderer reports after its last rendered frame (the Scene_Mirror counters). */
@@ -97,6 +99,8 @@ export interface HouseView {
   readonly quality: QualityController;
   /** The DOM room and Search_Spot lists (Requirement 53.2), mounted in the Scene_Panel for both renderers. */
   readonly roomList: RoomList;
+  /** The visible stage status text (room, lights, windows, weather) for both renderers; screens add lines (Requirement 53.7). */
+  readonly stageStatus: StageStatus;
   /** Offer Search_Spots on this screen: DOM buttons in the list, and picks on the 3D_Canvas that run the same handler. */
   setSpots(spots: readonly RoomListSpot[], onActivate: (id: string) => void): void;
   /** Draw this Scene_State and write the Scene_Mirror from it in one update. */
@@ -209,6 +213,8 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
 
   const roomList = createRoomList({ onRoom: (room) => view.focusRoom(room) });
   scenePanel.append(roomList.element);
+  const stageStatus = createStageStatus();
+  scenePanel.append(stageStatus.element);
 
   let onScreen = true;
   const onScreenNow = (): boolean => onScreen;
@@ -273,6 +279,7 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
     drawn = forRenderer(logical, current.kind, quality.level, aspect());
     current.setState(drawn);
     roomList.setFocusedRoom(drawn.room);
+    stageStatus.setScene(logical);
     writeMirror();
   }
 
@@ -288,7 +295,7 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
     next.setVisible?.(onScreenNow());
     current = next;
     previous.unmount();
-    scenePanel.append(roomList.element, status);
+    scenePanel.append(roomList.element, stageStatus.element, status);
     next.setPickTargets?.(STAGE_ROOM_IDS, roomList.spots);
   }
 
@@ -415,6 +422,7 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
     mirror,
     quality,
     roomList,
+    stageStatus,
     setSpots(spots, onActivate) {
       roomList.setSpots(spots, onActivate);
       current.setPickTargets?.(STAGE_ROOM_IDS, spots);
@@ -457,6 +465,7 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
       current.dispose();
       status.remove();
       roomList.element.remove();
+      stageStatus.element.remove();
       scenePanel.remove();
       listeners.clear();
     },
