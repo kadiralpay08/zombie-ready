@@ -439,7 +439,7 @@ Rules that apply to every task:
     - The Quality_Level is never written to Storage or an export
     - _Requirements: 56.1, 56.2, 56.3, 56.4, 56.6, 56.7, 56.12, 56.13, 56.16, 48.4_
 
-  - [ ] 3.35 Write property test for the quality step-down (required)
+  - [x] 3.35 Write property test for the quality step-down (required)
     - Lane B, on `lane-b`
     - **Property 33: Quality step-down is monotonic, bounded and deterministic**
     - **Validates: Requirements 56.2, 56.3, 55.17**

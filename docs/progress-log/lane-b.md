@@ -122,3 +122,7 @@
   - The Quality_Level is never stored: no Storage or export code reads or writes it.
 - **Tests:** new `tests/unit/sim/quality.test.ts` (19 tests: the order, p95, every step, the fixed point within three steps, the settings of every level at both widths, the sampler and `parseQualityHold` with 8 valid and 21 invalid inputs). `tests/unit/sim/renderer-choice.test.ts` gains the quality cases and `tests/property/renderer-choice.test.ts` (Property 32) now draws the Quality_Level too; no case was dropped. `vitest related` on both modules: 3 files, 26 passed. `tests/unit/layers.test.ts` and `privacy.test.ts` pass; `tsc --noEmit` is clean.
 - **Review_Pass:** none, no UI change.
+
+## Showtime task 3.35: property test for the quality step-down (2026-12-03, Lane B)
+- **What changed:** new `tests/property/quality-step.test.ts` (Property 33, Requirements 56.2, 56.3, 55.17). For any window of 0 to 120 Frame_Samples (drawn around the 25 ms and 40 ms thresholds and over a long tail) and any Quality_Level (500 runs), `nextQualityLevel` returns one of the four levels, never a higher one, at most one step lower, the same result for a copy of the input, exactly the level the rule of Requirement 56.3 names for the window's 95th percentile, and a fixed point after three applications. A second property (300 runs) checks that `p95` is one of the samples and has at least 95 percent of them at or below it.
+- **Result:** 2 passed.
