@@ -4,7 +4,10 @@ import { STAGE_ROOM_IDS } from "../../data/loaders/room-map.loader.ts";
 import type { StageRoomId } from "../../data/loaders/room-map.loader.ts";
 import { t } from "../../i18n/index.ts";
 import { fromMarkup, h } from "../dom.ts";
-import { failIcon, passIcon, questionIcon, stageRoomArt } from "../svg/art.ts";
+import { stageRoomArt } from "../svg/art.ts";
+import { createTimelineTrack, renderTimelineTrack } from "./timeline-track.ts";
+import type { AnyTimelineEntry } from "./timeline-track.ts";
+export type { AnyTimelineEntry, DecisionTimelineEntry, TimelineEntry } from "./timeline-track.ts";
 
 /** Where each room sits in the home: column and row of the 4 x 2 cross-section. */
 const ROOM_GRID: Readonly<Record<StageRoomId, { col: number; row: number }>> = {
@@ -17,27 +20,6 @@ const ROOM_GRID: Readonly<Record<StageRoomId, { col: number; row: number }>> = {
   basement: { col: 2, row: 1 },
   yard: { col: 3, row: 1 },
 };
-
-/** One presented Event_Card, as the Timeline shows it. */
-export interface TimelineEntry {
-  readonly eventId: string;
-  readonly hour: number;
-  readonly title: string;
-  readonly passed: boolean;
-  /** The Survival_Meter reached 0 at this card. */
-  readonly zombified: boolean;
-}
-
-/** One presented Decision_Card, as the Timeline shows it (Requirement 2.3). It has no `data-event`. */
-export interface DecisionTimelineEntry {
-  readonly kind: "decision";
-  readonly hour: number;
-  readonly title: string;
-  /** "pending" while the question waits for an answer. */
-  readonly state: "correct" | "wrong" | "unanswered" | "pending";
-}
-
-export type AnyTimelineEntry = TimelineEntry | DecisionTimelineEntry;
 
 export interface StageOptions {
   /** The screen heading, shown inside the stage. */
@@ -72,55 +54,6 @@ export interface Stage {
 
 const ADVANCE_KEYS = new Set(["Enter", " "]);
 
-const DECISION_WORDS = { correct: "decision.outcome.correct", wrong: "decision.outcome.wrong", unanswered: "decision.outcome.unanswered", pending: "timeline.decisionPending" } as const;
-
-function decisionNode(entry: DecisionTimelineEntry, current: boolean): HTMLLIElement {
-  const outcome = t(DECISION_WORDS[entry.state]);
-  const markup = entry.state === "correct" ? passIcon() : entry.state === "wrong" ? failIcon() : questionIcon();
-  const icon = h("span", { class: "timeline__icon", "aria-hidden": "true" });
-  icon.append(fromMarkup(markup));
-  const node = h(
-    "li",
-    {
-      class: `timeline__node timeline__node--decision timeline__node--${entry.state}${current ? " timeline__node--current" : ""}`,
-      "aria-label": t("timeline.decisionNode", { hour: entry.hour, title: entry.title, outcome }),
-      "data-decision": entry.state,
-    },
-    icon,
-    h("span", { class: "timeline__text", text: outcome }),
-  );
-  if (current) {
-    node.setAttribute("aria-current", "step");
-    node.append(h("span", { class: "timeline__now", "aria-hidden": "true", text: t("timeline.now") }));
-  }
-  return node;
-}
-
-function timelineNode(entry: TimelineEntry, current: boolean): HTMLLIElement {
-  const outcome = entry.passed ? t("night.pass") : t("night.fail");
-  const name = t(entry.zombified ? "timeline.nodeZombified" : "timeline.node", { hour: entry.hour, title: entry.title, outcome });
-  const icon = h("span", { class: "timeline__icon", "aria-hidden": "true" });
-  icon.append(fromMarkup(entry.passed ? passIcon() : failIcon()));
-  const node = h(
-    "li",
-    {
-      class: `timeline__node ${entry.passed ? "timeline__node--pass" : "timeline__node--fail"}${current ? " timeline__node--current" : ""}`,
-      "aria-label": name,
-      "data-event": entry.eventId,
-      "data-outcome": entry.passed ? "pass" : "fail",
-    },
-    icon,
-    h("span", { class: "timeline__text", text: outcome }),
-  );
-  if (entry.zombified) node.append(h("span", { class: "timeline__text timeline__text--zombified", text: t("timeline.zombified") }));
-  if (current) {
-    node.setAttribute("aria-current", "step");
-    // A non-color marker for the current node: the word, and a caret drawn in CSS.
-    node.append(h("span", { class: "timeline__now", "aria-hidden": "true", text: t("timeline.now") }));
-  }
-  return node;
-}
-
 export function createStage(options: StageOptions): Stage {
   const world = h("div", { class: "stage__world" });
   for (const room of STAGE_ROOM_IDS) {
@@ -132,16 +65,16 @@ export function createStage(options: StageOptions): Stage {
   }
   // Decorative scene: hidden from screen readers, with an empty text alternative (Requirement 1.1).
   const scene = h("div", { class: "stage__scene", "aria-hidden": "true", role: "presentation" }, world);
+  // The Scene_Panel: the art plus Wick and the family on it. The Card_Panel below or beside it is separate and solid (Requirement 1.1).
+  const scenePanel = h("div", { class: "stage__scenepanel" }, scene, options.guide ?? null, options.avatars ?? null);
 
-  const hourText = h("p", { class: "timeline__hour", "data-testid": "timeline-hour" });
+  const timeline = createTimelineTrack();
   const roomText = h("p", { class: "stage__room", "data-testid": "stage-room" });
-  const track = h("div", { class: "timeline__track", "aria-hidden": "true" }, h("span", { class: "timeline__fill" }));
-  const list = h("ol", { class: "timeline__nodes", "data-testid": "timeline" });
   const top = h(
     "header",
     { class: "stage__top" },
     h("div", { class: "stage__heading" }, options.title, roomText, options.settings ?? null),
-    h("div", { class: "stage__row" }, h("nav", { class: "timeline", "aria-label": t("timeline.label") }, hourText, list, track), options.candle ?? null),
+    h("div", { class: "stage__row" }, timeline.element, options.candle ?? null),
   );
 
   const mount = h("ol", { class: "cards", id: "cards", "data-testid": "card-mount" });
@@ -152,11 +85,8 @@ export function createStage(options: StageOptions): Stage {
   const element = h(
     "div",
     { class: "night-stage", id: "night-stage", "data-testid": "night-stage", tabindex: "-1", role: "group", "aria-label": t("stage.label") },
-    scene,
     top,
-    cardArea,
-    options.guide ?? null,
-    options.avatars ?? null,
+    h("div", { class: "stage__body" }, scenePanel, cardArea),
     notice,
     hint,
     options.controls,
@@ -190,13 +120,7 @@ export function createStage(options: StageOptions): Stage {
       cardArea.scrollTop = 0;
     },
     setTimeline(entries) {
-      list.replaceChildren(
-        ...entries.map((entry, i) => ("kind" in entry ? decisionNode(entry, i === entries.length - 1) : timelineNode(entry, i === entries.length - 1))),
-      );
-      const last = entries[entries.length - 1];
-      const hour = last?.hour ?? 0;
-      hourText.textContent = t("timeline.hour", { hour });
-      track.style.setProperty("--timeline-progress", String(hour / 72));
+      renderTimelineTrack(timeline, entries);
     },
   };
 }
