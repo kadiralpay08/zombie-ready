@@ -1,5 +1,5 @@
 // Dev-only playgrounds (third-person spec, Requirement 14.1): /?playground=walk shows Walk_Mode in
-// the 3D house, /?playground=characters shows the character lineup. app.ts imports this module only
+// the 3D house, /?playground=characters shows the character lineup, /?playground=night plays a scripted night. app.ts imports this module only
 // inside an `import.meta.env.DEV` branch, so a production build contains neither this file nor the
 // pages it loads. It holds no three.js code: the pages load by dynamic import() as their own chunks.
 import { t } from "../i18n/index.ts";
@@ -8,11 +8,11 @@ import { tape } from "./identity.ts";
 import { createLiveRegion } from "./live-region.ts";
 import { probeWebGL2 } from "./proof-entry.ts";
 
-export type PlaygroundKind = "walk" | "characters";
+export type PlaygroundKind = "walk" | "characters" | "night";
 
 export function playgroundKind(search: string): PlaygroundKind | null {
   const v = new URLSearchParams(search).get("playground");
-  return v === "walk" || v === "characters" ? v : null;
+  return v === "walk" || v === "characters" || v === "night" ? v : null;
 }
 
 export interface PlaygroundShell {
@@ -26,7 +26,7 @@ export interface PlaygroundShell {
 }
 
 function createShell(kind: PlaygroundKind): PlaygroundShell {
-  const key = kind === "walk" ? "playground" : "character.lineup";
+  const key = kind === "walk" ? "walk.playground" : kind === "night" ? "walk.night" : "character.lineup";
   const notice = h("p", { class: "notice", role: "note", "aria-label": t("notice.label"), text: t("notice.unofficial") });
   tape(notice);
   const head = h("header", { class: "playground__panel playground__head" }, h("h1", { id: "playground-heading", text: t(`${key}.heading`) }), notice);
@@ -58,6 +58,10 @@ export async function mountPlaygroundEntry(root: HTMLElement): Promise<void> {
       const { mountWalkPlayground } = await import("./three/player/playground.ts");
       shell.scenePanel.replaceChildren();
       mountWalkPlayground(shell, () => unavailable(shell));
+    } else if (kind === "night") {
+      const { mountNightPlayground } = await import("./three/player/night-playground.ts");
+      shell.scenePanel.replaceChildren();
+      mountNightPlayground(shell, () => unavailable(shell));
     } else {
       const { mountLineup } = await import("./three/characters/lineup.ts");
       shell.scenePanel.replaceChildren();

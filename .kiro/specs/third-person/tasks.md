@@ -144,16 +144,16 @@ Rules that apply to every task:
   - [x] 6.4 Write the choreography tests
     - `tests/unit/sim/night-choreography.test.ts` and `tests/property/night-choreography.test.ts` as the round 2 testing strategy lists
     - _Requirements: 20.6_
-  - [ ] 6.5 Build the hand props
+  - [x] 6.5 Build the hand props
     - `player/night-props.ts`: the seven prop shapes as instanced meshes placed on the hands
     - _Requirements: 21.4_
-  - [ ] 6.6 Build the Choreo_Player
+  - [x] 6.6 Build the Choreo_Player
     - `player/night-choreo.ts`: `createNightChoreography` with the walk, the action, Wick, the props, the frame requests, reduced motion and the Scene_Mirror attributes
     - _Requirements: 21.1, 21.2, 21.3, 21.5, 21.6, 21.7_
-  - [ ] 6.7 Build the Night_Playground
+  - [x] 6.7 Build the Night_Playground
     - `player/night-playground.ts` at `/?playground=night` with the scripted cards, Next and Previous, the card titles and outcomes, and the `costume=` option
     - _Requirements: 22.3_
-  - [ ] 6.8 Write the choreography end-to-end tests
+  - [x] 6.8 Write the choreography end-to-end tests
     - `tests/e2e/3d/night-choreo.spec.ts` in the chromium-3d project
     - _Requirements: 22.2_
   - [ ] 6.9 Wire the Choreo_Player into the Night_Stage

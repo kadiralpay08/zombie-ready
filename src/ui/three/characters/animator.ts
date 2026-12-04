@@ -3,7 +3,7 @@
 // wheel turn, the tail wag, Wick's bob and hem wobble, and the idle loop. Under reduced motion it
 // applies the still pose once per change. Shared by Walk_Mode and the dev lineup.
 import { REACTION_MS, bobAt, drapeSwayAt, poseAt, walkPhaseOf, wingFlapAt } from "../../../sim/animation.ts";
-import type { ReactionId } from "../../../sim/animation.ts";
+import type { Pose, ReactionId } from "../../../sim/animation.ts";
 import { HEM_WOBBLE, HEM_WOBBLE_MS, TAIL_WAG_MS } from "./constants.ts";
 import { ghostPose } from "./ghost.ts";
 import type { GhostFigure } from "./ghost.ts";
@@ -21,6 +21,8 @@ export class FigureAnimator {
   private reaction: ReactionId = "idle";
   private previous: ReactionId = "idle";
   private reactionStart = -Infinity;
+  /** A still pose that replaces the reaction's held pose (a Night_Action), or null. */
+  private held: Pose | null = null;
   /** Ghost float height at rest (its group's y when built). */
   private readonly baseY: number;
 
@@ -39,6 +41,11 @@ export class FigureAnimator {
     this.previous = this.reaction;
     this.reaction = reaction;
     this.reactionStart = now;
+  }
+
+  /** Hold `pose` as the settled pose of the current reaction (null returns to the reaction's own pose). */
+  hold(pose: Pose | null): void {
+    this.held = pose;
   }
 
   /** True while the reaction's 600 ms run. */
@@ -73,6 +80,7 @@ export class FigureAnimator {
       walkAmount: options.walkAmount ?? 0,
       seated,
       reduced: options.reduced,
+      held: this.held ?? undefined,
     });
     switch (t.kind) {
       case "survivor":
