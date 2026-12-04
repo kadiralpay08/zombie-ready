@@ -19,6 +19,8 @@ import { badgeIcon, starIcon } from "../svg/art.ts";
 import { createAvatars, reactionForEnd } from "../components/avatars.ts";
 import { achievementToasts, starPopSound } from "../components/night-banners.ts";
 import { createShareControl } from "../components/share-card.ts";
+import { DAWN_RISE_VOICES, createDawnGlow } from "../components/feel.ts";
+import { sound } from "../components/sound.ts";
 import { mountEndScene } from "../components/end-scene.ts";
 import { sourceLinks } from "../components/sources.ts";
 import { missingText } from "../format.ts";
@@ -55,6 +57,17 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
   // The big game-style headline of the End_Screen; #result-headline stays under it as the plain status line.
   const endHeadline = h("p", { class: "end-headline", id: "end-headline", "data-testid": "end-headline" });
   const endNote = h("p", { class: "end-note", id: "end-note" });
+  /** The sunrise glow and light motes behind the headline: made once per dawn, not replayed by a live re-run. */
+  let dawnGlow: HTMLElement | null = null;
+  const endHero = h(
+    "div",
+    { class: "end-hero" },
+    h("h2", { id: "result-title", class: "end-kicker", text: t("result.heading") }),
+    endHeadline,
+    headline,
+    endNote,
+    avatars.element,
+  );
   // The shared 3D house behind the End_Screen (a dawn or a dark night, lit by the run's outcome).
   const endScene = mountEndScene(ctx);
   const fixAll = h("button", { type: "button", class: "primary", id: "end-fix-replay", text: t("end.fixReplay"), onclick: () => fixEverything() });
@@ -240,6 +253,14 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
       result.outcome === "dawn" ? t("result.dawn") : t("result.zombified", { hours: result.hoursSurvived });
     element.dataset["outcome"] = result.outcome;
     setEndHeadline(result.outcome === "dawn", result.hoursSurvived, !revealed && !reducedMotion());
+    if (result.outcome !== "dawn") {
+      dawnGlow?.remove();
+      dawnGlow = null;
+    } else if (dawnGlow === null) {
+      dawnGlow = createDawnGlow();
+      endHero.prepend(dawnGlow);
+      if (!revealed) sound.playVoices(DAWN_RISE_VOICES);
+    }
     endNote.textContent = t(result.outcome === "dawn" ? "end.dawnNote" : "end.darkNote");
     endScene.update(result.outcome, result.hoursSurvived);
     fixAll.disabled = run.autopsy.length === 0 || run.autopsy.every((entry) => run.applied.includes(entry.eventId));
@@ -299,15 +320,7 @@ export function resultScreen(ctx: ScreenContext, decorate?: FixDecorator): Scree
     "section",
     { class: "screen end-screen", "aria-labelledby": "result-title" },
     endScene.element,
-    h(
-      "div",
-      { class: "end-hero" },
-      h("h2", { id: "result-title", class: "end-kicker", text: t("result.heading") }),
-      endHeadline,
-      headline,
-      endNote,
-      avatars.element,
-    ),
+    endHero,
     h(
       "div",
       { class: "end-panel" },

@@ -385,3 +385,66 @@
     animation: none;
   }
 }
+/* Dawn victory (game feel): a warm glow rises behind the headline, soft motes drift up for about 3 s. Decorative. */
+.dawn-glow {
+  position: absolute;
+  inset: calc(var(--space-6) * -1) calc(var(--space-4) * -1) 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--scene-sky-dawn) 70%, transparent), transparent 70%);
+  animation: dawn-glow-rise 1400ms ease-out both;
+}
+
+.dawn-glow--done .dawn-glow__mote {
+  display: none;
+}
+
+.dawn-glow__mote {
+  position: absolute;
+  bottom: 0;
+  left: var(--mote-x);
+  width: var(--mote-size);
+  height: var(--mote-size);
+  border-radius: 50%;
+  background: var(--flashlight-yellow);
+  opacity: 0;
+  animation: dawn-mote 3000ms ease-out var(--mote-delay) 1 both;
+}
+
+@keyframes dawn-glow-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-6));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dawn-mote {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14rem);
+  }
+}
+
+/* Reduced motion: the glow is shown still, with no motes. */
+@media (prefers-reduced-motion: reduce) {
+  .dawn-glow {
+    animation: none;
+  }
+
+  .dawn-glow__mote {
+    display: none;
+  }
+}

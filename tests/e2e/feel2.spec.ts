@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { startNight as startUnprepared } from "./decision-helpers.ts";
 import { addSurvivor, chooseThreat, skipTitle } from "./helpers.ts";
 
 interface Question {
@@ -54,4 +55,21 @@ test("the last 3 seconds turn the timer red, and a right answer flies a +N badge
   await card.locator("[data-testid=decision-option]", { hasText: correct }).click();
   await expect(page.locator("[data-testid=fly-badge]")).toHaveText("+5");
   await expect(timer).not.toHaveClass(/decision__timer--tense/);
+});
+test("a dawn ending shows a decorative glow with motes; a dark ending shows none", async ({ page }) => {
+  test.setTimeout(90_000);
+  await startUnprepared(page, { adults: 2, threat: "hurricane" });
+  await page.click("#skip-night");
+  await expect(page.locator("[data-testid=dawn-glow]")).toHaveCount(0);
+  for (const event of await page.locator("#autopsy li[data-event]").evaluateAll((rows) => rows.map((row) => row.getAttribute("data-event") ?? ""))) {
+    await page.locator(`#autopsy li[data-event="${event}"] input[type=checkbox]`).check();
+  }
+  const glow = page.locator("[data-testid=dawn-glow]");
+  await expect(glow).toHaveCount(1);
+  await expect(glow).toHaveAttribute("aria-hidden", "true");
+  expect(await glow.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe("none");
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: ".playwright-mcp/lane-f/dawn-glow-1280.png" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: ".playwright-mcp/lane-f/dawn-glow-390.png" });
 });
