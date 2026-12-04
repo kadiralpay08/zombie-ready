@@ -465,7 +465,7 @@ Rules that apply to every task:
     - Run the Review_Pass of the Simple fallback with the message and the button at 1280 by 800 and 390 by 844
     - _Requirements: 58.17, 56.5, 56.6, 56.7, 56.8, 56.10, 56.11, 56.12, 56.13, 56.14, 56.15, 56.16, 55.14, 55.15_
 
-  - [ ] 3.39 Checkpoint_Fix 8: add the `webkit-3d` project and the `@webkit-smoke` subset (required)
+  - [x] 3.39 Checkpoint_Fix 8: add the `webkit-3d` project and the `@webkit-smoke` subset (required)
     - Lane C, on `lane-c`, after task 3.33. Lane C owns the `webkit-3d` project in `playwright.config.ts` and the `@webkit-smoke` tagging of the `tests/e2e/3d` specs temporarily, until task 3.41. On merge, Lane A keeps its `readE2EPort` version of `playwright.config.ts` and adds the `webkit-3d` project from `lane-c`. The Quality_Hold fixture of task 3.38 comes from Lane B; if it is not on `lane-c` yet, add the `{"hold":"high"}` init script locally in the `webkit-3d` tests and let Lane A unify it at task 3.41
     - Add the `webkit-3d` project to `playwright.config.ts`: `devices["Desktop Safari"]`, 1 worker, `testDir` `tests/e2e/3d`, `grep: /@webkit-smoke/`, Scene_Mirror and DOM reads only, no pixel comparison, the Quality_Hold fixture of task 3.38. Run `npx playwright install webkit` and add it to the setup notes in `README.md`
     - Add a shared helper `rendererPath(page, testInfo)` that waits for the Scene_Mirror, reads `data-renderer`, pushes the annotation `renderer-path` with `3d` or `simple`, and returns the path. Tagged tests run the 3D assertions on `3d` and on `simple` assert the fallback (the text "3D graphics are not available on this device.", `data-renderer="simple"`, `data-quality="simple"`, no Three_Chunk request). No test calls `test.skip`
