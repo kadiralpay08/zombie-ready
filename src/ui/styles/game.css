@@ -290,7 +290,7 @@ body {
 /* Supplies & Plan inside a panel: one column, the clock at the top. */
 .hud-panel .supplies-layout {
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
   gap: var(--space-4);
 }
 
