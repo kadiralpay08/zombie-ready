@@ -273,3 +273,9 @@ ight.ts presentNext called it. 	sc passed and the night specs passed (night-3d 1
 ## Game feel round, step 1: title orbit
 - The hero view already swayed 26 degrees either side over 70 s (still under reduced motion; the loop runs only in the hero view, so other screens idle). New: input (pointerdown, keydown, wheel, touchstart) freezes the orbit where it is and it carries on without a jump after HERO_RESUME_MS (4 s) without input; the ambient loop is released while frozen. house3d.ts, hero-camera.ts.
 - Tests: tests/e2e/3d/title-orbit.spec.ts (pixel difference: moving, frozen after a key, still under reduced motion) pass. tsc clean.
+
+## Game feel round, steps 2 and 3: run and pause
+- Shift: stepWalker takes a running flag (WALK_RUN_SCALE 1.6 in src/sim/navigation.ts); WalkSurface tracks Shift (cleared on blur) and Walk_Mode passes it. The walk cycle is driven by distance walked, so the animation speeds up to match.
+- Pause: when <html> has data-pause-open the surface ignores keys and taps, held keys read as none, and Walk_Mode drops its path and stops (the loop idles). Walking resumes on the next key.
+- Step 5 (floor footsteps) was already done: FLOOR_SURFACE maps room to wood, tile or carpet and Walk_Mode plays it per footfall.
+- Tests: unit (Shift 1.6x) and walk.spec (Shift faster, stands still under pause) pass; whole walk.spec 14 passed in chromium-3d. tsc clean.

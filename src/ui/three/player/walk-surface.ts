@@ -40,6 +40,9 @@ const OWN_KEYS_SELECTOR = [
   "[role=\"button\"]", "[role=\"slider\"]", "[role=\"listbox\"]", "[role=\"menu\"]", "[role=\"tablist\"]", "[role=\"radiogroup\"]", "[role=\"dialog\"]", "[aria-modal=\"true\"]",
 ].join(",");
 
+/** True while lane B's pause menu (or its settings) is open: Walk_Mode takes no input. */
+export const pauseOpen = (): boolean => typeof document !== "undefined" && document.documentElement.hasAttribute("data-pause-open");
+
 let surfaceCount = 0;
 /** The newest Walk_Surface still alive; only it guards the page keys. */
 let active: WalkSurface | null = null;
@@ -51,6 +54,7 @@ export class WalkSurface {
   private readonly resultLine: HTMLParagraphElement;
   private readonly handlers: WalkSurfaceHandlers;
   private readonly down = new Set<string>();
+  private shift = false;
   private press: { x: number; y: number; id: number } | null = null;
   private fadeTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -84,6 +88,7 @@ export class WalkSurface {
 
   /** The held movement axes. Opposite keys cancel out. */
   held(): WalkInput {
+    if (pauseOpen()) return { dx: 0, dz: 0 };
     let dx = 0;
     let dz = 0;
     for (const k of this.down) {
@@ -94,6 +99,11 @@ export class WalkSurface {
       }
     }
     return { dx: Math.sign(dx) as Axis, dz: Math.sign(dz) as Axis };
+  }
+
+  /** True while Shift is held: the Player walks faster (WALK_RUN_SCALE). */
+  running(): boolean {
+    return this.shift && !pauseOpen();
   }
 
   /** Show the Near_Spot line (visible text) or hide it. */
@@ -150,7 +160,7 @@ export class WalkSurface {
    * instead, which takes the focus back. Keys on inputs, buttons, links and dialogs are left alone.
    */
   private readonly onPageKeyDown = (event: KeyboardEvent): void => {
-    if (active !== this || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
+    if (pauseOpen() || active !== this || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
     const target = event.target;
     if (target instanceof Node && this.element.contains(target)) return;
     const key = event.key.toLowerCase();
@@ -162,6 +172,8 @@ export class WalkSurface {
   };
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
+    if (pauseOpen()) return;
+    this.shift = event.shiftKey;
     if (event.ctrlKey || event.altKey || event.metaKey) return;
     const key = event.key.toLowerCase();
     const move = MOVE_KEYS[key];
@@ -185,18 +197,20 @@ export class WalkSurface {
   };
 
   private readonly onKeyUp = (event: KeyboardEvent): void => {
+    this.shift = event.shiftKey;
     const key = event.key.toLowerCase();
     if (this.down.delete(key)) this.handlers.onKeys();
   };
 
   private readonly onBlur = (): void => {
+    this.shift = false;
     if (this.down.size === 0) return;
     this.down.clear();
     this.handlers.onKeys();
   };
 
   private readonly onPointerDown = (event: PointerEvent): void => {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || pauseOpen()) return;
     this.focus();
     this.press = { x: event.clientX, y: event.clientY, id: event.pointerId };
   };

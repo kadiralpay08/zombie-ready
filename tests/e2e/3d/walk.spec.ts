@@ -223,4 +223,42 @@ test.describe("Walk_Mode", () => {
     await page.keyboard.press("e");
     await expect.poll(yaw).toBeGreaterThan(20);
     await expect.poll(async () => (await lifted()).includes("partition:livingRoom|kitchen")).toBe(false);
-  });});
+  });  test("Shift walks about 1.6 times faster", async ({ page }) => {
+    const mirror = await openWalk(page);
+    await page.locator("#walk-surface").focus();
+    const x = async (): Promise<number> => Number(await mirror.getAttribute("data-player-x"));
+    const run = async (shift: boolean): Promise<number> => {
+      const start = await x();
+      if (shift) await page.keyboard.down("Shift");
+      await page.keyboard.down("ArrowRight");
+      const t0 = Date.now();
+      await page.waitForTimeout(900);
+      const end = await x();
+      const ms = Date.now() - t0;
+      await page.keyboard.up("ArrowRight");
+      if (shift) await page.keyboard.up("Shift");
+      return (end - start) / ms;
+    };
+    const slow = await run(false);
+    await page.keyboard.press("ArrowLeft");
+    await page.waitForTimeout(100);
+    const fast = await run(true);
+    expect(slow).toBeGreaterThan(0);
+    expect(fast / slow).toBeGreaterThan(1.25);
+  });
+
+  test("stands still while the pause menu is open", async ({ page }) => {
+    const mirror = await openWalk(page);
+    await page.locator("#walk-surface").focus();
+    await page.evaluate(() => document.documentElement.setAttribute("data-pause-open", ""));
+    const x0 = Number(await mirror.getAttribute("data-player-x"));
+    await page.keyboard.down("ArrowRight");
+    await page.waitForTimeout(800);
+    await page.keyboard.up("ArrowRight");
+    expect(Number(await mirror.getAttribute("data-player-x"))).toBe(x0);
+    await page.evaluate(() => document.documentElement.removeAttribute("data-pause-open"));
+    await holdUntil(page, "ArrowRight", async () => Number(await mirror.getAttribute("data-player-x")) > x0 + 0.5);
+    expect(Number(await mirror.getAttribute("data-player-x"))).toBeGreaterThan(x0 + 0.5);
+  });
+
+});

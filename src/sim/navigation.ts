@@ -26,6 +26,8 @@ export const NAV_DOORWAY_DEPTH = 1.7;
 export const FRONT_LIMIT_Z = -0.15;
 /** Walking speed, world units per second. */
 export const WALK_SPEED = 2.6;
+/** Holding Shift walks this many times faster (the walk cycle follows the distance, so it speeds up to match). */
+export const WALK_RUN_SCALE = 1.6;
 /** One key press under reduced motion moves this far (Requirement 8.4). */
 export const REDUCED_STEP = 0.5;
 /** The Near_Spot radius (Requirement 11.2). */
@@ -587,10 +589,10 @@ function turn(heading: number, mx: number, mz: number, dtMs: number): number {
  * tried separately, so the Player slides along walls, and no move ends on a point that is not
  * walkable. `dtMs` is clamped to MAX_STEP_MS.
  */
-export function stepWalker(state: Walker, input: WalkInput, dtMs: number): Walker {
+export function stepWalker(state: Walker, input: WalkInput, dtMs: number, running = false): Walker {
   const dt = Math.min(MAX_STEP_MS, Math.max(0, Number.isFinite(dtMs) ? dtMs : 0));
   let { x, z, path } = state;
-  let budget = (WALK_SPEED * dt) / 1000;
+  let budget = (WALK_SPEED * (running ? WALK_RUN_SCALE : 1) * dt) / 1000;
   let mx = 0;
   let mz = 0;
   if (input.dx !== 0 || input.dz !== 0) {

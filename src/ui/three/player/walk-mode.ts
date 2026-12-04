@@ -46,7 +46,7 @@ import { FOLLOW_YAW_DEG, SETTLE_EPSILON } from "./constants.ts";
 import { FollowCamera } from "./follow-camera.ts";
 import { WalkMarkers } from "./markers.ts";
 import type { WalkHost } from "./walk-host.ts";
-import { WalkSurface } from "./walk-surface.ts";
+import { WalkSurface, pauseOpen } from "./walk-surface.ts";
 
 export type { WalkHost } from "./walk-host.ts";
 
@@ -148,7 +148,7 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
   const surface = new WalkSurface(host.panel, {
     onKeys: () => wake(),
     onStep: (input) => {
-      if (host.reducedMotion() && !transitioning) {
+      if (host.reducedMotion() && !transitioning && !pauseOpen()) {
         lastInput = performance.now();
         walker = stepOnce(walker, input);
         afterMove();
@@ -317,9 +317,11 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
   function tick(now: number, dt: number): void {
     if (disposed) return;
     lastNow = now;
-    if (!transitioning && !reduced()) {
+    // The pause menu is open: the Player stands still, a half-walked path is dropped.
+    if (pauseOpen() && (walker.path.length > 0 || walker.speed > 0)) walker = { ...walker, path: [], speed: 0 };
+    if (!transitioning && !reduced() && !pauseOpen()) {
       const before = walker;
-      walker = stepWalker(walker, surface.held(), dt);
+      walker = stepWalker(walker, surface.held(), dt, surface.running());
       if (walker.x !== before.x || walker.z !== before.z || walker.path.length !== before.path.length) afterMove();
       stepSounds();
       if (surface.held().dx !== 0 || surface.held().dz !== 0 || walker.path.length > 0) lastInput = now;
@@ -357,6 +359,7 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
   }
 
   function search(): void {
+    if (pauseOpen()) return;
     lastInput = performance.now();
     if (near !== null) {
       searched(near);
@@ -366,7 +369,7 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
 
   const ndc = new Vector2();
   function tap(clientX: number, clientY: number): void {
-    if (transitioning) return;
+    if (transitioning || pauseOpen()) return;
     lastInput = performance.now();
     const rect = host.canvas.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return;
