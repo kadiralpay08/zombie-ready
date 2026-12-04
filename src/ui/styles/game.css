@@ -603,6 +603,19 @@ body {
     font-size: var(--font-size-base);
   }
 }
+/* The stage status (room, lights, windows, weather) stays in the DOM for screen readers and is visually hidden on every screen except the night. */
+.app:not(:has(.night-stage)) .stage-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: calc(var(--border-width-thin) * -1);
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* The scene's status text sits under the bar, never behind it. */
 .game-scene > .scene-panel .stage-status {
   inset-block-start: calc(var(--hud-bar-space, 5rem) + var(--space-2));
