@@ -404,7 +404,7 @@ Rules that apply to every task:
     - Run the Review_Pass of the "Rain and lightning" demo at 1280 by 800 and 390 by 844
     - _Requirements: 11.11, 15.3, 44.10, 47.5, 29.11_
 
-  - [ ] 3.30 Write property test for the Particle budget (required)
+  - [x] 3.30 Write property test for the Particle budget (required)
     - Lane C, on `lane-c`
     - **Property 34: Particle budget by renderer and Quality_Level**
     - **Validates: Requirements 11.11, 15.3, 44.10, 47.5, 56.4, 29.11, 55.1**
