@@ -1012,7 +1012,7 @@
   "graphics.help": "3D draws the house with lights and depth. Simple draws a flat picture and works on every device.",
   "graphics.unavailable": "3D graphics are not available on this device.",
   "graphics.announce.3d": "Graphics: 3D",
-  "graphics.announce.simple": "Graphics: Simple",
+  "graphics.announce.simple": "Graphics: Simple",
   "nav.hunt": "Supplies hunt",
   "hunt.heading": "Supplies hunt",
   "hunt.intro": "Walk through your house and check what you really have. Anything you cannot find goes on your shopping list.",
