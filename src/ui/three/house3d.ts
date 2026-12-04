@@ -659,6 +659,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
         reducedMotion: () => reduced,
         invalidate: () => feed("invalidate"),
         drawCalls: () => last.drawCalls,
+        creatorCrew: () => crew,
         nightCard(card, questionId) {
           if (host === null || disposed || lost) return;
           if (card === null) {

@@ -5,6 +5,7 @@ import type { PerspectiveCamera } from "three";
 import type { NightCard } from "../../../sim/night.ts";
 import type { StageRoomId } from "../../../data/loaders/room-map.loader.ts";
 import type { HouseScene } from "../house-scene.ts";
+import type { Family3D } from "../family3d.ts";
 
 export interface WalkHost {
   /** The House_3D scene: family group, avatar, Wick, lights and cutaway. */
@@ -29,6 +30,8 @@ export interface WalkHost {
   setFocusHandler(handler: ((room: StageRoomId) => void) | null): void;
   /** Draw calls of the last rendered frame, shadow pass included (for the figure detail guard). */
   drawCalls?(): number;
+  /** The family's figures with their animators, for the Creator_Stage (game mode). Only House_3D has it. */
+  creatorCrew?(): Family3D;
   /** Called once when the host is disposed or loses its WebGL context. */
   onDispose(callback: () => void): void;
 }
