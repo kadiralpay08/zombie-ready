@@ -336,10 +336,42 @@
   font-size: var(--font-size-base);
 }
 
+/* The three answers sit on one line as a segmented control: one pill, three segments. */
 .hunt-item__answers {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  flex-wrap: nowrap;
+  justify-self: start;
+  max-width: 100%;
+  border: var(--border-width-thick) solid var(--ghost-green);
+  border-radius: var(--radius-pill);
+}
+
+.hunt-item__answers .hunt-choice {
+  min-width: 0;
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: 0;
+}
+
+.hunt-item__answers .hunt-choice:first-child {
+  border-radius: var(--radius-pill) 0 0 var(--radius-pill);
+}
+
+/* Phones: each label stays on one line; the three segments fit the 390 px popup. */
+@media (max-width: 899px) {
+  .hunt-item__answers .hunt-choice {
+    gap: var(--space-1);
+    padding-inline: var(--space-2);
+    white-space: nowrap;
+  }
+}
+
+.hunt-item__answers .hunt-choice:last-child {
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+}
+
+.hunt-item__answers .hunt-choice + .hunt-choice {
+  border-left: var(--border-width-thick) solid var(--ghost-green);
 }
 
 .hunt-choice {
@@ -663,11 +695,13 @@
   grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
 }
 
+/* The masthead height is measured into --hunt-masthead-h (hunt.ts), so the panel starts below the real bar. */
 @media (min-width: 900px) {
   .hud-panel.hunt-rooms-panel {
+    top: calc(var(--hunt-masthead-h, var(--hud-bar-space)) + var(--space-3));
     bottom: auto;
     width: 22rem;
-    max-height: calc(100dvh - var(--hud-bar-space) - var(--space-4));
+    max-height: calc(100dvh - var(--hunt-masthead-h, var(--hud-bar-space)) - var(--space-6));
   }
 }
 
@@ -709,21 +743,21 @@
   }
 }
 
-/* The search popup: wide on desktop, items side by side. */
+/* The search popup: one column of item rows, each with its answers on one line. It scrolls inside itself. */
 .hunt-card.hud-popup {
-  max-height: 78dvh;
+  max-height: 70dvh;
+  grid-template-columns: minmax(0, 1fr);
 }
 
+/* On desktop the popup sits between the rooms panel and Wick's bubble on the left, and stops short of the Finish column on the right. */
 @media (min-width: 900px) {
   .hunt-card.hud-popup {
-    --hud-popup-width: min(54rem, calc(100vw - 2rem));
-    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  }
-
-  .hunt-card.hud-popup > .hunt-card__head,
-  .hunt-card.hud-popup > .hunt-card__check,
-  .hunt-card.hud-popup > .hunt-card__empty {
-    grid-column: 1 / -1;
+    --hud-popup-width: min(54rem, calc(100vw - 27rem - 22rem));
+    left: 27rem;
+    right: calc(20rem + var(--space-6));
+    width: auto;
+    max-width: var(--hud-popup-width);
+    margin-inline: auto;
   }
 }
 
@@ -755,8 +789,14 @@
 @media (max-width: 899px) {
   .hunt__scene .hunt-wick {
     bottom: auto;
-    top: calc(var(--hud-bar-space) + var(--space-6));
+    top: calc(var(--hunt-masthead-h, var(--hud-bar-space)) + var(--space-3));
     max-width: min(20rem, 70vw);
+  }
+
+  /* On a phone, Wick's bubble steps aside while a search popup or the rooms sheet is open, so it never sits under them. */
+  .hunt:has(.hunt-card) .hunt__scene .hunt-wick,
+  .hunt:has(#hunt-rooms-panel[open]) .hunt__scene .hunt-wick {
+    display: none;
   }
 }
 
