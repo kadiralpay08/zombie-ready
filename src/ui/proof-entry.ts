@@ -57,7 +57,6 @@ export function showUnavailable(shell: ProofShell, contextLost: boolean): void {
   shell.mirror.replaceChildren();
   const attrs: Record<string, string> = {
     renderer: "simple",
-    quality: "simple",
     motion: shell.reducedMotion() ? "reduced" : "full",
     frames: "0",
     "draw-calls": "0",

@@ -51,7 +51,8 @@ export default defineConfig({
       use: { ...devices["Desktop Safari"] },
     },
   ],
-  webServer: {    command: e2eServerCommand(PORT),
+  webServer: {
+    command: e2eServerCommand(PORT),
     url: ORIGIN,
     // Reuses only a server already on this exact port; --strictPort keeps Vite from moving to another.
     reuseExistingServer: !process.env.CI,
