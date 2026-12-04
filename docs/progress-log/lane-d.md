@@ -212,3 +212,6 @@ Commits `lane-d: polish 1` to `polish 4`, then a merge of `main`. Screenshots ar
 - Objective card (desktop; hidden on phones, where the top row shows the same counts and the card covered Wick's bubble), room-complete toast, room banner (1.5 s, e.g. 'Bedroom - 0 of 3 spots'), bag bounce after the existing item flight (none under reduced motion). New e2e test in hunt.spec.ts.
 - Step 4 (spot glow) skipped: markers.ts / walk-mode.ts expose no marker color API (Lane E owns them).
 - Tests: tsc clean, vitest 1330 pass, hunt/room-list/go-bag/game-shell specs pass. Review_Pass: 1 pass, shots in .playwright-mcp/lane-d/game-feel-*.png. Preparedness: no safety text changed.
+
+## r3: hunt feel (steps 1-3)
+Hunt complete results card (counts, stamp, continue to meeting), Room cleared toast + check mark + chime, answer feedback (+1 float to bag, item drop into shopping-list counter, ? fade). Tests: hunt-stamp unit, hunt.spec (9), flows.spec (7) passed; tsc clean. Helper finishHunt now clicks the continue button. Review_Pass screenshots not taken in r3 (load rule).
