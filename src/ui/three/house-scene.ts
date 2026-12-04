@@ -2,10 +2,14 @@
 // Wick), the lights, the rain and the sky state. It touches no DOM, so its structure and budgets
 // can be checked in Node; house3d.ts adds the WebGLRenderer, the loop and the API.
 import { Color, Group, Mesh, MeshBasicMaterial, Scene, Vector3 } from "three";
+import { STAGE_ROOM_IDS } from "../../data/loaders/room-map.loader.ts";
 import type { StageRoomId } from "../../data/loaders/room-map.loader.ts";
 import { BASE_YAW_DEG } from "../../sim/camera.ts";
-import { cutawayFor, roomBox } from "../../sim/house-layout.ts";
-import type { Cutaway, Vec3 } from "../../sim/house-layout.ts";
+import { cutawayForRooms, floorWallId, roomBox } from "../../sim/house-layout.ts";
+import type { LiftableWallId, Vec3 } from "../../sim/house-layout.ts";
+
+/** Aspect used when a caller gives none (the 1280 by 800 proof panel is about this wide). */
+const DEFAULT_ASPECT = 16 / 10;
 import type { SurvivorLook } from "../../model/look.ts";
 import { buildSurvivor } from "./avatar3d.ts";
 import type { SurvivorFigure } from "./avatar3d.ts";
@@ -40,12 +44,14 @@ export interface HouseScene {
   aimFlashlight(on: boolean, room: StageRoomId): void;
   setLightsOut(out: boolean): void;
   /**
-   * Lift the floor above and the right partition off the focused rooms (both ends of a pan), so
-   * the three-quarter camera sees into them.
+   * Apply the Cutaway of the focused rooms (both ends of a pan) at the Scene_Panel aspect: hide
+   * exactly the Lifted_Walls, so the three-quarter camera sees every Prop (Requirement 42.12).
    */
-  setCutaway(focus: readonly StageRoomId[]): void;
-  /** Rooms lifted away by the cutaway now. */
+  setCutaway(focus: readonly StageRoomId[], aspect?: number): void;
+  /** Rooms whose floor group (floor, back wall and Props) is lifted away now. */
   readonly liftedRooms: readonly StageRoomId[];
+  /** The Lifted_Walls now: sorted Liftable_Wall ids (Requirement 42.16). */
+  readonly liftedWalls: readonly LiftableWallId[];
   /** The still stormy sky and fog while it rains, the night sky otherwise. */
   setStormy(stormy: boolean): void;
   /** 1 while a Lightning_Flash is lit: sky color and the hemisphere light rise. */
@@ -89,16 +95,15 @@ export function createHouseScene(options: HouseSceneOptions): HouseScene {
   let stormy = false;
   let level = 0;
   // The lamps of a lifted room keep their light (Requirement 44.3 lights every lamp until lights out).
-  let cut: Cutaway = cutawayFor([options.room]);
+  let lifted: readonly LiftableWallId[] = [];
   let cutKey = "";
-  const setCutaway = (focus: readonly StageRoomId[]): void => {
-    const key = [...focus].sort().join(" ");
+  const setCutaway = (focus: readonly StageRoomId[], aspect: number = DEFAULT_ASPECT): void => {
+    const key = `${[...focus].sort().join(" ")}@${aspect}`;
     if (key === cutKey) return;
     cutKey = key;
-    cut = cutawayFor(focus);
-    for (const [room, group] of house.rooms) group.visible = !cut.rooms.includes(room);
-    for (const [room, parts] of house.leftWalls) for (const part of parts) part.visible = !cut.walls.includes(room);
-    house.roof.visible = !cut.roof;
+    lifted = cutawayForRooms(focus, aspect);
+    // Hide exactly the Lifted_Walls; their windows and Props are children and go with them.
+    for (const [id, group] of house.walls) group.visible = !lifted.includes(id);
   };
   setCutaway([options.room]);
   const background = new Color();
@@ -137,7 +142,10 @@ export function createHouseScene(options: HouseSceneOptions): HouseScene {
     },
     setCutaway,
     get liftedRooms() {
-      return cut.rooms;
+      return STAGE_ROOM_IDS.filter((room) => lifted.includes(floorWallId(room)));
+    },
+    get liftedWalls() {
+      return lifted;
     },
     setLightsOut(out) {
       lights.setWarmLightsOn(!out);

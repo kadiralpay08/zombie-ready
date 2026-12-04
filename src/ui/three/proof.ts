@@ -56,6 +56,7 @@ export function mountProof(shell: ProofShell, options: ProofOptions = {}): Proof
     mirror.dataset["particles"] = String(c.particles);
     mirror.dataset["dpr"] = String(c.dpr);
     mirror.dataset["lightningCount"] = String(c.lightningFlashes);
+    mirror.dataset["liftedWalls"] = c.liftedWalls.join(" ");
   };
 
   const live: House3D = createHouse3D(shell.scenePanel, {

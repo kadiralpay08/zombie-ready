@@ -315,6 +315,10 @@ function yard(d: Decor, b: RoomBox): void {
   d.obj(dBox(0.9, 0.06, 0.34, 0.02), "scene-wood", { at: [21.1, y + 0.42, -2.9] });
   d.obj(dBox(0.9, 0.36, 0.05, 0.02), "scene-wood", { at: [21.1, y + 0.66, -3.05] });
   for (const dx of [-0.38, 0.38]) d.flat(dBox(0.06, 0.4, 0.3), "scene-wood-dark", { at: [21.1 + dx, y + 0.2, -2.9] });
+  // The yard moon globe (a Prop) stands on a garden post: the post and its base are Clutter.
+  d.obj(dCapsule(0.045, 1.25), "scene-metal-dark", { at: [21.0, y + 0.78, -4.35] });
+  d.flat(dCylinder(0.16, 0.22, 0.08), "scene-metal-dark", { at: [21.0, y + 0.04, -4.35] });
+  d.flat(dCylinder(0.12, 0.16, 0.1), "scene-metal-dark", { at: [21.0, y + 1.51, -4.35] });
   // A watering can by the trees.
   d.obj(dCylinder(0.1, 0.11, 0.2), "scene-fabric-2", { at: [17.0, y + 0.1, -2.6] });
   d.flat(dCapsule(0.02, 0.2), "scene-fabric-2", { at: [17.14, y + 0.18, -2.6], rot: [0, 0, -0.9] });

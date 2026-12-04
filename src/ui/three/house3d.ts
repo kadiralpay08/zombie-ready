@@ -33,6 +33,8 @@ export interface House3DCounters {
   readonly lightningFlashes: number;
   /** The current view (art pass). */
   readonly view: House3DView;
+  /** The Lifted_Walls of the last frame: sorted Liftable_Wall ids (Requirement 42.16). */
+  readonly liftedWalls: readonly string[];
 }
 
 /**
@@ -172,7 +174,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   }
 
   function counters(): House3DCounters {
-    return { frames, ...last, dpr: renderer.getPixelRatio(), lightningFlashes: view.lightning.flashes, view: viewMode };
+    return { frames, ...last, dpr: renderer.getPixelRatio(), lightningFlashes: view.lightning.flashes, view: viewMode, liftedWalls: view.liftedWalls };
   }
 
   function draw(): void {
@@ -186,7 +188,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   function placeFamily(): void {
     // Both ends of a pan stay uncovered while it runs; the cutaway settles on the new room after.
     // The hero and exterior views show the whole house, so they lift nothing.
-    view.setCutaway(viewMode !== "room" ? [] : rig.moving ? [rig.fromRoom, rig.room] : [rig.room]);
+    view.setCutaway(viewMode !== "room" ? [] : rig.moving ? [rig.fromRoom, rig.room] : [rig.room], rig.camera.aspect);
     view.setFamilyPosition(familyPosition(rig.fromRoom, rig.room, rig.progress));
     view.aimFlashlight(flashlightOn, rig.room);
   }

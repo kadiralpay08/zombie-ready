@@ -5,6 +5,17 @@
 // ---- Budgets (art-pass Requirement 12) ----
 /** Whole frame, post-processing passes included. The scene and shadow passes keep DRAW_CALL_BUDGET (150). */
 export const FRAME_DRAW_CALL_BUDGET = 250;
+/**
+ * Scene and shadow passes in the Hero_View and the exterior view, which lift no room and show no family:
+ * the whole dressed house is drawn, so the showtime 150 is raised to 200 (art-pass Requirement 12.1).
+ */
+export const NO_CUTAWAY_DRAW_CALL_BUDGET = 200;
+/**
+ * Props that cast no moonlight shadow (art-pass Requirement 12.3): they stand against a wall or under a
+ * floor, where the baked ambient occlusion already gives the contact shadow, so each saves one draw call
+ * in the shadow pass. The big shapes (car, sofa, bed, door, fence, trees) keep their shadows.
+ */
+export const NO_SHADOW_PROPS: ReadonlySet<string> = new Set(["stove", "fridge", "table", "generator", "tool-wall", "tv", "lamp", "tub", "coat-hooks", "stairs", "shelves", "water-heater"]);
 
 // ---- Materials (art-pass Requirements 7.2, 7.3) ----
 /** String-light bulbs are drawn this much brighter than their token, so the bloom picks them up. */

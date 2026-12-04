@@ -7,6 +7,7 @@
 import { Color, Euler, Group, InstancedMesh, Matrix4, Quaternion, Vector3 } from "three";
 import type { StageRoomId } from "../../../data/loaders/room-map.loader.ts";
 import type { RoomBox } from "../../../sim/house-layout.ts";
+import { ROOF_BACK_GAP, ROOF_STRIP_LIFT } from "../../../sim/house-layout.ts";
 import { BACK_Z, FLOOR_THICKNESS, GROUND_Y, ROOF_RISE, ROOF_RUN, ROOF_THICKNESS, WALL_THICKNESS } from "../constants.ts";
 import { PartSet, box, cylinder } from "../primitives.ts";
 import type { Kit } from "../primitives.ts";
@@ -141,7 +142,7 @@ function cornerTrim(d: Decor, x: number, y0: number, y1: number): void {
  * The facade parts of one room: siding on its outer faces, its street-side windows and doors.
  * `d` writes into the room's structure PartSet, `windows` is the room's window PartSet.
  */
-export function facadeRoom(room: StageRoomId, b: RoomBox, d: Decor, windows: PartSet): void {
+export function facadeRoom(room: StageRoomId, b: RoomBox, d: Decor, windows: PartSet, dRight: Decor = d): void {
   const y0 = b.min.y - F;
   const y1 = b.max.y;
   const left = b.min.x === 0 ? b.min.x - W / 2 : b.min.x;
@@ -160,7 +161,7 @@ export function facadeRoom(room: StageRoomId, b: RoomBox, d: Decor, windows: Par
   }
   siding(d, "x", left, right, Math.max(y0, LAWN_Y), y1, FACADE_Z, -1);
   if (b.min.x === 0) siding(d, "z", FACADE_Z, 0, y0, y1, left, -1);
-  if (room === "garage" || room === "bathroom") siding(d, "z", FACADE_Z, 0, y0, y1, right, 1);
+  if (room === "garage" || room === "bathroom") siding(dRight, "z", FACADE_Z, 0, y0, y1, right, 1);
   switch (room) {
     case "livingRoom":
       facadeWindow(d, windows, 1.5, 1.95, 1.3, 0.9, flowersA);
@@ -174,7 +175,7 @@ export function facadeRoom(room: StageRoomId, b: RoomBox, d: Decor, windows: Par
       return;
     case "garage":
       garageDoor(d, windows);
-      cornerTrim(d, right + 0.02, y0, y1);
+      cornerTrim(dRight, right + 0.02, y0, y1);
       return;
     case "bedroom":
       facadeWindow(d, windows, 3.6, b.min.y + 1.6, 1.0, 0.9, flowersB);
@@ -182,7 +183,7 @@ export function facadeRoom(room: StageRoomId, b: RoomBox, d: Decor, windows: Par
       return;
     case "bathroom":
       facadePorthole(d, windows, 7.6, b.min.y + 1.8, 0.3);
-      cornerTrim(d, right + 0.02, y0, y1);
+      cornerTrim(dRight, right + 0.02, y0, y1);
       return;
     default:
       return;
@@ -193,8 +194,8 @@ export function facadeRoom(room: StageRoomId, b: RoomBox, d: Decor, windows: Par
 export function roofShingles(parts: PartSet, x0: number, x1: number, wallTop: number): void {
   const slope = Math.hypot(ROOF_RISE, ROOF_RUN);
   const angle = -Math.atan2(ROOF_RISE, ROOF_RUN);
-  const z0 = BACK_Z - W - 0.1;
-  const center = new Vector3((x0 + x1) / 2, wallTop + ROOF_RISE / 2 + 0.06, z0 + ROOF_RUN / 2);
+  const z0 = BACK_Z - W - ROOF_BACK_GAP;
+  const center = new Vector3((x0 + x1) / 2, wallTop + ROOF_RISE / 2 + ROOF_STRIP_LIFT, z0 + ROOF_RUN / 2);
   const along = new Vector3(0, -Math.sin(angle), Math.cos(angle));
   const normal = new Vector3(0, Math.cos(angle), Math.sin(angle));
   const rows = Math.floor(slope / 0.3);

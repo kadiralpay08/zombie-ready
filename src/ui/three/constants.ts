@@ -3,8 +3,21 @@
 // every House_3D color still comes from the tokens (palette.ts / tokens.ts). Pure: no DOM, no three.
 // Units are world units (one Stage_Room floor is FLOOR_HEIGHT high). Axes follow
 // src/sim/house-layout.ts: x along the front, y up, z toward the viewer, front wall removed at z = 0.
-export { BASEMENT_HEIGHT, FLOOR_HEIGHT, HOUSE_DEPTH, ROOM_BOXES, YARD_HEIGHT } from "../../sim/house-layout.ts";
-import { BASEMENT_HEIGHT, HOUSE_DEPTH } from "../../sim/house-layout.ts";
+export {
+  BASEMENT_HEIGHT,
+  FLOOR_FRONT_LIP,
+  FLOOR_HEIGHT,
+  FLOOR_THICKNESS,
+  HOUSE_DEPTH,
+  ROOF_OVERHANG,
+  ROOF_RISE,
+  ROOF_RUN,
+  ROOF_THICKNESS,
+  ROOM_BOXES,
+  WALL_THICKNESS,
+  YARD_HEIGHT,
+} from "../../sim/house-layout.ts";
+import { BASEMENT_HEIGHT, FLOOR_THICKNESS, HOUSE_DEPTH } from "../../sim/house-layout.ts";
 export { CAMERA_FAR, CAMERA_FOV_DEG, CAMERA_NEAR, BASE_YAW_DEG, BASE_PITCH_DEG } from "../../sim/camera.ts";
 import { NARROW_MAX_WIDTH } from "../../sim/camera.ts";
 
@@ -15,11 +28,7 @@ export const MAX_POINT_LIGHTS = 8;
 export const AVATAR_MAX_MESHES = 16;
 export const WICK_MAX_MESHES = 12;
 
-// ---- Shell of the house ----
-export const WALL_THICKNESS = 0.25;
-export const FLOOR_THICKNESS = 0.2;
-/** Floor lip in front of the removed front wall. */
-export const FLOOR_FRONT_LIP = 0.12;
+// ---- Shell of the house (wall, floor and roof sizes live in src/sim/house-layout.ts for the Cutaway) ----
 export const TRIM_HEIGHT = 0.18;
 export const TRIM_DEPTH = 0.08;
 export const CORNICE_HEIGHT = 0.12;
@@ -31,11 +40,6 @@ export const STRUCTURE_BEVEL = 0.04;
 /** Top of the ground plane: the diorama base sits under the basement floor. */
 export const GROUND_Y = -(BASEMENT_HEIGHT + FLOOR_THICKNESS);
 export const BACK_Z = -HOUSE_DEPTH;
-/** Cut-away roof: a short back slope above each roofed block, rising toward the front. */
-export const ROOF_THICKNESS = 0.18;
-export const ROOF_RISE = 1.1;
-export const ROOF_RUN = 1.9;
-export const ROOF_OVERHANG = 0.3;
 
 // ---- Ground, street, far houses, sky (Parallax_Layers, Requirement 42.6) ----
 export const GROUND_RADIUS = 34;

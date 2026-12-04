@@ -5,8 +5,10 @@ import type { BufferGeometry, Material, Object3D } from "three";
 import { describe, expect, it } from "vitest";
 import { STAGE_ROOM_IDS } from "../../../src/data/loaders/room-map.loader.ts";
 import type { SurvivorLook } from "../../../src/model/look.ts";
+import { floorWallId } from "../../../src/sim/house-layout.ts";
 import { ROOM_PROPS } from "../../../src/sim/room-props.ts";
 import { PARTICLE_BUDGET } from "../../../src/sim/weather.ts";
+import { NO_CUTAWAY_DRAW_CALL_BUDGET } from "../../../src/ui/three/art/art-constants.ts";
 import { familyClearZone, rectsOverlap } from "../../../src/ui/three/art/footprints.ts";
 import { DRAW_CALL_BUDGET, MAX_POINT_LIGHTS, TRIANGLE_BUDGET } from "../../../src/ui/three/constants.ts";
 import { createHouseScene } from "../../../src/ui/three/house-scene.ts";
@@ -57,12 +59,12 @@ describe("art-pass House_3D", () => {
   it("gives every room one Decor_Set mesh that casts no shadow and hides with the Cutaway (Requirements 1.4, 3.5)", () => {
     const view = makeArtScene();
     for (const room of STAGE_ROOM_IDS) {
-      const decor = view.scene.getObjectByName(`${room}:structure:decor`);
+      const decor = view.scene.getObjectByName(`${room === "yard" ? "yard:structure" : floorWallId(room)}:decor`);
       expect(decor, room).toBeInstanceOf(Mesh);
       expect((decor as Mesh).castShadow).toBe(false);
     }
     view.setCutaway(["kitchen"]);
-    expect(view.scene.getObjectByName("bedroom")?.visible).toBe(false);
+    expect(view.house.walls.get("floor:bedroom")?.visible).toBe(false);
     view.dispose();
   });
 
@@ -88,7 +90,7 @@ describe("art-pass House_3D", () => {
     view.dispose();
   });
 
-  it("stays within 150 draw calls and 150,000 triangles with no Cutaway and for every room focus, rain on (Requirement 12.1)", () => {
+  it("stays within 150 draw calls (200 with no Cutaway) and 150,000 triangles for every focus, rain on (Requirement 12.1)", () => {
     const view = makeArtScene();
     view.rain.setCount(PARTICLE_BUDGET(1280), 1280);
     const report: string[] = [];
@@ -96,7 +98,7 @@ describe("art-pass House_3D", () => {
       view.setCutaway(focus);
       const cost = frameCost(view.scene);
       report.push(`${focus.join("") || "none"}: ${cost.drawCalls} / ${cost.triangles}`);
-      expect(cost.drawCalls, report.join(", ")).toBeLessThanOrEqual(DRAW_CALL_BUDGET);
+      expect(cost.drawCalls, report.join(", ")).toBeLessThanOrEqual(focus.length === 0 ? NO_CUTAWAY_DRAW_CALL_BUDGET : DRAW_CALL_BUDGET);
       expect(cost.triangles, report.join(", ")).toBeLessThanOrEqual(TRIANGLE_BUDGET);
     }
     view.dispose();

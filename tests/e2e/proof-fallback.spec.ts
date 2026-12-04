@@ -27,6 +27,7 @@ test("the 3D_Proof shows the fallback text and loads no Three_Chunk without WebG
   const mirror = page.locator("#scene-mirror");
   await expect(mirror).toHaveAttribute("data-renderer", "simple");
   await expect(mirror).toHaveAttribute("data-context-lost", "false");
+  await expect(mirror).toHaveAttribute("data-lifted-walls", "");
   await expect(page.locator("canvas")).toHaveCount(0);
   await expect(page.locator("#proof-controls")).toBeHidden();
   await page.waitForLoadState("networkidle");
