@@ -58,6 +58,9 @@ function verdictStamp(outcome: EventOutcome): HTMLElement {
   );
 }
 
+/** Hours whose event is a hazard hitting the home: they pop in with a warning badge (the badge has text and an icon, never color alone). */
+const HAZARD_EVENT_IDS: ReadonlySet<string> = new Set(["lights-out", "the-taps-run-dry", "hiss-in-the-kitchen", "bad-air", "the-generator-in-the-garage"]);
+
 export type CardDecorator = (card: HTMLElement, outcome: EventOutcome) => void;
 
 export function eventCard(ctx: ScreenContext, outcome: EventOutcome, index: number, decorate?: CardDecorator): HTMLLIElement {
@@ -80,6 +83,7 @@ export function eventCard(ctx: ScreenContext, outcome: EventOutcome, index: numb
       "div",
       { class: "card__head" },
       h("span", { class: "card__hour", text: t("night.hour", { hour: outcome.hour }) }),
+      HAZARD_EVENT_IDS.has(def.id) ? h("span", { class: "card__hazard", "data-testid": "card-hazard" }, h("span", { "aria-hidden": "true", text: "! " }), t("night.hazard")) : null,
       h("h3", { id: titleId, text: t(def.titleKey) }),
     ),
     h("p", { class: "story", text: fillStory(t(storyKey), storyName(household, index)) }),
