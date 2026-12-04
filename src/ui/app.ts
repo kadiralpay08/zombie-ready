@@ -347,13 +347,15 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
     updateNav();
   });
 
-  const noticeEl = h("p", { class: "notice", role: "note", "aria-label": t("notice.label"), text: t("notice.unofficial") });
-  tape(noticeEl);
+  // The Unofficial_Notice is a one-line footer under the game (no tape strip: it would cover the text).
+  const noticeEl = h("p", { class: "notice hud-notice", role: "note", "aria-label": t("notice.label"), text: t("notice.unofficial") });
   let title: TitleScreen | null = null;
   let loadingShown = false;
   // Back to the title: nothing is lost, because every change is already saved (Requirement 7.10).
-  const backToTitle = h("button", { type: "button", class: "title-link", id: "back-to-title", text: t("title.back"), onclick: () => showTitle() });
+  const backToTitle = h("button", { type: "button", class: "title-link", id: "back-to-title", text: t("title.back"), title: t("title.back"), onclick: () => showTitle() });
   const settings = createSettingsPanel({ store, update: (patch) => ctx.updateSettings(patch), idPrefix: "settings", variant: "page", houseView: currentHouseView });
+  // The bar shows icons for these three; the tooltip names them for sighted mouse users.
+  settings.opener.title = t("settings.open");
   revealSettings = () => settings.open();
   // Export, import and delete-all live in the settings panel, above its Close button.
   settings.panel.insertBefore(controls.element, settings.panel.lastElementChild);
@@ -365,9 +367,8 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
     settings.element,
     backToTitle,
     nav,
-    noticeEl,
   );
-  const appEl = h("div", { class: "app" }, bar, main);
+  const appEl = h("div", { class: "app" }, bar, main, noticeEl);
   // The bar's height is the HUD's top inset: panels, toasts and other lanes' HUD read --hud-bar-space.
   const syncBarSpace = (): void => document.documentElement.style.setProperty("--hud-bar-space", `${bar.offsetHeight}px`);
   if (typeof ResizeObserver === "function") new ResizeObserver(syncBarSpace).observe(bar);
