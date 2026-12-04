@@ -26,7 +26,7 @@ export interface PlaygroundShell {
 }
 
 function createShell(kind: PlaygroundKind): PlaygroundShell {
-  const key = kind === "walk" ? "playground" : "walk.playground.characters";
+  const key = kind === "walk" ? "playground" : "character.lineup";
   const notice = h("p", { class: "notice", role: "note", "aria-label": t("notice.label"), text: t("notice.unofficial") });
   tape(notice);
   const head = h("header", { class: "playground__panel playground__head" }, h("h1", { id: "playground-heading", text: t(`${key}.heading`) }), notice);

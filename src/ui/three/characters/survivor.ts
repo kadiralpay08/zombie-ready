@@ -27,6 +27,9 @@ import {
   WHEEL_X,
 } from "./constants.ts";
 import type { BodyPlan } from "./constants.ts";
+import { bodyCostume, buildDrape, costumeEyeZ, headCostume, legBones, seatedLegBones, sheetEyeHoles, sleeveBones } from "./costume-parts.ts";
+import { COSTUME_PLANS, HAIR_LIFT, SHEET_HEAD_SCALE, costumeOfLook } from "./costumes.ts";
+import type { CostumeId, CostumePlan } from "./costumes.ts";
 import { buildFace } from "./face.ts";
 import { CharacterRig, pivot } from "./rig.ts";
 
@@ -48,11 +51,15 @@ export interface CharacterFigure extends SurvivorFigure {
   readonly seated: boolean;
   /** Radius of the rear wheels (the wheel turn is distance / wheelRadius), 0 without a wheelchair. */
   readonly wheelRadius: number;
+  /** The Halloween costume worn (`none` for the round 1 figure). */
+  readonly costume: CostumeId;
 }
 
 export interface CharacterOptions {
   readonly name?: string;
   readonly type?: SurvivorType;
+  /** A Halloween costume; without it the `costume` field of the look is read, and otherwise `none`. */
+  readonly costume?: CostumeId;
 }
 
 /** Layout of one body plan, in the figure's own units (before the overall scale). */
@@ -176,57 +183,63 @@ function accessory(p: PartSet, kind: Accessory, cy: number, r: number, outfit: T
 }
 
 /** The torso: shirt in the outfit color, a round collar, two buttons and the trouser top. */
-function torso(p: PartSet, l: Layout, outfit: TokenName): void {
+function torso(p: PartSet, l: Layout, outfit: TokenName, cp: CostumePlan): void {
   const { bodyR, bodyLen } = l.plan;
-  p.add(capsule(bodyR, bodyLen), outfit, { at: [0, l.bodyY, 0], scale: [1, 1, 0.88] });
+  p.add(capsule(bodyR, bodyLen), cp.shirt ?? outfit, { at: [0, l.bodyY, 0], scale: [1, 1, 0.88] });
   // Trousers follow the round bottom of the torso, with a belt where the shirt tucks in.
   const low = l.bodyY - bodyLen / 2;
-  p.add(sphere(bodyR * 1.015, 0.5), "scene-pants", { at: [0, low, 0], rot: [Math.PI, 0, 0], scale: [1, 1, 0.9] });
-  p.add(cylinder(bodyR * 1.02, bodyR * 1.02, 0.045), "scene-wood-dark", { at: [0, low + 0.005, 0], scale: [1, 1, 0.9] }, { shell: false });
-  p.add(cylinder(0.15, 0.2, 0.07), "scene-cuff", { at: [0, l.torsoTop - 0.05, 0.01] });
-  for (const dy of [0.05, -0.08]) p.add(sphere(0.026), "scene-cuff", { at: [0, l.bodyY + dy, bodyR * 0.86 + 0.01] }, { shell: false });
+  p.add(sphere(bodyR * 1.015, 0.5), cp.pants ?? "scene-pants", { at: [0, low, 0], rot: [Math.PI, 0, 0], scale: [1, 1, 0.9] });
+  if (cp.belt) p.add(cylinder(bodyR * 1.02, bodyR * 1.02, 0.045), "scene-wood-dark", { at: [0, low + 0.005, 0], scale: [1, 1, 0.9] }, { shell: false });
+  p.add(cylinder(0.15, 0.2, 0.07), cp.cuff ?? "scene-cuff", { at: [0, l.torsoTop - 0.05, 0.01] });
+  if (cp.buttons) for (const dy of [0.05, -0.08]) p.add(sphere(0.026), "scene-cuff", { at: [0, l.bodyY + dy, bodyR * 0.86 + 0.01] }, { shell: false });
 }
 
-/** One arm: sleeve, cuff and hand, hanging from the shoulder pivot. */
-function armParts(plan: BodyPlan, skin: TokenName, outfit: TokenName): PartSet {
+/** One arm: sleeve, cuff and hand, hanging from the shoulder pivot. `shell` is false while a Drape is worn. */
+function armParts(plan: BodyPlan, skin: TokenName, outfit: TokenName, cp: CostumePlan, shell: boolean): PartSet {
   const len = plan.armLen;
-  return new PartSet()
-    .add(capsule(ARM_R, len), outfit, { at: [0, -(len / 2 + ARM_R * 0.5), 0] })
-    .add(cylinder(ARM_R * 1.1, ARM_R * 1.1, 0.04), "scene-cuff", { at: [0, -(len + ARM_R * 0.7), 0] }, { shell: false })
-    .add(sphere(HAND_R), skin, { at: [0, -(len + ARM_R + HAND_R * 0.55), 0] });
+  const p = new PartSet()
+    .add(capsule(ARM_R, len), cp.sleeve ?? outfit, { at: [0, -(len / 2 + ARM_R * 0.5), 0] }, { shell })
+    .add(cylinder(ARM_R * 1.1, ARM_R * 1.1, 0.04), cp.cuff ?? "scene-cuff", { at: [0, -(len + ARM_R * 0.7), 0] }, { shell: false })
+    .add(sphere(HAND_R), skin, { at: [0, -(len + ARM_R + HAND_R * 0.55), 0] }, { shell });
+  if (cp.bones) sleeveBones(p, len);
+  return p;
 }
 
 /** Where the hand sits below the shoulder pivot. */
 const handDrop = (plan: BodyPlan): number => plan.armLen + ARM_R + HAND_R * 0.55;
 
 /** The cane in the right hand: a rounded stick to the floor with a curved handle. */
-function cane(p: PartSet, plan: BodyPlan, shoulderY: number): void {
+function cane(p: PartSet, plan: BodyPlan, shoulderY: number, shell: boolean): void {
   const hand = handDrop(plan);
   const len = Math.max(0.2, shoulderY - hand - 0.02);
-  p.add(capsule(0.025, len), "scene-wood", { at: [0, -hand - len / 2, 0.06] });
-  p.add(capsule(0.028, 0.08), "scene-wood", { at: [0, -hand + 0.03, 0.02], rot: [HALF_PI, 0, 0] });
-  p.add(sphere(0.032), "scene-wood", { at: [0, -hand + 0.0, -0.03] });
+  p.add(capsule(0.025, len), "scene-wood", { at: [0, -hand - len / 2, 0.06] }, { shell });
+  p.add(capsule(0.028, 0.08), "scene-wood", { at: [0, -hand + 0.03, 0.02], rot: [HALF_PI, 0, 0] }, { shell });
+  p.add(sphere(0.032), "scene-wood", { at: [0, -hand + 0.0, -0.03] }, { shell });
   p.add(sphere(0.035), "scene-tire", { at: [0, -hand - len - 0.02, 0.06] }, { shell: false });
 }
 
 /** One standing leg: trouser leg and a rounded shoe, from the hip pivot down. */
-function legParts(l: Layout): PartSet {
+function legParts(l: Layout, cp: CostumePlan): PartSet {
   const len = l.plan.legLen;
-  return new PartSet()
-    .add(capsule(LEG_R, len), "scene-pants", { at: [0, -(len / 2 + LEG_R) + 0.02, 0] }, { shell: false })
+  const p = new PartSet()
+    .add(capsule(LEG_R, len), cp.pants ?? "scene-pants", { at: [0, -(len / 2 + LEG_R) + 0.02, 0] }, { shell: false })
     .add(sphere(0.1), "scene-shoe", { at: [0, -l.hipY + 0.06, 0.04], scale: [1, 0.6, 1.35] }, { shell: false });
+  if (cp.bones) legBones(p, len);
+  return p;
 }
 
 /** Seated legs in the figure's own frame: thighs forward on the seat, shins down to the footrest. */
-function seatedLegs(p: PartSet, l: Layout, figureY: number): void {
+function seatedLegs(p: PartSet, l: Layout, figureY: number, cp: CostumePlan): void {
   const hipLocal = l.hipY;
   const footY = 0.18 - figureY;
+  const pants = cp.pants ?? "scene-pants";
+  const shin = Math.max(0.05, hipLocal - footY - 0.12);
   for (const s of [1, -1]) {
-    p.add(capsule(LEG_R, 0.2), "scene-pants", { at: [s * 0.11, hipLocal + 0.04, 0.17], rot: [HALF_PI, 0, 0] });
-    const shin = Math.max(0.05, hipLocal - footY - 0.12);
-    p.add(capsule(LEG_R * 0.95, shin), "scene-pants", { at: [s * 0.11, footY + 0.08 + shin / 2, 0.36] });
+    p.add(capsule(LEG_R, 0.2), pants, { at: [s * 0.11, hipLocal + 0.04, 0.17], rot: [HALF_PI, 0, 0] });
+    p.add(capsule(LEG_R * 0.95, shin), pants, { at: [s * 0.11, footY + 0.08 + shin / 2, 0.36] });
     p.add(sphere(0.1), "scene-shoe", { at: [s * 0.11, footY + 0.04, 0.42], scale: [1, 0.6, 1.3] });
   }
+  if (cp.bones) seatedLegBones(p, hipLocal, footY, shin);
 }
 
 /** The wheelchair frame: seat, backrest with push handles, armrests, side tubes, footrests and casters. */
@@ -275,11 +288,15 @@ function wheelParts(): PartSet {
 
 /**
  * Build one Survivor with its Character_Rig. Mesh plan: torso 2, head 2, eyes 2, brows 2, mouth 1,
- * arms 4, and either two legs (2) or the wheelchair frame (2) and its wheels (1).
+ * arms 4, and either two legs (2) or the wheelchair frame (2) and its wheels (1). A Halloween costume
+ * adds its head and body parts to the head and torso meshes; a cape or tail is its own pivot (2
+ * meshes) and then the arms are built without their outline shells, so the total stays the same.
  */
 export function buildCharacter(look: SurvivorLook, kit: Kit, options: CharacterOptions = {}): CharacterFigure {
   const name = options.name ?? "survivor";
   const type = options.type ?? "adult";
+  const costume = options.costume ?? costumeOfLook(look);
+  const cp = COSTUME_PLANS[costume];
   const plan = BODY_PLANS[type];
   const l = layoutOf(plan);
   const seated = look.mobilityAid === "wheelchair";
@@ -289,7 +306,7 @@ export function buildCharacter(look: SurvivorLook, kit: Kit, options: CharacterO
 
   const group = new Group();
   group.name = name;
-  group.userData = { look, type };
+  group.userData = { look, type, costume };
   const body = new Group();
   body.name = `${name}:body`;
   body.scale.setScalar(plan.scale);
@@ -301,8 +318,9 @@ export function buildCharacter(look: SurvivorLook, kit: Kit, options: CharacterO
   body.add(figure);
 
   const core = new PartSet();
-  torso(core, l, outfit);
-  if (seated) seatedLegs(core, l, figureY);
+  torso(core, l, outfit, cp);
+  bodyCostume(core, costume, l, seated);
+  if (seated) seatedLegs(core, l, figureY, cp);
   figure.add(core.build(kit, `${name}:core`, { castShadow: true }));
 
   const head = pivot(`${name}:head`, 0, l.neckY, 0);
@@ -313,15 +331,29 @@ export function buildCharacter(look: SurvivorLook, kit: Kit, options: CharacterO
   for (const s of [1, -1]) headParts.add(sphere(0.06 * k), skin, { at: [s * r, cy, 0], scale: [0.5, 1, 0.8] }, { shell: false });
   headParts.add(sphere(0.035 * k), skin, { at: [0, cy - 0.03 * k, r * 0.97] }, { shell: false });
   for (const s of [1, -1]) headParts.add(sphere(0.05 * k), "scene-blush", { at: [s * 0.17 * k, cy - 0.05 * k, r * 0.8], scale: [1, 0.6, 0.3] }, { shell: false });
-  hair(headParts, look.hairStyle, hairColor, cy, r);
-  accessory(headParts, look.accessory, cy, r, outfit);
+  if (cp.hair !== "hide") hair(headParts, look.hairStyle, hairColor, cy, r);
+  const accessoryScale = cp.accessory[look.accessory];
+  if (accessoryScale !== null) accessory(headParts, look.accessory, cy, r * accessoryScale, outfit);
+  headCostume(headParts, costume, { r, cy, lift: cp.hair === "lift" ? HAIR_LIFT[look.hairStyle] : 0 });
+  if (costume === "sheet-ghost") sheetEyeHoles(headParts, r, cy);
   head.add(headParts.build(kit, `${name}:head-mesh`, { castShadow: true }));
-  const face = buildFace(kit, head, { name, cy, headR: r, eyeZ: look.accessory === "glasses" ? r * 1.1 : r * 0.9, browToken: look.hairStyle === "bald" ? "scene-outline" : hairColor });
+  const glasses = look.accessory === "glasses" && cp.accessory.glasses !== null;
+  const face = buildFace(kit, head, {
+    name,
+    cy,
+    headR: r,
+    eyeZ: costumeEyeZ(costume, r, glasses) ?? (glasses ? r * 1.1 : r * 0.9),
+    browToken: look.hairStyle === "bald" || cp.hair === "hide" ? "scene-outline" : hairColor,
+    surface: costume === "sheet-ghost" ? SHEET_HEAD_SCALE * r : undefined,
+  });
   figure.add(head);
 
+  // A cape or tail is its own pivot; the arms then give up their outline shells to stay within 16 meshes.
+  const drape = buildDrape(costume, l, seated, figureY);
+  const armShell = drape === null;
   const arm = (side: 1 | -1): Group => {
-    const parts = armParts(plan, skin, outfit);
-    if (side === -1 && look.mobilityAid === "cane") cane(parts, plan, l.shoulderY + figureY);
+    const parts = armParts(plan, skin, outfit, cp, armShell);
+    if (side === -1 && look.mobilityAid === "cane") cane(parts, plan, l.shoulderY + figureY, armShell);
     const g = parts.build(kit, `${name}:arm-${side > 0 ? "left" : "right"}`, { castShadow: true });
     g.position.set(side * l.shoulderX, l.shoulderY, 0);
     g.rotation.set(seated ? -SEATED_ARM_SWING : 0, 0, side * ARM_SPREAD);
@@ -337,6 +369,14 @@ export function buildCharacter(look: SurvivorLook, kit: Kit, options: CharacterO
   const armRight = arm(-1);
   figure.add(armLeft, armRight);
 
+  let drapeGroup: Group | undefined;
+  if (drape) {
+    drapeGroup = drape.parts.build(kit, `${name}:drape`, { castShadow: true });
+    drapeGroup.position.set(...drape.at);
+    drapeGroup.rotation.x = drape.rest;
+    figure.add(drapeGroup);
+  }
+
   let legLeft: Group | undefined;
   let legRight: Group | undefined;
   let wheels: Group | undefined;
@@ -351,7 +391,7 @@ export function buildCharacter(look: SurvivorLook, kit: Kit, options: CharacterO
     body.add(wheels);
   } else {
     const leg = (side: 1 | -1): Group => {
-      const g = legParts(l).build(kit, `${name}:leg-${side > 0 ? "left" : "right"}`, { castShadow: true });
+      const g = legParts(l, cp).build(kit, `${name}:leg-${side > 0 ? "left" : "right"}`, { castShadow: true });
       g.position.set(side * 0.11, l.hipY, 0);
       return g;
     };
@@ -360,7 +400,7 @@ export function buildCharacter(look: SurvivorLook, kit: Kit, options: CharacterO
     figure.add(legLeft, legRight);
   }
 
-  const rig = new CharacterRig({ figure, head, armLeft, armRight, legLeft, legRight, ...face, wheels }, plan.stoop);
+  const rig = new CharacterRig({ figure, head, armLeft, armRight, legLeft, legRight, ...face, wheels, drape: drapeGroup }, plan.stoop);
   const height = (figureY + l.neckY + cy + r) * plan.scale;
-  return { group, armLeft, armRight, height, rig, type, seated, wheelRadius: seated ? WHEEL_R * plan.scale : 0 };
+  return { group, armLeft, armRight, height, rig, type, seated, wheelRadius: seated ? WHEEL_R * plan.scale : 0, costume };
 }

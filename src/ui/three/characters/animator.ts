@@ -2,7 +2,7 @@
 // reaction with its anticipation and follow-through, the walk cycle from the distance walked, the
 // wheel turn, the tail wag, Wick's bob and hem wobble, and the idle loop. Under reduced motion it
 // applies the still pose once per change. Shared by Walk_Mode and the dev lineup.
-import { REACTION_MS, bobAt, poseAt, walkPhaseOf } from "../../../sim/animation.ts";
+import { REACTION_MS, bobAt, drapeSwayAt, poseAt, walkPhaseOf, wingFlapAt } from "../../../sim/animation.ts";
 import type { ReactionId } from "../../../sim/animation.ts";
 import { HEM_WOBBLE, HEM_WOBBLE_MS, TAIL_WAG_MS } from "./constants.ts";
 import { ghostPose } from "./ghost.ts";
@@ -46,6 +46,14 @@ export class FigureAnimator {
     return now - this.reactionStart < REACTION_MS;
   }
 
+  /** Cape or tail sway for the clock `time` (nothing without a Drape, and still under reduced motion). */
+  private drape(time: number, options: { readonly walkAmount?: number; readonly reduced: boolean }): { drapeX?: number; drapeZ?: number } {
+    const t = this.target;
+    if (t.kind !== "survivor" || !t.figure.rig.parts.drape) return {};
+    const s = drapeSwayAt(time, this.seed, options.walkAmount ?? 0, options.reduced);
+    return { drapeX: s.x, drapeZ: s.z };
+  }
+
   /**
    * Apply the pose for `now`. `distance` is the distance walked so far, `walkAmount` 0 to 1.
    * `ambientTime` is the clock of the idle loop; the caller freezes it while the idle loop pauses.
@@ -68,10 +76,10 @@ export class FigureAnimator {
     });
     switch (t.kind) {
       case "survivor":
-        t.figure.rig.apply(pose, { wheelAngle: seated && t.figure.wheelRadius > 0 ? distance / t.figure.wheelRadius : 0 });
+        t.figure.rig.apply(pose, { wheelAngle: seated && t.figure.wheelRadius > 0 ? distance / t.figure.wheelRadius : 0, ...this.drape(time, options) });
         return;
       case "pet":
-        t.figure.rig.apply(pose, { tail: options.reduced ? 0 : Math.sin((2 * Math.PI * time) / TAIL_WAG_MS) });
+        t.figure.rig.apply(pose, { tail: options.reduced ? 0 : Math.sin((2 * Math.PI * time) / TAIL_WAG_MS), wings: wingFlapAt(time, this.seed, options.reduced) });
         return;
       case "ghost": {
         t.figure.rig.apply(ghostPose(pose), { hem: options.reduced ? 0 : HEM_WOBBLE * Math.sin((2 * Math.PI * time) / HEM_WOBBLE_MS) });

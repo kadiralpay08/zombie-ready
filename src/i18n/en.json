@@ -768,6 +768,9 @@
   "character.lineup.set.hair": "Hair styles",
   "character.lineup.set.aids": "Accessories and mobility aids",
   "character.lineup.set.pets": "Pets and patterns",
+  "character.lineup.set.costumes": "Halloween costumes",
+  "character.lineup.set.pet-costumes": "Pet costumes",
+  "character.lineup.nextPage": "Next five",
   "character.lineup.walk": "Walk in place",
   "character.lineup.stop": "Stand still"
 }

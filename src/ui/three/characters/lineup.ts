@@ -18,12 +18,14 @@ import type { Kit } from "../primitives.ts";
 import { createRenderer } from "../renderer.ts";
 import { createPalette, cssTokenSource } from "../tokens.ts";
 import { FigureAnimator } from "./animator.ts";
+import { COSTUMES } from "./costumes.ts";
+import type { CostumeId } from "./costumes.ts";
 import { buildGhost } from "./ghost.ts";
 import { buildPet } from "./pet.ts";
 import { buildCharacter } from "./survivor.ts";
 
-type SetId = "family" | "hair" | "aids" | "pets";
-const SETS: readonly SetId[] = ["family", "hair", "aids", "pets"];
+type SetId = "family" | "hair" | "aids" | "pets" | "costumes" | "pet-costumes";
+const SETS: readonly SetId[] = ["family", "hair", "aids", "pets", "costumes", "pet-costumes"];
 
 interface Slot {
   readonly make: (kit: Kit, name: string) => FigureAnimator;
@@ -38,11 +40,11 @@ const look = (i: number, over: Partial<SurvivorLook> = {}): SurvivorLook => ({
   mobilityAid: "none",
   ...over,
 });
-const person = (l: SurvivorLook, type: SurvivorType = "adult"): Slot => ({ make: (kit, name) => new FigureAnimator({ kind: "survivor", figure: buildCharacter(l, kit, { name, type }) }, name.length * 977) });
+const person = (l: SurvivorLook, type: SurvivorType = "adult", costume?: CostumeId): Slot => ({ make: (kit, name) => new FigureAnimator({ kind: "survivor", figure: buildCharacter(l, kit, { name, type, costume }) }, name.length * 977 + (costume?.length ?? 0)) });
 const pet = (type: PetType, p: PetLook): Slot => ({ make: (kit, name) => new FigureAnimator({ kind: "pet", figure: buildPet(type, p, kit, name) }, name.length * 131) });
 const ghost: Slot = { make: (kit, name) => new FigureAnimator({ kind: "ghost", figure: buildGhost(kit, name) }, 5) };
 
-function slots(set: SetId): readonly Slot[] {
+function slots(set: SetId, row: number): readonly Slot[] {
   switch (set) {
     case "family":
       return [
@@ -64,6 +66,22 @@ function slots(set: SetId): readonly Slot[] {
       const aids: readonly [MobilityAid, SurvivorType, number][] = [["cane", "adult", 1], ["cane", "olderAdult", 7], ["wheelchair", "adult", 2], ["wheelchair", "child", 5], ["wheelchair", "olderAdult", 0]];
       return [...acc.map((accessory, i) => person(look(i + 3, { accessory }))), ...aids.map(([mobilityAid, type, i]) => person(look(i, { mobilityAid }), type))];
     }
+    case "costumes": {
+      // Three rows of every Costume: adults with different hair and skin, then the other Survivor_Types,
+      // then accessories and both mobility aids (the cane and the wheelchair).
+      const types: readonly SurvivorType[] = ["child", "teen", "olderAdult", "infant", "adult"];
+      const accessories: readonly Accessory[] = ["glasses", "hat", "headphones", "bow", "none"];
+      const rows: readonly (readonly Slot[])[] = [
+        COSTUMES.map((c, i) => person(look(i, { hairStyle: HAIR_STYLES[(i * 3 + 1) % HAIR_STYLES.length] ?? "curly", skinTone: SKIN_TONES[(i * 2 + 1) % SKIN_TONES.length] }), "adult", c)),
+        COSTUMES.map((c, i) => person(look(i + 2, { hairStyle: HAIR_STYLES[(i * 5 + 2) % HAIR_STYLES.length] ?? "curly", skinTone: SKIN_TONES[(i * 3 + 4) % SKIN_TONES.length], accessory: accessories[i % accessories.length] }), types[i % types.length], c)),
+        COSTUMES.map((c, i) => person(look(i + 4, { hairStyle: HAIR_STYLES[(i + 5) % HAIR_STYLES.length] ?? "curly", skinTone: SKIN_TONES[(i * 5 + 2) % SKIN_TONES.length], accessory: i % 3 === 0 ? "glasses" : "none", mobilityAid: i % 2 === 0 ? "wheelchair" : "cane" }), i % 4 === 3 ? "olderAdult" : "adult", c)),
+      ];
+      // Five figures at a time (query `row=0..5`, or the next-costumes button), so they stay big enough to judge.
+      const pages = rows.flatMap((r) => [r.slice(0, 5), r.slice(5)]);
+      return pages[row % pages.length] ?? [];
+    }
+    case "pet-costumes":
+      return [];
     case "pets": {
       const coats: readonly CoatColor[] = ["brown", "black", "cream", "gray", "orange", "white"];
       return (["dog", "cat", "other"] as const).flatMap((type, j) => COAT_PATTERNS.map((coatPattern, i) => pet(type, { coatColor: coats[(i + j) % coats.length] ?? "brown", coatPattern, collarColor: `collar-${(i % 6) + 1}` as PetLook["collarColor"] })));
@@ -99,7 +117,9 @@ export function mountLineup(shell: PlaygroundShell): void {
   let set: SetId = SETS.includes(shell.params.get("set") as SetId) ? (shell.params.get("set") as SetId) : "family";
   let figures: FigureAnimator[] = [];
   const cast = new Group();
+  cast.rotation.y = ((Number(shell.params.get("yaw") ?? 0) || 0) * Math.PI) / 180;
   scene.add(cast);
+  let row = Number(shell.params.get("row") ?? 0) || 0;
   let walking = shell.params.get("walk") === "1";
   const frozen = shell.params.has("t") ? Number(shell.params.get("t")) : null;
   const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -108,10 +128,10 @@ export function mountLineup(shell: PlaygroundShell): void {
 
   function layout(): void {
     cast.clear();
-    figures = slots(set).map((s, i) => s.make(kit, `${set}-${i}`));
-    const perRow = set === "pets" ? 6 : figures.length;
+    figures = slots(set, row).map((s, i) => s.make(kit, `${set}-${i}`));
+    const perRow = set === "pets" ? 6 : set === "costumes" ? 5 : set === "pet-costumes" ? 4 : figures.length;
     const rows = Math.ceil(figures.length / perRow);
-    const gap = set === "pets" ? 1.1 : 1.25;
+    const gap = set === "pets" ? 1.1 : set === "costumes" ? 1.45 : 1.25;
     figures.forEach((f, i) => {
       const row = Math.floor(i / perRow);
       const col = i % perRow;
@@ -187,9 +207,14 @@ export function mountLineup(shell: PlaygroundShell): void {
     walkButton.textContent = t(walking ? "character.lineup.stop" : "character.lineup.walk");
     kick();
   } });
+  const pageButton = h("button", { type: "button", id: "lineup-next-page", text: t("character.lineup.nextPage"), onclick: () => {
+    row += 1;
+    layout();
+    kick();
+  } });
   shell.controls.replaceChildren(
     h("h2", { text: t("character.lineup.sets") }),
-    h("div", { class: "playground__buttons" }, ...setButtons),
+    h("div", { class: "playground__buttons" }, ...setButtons, pageButton),
     h("h2", { text: t("walk.playground.reactions") }),
     h("div", { class: "playground__buttons" }, ...reactionButtons, walkButton),
   );

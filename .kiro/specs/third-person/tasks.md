@@ -111,7 +111,7 @@ Rules that apply to every task:
   - [x] 5.1 Add the costume catalog, tokens and costume motion timing
     - `characters/costumes.ts` (`COSTUMES`, `PET_COSTUMES`, guards, `costumeOfLook`, `COSTUME_PLANS`, `COSTUME_TOKENS`); the costume tokens in the Lane E block of `tokens.css`; `drapeSwayAt` and `wingFlapAt` in `src/sim/animation.ts` with unit tests
     - _Requirements: 15.1, 18.1, 18.2_
-  - [ ] 5.2 Build the Survivor costumes
+  - [x] 5.2 Build the Survivor costumes
     - `characters/costume-parts.ts`: head, body and Drape parts of the 8 Costumes; the `costume` option of `buildCharacter` with the hair, accessory and face rules; the arms without outline while a Drape is worn; seated capes and tails
     - _Requirements: 15.2, 15.4, 16.1 to 16.6_
   - [ ] 5.3 Build the pet costumes

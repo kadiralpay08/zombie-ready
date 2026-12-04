@@ -24,6 +24,8 @@ export interface FaceOptions {
   /** How far in front of the head center the eyes sit (further out behind glasses). */
   readonly eyeZ: number;
   readonly browToken: TokenName;
+  /** Radius of the surface the brows and the mouth sit on (a costume sheet), default the head radius. */
+  readonly surface?: number;
   /** Cheeks are drawn by the head itself; this only places the eyes, brows and mouth. */
 }
 
@@ -44,7 +46,8 @@ export function buildFace(kit: Kit, head: Group, o: FaceOptions): FaceParts {
   eyeLeft.add(eye(kit, `${o.name}:eye-left-mesh`, k));
   eyeRight.add(eye(kit, `${o.name}:eye-right-mesh`, k));
 
-  const browZ = Math.sqrt(Math.max(0, o.headR ** 2 - (BROW_Y * k) ** 2)) + 0.005;
+  const s = o.surface ?? o.headR;
+  const browZ = Math.sqrt(Math.max(0, s ** 2 - (BROW_Y * k) ** 2)) + 0.005;
   const brow = (side: 1 | -1): Group => {
     const g = pivot(`${o.name}:brow-${side > 0 ? "left" : "right"}`, side * EYE_X * k, o.cy + BROW_Y * k, Math.max(browZ, o.eyeZ - 0.03));
     g.add(new PartSet().add(capsule(0.017 * k, 0.07 * k), o.browToken, { rot: [0, 0, Math.PI / 2] }, { shell: false }).build(kit, `${g.name}-mesh`, { castShadow: false, receiveShadow: false }));
@@ -54,7 +57,7 @@ export function buildFace(kit: Kit, head: Group, o: FaceOptions): FaceParts {
   const browRight = brow(-1);
 
   // The mouth: a half-sphere, dome down (a D-shaped open smile), flattened against the face.
-  const mouthZ = Math.sqrt(Math.max(0, o.headR ** 2 - (MOUTH_Y * k) ** 2)) - 0.012 * k;
+  const mouthZ = Math.sqrt(Math.max(0, s ** 2 - (MOUTH_Y * k) ** 2)) - 0.012 * k;
   const mouth = pivot(`${o.name}:mouth`, 0, o.cy + MOUTH_Y * k, mouthZ);
   mouth.add(new PartSet().add(sphere(MOUTH_R * k, 0.5), "scene-mouth", { rot: [Math.PI, 0, 0], scale: [1, 1, 0.45] }, { shell: false }).build(kit, `${o.name}:mouth-mesh`, { castShadow: false, receiveShadow: false }));
   head.add(eyeLeft, eyeRight, browLeft, browRight, mouth);

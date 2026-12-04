@@ -27,6 +27,11 @@ export interface RigParts {
   readonly tail?: Group;
   /** Wick's hem. */
   readonly hem?: Group;
+  /** A costume's cape or tail (turns about its top). */
+  readonly drape?: Group;
+  /** A pet's bat wings (turn about the back). */
+  readonly wingLeft?: Group;
+  readonly wingRight?: Group;
 }
 
 /** Values that are not in the Pose: the wheel turn, the tail wag and Wick's hem wobble, all radians. */
@@ -34,6 +39,11 @@ export interface RigExtras {
   readonly wheelAngle?: number;
   readonly tail?: number;
   readonly hem?: number;
+  /** Costume cape or tail sway about x (positive swings back) and z, radians. */
+  readonly drapeX?: number;
+  readonly drapeZ?: number;
+  /** Bat wing flap, radians, up positive. */
+  readonly wings?: number;
 }
 
 interface Rest {
@@ -143,6 +153,18 @@ export class CharacterRig {
     if (p.tail) {
       const t = this.r(p.tail);
       p.tail.rotation.set(t.rotation.x, t.rotation.y + TAIL_WAG * (extras.tail ?? 0), t.rotation.z);
+    }
+    if (p.drape) {
+      const d = this.r(p.drape);
+      p.drape.rotation.set(d.rotation.x + (extras.drapeX ?? 0), d.rotation.y, d.rotation.z + (extras.drapeZ ?? 0));
+    }
+    if (p.wingLeft) {
+      const w = this.r(p.wingLeft);
+      p.wingLeft.rotation.set(w.rotation.x, w.rotation.y, w.rotation.z + (extras.wings ?? 0));
+    }
+    if (p.wingRight) {
+      const w = this.r(p.wingRight);
+      p.wingRight.rotation.set(w.rotation.x, w.rotation.y, w.rotation.z - (extras.wings ?? 0));
     }
     if (p.hem) {
       const h = this.r(p.hem);
