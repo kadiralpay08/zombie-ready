@@ -1,16 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { PHYSICAL_ITEM_IDS } from "../../../src/data/loaders/search-spots.loader.ts";
-import { EMPTY_HOUSEHOLD, noFlags } from "../../../src/model/household.ts";
+import { survivorWithLook, petWithLook } from "../../fixtures/state-builders.ts";
+import { EMPTY_HOUSEHOLD } from "../../../src/model/household.ts";
 import type { Household } from "../../../src/model/household.ts";
 import { emptyInventory, setHas, setWaterGallons } from "../../../src/model/inventory.ts";
 import { inventoryHolds, stageItemProps } from "../../../src/sim/stage-items.ts";
 
 const family: Household = {
   survivors: [
-    { id: "s1", type: "adult", name: null, flags: noFlags() },
-    { id: "s2", type: "infant", name: null, flags: noFlags() },
+    survivorWithLook("s1", "adult"),
+    survivorWithLook("s2", "infant"),
   ],
-  pets: [{ id: "p1", type: "dog" }],
+  pets: [petWithLook("p1", "dog")],
 };
 
 describe("stageItemProps", () => {
