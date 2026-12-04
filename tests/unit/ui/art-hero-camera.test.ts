@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HERO_PITCH_MAX_DEG, HERO_PITCH_MIN_DEG, HERO_STILL_PITCH_DEG, HERO_STILL_YAW_DEG, HERO_SWAY_DEG, HERO_SWAY_MS, heroAngles, heroCameraAt, heroDistance } from "../../../src/ui/three/art/hero-camera.ts";
+import { HERO_PITCH_MAX_DEG, HERO_PITCH_MIN_DEG, HERO_STILL_PITCH_DEG, HERO_STILL_YAW_DEG, HERO_SWAY_DEG, HERO_SWAY_MS, HERO_EASE_IN_MS, heroAngles, heroCameraAt, heroClock, heroDistance } from "../../../src/ui/three/art/hero-camera.ts";
 
 // Art-pass task 1.5 (changed by the review notes): the Hero_Camera sways in front of the street side.
 describe("Hero_Camera", () => {
@@ -36,5 +36,20 @@ describe("Hero_Camera", () => {
     expect(heroDistance(0.5)).toBeGreaterThan(heroDistance(1.6));
     expect(heroDistance(Number.NaN)).toBe(heroDistance(1));
     expect(heroCameraAt(Number.NaN, 1.6, false)).toEqual(heroCameraAt(0, 1.6, false));
+  });
+
+  it("the sway clock starts at zero speed and joins full speed with no step", () => {
+    expect(heroClock(0)).toBe(0);
+    expect(heroClock(-5)).toBe(0);
+    expect(heroClock(Number.NaN)).toBe(0);
+    expect(heroClock(HERO_EASE_IN_MS)).toBeCloseTo(HERO_EASE_IN_MS / 2, 9);
+    expect(heroClock(HERO_EASE_IN_MS + 1000)).toBeCloseTo(HERO_EASE_IN_MS / 2 + 1000, 9);
+    // The first 100 ms move far less than full speed, and the clock never runs backwards.
+    expect(heroClock(100)).toBeLessThan(10);
+    let last = 0;
+    for (let t = 0; t < 6000; t += 50) {
+      expect(heroClock(t)).toBeGreaterThanOrEqual(last);
+      last = heroClock(t);
+    }
   });
 });

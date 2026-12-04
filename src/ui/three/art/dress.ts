@@ -59,7 +59,7 @@ export interface ArtDressing {
    * and Light_Pools, the clouds and the ground fog drifting, the paper bats in their loops. Under
    * reduced motion it poses the still picture (Requirement 10.4): steady glow, fixed places.
    */
-  update(timeMs: number, reduced: boolean): void;
+  update(timeMs: number, reduced: boolean, fogStill?: boolean): void;
   dispose(): void;
 }
 
@@ -77,13 +77,13 @@ export function dressScene(view: HouseScene): ArtDressing {
     setHero(on) {
       if (row) row.visible = !on;
     },
-    update(timeMs, reduced) {
+    update(timeMs, reduced, fogStill = false) {
       const t = reduced ? 0 : timeMs;
       view.kit.materials.setEmberLevel(reduced ? 1 : flicker(t));
       if (bats instanceof InstancedMesh) poseBats(bats, t);
       if (clouds) clouds.rotation.y = (t / 1000) * CLOUD_TURN_RATE;
       fogs.forEach((fog, i) => {
-        fog.position.x = reduced ? 0 : Math.sin((2 * Math.PI * t) / FOG_DRIFT_MS + i * 2) * FOG_DRIFT;
+        fog.position.x = reduced || fogStill ? 0 : Math.sin((2 * Math.PI * t) / FOG_DRIFT_MS + i * 2) * FOG_DRIFT;
       });
     },
     dispose() {

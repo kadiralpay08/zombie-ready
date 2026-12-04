@@ -17,8 +17,10 @@ import type { QualityLevel, QualitySettings, ThreeQualityLevel } from "../../sim
 import type { QualityController } from "../quality-controller.ts";
 import { DECOR_IDLE_MS } from "./art/art-constants.ts";
 import { HERO_RESUME_MS } from "./art/hero-camera.ts";
+/** The longest the shader warm-up may hold the first frame. */
+const WARM_UP_MAX_MS = 3000;
 import { dressScene } from "./art/dress.ts";
-import { exteriorCameraAt, heroCameraAt, heroDistance } from "./art/hero-camera.ts";
+import { exteriorCameraAt, heroCameraAt, heroClock, heroDistance } from "./art/hero-camera.ts";
 import { createPostPipeline, rendererName } from "./art/post.ts";
 import { defaultQuality } from "./art/quality.ts";
 import type { CameraTarget } from "../../sim/camera.ts";
@@ -271,9 +273,11 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   const crew = createFamily3D({ kit: view.kit, parent: view.family, wick: view.wick, onPrimary: (figure) => view.replaceAvatar(figure) });
   let figuresTimer: ReturnType<typeof setTimeout> | null = null;
 
+  /** True while the shaders compile behind the Loading_Screen: no frame is drawn, so the first frame is not a stall. */
+  let warming = true;
   /** False while the screen that shows House_3D is hidden or gone: no frame, no loop (Requirements 46.9, 11.15). */
   let screenVisible = true;
-  const visible = (): boolean => !disposed && !lost && screenVisible && document.visibilityState !== "hidden";
+  const visible = (): boolean => !disposed && !lost && !warming && screenVisible && document.visibilityState !== "hidden";
   const ctx = () => ({ reduced, visible: visible() });
   function request(): void {
     if (raf === null && visible()) raf = requestAnimationFrame(onFrame);
@@ -362,7 +366,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
 
   /** Point the camera for the hero and exterior views; the room view belongs to the Camera_Rig. */
   function applyViewCamera(now: number): void {
-    if (viewMode === "hero") placeCamera(heroCameraAt((heroFrozenAt ?? now) - heroStart, rig.camera.aspect, reduced));
+    if (viewMode === "hero") placeCamera(heroCameraAt(heroClock((heroFrozenAt ?? now) - heroStart), rig.camera.aspect, reduced));
     else if (viewMode === "exterior") placeCamera(exteriorCameraAt(rig.camera.aspect));
   }
 
@@ -405,9 +409,22 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     };
   }
 
+  /**
+   * On the hero and exterior views a loop runs all the time and the casters hardly move, so the moon's
+   * shadow map is redrawn every few frames instead of every frame (it is not fixed to the camera).
+   */
+  const SHADOW_EVERY_N_FRAMES = 6;
+  function shadowThrottled(): boolean {
+    return viewMode !== "room" && !reduced && sched.mode === "running" && !claimed && night === null;
+  }
+
   function draw(): void {
     // The info counters add up over every pass of the Post_Pipeline (Requirement 8.7), so reset them per frame.
     renderer.info.reset();
+    // The sway begins with the first drawn frame, behind the Loading_Screen, not at construction.
+    if (frames === 0) heroStart = performance.now();
+    renderer.shadowMap.autoUpdate = !shadowThrottled();
+    if (shadowThrottled()) renderer.shadowMap.needsUpdate = frames % SHADOW_EVERY_N_FRAMES === 0;
     post.render();
     frames++;
     last = { drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles, particles: view.rain.mesh.visible ? view.rain.count : 0 };
@@ -471,7 +488,9 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       }
     }
     if (viewMode !== "room") applyViewCamera(now);
-    if (ambient.has("decor")) art.update(now, reduced);
+    // While the camera is claimed (Walk_Mode, the Creator_Stage) the ground fog stays put: a drifting plane would
+    // enter and leave the view and move the draw call count past the budget.
+    if (ambient.has("decor")) art.update(now, reduced, claimed);
     if (!claimed && crew.count > 0 && night === null) crew.update(now, reduced);
     if (flashing) {
       const before = view.lightning.flashes;
@@ -608,6 +627,18 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       if (visible()) draw();
     },
   });
+  // Warm the shaders before the first frame: compile without blocking the main thread where the browser allows it.
+  const endWarmUp = (): void => {
+    if (!warming) return;
+    warming = false;
+    if (disposed || lost) return;
+    controller?.gap();
+    applySize();
+    feed("invalidate");
+  };
+  const warmCap = setTimeout(endWarmUp, WARM_UP_MAX_MS);
+  disposeCallbacks.push(() => clearTimeout(warmCap));
+  renderer.compileAsync(view.scene, rig.camera).then(endWarmUp, endWarmUp);
   feed("invalidate");
 
   return {
