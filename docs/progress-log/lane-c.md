@@ -92,3 +92,19 @@
 - **Not done, open:** 5.19 (item props, Stage_Items_Status) and 6.5 (Timeline_Track) are scope-cut by the budget rule; 5.28; 5.25 group-end proper (merge after 3.22). Walk_Mode wiring: `HouseView` has no accessor for `House3D.walkHost()`, so the 3D hunt is driven by the DOM room and spot buttons.
 - **Requests:** Lane A: add `walkHost(): WalkHost | null` to `HouseView` (returns the 3D renderer's `house.walkHost()`), then Lane C wires `createWalkMode` into the hunt. Spot list `room-list.ts` (3.13) is not on main, so the hunt uses its own DOM buttons with the same names.
 - **Blockers:** none.
+
+## Showtime task 5.25 second group-end and 5.28: Walk_Mode in the hunt (2026-12-04, Lane C)
+- **Merge (5.28):** main merged into lane-c with --no-ff (49 main commits, no conflicts): commit 1b84244. Includes task 3.22 (houseView.walkHost()).
+- **Walk_Mode in the hunt:** src/ui/screens/hunt.ts starts createWalkMode(houseView.walkHost(), ...) in the real and Wick steps once the 3D house exists. The module loads by dynamic import(), so three.js stays in the Three_Chunk. onSearch clicks the spot's own DOM button (same action). onRoomChange moves the hunt's room without echoing back into the walk. The DOM room buttons call walk.goToRoom. Walk_Mode is disposed when the mode changes and when the hunt root leaves the page (MutationObserver).
+- **Loading retry:** equestThree() can resolve before the 3D house exists (a load is already running), and the app re-renders the hunt screen at startup. The hunt therefore checks for the house every 300 ms, up to 200 times, while it shows a room. Without this the walk never started at 1280.
+- **Not done: the shared spot list (step 2).** I moved the spot buttons into houseView.setSpots. Two specs failed: the Simple_Stage sits over the visually hidden list, so a mouse click on a spot hits the stage ("element intercepts pointer events"). The Simple renderer also has no pick targets, so mouse users would lose every spot. I reverted it and kept the hunt's own visible spot buttons, with the same ids and names. Blocker recorded below.
+- **Tests:** 	sc --noEmit clean. 
+pm test passes. 
+pm run build passes, Three_Chunk 202.70 kB gzip, main chunk has no three.js. Targeted e2e with --workers=1 and no lock (3 files or fewer): chromium hunt, flows, room-list: 12 passed. chromium-3d walk and hunt: 9 passed. The full e2e set is left to the coordinator.
+- **Review_Pass:** 1280x800 and 390x844, 3D renderer, walking in the hunt: .playwright-mcp/lane-c/hunt-walk-1280.png and hunt-walk-390.png. Checked: the walk surface with the Room, Lights, Windows and Weather tag, the hint "Use the arrow keys to walk, Space to search", Wick's line and the spot buttons. Refinement passes: 0. The 1280 shot shows the "A threat is required" gate line because the test chose no threat. That is the test setup, not a bug.
+- **Preparedness check:** no new safety text. The hunt copy is unchanged.
+- **Choices:** Walk_Mode starts only in the real and Wick steps, not on the mode choice. The temporary shot spec was deleted after the run.
+
+## Blockers
+- Shared spot list (5.28 request): houseView.setSpots spot buttons cannot be clicked with a mouse. The list is visually hidden under the Simple_Stage, and the Simple renderer has no pick targets for spots. The hunt keeps its own visible spot buttons. Lane E or Lane A would need a visible, clickable list under Simple before the hunt can switch to it.
+- 5.19 (found items in the night) and 6.5 (Timeline_Track) are waiting for the owner, per budget.md.
