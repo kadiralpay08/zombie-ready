@@ -424,7 +424,7 @@ Rules that apply to every task:
     - Also the unit test of Requirement 29.35: same counts for the same Seed, 1 or 2 flashes per event, and both counts in every run of 20 consecutive events for 100 generated Seeds
     - **Validates: Requirements 13.6, 13.7, 13.14, 13.15, 44.11, 29.35, 55.20**
 
-  - [ ] 3.33 Checkpoint_Fix 5: make the Stormy_Sky darker and greyer (required)
+  - [x] 3.33 Checkpoint_Fix 5: make the Stormy_Sky darker and greyer (required)
     - Lane C, on `lane-c`. Lane C owns the `--scene-sky-storm` and `--scene-fog-storm` tokens and `tests/unit/storm-sky.test.ts` temporarily, until task 3.41
     - In `src/ui/styles/tokens.css`, replace `--scene-sky-storm` with a darker, greyer value such as `#15171d`, and darken `--scene-fog-storm` to match
     - Add `tests/unit/storm-sky.test.ts`: it parses `tokens.css`, computes the relative luminance and HSL saturation of `--scene-sky-night` and `--scene-sky-storm`, and fails with the measured numbers unless `L_night / L_storm ≥ 1.3` (plain luminance ratio) and the storm saturation is at most half the night saturation. Keep `tests/unit/contrast.test.ts` and `tests/unit/tokens.test.ts` green
