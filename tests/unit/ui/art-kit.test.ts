@@ -46,7 +46,7 @@ describe("art-pass kit: PartSet", () => {
   it("scales vertex colors by the part shade and the shade function", () => {
     const kit = makeKit();
     const g = new PartSet()
-      .setShade(() => 0.5)
+      .setShade(() => 0.5, { body: true })
       .add(box(1, 1, 1), "scene-wood", {}, { shade: 0.8 })
       .build(kit, "shaded");
     const token = kit.palette.color("scene-wood");

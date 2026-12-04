@@ -155,6 +155,7 @@ export class PartSet {
   /** Outline parts handed over by other sets through `outlineInto`. */
   private readonly extraShells: ShellPart[] = [];
   private shadeFn: ShadeFn | null = null;
+  private shadeBody = false;
 
   add(shape: Shape, token: TokenName, place: Placement = {}, options: PartOptions = {}): this {
     const slot = options.slot ?? "body";
@@ -163,9 +164,13 @@ export class PartSet {
     return this;
   }
 
-  /** Multiply the vertex colors of `body`, `decor` and `bulb` parts by `fn` at each vertex (Baked_AO). */
-  setShade(fn: ShadeFn | null): this {
+  /**
+   * Multiply the vertex colors of `decor` and `bulb` parts (and of `body` parts when `body` is
+   * true) by `fn` at each vertex (Baked_AO).
+   */
+  setShade(fn: ShadeFn | null, options: { readonly body?: boolean } = {}): this {
     this.shadeFn = fn;
+    this.shadeBody = options.body === true;
     return this;
   }
 
@@ -183,7 +188,7 @@ export class PartSet {
     return mergeParts(
       this.parts.filter((p) => p.slot === "body"),
       palette,
-      this.shadeFn,
+      this.shadeBody ? this.shadeFn : null,
     );
   }
 
@@ -209,7 +214,8 @@ export class PartSet {
     for (const [key, parts] of slots) {
       const [slot = "body", token = ""] = key.split(":");
       const vertexColored = VERTEX_COLOR_SLOTS.has(slot);
-      const geometry = mergeParts(parts, vertexColored ? kit.palette : null, vertexColored ? this.shadeFn : null);
+      const shade = vertexColored && (slot !== "body" || this.shadeBody) ? this.shadeFn : null;
+      const geometry = mergeParts(parts, vertexColored ? kit.palette : null, shade);
       const material = slot === "body" || slot === "decor" ? kit.materials.get("vertex") : kit.materials.get(slot as MaterialKind, token);
       const mesh = new Mesh(geometry, material);
       mesh.name = `${name}:${slot}`;

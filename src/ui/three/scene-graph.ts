@@ -48,6 +48,8 @@ import {
   TRIM_HEIGHT,
   WALL_THICKNESS,
 } from "./constants.ts";
+import type { Rect } from "./art/ao.ts";
+import { decorateRoom, roomShade } from "./art/rooms.ts";
 import { domeDirections } from "./kit-math.ts";
 import { roomToken } from "./palette.ts";
 import type { TokenName } from "./palette.ts";
@@ -75,6 +77,14 @@ export interface HouseBuild {
   readonly roof: Group;
   /** The sky dome (its color follows the sky, the storm and the Lightning_Flash). */
   readonly sky: Mesh;
+  /** Art-pass additions (optional, so older callers keep working). */
+  readonly art?: ArtBuild;
+}
+
+/** What the art pass built into the house (art-pass Requirements 1 to 7). */
+export interface ArtBuild {
+  /** Floor footprints of each room's Clutter (for the family clear-zone test, Requirement 1.5). */
+  readonly clutter: ReadonlyMap<StageRoomId, readonly Rect[]>;
 }
 
 /** Add an axis-aligned box given by two corners. */
@@ -493,6 +503,7 @@ export function buildHouse(kit: Kit): HouseBuild {
   const rooms = new Map<StageRoomId, Group>();
   const warmLights: Vector3[] = [];
   const leftWalls = new Map<StageRoomId, Object3D[]>();
+  const clutter = new Map<StageRoomId, readonly Rect[]>();
   for (const room of STAGE_ROOM_IDS) {
     const b = ROOM_BOXES[room];
     const group = new Group();
@@ -502,12 +513,17 @@ export function buildHouse(kit: Kit): HouseBuild {
     const leftWall = new PartSet();
     const windows = new PartSet();
     roomStructure(room, b, structure, leftWall, windows);
+    // Art pass: the room's Decor_Set joins its structure (Requirements 1, 2), shaded by the Baked_AO (3).
+    const shade = roomShade(room, b);
+    structure.setShade(shade);
+    clutter.set(room, decorateRoom(room, b, structure));
     // Art pass (Requirement 12.3): the Props are built first, so their outlines join the room's
     // outline mesh (or the left partition's, for Props hung on it) instead of one mesh each.
     const propGroups: Group[] = [];
     for (const prop of ROOM_PROPS[room]) {
       const parts = new PartSet();
       PROP_BUILDERS[prop](parts, b, warmLights);
+      parts.setShade(shade, { body: true });
       const onLeftWall = PROPS_ON_LEFT_WALL.includes(prop) && leftWall.size > 0;
       const propGroup = parts.build(kit, prop, { castShadow: prop !== "moon" && prop !== "window", receiveShadow: true, outlineInto: onLeftWall ? leftWall : structure });
       propGroup.userData = { prop, room };
@@ -539,7 +555,7 @@ export function buildHouse(kit: Kit): HouseBuild {
   root.add(farHouses(kit));
   const { group: skyGroup, sky } = skyDome(kit);
   root.add(skyGroup);
-  return { root, rooms, warmLights, leftWalls, roof: roofGroup, sky };
+  return { root, rooms, warmLights, leftWalls, roof: roofGroup, sky, art: { clutter } };
 }
 
 /** The rooms and the Prop groups actually built, in the room-map order, for the Scene_Mirror. */

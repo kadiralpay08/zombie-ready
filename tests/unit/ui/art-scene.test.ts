@@ -7,6 +7,7 @@ import { STAGE_ROOM_IDS } from "../../../src/data/loaders/room-map.loader.ts";
 import type { SurvivorLook } from "../../../src/model/look.ts";
 import { ROOM_PROPS } from "../../../src/sim/room-props.ts";
 import { PARTICLE_BUDGET } from "../../../src/sim/weather.ts";
+import { familyClearZone, rectsOverlap } from "../../../src/ui/three/art/footprints.ts";
 import { DRAW_CALL_BUDGET, MAX_POINT_LIGHTS, TRIANGLE_BUDGET } from "../../../src/ui/three/constants.ts";
 import { createHouseScene } from "../../../src/ui/three/house-scene.ts";
 import type { HouseScene } from "../../../src/ui/three/house-scene.ts";
@@ -40,6 +41,31 @@ export function frameCost(root: Object3D): { drawCalls: number; triangles: numbe
 }
 
 describe("art-pass House_3D", () => {
+  it("keeps every room's Clutter out of the family's clear zone (Requirement 1.5)", () => {
+    const view = makeArtScene();
+    const clutter = view.house.art?.clutter;
+    expect(clutter?.size).toBe(STAGE_ROOM_IDS.length);
+    for (const room of STAGE_ROOM_IDS) {
+      const items = clutter?.get(room) ?? [];
+      expect(items.length, room).toBeGreaterThan(0);
+      const zone = familyClearZone(room);
+      for (const item of items) expect(rectsOverlap(item, zone), `${room} ${JSON.stringify(item)}`).toBe(false);
+    }
+    view.dispose();
+  });
+
+  it("gives every room one Decor_Set mesh that casts no shadow and hides with the Cutaway (Requirements 1.4, 3.5)", () => {
+    const view = makeArtScene();
+    for (const room of STAGE_ROOM_IDS) {
+      const decor = view.scene.getObjectByName(`${room}:structure:decor`);
+      expect(decor, room).toBeInstanceOf(Mesh);
+      expect((decor as Mesh).castShadow).toBe(false);
+    }
+    view.setCutaway(["kitchen"]);
+    expect(view.scene.getObjectByName("bedroom")?.visible).toBe(false);
+    view.dispose();
+  });
+
   it("keeps every Prop as a named group with at least one mesh (Requirement 1.3)", () => {
     const view = makeArtScene();
     expect(view.describe().rooms.map((r) => r.props)).toEqual(STAGE_ROOM_IDS.map((r) => [...ROOM_PROPS[r]]));

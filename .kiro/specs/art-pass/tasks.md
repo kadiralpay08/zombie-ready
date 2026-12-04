@@ -48,15 +48,15 @@ Rules for every task:
     - _Requirements: 14.4, 14.5_
 
 - [ ] 2. Group 2: rooms
-  - [ ] 2.1 Floor patterns with Baked_AO
+  - [x] 2.1 Floor patterns with Baked_AO
     - Planks, checker tiles, small tiles, concrete slabs and stone flags per room in the Decor_Set, shaded by `aoFactor` with the Prop footprints
     - _Requirements: 2.1, 2.5, 3.1, 3.2_
-  - [ ] 2.2 Wallpaper, window frames, curtains and picture frames
+  - [x] 2.2 Wallpaper, window frames, curtains and picture frames
     - Banded wallpaper strips per back wall, curtains or valances for every window, frames on three back walls; Baked_AO on the Props
     - _Requirements: 2.2, 2.3, 2.4, 2.5, 3.1_
-  - [ ] 2.3 Clutter for the living room, kitchen and front door hall
+  - [x] 2.3 Clutter for the living room, kitchen and front door hall
     - _Requirements: 1.1, 1.2, 1.4, 1.5_
-  - [ ] 2.4 Clutter for the garage, bedroom, bathroom, basement and yard
+  - [x] 2.4 Clutter for the garage, bedroom, bathroom, basement and yard
     - _Requirements: 1.1, 1.2, 1.4, 1.5_
   - [ ] 2.5 Blob_Shadow under the family
     - _Requirements: 3.4, 3.5_
