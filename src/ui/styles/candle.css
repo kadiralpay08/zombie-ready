@@ -141,3 +141,61 @@
     animation: none;
   }
 }
+
+/* Game feel: a small shake when the meter drops, and the red edge pulse over the scene (400 ms, no loop). */
+.candle--shake {
+  animation: candle-shake var(--motion-damage) ease-out;
+}
+
+@keyframes candle-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(calc(var(--space-1) * -1));
+  }
+  45% {
+    transform: translateX(var(--space-1));
+  }
+  70% {
+    transform: translateX(calc(var(--space-1) * -0.5));
+  }
+}
+
+.damage-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: inset 0 0 6rem 1.5rem var(--damage-tint);
+}
+
+.damage-fx--on {
+  animation: damage-pulse var(--motion-damage) ease-out;
+}
+
+@keyframes damage-pulse {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .candle--shake {
+    animation: none;
+  }
+
+  /* Only a brief static tint, no fade. */
+  .damage-fx--on {
+    animation: none;
+    opacity: 0.6;
+  }
+}

@@ -7,6 +7,8 @@ import type { DecisionOutcome } from "../../sim/decisions.ts";
 import { fromMarkup, h } from "../dom.ts";
 import { failIcon, passIcon, questionIcon } from "../svg/art.ts";
 import { sourceLinks } from "./sources.ts";
+import { TICK_VOICES, flyBadge, isTension } from "./feel.ts";
+import { sound } from "./sound.ts";
 
 /** Requirement 7.3: the countdown lasts 10 seconds. */
 export const COUNTDOWN_MS = 10_000;
@@ -103,6 +105,7 @@ export function createDecisionCard(input: DecisionCardInput): DecisionCardView {
   let pending = input.answered === undefined;
   let remaining = COUNTDOWN_MS;
   let lastTick = 0;
+  let tensionSecond = -1;
   let timer: ReturnType<typeof setInterval> | undefined;
 
   const status = h("span", { class: "decision__status", "data-testid": "decision-outcome" });
@@ -212,6 +215,13 @@ export function createDecisionCard(input: DecisionCardInput): DecisionCardView {
     remaining = countdownStep(remaining, now - lastTick, document.visibilityState === "hidden");
     lastTick = now;
     drawTimer();
+    // The last 3 seconds: the timer turns red and ticks softly once per second.
+    const left = secondsLeft(remaining);
+    if (isTension(left) && left !== tensionSecond) {
+      tensionSecond = left;
+      timerBox.classList.add("decision__timer--tense");
+      sound.playVoices(TICK_VOICES);
+    }
     if (remaining <= 0) answer("unanswered", true);
   }
 
@@ -259,7 +269,14 @@ export function createDecisionCard(input: DecisionCardInput): DecisionCardView {
       h("p", { class: "decision__action" }, h("strong", { text: `${t("decision.correctAction")} ` }), t(correct.textKey)),
       h("p", { class: "real-life" }, h("strong", { text: t("decision.why") }), ` ${t(question.explanationKey)} `, sourceLinks(question.sourceUrls)),
     );
-    if (notify) input.onRevealed(r);
+    timerBox.classList.remove("decision__timer--tense");
+    if (notify) {
+      // A fast right answer: the courage it restored flies up to the candle.
+      const restored = revealBox.querySelector("[data-testid=decision-restored]");
+      const candle = document.querySelector("[data-testid=courage-candle]");
+      if (restored !== null && candle !== null) flyBadge(t("decision.badge", { n: r.bonus }), restored, candle);
+      input.onRevealed(r);
+    }
   }
 
   function record(answer: DecisionOutcome, chosenId: string | null, timedOut: boolean): void {

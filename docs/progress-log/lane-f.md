@@ -90,3 +90,11 @@ pm run build pass. Unit tests: one 	hree-scene.test.ts case timed out at 5 s und
 - Review_Pass: 1280x800 shots of intro, hour banner and End_Screen in .playwright-mcp/lane-f/. One refinement: Wick's bubble hidden during the intro. 390x844 not shot.
 - Preparedness check: no advice text changed.
 - Blocker: the intro asks for the exterior camera (hero view). In the Simple renderer the view stays the room tile, so the exterior view is only seen with House_3D.
+
+## Round 3: night feel (damage, tension, dawn)
+- Damage: red edge pulse (`damage-fx`, 400 ms, static tint under reduced motion), candle shake, meter number ticks down, heartbeat on each hour under 25. Files: feel.ts, candle.ts/css, night.ts.
+- Tension: last 3 s of the Decision_Card timer turn red with one soft tick per second. A right answer flies a "+N" badge from the "Courage restored" line to the candle. Choice: the per-card value is courage (meter points), not hours, so the badge goes to the candle; the text line stays the only static number.
+- Dawn: warm glow and light motes (about 3 s) behind the End_Screen headline plus a rising chime; still glow under reduced motion.
+- Tests: feel.test.ts, feel2.spec.ts, candle, decision-card, result-rewards, chromium-3d night-3d all pass; tsc and build green.
+- Review_Pass: 1280 and 390 shots of the dawn End_Screen taken (in .playwright-mcp/lane-f/), but the page was scrolled to the autopsy, so the glow itself was not seen. Not verified visually. No refinement pass.
+- Not measured: bottom-right corner clearance (no new fixed controls were added there; the flying badge is pointer-events none).

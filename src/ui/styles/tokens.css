@@ -92,6 +92,8 @@
   --gallery-control-min-height: 2.75rem;
   --motion-flicker: 400ms;
   --motion-candle: 500ms;
+  --motion-damage: 400ms;
+  --damage-tint: rgb(220 70 60 / 60%);
 
   /* Borders */
   --border-width-thin: 1px;

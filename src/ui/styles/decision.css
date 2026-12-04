@@ -261,3 +261,37 @@
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
 }
+
+/* Game feel: the last 3 seconds turn the timer red (the number still says how many are left). */
+.decision__timer--tense .decision__count {
+  color: var(--color-fail);
+}
+
+.decision__timer--tense .decision__ring-fill {
+  stroke: var(--color-fail);
+}
+
+/* The "+N" badge that flies from the restored line to the candle. Decorative, 800 ms, no loop. */
+.fly-badge {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-weight: var(--font-weight-bold);
+  transform: translate(-50%, -50%);
+  animation: fly-badge 800ms ease-in forwards;
+}
+
+@keyframes fly-badge {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--fly-x)), calc(-50% + var(--fly-y))) scale(0.6);
+  }
+}

@@ -681,6 +681,7 @@
   "decision.mark.correct": "Right answer",
   "decision.mark.yourPick": "Your pick",
   "decision.restored": "Courage restored: +{n}",
+  "decision.badge": "+{n}",
   "decision.notRestored": "Courage stays the same.",
   "decision.announce.prompt": "Hour {hour}, quick thinking. {prompt} Options: {options}.",
   "decision.announce.timer": "You have 10 seconds.",
