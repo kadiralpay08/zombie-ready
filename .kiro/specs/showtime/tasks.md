@@ -177,7 +177,7 @@ Rules that apply to every task:
     - **Property 12: Every final correct option appears verbatim in the guidance**
     - **Validates: Requirements 18.12, 29.18**
 
-  - [ ] 2.8 Write property test for no giveaway (required)
+  - [x] 2.8 Write property test for no giveaway (required)
     - **Property 13: No giveaway in the options**
     - **Validates: Requirements 18.15, 18.16, 29.19**
 
