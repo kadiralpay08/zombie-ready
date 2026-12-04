@@ -41,7 +41,7 @@ test("the Night_Stage shows Simple graphics and loads no Three_Chunk without Web
   await expect(mirror).toBeHidden();
   await expect(page.locator("canvas")).toHaveCount(0);
   // The Simple renderer draws the cross-section, and the status area stays hidden: nothing was too slow.
-  await expect(page.locator(".stage__scene svg")).toHaveCount(8);
+  await expect(page.locator(".simple-stage__scene svg")).toHaveCount(8);
   await expect(page.locator("#quality-simple")).toBeHidden();
   await page.waitForLoadState("networkidle");
   expect(threeRequests, "Three_Chunk requests").toEqual([]);

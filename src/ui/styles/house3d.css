@@ -23,6 +23,16 @@
   pointer-events: none;
 }
 
+/* The Night_Stage keeps the HouseView inside its Scene_Panel, behind Wick and the family (showtime task 3.22). */
+.stage__scenepanel > .scene-panel {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  pointer-events: none;
+}
+
+.stage__scenepanel > .scene-panel .scene-panel__status,
 .night-stage > .scene-panel .scene-panel__status {
   pointer-events: auto;
 }

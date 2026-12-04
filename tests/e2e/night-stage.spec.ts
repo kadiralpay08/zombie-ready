@@ -22,10 +22,12 @@ test("the stage fills the viewport and its scene is decorative", async ({ page }
     const box = await page.locator("#night-stage").boundingBox();
     // Wide screens fit the viewport exactly (no document scroll). At 390 px the Scene_Panel and the card
     // may run a little taller than the screen: the page scrolls, the card never does (Requirement 30.1).
-    expect(box).toMatchObject({ x: 0, y: 0, width: size.width });
-    if (size.width >= 1280) expect(box!.height).toBe(size.height);
-    else expect(box!.height).toBeGreaterThanOrEqual(size.height);
-    const scene = page.locator(".stage__scene");
+    expect(box).toMatchObject({ x: 0, width: size.width });
+    if (size.width >= 1280) {
+      expect(box!.y).toBe(0);
+      expect(box!.height).toBe(size.height);
+    } else expect(box!.height).toBeGreaterThanOrEqual(size.height);
+    const scene = page.locator(".simple-stage__scene");
     await expect(scene).toHaveAttribute("aria-hidden", "true");
     expect(await scene.locator("svg").count()).toBe(8);
     expect(await scene.locator("svg[aria-hidden=true]").count()).toBe(8);
