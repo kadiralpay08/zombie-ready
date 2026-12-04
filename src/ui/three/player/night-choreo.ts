@@ -96,7 +96,8 @@ const wrap = (a: number): number => {
 
 export function createNightChoreography(host: WalkHost, family?: readonly NightMember[], options: NightChoreographyOptions = {}): NightChoreography {
   const view = host.view;
-  const mirror = options.mirror === undefined ? document.getElementById("scene-mirror") : options.mirror;
+  // Resolved on each use: the Night_Stage plays its first card before the Scene_Mirror is in the page.
+  const mirrorOf = (): HTMLElement | null => (options.mirror === undefined ? document.getElementById("scene-mirror") : options.mirror);
   const hasPet = options.hasPet ?? true;
   const seed = options.seed ?? 0x3e7;
   let members: readonly NightMember[] = family ?? [];
@@ -130,6 +131,9 @@ export function createNightChoreography(host: WalkHost, family?: readonly NightM
   const wickWorld = wickGroup.getWorldPosition(wickGroup.position.clone());
   cast.add(wickGroup);
   wickGroup.position.copy(wickWorld);
+  /** Wick's own position before its bob: the animator rewrites y as its first y plus the bob, so the follow works on this base. */
+  const wickBase = { x: wickGroup.position.x, y: wickGroup.position.y, z: wickGroup.position.z };
+  const wickBaseY = wickGroup.position.y;
   const wick = view.wick;
   const wickAnim = isGhost(wick) ? new FigureAnimator({ kind: "ghost", figure: wick }, seed ^ 0x77) : null;
 
@@ -148,13 +152,13 @@ export function createNightChoreography(host: WalkHost, family?: readonly NightM
   let detail: FigureDetail = states.length >= 3 ? 1 : 0;
   const applyDetail = (): void => {
     for (const s of states) setFigureDetail(s.holder, detail);
-    mirror?.setAttribute("data-figure-detail", String(detail));
+    mirrorOf()?.setAttribute("data-figure-detail", String(detail));
   };
   applyDetail();
 
   const reduced = (): boolean => host.reducedMotion();
   const centroid = (): { x: number; y: number; z: number } => {
-    if (states.length === 0) return { x: wickGroup.position.x, y: wickGroup.position.y, z: wickGroup.position.z };
+    if (states.length === 0) return { x: wickBase.x, y: wickBase.y, z: wickBase.z };
     let x = 0;
     let z = 0;
     let y = 0;
@@ -171,6 +175,7 @@ export function createNightChoreography(host: WalkHost, family?: readonly NightM
   };
 
   function writeMirror(): void {
+    const mirror = mirrorOf();
     if (!mirror || disposed) return;
     mirror.dataset["choreoCard"] = cardLabel;
     mirror.dataset["choreoRoom"] = choreo?.room ?? "";
@@ -232,6 +237,9 @@ export function createNightChoreography(host: WalkHost, family?: readonly NightM
       wickAnim?.hold(null);
       wickAnim?.react(wickReaction, -1e9);
       const g = wickGoal();
+      wickBase.x = g.x;
+      wickBase.y = g.y;
+      wickBase.z = g.z;
       wickGroup.position.set(g.x, g.y, g.z);
       host.invalidate();
     } else {
@@ -284,12 +292,19 @@ export function createNightChoreography(host: WalkHost, family?: readonly NightM
     }
     const goal = wickGoal();
     let gap = 0;
-    if (r) wickGroup.position.set(goal.x, goal.y, goal.z);
-    else {
-      wickGroup.position.set(damp(wickGroup.position.x, goal.x, WICK_DAMP, dtMs), damp(wickGroup.position.y, goal.y, WICK_DAMP, dtMs), damp(wickGroup.position.z, goal.z, WICK_DAMP, dtMs));
-      gap = Math.hypot(wickGroup.position.x - goal.x, wickGroup.position.y - goal.y, wickGroup.position.z - goal.z);
+    if (r) {
+      wickBase.x = goal.x;
+      wickBase.y = goal.y;
+      wickBase.z = goal.z;
+    } else {
+      wickBase.x = damp(wickBase.x, goal.x, WICK_DAMP, dtMs);
+      wickBase.y = damp(wickBase.y, goal.y, WICK_DAMP, dtMs);
+      wickBase.z = damp(wickBase.z, goal.z, WICK_DAMP, dtMs);
+      gap = Math.hypot(wickBase.x - goal.x, wickBase.y - goal.y, wickBase.z - goal.z);
     }
+    wickGroup.position.set(wickBase.x, wickBase.y, wickBase.z);
     wickAnim?.update(now, { reduced: r, ambientTime });
+    if (wickAnim) wickGroup.position.y += wickBase.y - wickBaseY;
     props.update();
     // Stay within the draw call budget: if the last frame was over it, give up detail one step.
     const drawn = host.drawCalls?.() ?? 0;
@@ -328,6 +343,7 @@ export function createNightChoreography(host: WalkHost, family?: readonly NightM
     wickGroup.position.copy(wickSaved.position);
     wickGroup.rotation.y = wickSaved.rotationY;
     cast.removeFromParent();
+    const mirror = mirrorOf();
     if (mirror) for (const k of MIRROR_KEYS) delete mirror.dataset[k];
   }
 

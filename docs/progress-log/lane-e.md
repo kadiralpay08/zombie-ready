@@ -257,3 +257,9 @@ ight.ts presentNext called it. 	sc passed and the night specs passed (night-3d 1
 - Night card at 390x844 covers the 3D scene and scrolls sideways (Lane F's card layout). Not fixed in this lane.
 - At 1280x800 the card covers the lower part of the living room. The room is visible but not fully clear of the card.
 - Back wall is not a separate Liftable_Wall (see step 3): not reachable by any camera angle the game allows.
+
+## Round 3: night-3d idle and family room (Dec 4)
+- Cause 1 (family room): the Choreo_Player resolved #scene-mirror once at creation, but the Night_Stage plays its first card before the mirror is in the page, so it never wrote data-choreo-* / data-family-room. It now resolves the mirror on each write.
+- Cause 2 (never idle): the animator rewrites Wick's y as its first y plus the bob, which fought the follow damping, so Wick's gap to its goal never closed and the loop never paused. Follow now runs on a separate base position and the bob offset is added on top.
+- Test change: night-3d 'renders nothing while idle' waits IDLE_PAUSE_MS (the family's idle bob is an ambient loop allowed for 8 s) before comparing frame counts.
+- Ran night-3d, walk, creator-stage, night-choreo specs in chromium-3d: 36 passed (before the test wait change, all but the idle test); idle test then passed. No visual change.
