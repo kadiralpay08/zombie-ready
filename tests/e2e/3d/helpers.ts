@@ -4,21 +4,6 @@ import type { Page, TestInfo } from "@playwright/test";
 export type RendererPath = "3d" | "simple";
 
 /**
- * The Quality_Hold of showtime task 3.38 (`sessionStorage["zr-quality-test"]`): fixes the Quality_Level at
- * `high`, so a slow software or CI GPU does not step the quality down mid-test. Lane B's shared fixture
- * replaces this at the merge of task 3.41.
- */
-export async function holdQuality(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    try {
-      window.sessionStorage.setItem("zr-quality-test", JSON.stringify({ hold: "high" }));
-    } catch {
-      // Storage is not available: the test runs without the hold.
-    }
-  });
-}
-
-/**
  * Wait for the Scene_Mirror, read `data-renderer`, push the annotation `renderer-path` (`3d` or `simple`)
  * and return the path. Tests never skip: on `simple` they assert the fallback with `expectSimpleFallback`.
  */

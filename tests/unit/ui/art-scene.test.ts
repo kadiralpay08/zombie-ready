@@ -113,7 +113,8 @@ describe("art-pass House_3D", () => {
     expect(lights.filter((l) => l.castShadow)).toHaveLength(1);
     expect(lights.filter((l) => l instanceof PointLight).length).toBeLessThanOrEqual(MAX_POINT_LIGHTS);
     expect(lights.filter((l) => l instanceof SpotLight)).toHaveLength(1);
-    expect(lights.filter((l) => l instanceof DirectionalLight)).toHaveLength(1);
+    // The moonlight, plus the one Lightning_Flash light of lane C's lightning (showtime task 3.31); the art pass adds none.
+    expect(lights.filter((l) => l instanceof DirectionalLight)).toHaveLength(2);
     expect(lights.filter((l) => l instanceof HemisphereLight)).toHaveLength(1);
     view.dispose();
   });

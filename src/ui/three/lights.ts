@@ -161,8 +161,12 @@ export function createLights(scene: Scene, palette: Palette, warmAnchors: readon
     beam,
     fog,
     apply(state) {
+      // The Lighting_State carries the lightning gain too (src/sim/lighting.ts), so one call sets all of it.
       ambient = state.ambient.intensity;
-      applyHemisphere();
+      lightning = state.lightningLevel;
+      reducedMotion = false;
+      hemisphere.intensity = state.ambientLit;
+      flash.intensity = state.flashLight;
       moon.intensity = state.moonlight.intensity;
       warm.forEach((l, i) => {
         l.intensity = state.warmLights[i] ?? 0;

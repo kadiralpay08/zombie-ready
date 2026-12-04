@@ -88,7 +88,7 @@ export class MaterialCache {
       case "star":
         return new MeshBasicMaterial({ color: this.color(token), fog: false });
       case "rain":
-        return new MeshBasicMaterial({ color: this.color(token), transparent: true, opacity: RAIN_OPACITY, depthWrite: false });
+        return new MeshBasicMaterial({ color: this.color(token), transparent: true, opacity: RAIN_OPACITY, depthWrite: false, side: DoubleSide });
       case "outline":
         return new MeshBasicMaterial({ color: this.color(OUTLINE_TOKEN), side: BackSide });
       case "bulb":

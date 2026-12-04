@@ -1,15 +1,11 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./quality-hold.ts";
 import { ROOM_PROPS } from "../../../src/sim/room-props.ts";
 import { particleBudget } from "../../../src/sim/weather.ts";
-import { expectSimpleFallback, holdQuality, rendererPath, watchChunk } from "./helpers.ts";
+import { expectSimpleFallback, rendererPath, watchChunk } from "./helpers.ts";
 
 // The @webkit-smoke subset (showtime task 3.39): it runs in the `webkit-3d` project as well as in
 // `chromium-3d`. It reads the Scene_Mirror and the DOM only, makes no pixel comparison and never skips:
 // on a device without WebGL2 each test asserts the fallback of Requirement 48.7 instead.
-
-test.beforeEach(async ({ page }) => {
-  await holdQuality(page);
-});
 
 test.describe("3D smoke", () => {
   test("rooms and Props in the Scene_Mirror @webkit-smoke", async ({ page }, testInfo) => {

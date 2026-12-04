@@ -77,6 +77,12 @@ import {
 } from "./constants.ts";
 import type { Rect } from "./art/ao.ts";
 import { NO_SHADOW_PROPS } from "./art/art-constants.ts";
+
+/**
+ * Big Props whose moonlight shadow is dropped to keep the dressed house with its figures within 150 draw
+ * calls (a shadow caster is drawn twice, Requirement 47.1; merge task 3.41). They still receive shadows.
+ */
+const BUDGET_NO_SHADOW_PROPS: ReadonlySet<string> = new Set(["trees", "car", "sofa"]);
 import { Decor } from "./art/decor-kit.ts";
 import { backgroundTrees, facadeRoom, grassTufts, plot, roofShingles } from "./art/exterior.ts";
 import { LANTERNS, jackOLantern, lightPools, paperBats, porchLights, roofLights } from "./art/halloween.ts";
@@ -586,7 +592,7 @@ export function buildHouse(kit: Kit): HouseBuild {
       PROP_BUILDERS[prop](propParts, b, warmLights);
       propParts.setShade(shade, { body: true });
       const onPartition = PROPS_ON_LEFT_WALL.includes(prop) && hasPartition;
-      const propGroup = propParts.build(kit, prop, { castShadow: prop !== "moon" && prop !== "window" && !NO_SHADOW_PROPS.has(prop), receiveShadow: true, outlineInto: onPartition ? parts.partition : parts.base });
+      const propGroup = propParts.build(kit, prop, { castShadow: prop !== "moon" && prop !== "window" && !NO_SHADOW_PROPS.has(prop) && !BUDGET_NO_SHADOW_PROPS.has(prop), receiveShadow: true, outlineInto: onPartition ? parts.partition : parts.base });
       propGroup.userData = { prop, room };
       propGroups.push({ prop, group: propGroup, onPartition });
     }
@@ -617,7 +623,9 @@ export function buildHouse(kit: Kit): HouseBuild {
   const garageRoof = new PartSet();
   roofPieces(upperRoof, garageRoof);
   for (const [id, partSet] of [[ROOF_UPPER_ID, upperRoof], [ROOF_GARAGE_ID, garageRoof]] as const) {
-    const piece = partSet.build(kit, id, { castShadow: true });
+    // The roof is only a back strip above the rooms, so its moonlight shadow is not worth a second draw
+    // call per piece (the dressed house with the Lane E figures sat 5 draw calls over the budget, task 3.41).
+    const piece = partSet.build(kit, id, { castShadow: false, receiveShadow: true });
     walls.set(id, piece);
     roofGroup.add(piece);
   }

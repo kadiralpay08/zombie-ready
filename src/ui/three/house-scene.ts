@@ -91,6 +91,12 @@ export function createHouseScene(options: HouseSceneOptions): HouseScene {
   const wick = buildWick(kit, "wick");
   wick.group.position.set(WICK_OFFSET_X, WICK_FLOAT_Y, 0);
   family.add(avatar.group, wick.group);
+  // The Blob_Shadow of the art pass stands in for the figures' moonlight shadow. A shadow-casting figure
+  // is drawn twice (about 14,000 triangles for a Survivor with a mobility aid and Wick), which with the
+  // dressed house passes the 150,000-triangle budget (Requirement 47.2). Merge task 3.41.
+  family.traverse((o) => {
+    o.castShadow = false;
+  });
   scene.add(family);
 
   const lights = createLights(scene, palette, house.warmLights, options.viewportWidth, 1);
@@ -153,6 +159,8 @@ export function createHouseScene(options: HouseSceneOptions): HouseScene {
     },
     applyLighting(state) {
       lights.apply(state);
+      level = state.lightningLevel;
+      applySky();
       materials.setWindowsLit(state.windows === "lit");
       materials.setWarmLightsOn(state.warmLightsOn);
     },

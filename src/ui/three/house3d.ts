@@ -69,6 +69,8 @@ export interface House3DOptions {
   readonly onContextRestored?: () => void;
   /** Called after every rendered frame, so the Scene_Mirror counters can update. */
   readonly onFrame?: (counters: House3DCounters) => void;
+  /** Called once for each Lightning_Flash shown (the Soundtrack's `onLightning`). */
+  readonly onLightning?: () => void;
   /** Start in this view (default `room`). */
   readonly view?: House3DView;
   /** Ambient_Decor (candle flicker, drifting clouds and fog, paper bats) on at start; off by default (Requirement 10.2). */
@@ -131,6 +133,8 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   let raining = false;
   let panning = false;
   let flashing = false;
+  /** The lightning level of the last tick, so every relight keeps a running flash (Requirement 13.15). */
+  let lightningLevel = 0;
   let frames = 0;
   let last = { drawCalls: 0, triangles: 0, particles: 0 };
   let sched: SchedulerState = INITIAL_SCHEDULER;
@@ -335,7 +339,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
 
   /** The proof has no night clock: hour 0, hurricane, and a flashlight count of 1 while it is on. */
   function relight(): void {
-    view.applyLighting(lightingState({ hour: 0, lightsOutPresented: lightsOut, flashlights: flashlightOn ? 1 : 0, threat: "hurricane", fallHour: null, reduced, lightning: 0, warmLightCount: view.lights.warm.length }));
+    view.applyLighting(lightingState({ hour: 0, lightsOutPresented: lightsOut, flashlights: flashlightOn ? 1 : 0, threat: "hurricane", fallHour: null, reduced, lightning: lightningLevel, warmLightCount: view.lights.warm.length }));
   }
 
   function onFrame(now: number): void {
@@ -346,7 +350,13 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     }
     if (viewMode !== "room") applyViewCamera(now);
     if (ambient.has("decor")) art.update(now, reduced);
-    if (flashing) view.setLightning(view.lightning.tick(now, reduced));
+    if (flashing) {
+      const before = view.lightning.flashes;
+      lightningLevel = view.lightning.tick(now, reduced);
+      view.setLightning(lightningLevel);
+      // One call per flash lets the Soundtrack thunder follow the light (Lane F's onLightning).
+      for (let i = before; i < view.lightning.flashes; i++) options.onLightning?.();
+    }
     if (walkTick) {
       walkTick(now, walkLast > 0 ? Math.min(100, now - walkLast) : 16);
       walkLast = now;
@@ -368,6 +378,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     }
     if (flashing && !view.lightning.active) {
       flashing = false;
+      lightningLevel = 0;
       view.setLightning(0);
       feed("animationEnd");
     }
@@ -409,6 +420,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
         placeFamily();
       }
       view.lightning.stop();
+      lightningLevel = 0;
     }
     if (raining) view.rain.setCount(reduced ? 0 : rainDropCount(window.innerWidth, rainLevel()), window.innerWidth, rainLevel());
     enforceQuality(qualityNow());

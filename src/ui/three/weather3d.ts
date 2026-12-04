@@ -2,7 +2,7 @@
 // Particle_Budget_3D (Requirements 11.11, 44.10, 47.5), and the Lightning_Flash driven by the pure lightning
 // scheduler of src/sim/lightning.ts (Requirements 13.6, 13.7, 13.14, 44.11, 44.12). Nothing flashes and no
 // rain is drawn under reduced motion.
-import { CapsuleGeometry, InstancedMesh, Matrix4, Quaternion, Vector3, Euler } from "three";
+import { InstancedMesh, Matrix4, PlaneGeometry, Quaternion, Vector3, Euler } from "three";
 import { createLightning, lightningTick, LIGHTNING_FLASH_MS, LIGHTNING_MIN_GAP_MS } from "../../sim/lightning.ts";
 import type { LightningState } from "../../sim/lightning.ts";
 import { particleBudget } from "../../sim/weather.ts";
@@ -37,7 +37,8 @@ export interface Rain {
 
 export function createRain(materials: MaterialCache): Rain {
   const maxDrops = particleBudget("3d", Number.POSITIVE_INFINITY);
-  const geometry = new CapsuleGeometry(RAIN_DROP_RADIUS, RAIN_DROP_LENGTH, 1, 4);
+  // One quad per drop (2 triangles), so 600 drops cost 1,200 triangles of the scene budget (Requirement 47.2).
+  const geometry = new PlaneGeometry(RAIN_DROP_RADIUS * 2, RAIN_DROP_LENGTH + RAIN_DROP_RADIUS * 2);
   const mesh = new InstancedMesh(geometry, materials.get("rain", "scene-rain"), maxDrops);
   mesh.name = "weather:rain";
   mesh.count = 0;
