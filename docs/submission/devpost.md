@@ -49,7 +49,7 @@ The 3D numbers come from the browser's own renderer counters, in headless Chromi
 
 ## Challenges we ran into
 
-- **Getting the 3D house to read as a house.** At the fixed camera angle, the bathroom floor and a neighboring wall covered most of the kitchen. The owner's first review of the 3D proof led to a dollhouse cutaway that lifts the walls and floors above the room in focus. The garage's outside wall still covers part of the car, which is the first review note of the next phase.
+- **Getting the 3D house to read as a house.** At the fixed camera angle, the bathroom floor and a neighboring wall covered most of the kitchen. The owner's first review of the 3D proof led to a dollhouse cutaway that lifts the walls and floors above the room in focus. The garage's outside wall hid the car. Task 3.25 on `main` lifts that wall, and the owner's review of the result is still to come.
 - **Keeping one quality system across lanes.** The art lane had its own frame-time sampler. `lanes.md` makes the showtime quality controller the only code that measures frames, so the art lane was asked to read the quality level instead.
 - **Parallel end-to-end runs.** Five lanes shared one laptop. Under load, default-project tests timed out in ways that had nothing to do with the code. The fix was to cap the default project at 4 workers, which cut the full run from 8.1 minutes to 5.9. Nothing was loosened: no assertion changed.
 - **A lights-out bug the tests caught.** The material cache keyed the window materials by caller, so the windows stayed lit after lights out. A new scene test caught it, and the fix put every fixed-color kind under one key.

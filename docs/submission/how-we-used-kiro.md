@@ -107,7 +107,7 @@ Each lane has its own folder and branch, its own `node_modules`, and its own por
 
 ### An example of a request working
 
-Lane D found that the garage's outside wall, the bathroom partition and the hall hid parts of the art-pass Clutter. Lane D did not change `house-layout.ts`, which lane A owns. It wrote the request into its log and into `lanes.md`, with the file, the change and the view that failed. That request is one of the open items the owner will see at the next merge.
+Lane D found that the garage's outside wall, the bathroom partition and the hall hid parts of the art-pass Clutter. Lane A fixed the garage wall in task 3.25. Lane D did not change `house-layout.ts`, which lane A owns. It wrote the request into its log and into `lanes.md`, with the file, the change and the view that failed. That request is one of the open items the owner will see at the next merge.
 
 ### The e2e port and the load lessons
 
