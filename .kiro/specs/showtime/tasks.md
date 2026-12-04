@@ -242,7 +242,7 @@ Rules that apply to every task:
     - Write determinism and the round trip now. Task 5.10 extends the generator with inventories for the item clause
     - **Validates: Requirements 50.6, 50.12, 55.1, 29.32**
 
-  - [ ] 3.7 Build the HouseView controller
+  - [x] 3.7 Build the HouseView controller
     - Create `src/ui/components/house-view.ts` with the `HouseRenderer` interface of the design, the WebGL2 probe, the one `#scene-mirror` element (hidden, `aria-hidden="true"`, `data-testid="scene-mirror"`, out of the tab order, hidden in print) and the single `requestAnimationFrame` loop driven by the Render_Scheduler
     - Move the Quality_Controller of task 3.38 from the proof into this loop: feed rendered frames to the warm-up sampler, apply `qualitySettings`, and pass the Quality_Level to `activeRenderer`. The Quality_Hold keeps working
     - `setScene` draws through the Active_Renderer and writes the mirror from the same Scene_State value in the same frame. Render counters update after each rendered frame, and are `0` under Simple. Rendering stops while the document or the screen is hidden

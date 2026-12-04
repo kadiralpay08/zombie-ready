@@ -6,22 +6,13 @@
 import { t } from "../i18n/index.ts";
 import { h } from "./dom.ts";
 import { tape } from "./identity.ts";
+import { probeWebGL2 } from "./webgl.ts";
+
+export { probeWebGL2 };
 
 /** True when the page query asks for the 3D_Proof (`?proof=3d`). */
 export function isProofQuery(search: string): boolean {
   return new URLSearchParams(search).get("proof") === "3d";
-}
-
-/** WebGL_Support: a throwaway canvas that gets a webgl2 context. */
-export function probeWebGL2(): boolean {
-  try {
-    const gl = document.createElement("canvas").getContext("webgl2");
-    if (gl === null) return false;
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 export interface ProofShell {

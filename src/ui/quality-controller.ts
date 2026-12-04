@@ -12,8 +12,8 @@
 // in memory and never written to Storage or an export (Requirement 56.12).
 //
 // No three.js and no DOM here: the module is plain logic over callbacks, so it is tested in Node.
-import { EMPTY_WARM_UP, QUALITY_HOLD_KEY, addFrame, nextQualityLevel, parseQualityHold, windowReady } from "../../sim/quality.ts";
-import type { QualityHold, QualityLevel, ThreeQualityLevel, WarmUp } from "../../sim/quality.ts";
+import { EMPTY_WARM_UP, QUALITY_HOLD_KEY, addFrame, nextQualityLevel, parseQualityHold, windowReady } from "../sim/quality.ts";
+import type { QualityHold, QualityLevel, ThreeQualityLevel, WarmUp } from "../sim/quality.ts";
 
 /** What a House_3D gives the controller: apply a level within the current frame and draw once. */
 export interface QualityTarget {

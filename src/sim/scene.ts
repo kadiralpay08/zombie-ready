@@ -202,3 +202,15 @@ export function buildSceneState(input: SceneInput): SceneState {
     contextLost: input.contextLost,
   };
 }
+
+/**
+ * The same scene for another Active_Renderer (Requirement 48.2: switching keeps every value). Simple lifts
+ * no wall, has no Flashlight_Beam and reports the Quality_Level `simple` (Requirements 42.16, 44.18, 56.10).
+ * 3D lifts the walls of the focused room for this Scene_Panel aspect, shows the beam with the flashlight and
+ * reports the Quality_Level (a `simple` level counts as `high`: it is the level a fresh 3D start uses).
+ */
+export function forRenderer(scene: SceneState, renderer: SceneRenderer, quality: QualityLevel, aspect: number): SceneState {
+  if (renderer === "simple") return { ...scene, renderer, liftedWalls: [], flashlightBeam: "off", quality: "simple" };
+  if (renderer === "iso") return { ...scene, renderer };
+  return { ...scene, renderer, liftedWalls: [...cutawayFor(scene.room, aspect)], flashlightBeam: scene.flashlight, quality: quality === "simple" ? "high" : quality };
+}
