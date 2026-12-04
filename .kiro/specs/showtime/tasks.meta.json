@@ -1,0 +1,650 @@
+{
+  "pbtResults": {
+    "1.6 Write property test for the camera target": {
+      "status": "passed",
+      "lastRunTimestamp": 1796332329177
+    },
+    "1.7 Write property test for the drag clamp": {
+      "status": "passed",
+      "lastRunTimestamp": 1796332329697
+    },
+    "1.8 Write property test for the DPR cap": {
+      "status": "passed",
+      "lastRunTimestamp": 1796332331222
+    },
+    "1.9 Write property test for the Render_Scheduler": {
+      "status": "passed",
+      "lastRunTimestamp": 1796332331727
+    },
+    "1.10 Write property test for the lightning scheduler": {
+      "status": "passed",
+      "lastRunTimestamp": 1796332332763
+    },
+    "1.11 Write property test for the Active_Renderer choice": {
+      "status": "passed",
+      "lastRunTimestamp": 1796332333164
+    }
+  },
+  "executionHistory": {
+    "1.1 Write the pinning fixtures and tests (required)": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328733080
+      },
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328750922
+      },
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796329477615
+      }
+    ],
+    "1.2 Add three.js and its documentation": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328733200
+      },
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796329485428
+      },
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796330849888
+      }
+    ],
+    "1.3 Add the Three_Chunk size check and the layers rule": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328733347
+      },
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796330850265
+      },
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796331200558
+      },
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796331209105
+      },
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796331820006
+      }
+    ],
+    "1.5 Add the pure 3D support modules and the look types": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328733443
+      },
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796331828733
+      },
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796333266957
+      }
+    ],
+    "1.12 Build the three.js kit for the proof": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328733542
+      },
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796333294658
+      },
+      {
+        "executionId": "b069ae05-a84f-409e-8064-e286b5770838",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796338062374
+      },
+      {
+        "executionId": "b069ae05-a84f-409e-8064-e286b5770838",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796338767386
+      }
+    ],
+    "1.13 Build the 3D_Proof screen at `/?proof=3d`": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328733646
+      },
+      {
+        "executionId": "b069ae05-a84f-409e-8064-e286b5770838",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796338771940
+      },
+      {
+        "executionId": "b069ae05-a84f-409e-8064-e286b5770838",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796340214044
+      }
+    ],
+    "1.14 Add the `chromium-3d` project and the proof e2e test (required)": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328733807
+      },
+      {
+        "executionId": "b069ae05-a84f-409e-8064-e286b5770838",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796340218016
+      },
+      {
+        "executionId": "b069ae05-a84f-409e-8064-e286b5770838",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796342552816
+      }
+    ],
+    "1.15 Group 1a gate and Draft_Deploy (required)": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328733902
+      },
+      {
+        "executionId": "b069ae05-a84f-409e-8064-e286b5770838",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796342556976
+      },
+      {
+        "executionId": "b069ae05-a84f-409e-8064-e286b5770838",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796344645547
+      }
+    ],
+    "1.16 CHECKPOINT: report the draft URL to the owner and STOP (required)": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328733997
+      }
+    ],
+    "2.1 Apply the Checkpoint decision": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328734102
+      }
+    ],
+    "2.2 Write the Art_Addendum": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328734203
+      }
+    ],
+    "2.3 Reword the earlier spec criteria": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328734305
+      }
+    ],
+    "2.4 Rewrite the decision content": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328734446
+      }
+    ],
+    "2.5 Enforce Length_Ratio in the loader and confirm the seeded order": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328734533
+      }
+    ],
+    "2.6 Write property test for balanced option lengths (required)": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328734637
+      }
+    ],
+    "2.7 Write property test for verbatim correct options (required)": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328734743
+      }
+    ],
+    "2.8 Write property test for no giveaway (required)": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328734843
+      }
+    ],
+    "2.9 Write unit tests for length balance and shortened options (required)": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328734950
+      }
+    ],
+    "2.12 Add the Still_Kit_Choice and the Beam_Finder path": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328735051
+      }
+    ],
+    "2.14 Group 1b gate and production redeploy (required)": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328735197
+      }
+    ],
+    "3.1 Add the pure verdict and label functions": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328735288
+      }
+    ],
+    "3.4 Add the look defaults": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328735385
+      }
+    ],
+    "3.5 Add the Scene_State, the Scene_Mirror serializer and the first Lighting_State rule": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328735487
+      }
+    ],
+    "3.7 Build the HouseView controller": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328735592
+      }
+    ],
+    "3.8 Build the Simple_Stage renderer": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328735694
+      }
+    ],
+    "3.9 Fix the Night_Stage cards": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328735846
+      }
+    ],
+    "3.11 Build the House3D renderer on the real screens and remove the proof": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328735941
+      }
+    ],
+    "3.12 Build the chibi avatars and Wick in 3D": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328736050
+      }
+    ],
+    "3.13 Build the Camera_Rig, View_Drag, picking and the DOM room and spot lists": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328736163
+      }
+    ],
+    "3.14 Add the Graphics_Setting, the fallback and context-loss handling": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328736273
+      }
+    ],
+    "3.16 Finish 3D accessibility, stacking and print": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328736382
+      }
+    ],
+    "3.17 Turn off WebGL in the default project and adapt the existing tests (required)": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328736483
+      }
+    ],
+    "3.20 Add the Perf_Test and `npm run test:perf` (required)": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328736588
+      }
+    ],
+    "3.22 Group 2 gate and production redeploy (required)": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328736694
+      }
+    ],
+    "4.1 Complete the look model": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328736811
+      }
+    ],
+    "4.4 Raise AppState to version 2 with migration": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328736939
+      }
+    ],
+    "4.7 Build the Title_Screen": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328737034
+      }
+    ],
+    "4.8 Build the Character_Creator": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328737143
+      }
+    ],
+    "4.9 Build the Creator_Preview for both renderers": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328737247
+      }
+    ],
+    "4.11 Draw the Share_Card and the Cast_Strip from saved looks": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328737349
+      }
+    ],
+    "4.15 Group 3 gate and production redeploy (required)": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328737456
+      }
+    ],
+    "5.1 Add the Search_Spot_Map data and loader": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328737598
+      }
+    ],
+    "5.3 Add the hunt reducer, progress and Shopping_List": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328737719
+      }
+    ],
+    "5.7 Add Wick's house layout and the Practice_Inventory reducer": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328737811
+      }
+    ],
+    "5.10 Add the stage item props to the Scene_State": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328737908
+      }
+    ],
+    "5.12 Persist Hunt_Answers and connect them to the Quick_List": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328738005
+      }
+    ],
+    "5.13 Add the hunt screen to the flow and the nav": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328738111
+      }
+    ],
+    "5.14 Build the Supplies_Hunt screen and Real_House_Mode": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328738219
+      }
+    ],
+    "5.15 Build Wicks_House_Mode": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328738325
+      }
+    ],
+    "5.16 Build the Family_Meeting": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328738421
+      }
+    ],
+    "5.17 Build the Shopping_List": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328738534
+      }
+    ],
+    "5.18 Update the Quick_List": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328738669
+      }
+    ],
+    "5.19 Draw found items in the night and the hunt": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328738759
+      }
+    ],
+    "5.25 Group 4 gate and production redeploy (required)": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328738856
+      }
+    ],
+    "6.1 Add the timeline positions, lanes and Dawn_Mix": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328738959
+      }
+    ],
+    "6.5 Build the Timeline_Track": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328739058
+      }
+    ],
+    "6.6 Build the Finale": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328739165
+      }
+    ],
+    "6.9 Group 5 gate and production redeploy (required)": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328739273
+      }
+    ],
+    "7.1 Complete the pure weather module and the shake rule": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328739383
+      }
+    ],
+    "7.6 Complete the Lighting_State": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328739521
+      }
+    ],
+    "7.8 Add Simple still weather, the weather text, the Vignette and the sunrise layer": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328739663
+      }
+    ],
+    "7.9 Add instanced 3D weather with hurricane rain, the Particle_Budget and the Perf_Test weather cases": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328739759
+      }
+    ],
+    "7.10 Add the remaining 3D weather and the full 3D lighting": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328739855
+      }
+    ],
+    "7.11 Add the earthquake Screen_Shake": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328739962
+      }
+    ],
+    "7.12 Add the motion polish": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328740074
+      }
+    ],
+    "7.13 Harden performance": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328740183
+      }
+    ],
+    "7.14 Finish reduced motion and flash safety": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328740304
+      }
+    ],
+    "7.18 Group 6 gate and production redeploy (required)": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796328740412
+      }
+    ],
+    "1.4 Write unit tests for the size check script": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796331819643
+      }
+    ],
+    "1.6 Write property test for the camera target": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796333267662
+      }
+    ],
+    "1.7 Write property test for the drag clamp": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796333268300
+      }
+    ],
+    "1.8 Write property test for the DPR cap": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796333268898
+      }
+    ],
+    "1.9 Write property test for the Render_Scheduler": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796333269338
+      }
+    ],
+    "1.10 Write property test for the lightning scheduler": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796333269818
+      }
+    ],
+    "1.11 Write property test for the Active_Renderer choice": [
+      {
+        "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796333270234
+      }
+    ]
+  }
+}
