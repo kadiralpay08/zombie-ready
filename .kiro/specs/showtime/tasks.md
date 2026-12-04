@@ -583,7 +583,7 @@ Rules that apply to every task:
     - **No deploy** and no `npm run test:perf`
     - _Requirements: 28.12, 28.13, 28.14, 29.17, 58.7, 58.8, 58.12_
 
-  - [ ] 4.16 Lane B: merge `main` after Lane A's merge 3.41 (required)
+  - [x] 4.16 Lane B: merge `main` after Lane A's merge 3.41 (required)
     - Wait until `main` holds a commit whose message starts with `showtime task 3.41` (`git log main --oneline --grep "^showtime task 3.41"`). Until then, stop and report that Lane B is waiting
     - Needs task 2.14 done. Merge `main` into `lane-b`, resolving conflicts as task 2.14 states. Run `npm test` and `$env:E2E_PORT=5174; npm run test:e2e` with 0 failed and 0 skipped. Write a `docs/progress-log/lane-b.md` entry and commit as `showtime task 4.16: ...`
     - _Requirements: 28.12, 28.14, 58.5, 58.7_
