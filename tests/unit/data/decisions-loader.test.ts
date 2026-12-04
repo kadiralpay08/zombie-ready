@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import eventsJson from "../../../src/data/events.json";
 import en from "../../../src/i18n/en.json";
 import { loadEvents } from "../../../src/data/loaders/events.loader.ts";
-import { THREAT_SECTION_URLS, loadDecisions } from "../../../src/data/loaders/decisions.loader.ts";
+import { MAX_LENGTH_RATIO, THREAT_SECTION_URLS, isBalanced, lengthRatio, loadDecisions } from "../../../src/data/loaders/decisions.loader.ts";
 import { loadDecisionSchedule } from "../../../src/data/loaders/decision-schedule.loader.ts";
 import { CatalogValidationError } from "../../../src/data/loaders/validate.ts";
 import { loadCatalogs } from "../../../src/data/catalogs.ts";
@@ -73,6 +73,15 @@ describe("decision catalog loader", () => {
     ["empty sources", (q) => (q.sourceUrls = []), "sourceUrls"],
     ["non-guidance url", (q) => (q.sourceUrls = ["https://example.com"]), "guidance URL"],
     ["repeated url", (q) => (q.sourceUrls = ["https://www.ready.gov/kit", "https://www.ready.gov/kit"]), "twice"],
+    [
+      "Length_Ratio above 1.2",
+      (q) => {
+        const key = "fx.long-option";
+        strings[key] = "a much longer option text than the other two";
+        ((q.options as Raw[])[0] as Raw).textKey = key;
+      },
+      "Length_Ratio",
+    ],
   ];
   for (const [name, mutate, fragment] of breakers) {
     it(`rejects a broken ${name}, naming the catalog and entry`, () => {
@@ -173,5 +182,18 @@ describe("loadCatalogs wiring", () => {
     expect(() => loadCatalogs({ ...base, decisions: bad }, strings)).toThrow(CatalogValidationError);
     const c = loadCatalogs({ ...base, decisions: validCatalog(), decisionSchedule: validSchedule() }, strings);
     expect(c.decisions).toHaveLength(27);
+  });
+});
+
+describe("Length_Ratio (showtime Requirement 18.1, 18.9, 18.10)", () => {
+  it("accepts a ratio of exactly 1.2 and rejects anything above it", () => {
+    expect(isBalanced(["x".repeat(24), "x".repeat(20), "x".repeat(22)])).toBe(true);
+    expect(isBalanced(["x".repeat(25), "x".repeat(20), "x".repeat(22)])).toBe(false);
+    expect(lengthRatio(["x".repeat(24), "x".repeat(20)])).toBeCloseTo(MAX_LENGTH_RATIO, 10);
+  });
+
+  it("counts every character, spaces included", () => {
+    // 9 characters each with the spaces; without them the first would be 5 and the pair unbalanced.
+    expect(isBalanced(["a b c d e", "abcdefghi"])).toBe(true);
   });
 });

@@ -52,6 +52,7 @@ const PAIRS: Array<[string, string, number, string]> = [
   ["night-950", "ghost-green", 4.5, "Speech_Bubble text"],
   ["night-950", "ghost-purple", 4.5, "Speech_Bubble text, purple variant"],
   ["night-950", "flashlight-yellow", 4.5, "text on beam-lit surfaces"],
+  ["night-950", "color-paper-shade", 3, "Still_Kit_Choice button boundary on the card (showtime 21.2)"],
   ["ghost-green", "night-900", 4.5, "Stamped_Labels and accents on dark panels"],
   ["ghost-purple", "night-900", 4.5, "accent text on dark panels"],
   ["night-pass", "night-900", 4.5, "PASS text on dark panels"],

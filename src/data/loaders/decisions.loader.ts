@@ -24,6 +24,29 @@ export interface DecisionQuestion {
   readonly sourceUrls: readonly string[];
 }
 
+/**
+ * Largest allowed Length_Ratio (showtime Requirement 18.1): the longest final option text divided
+ * by the shortest, counting every character of the English text, spaces included (18.10).
+ */
+export const MAX_LENGTH_RATIO = 1.2;
+
+/** Length_Ratio of a question's final option texts: longest length over shortest length. */
+export function lengthRatio(texts: readonly string[]): number {
+  const lengths = texts.map((t) => t.length);
+  const shortest = Math.min(...lengths);
+  return shortest === 0 ? Infinity : Math.max(...lengths) / shortest;
+}
+
+/**
+ * True when the option lengths are balanced: a Length_Ratio of 1.2 or less. Compared in whole
+ * numbers (longest * 5 <= shortest * 6), so a ratio of exactly 1.2 is never lost to rounding.
+ */
+export function isBalanced(texts: readonly string[]): boolean {
+  const lengths = texts.map((t) => t.length);
+  const shortest = Math.min(...lengths);
+  return shortest > 0 && Math.max(...lengths) * 5 <= shortest * 6;
+}
+
 /** Minimum questions per Threat and for "general" (Requirement 6.5). */
 export const MIN_QUESTIONS = 3;
 
@@ -54,6 +77,13 @@ export function loadDecisions(raw: unknown, strings: Readonly<Record<string, str
       return { id: o.id, textKey: o.textKey };
     });
     check(new Set(options.map((o) => o.id)).size === 3, "decisions", id, "option ids must be unique");
+    const texts = options.map((o) => strings[o.textKey] as string);
+    check(
+      isBalanced(texts),
+      "decisions",
+      id,
+      `option lengths are unbalanced: Length_Ratio ${lengthRatio(texts).toFixed(2)} is above ${MAX_LENGTH_RATIO} (lengths ${texts.map((t) => t.length).join(", ")})`,
+    );
     check(typeof correctOptionId === "string" && options.some((o) => o.id === correctOptionId), "decisions", id, "correctOptionId must be one of the options");
     check(hasString(explanationKey), "decisions", id, "explanationKey is missing from en.json");
     check(isStageRoomId(room), "decisions", id, "room must be a Stage_Room id");
