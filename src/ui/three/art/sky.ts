@@ -10,6 +10,7 @@ import { PartSet } from "../primitives.ts";
 import type { Kit } from "../primitives.ts";
 import { FOG_ALPHA } from "./art-constants.ts";
 import { seededRandom } from "./art-math.ts";
+import { STREET_SIDE_Z, TERRACE_LIFT } from "./street.ts";
 import { softMesh } from "./soft.ts";
 import type { SoftDisc } from "./soft.ts";
 
@@ -148,8 +149,9 @@ function fogDiscs(front: boolean): SoftDisc[] {
     ? [[-4, 2.6, 4.5], [3, 3.2, 5], [10, 2.4, 4.6], [17, 3.4, 5.2], [24, 2.8, 4.8], [-1, 6.2, 5.5], [13, 6.6, 6], [26, 6, 5.5]]
     : [[-8, -10.5, 5.5], [0, -11.2, 5], [8, -10.2, 6], [16, -11, 5.5], [24, -10.4, 5.8], [32, -11.2, 5], [-6, -14, 5], [28, -14.5, 5.5], [-6, -4, 4.5], [27, -1, 4.5]];
   for (const [x, z, r] of rows) {
-    out.push({ r, at: [x + (rand() - 0.5) * 1.5, y + rand() * 0.25, z], stretch: [1.4, 0.8], alpha: FOG_ALPHA * (0.75 + rand() * 0.25), rot: [0, rand() * Math.PI, 0] });
-    out.push({ r: r * 0.7, at: [x + 1.5, y + 0.35 + rand() * 0.2, z + 0.4], stretch: [1.3, 0.8], alpha: FOG_ALPHA * 0.6, rot: [0, rand() * Math.PI, 0] });
+    const lift = z < STREET_SIDE_Z ? TERRACE_LIFT : 0;
+    out.push({ r, at: [x + (rand() - 0.5) * 1.5, y + lift + rand() * 0.25, z], stretch: [1.4, 0.8], alpha: FOG_ALPHA * (0.75 + rand() * 0.25), rot: [0, rand() * Math.PI, 0] });
+    out.push({ r: r * 0.7, at: [x + 1.5, y + lift + 0.35 + rand() * 0.2, z + 0.4], stretch: [1.3, 0.8], alpha: FOG_ALPHA * 0.6, rot: [0, rand() * Math.PI, 0] });
   }
   return out;
 }

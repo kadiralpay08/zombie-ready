@@ -52,7 +52,7 @@ export const LANTERNS: readonly Lantern[] = [
   { at: [9.22, PORCH.top - 0.15, -6.5], r: 0.2, face: -1, lit: true },
   { at: [10.42, PORCH.top - 0.3, -6.74], r: 0.17, face: -1, lit: true },
   { at: [10.45, PORCH.top, -5.64], r: 0.21, face: -1, lit: true },
-  { at: [15.32, LAWN_Y, -8.25], r: 0.15, face: -1, lit: false },
+  { at: [16.8, LAWN_Y, -8.15], r: 0.15, face: -1, lit: false },
   { at: [16.95, 0, -0.75], r: 0.24, face: 1, lit: true },
   { at: [17.45, 0, -1.25], r: 0.17, face: 1, lit: false },
   { at: [16.85, 0, -1.55], r: 0.13, face: 1, lit: false },

@@ -1,7 +1,7 @@
 // The Exterior of the house plot (art-pass Requirement 5): the facade on the outer faces of the
 // walls (siding, framed windows with shutters and flower boxes, the exterior front door and the
-// garage door), roof shingles, the porch, the rear lawn with its stone retaining wall and a stoop
-// down to the street, path stones, a mailbox, a picket fence, grass tufts and background trees.
+// garage door), roof shingles, the porch, the rear lawn flush with the street terrace, the
+// front walk, a mailbox, a picket fence, grass tufts and background trees.
 // Facade parts go into each room's structure PartSet (so the Cutaway lifts them with the room)
 // and their panes into the room's window PartSet (lit and dark with the house windows).
 import { Color, Euler, Group, InstancedMesh, Matrix4, Quaternion, Vector3 } from "three";
@@ -12,9 +12,10 @@ import { BACK_Z, FLOOR_THICKNESS, GROUND_Y, ROOF_RISE, ROOF_RUN, ROOF_THICKNESS,
 import { PartSet, box, cylinder } from "../primitives.ts";
 import type { Kit } from "../primitives.ts";
 import type { Rect } from "./ao.ts";
-import { scatter, seededRandom } from "./art-math.ts";
+import { scatter } from "./art-math.ts";
 import { Decor, dBox, dCapsule, dCylinder, dSphere } from "./decor-kit.ts";
 import { familyClearZone } from "./footprints.ts";
+import { DRIVEWAY, GATE, STREET_SIDE_Z, TERRACE_Y, WALK_X, lampPost, leaves, streetParts, yardCharacters } from "./street.ts";
 
 const W = WALL_THICKNESS;
 const F = FLOOR_THICKNESS;
@@ -24,14 +25,12 @@ const HALF_PI = Math.PI / 2;
 export const FACADE_Z = BACK_Z - W;
 /** The rear lawn: its top, its street edge and its width. */
 export const LAWN_Y = -0.45;
-export const LAWN_FRONT_Z = -8.8;
+export const LAWN_FRONT_Z = STREET_SIDE_Z;
 export const LAWN_X0 = -0.6;
 export const LAWN_X1 = 22.4;
 /** The porch deck in front of the exterior door (door center x = 9.8). */
 export const PORCH = { x0: 8.7, x1: 10.9, z1: -6.35, top: 0 } as const;
 const PORCH_DEPTH = FACADE_Z - PORCH.z1;
-/** The stoop runs down along +x in a notch of the lawn's street edge. */
-export const STOOP = { x0: 11.5, x1: 14.5, z0: -7.9, steps: 7 } as const;
 const DOOR_X = 9.8;
 /** Height of the porch wall lamp's glass. */
 export const PORCH_LAMP_Y = 1.62;
@@ -211,50 +210,19 @@ export function roofShingles(parts: PartSet, x0: number, x1: number, wallTop: nu
 /** The floor footprints that grass and other scatter must avoid on the rear lawn. */
 export const LAWN_KEEP_CLEAR: readonly Rect[] = [
   { x0: PORCH.x0 - 0.2, z0: -7.2, x1: PORCH.x1 + 0.2, z1: FACADE_Z },
-  { x0: STOOP.x0 - 0.3, z0: LAWN_FRONT_Z, x1: STOOP.x1 + 0.3, z1: STOOP.z0 + 0.3 },
-  { x0: 9.4, z0: -8.5, x1: 11.6, z1: -6.8 },
+  { x0: DRIVEWAY.x0 - 0.3, z0: LAWN_FRONT_Z, x1: DRIVEWAY.x1 + 0.3, z1: FACADE_Z },
+  { x0: WALK_X - 0.7, z0: LAWN_FRONT_Z, x1: WALK_X + 0.7, z1: PORCH.z1 },
 ];
 
 /**
- * The porch, rear lawn, retaining wall, stoop, path stones, mailbox and front fence (one PartSet,
+ * The porch, rear lawn, front walk, driveway, street, mailbox and front fence (one PartSet,
  * built as the `exterior` group). Body parts cast shadows; flat decor parts do not.
  */
 export function plot(parts: PartSet): void {
   const d = new Decor(parts, LAWN_Y);
-  // Lawn blocks around the stoop notch, with a grass top and stone sides.
-  const blocks: [number, number, number, number][] = [
-    [LAWN_X0, LAWN_FRONT_Z, STOOP.x0, FACADE_Z - 0.01],
-    [STOOP.x1, LAWN_FRONT_Z, LAWN_X1, FACADE_Z - 0.01],
-    [STOOP.x0, STOOP.z0, STOOP.x1, FACADE_Z - 0.01],
-  ];
-  for (const [x0, z0, x1, z1] of blocks) {
-    d.span("art-stone", x0, GROUND_Y, z0, x1, LAWN_Y - 0.05, z1, { shade: 0.8 });
-    d.span("art-lawn", x0, LAWN_Y - 0.06, z0, x1, LAWN_Y, z1);
-  }
-  // Retaining wall: courses of stone blocks of seeded length and shade on the street face.
-  const rand = seededRandom(77);
-  let course = 0;
-  for (let y = GROUND_Y + 0.04; y < LAWN_Y - 0.1; y += 0.46, course++) {
-    const h = Math.min(0.42, LAWN_Y - 0.08 - y);
-    for (const [a0, a1] of [[LAWN_X0, STOOP.x0], [STOOP.x1, LAWN_X1]] as const) {
-      let x = a0 - (course % 2) * 0.35;
-      while (x < a1 - 0.05) {
-        const len = 0.55 + rand() * 0.45;
-        const s0 = Math.max(x, a0) + 0.03;
-        const s1 = Math.min(x + len, a1) - 0.03;
-        if (s1 - s0 > 0.1) d.flat(dBox(s1 - s0, h, 0.06), "art-stone-light", { at: [(s0 + s1) / 2, y + h / 2, LAWN_FRONT_Z - 0.02] }, { shade: 0.78 + rand() * 0.3 });
-        x += len;
-      }
-    }
-  }
-  // Stoop steps along +x, each a stone block from the ground up.
-  const rise = (LAWN_Y - GROUND_Y) / STOOP.steps;
-  const run = (STOOP.x1 - STOOP.x0) / STOOP.steps;
-  for (let i = 0; i < STOOP.steps; i++) {
-    const top = LAWN_Y - (i + 1) * rise;
-    const x0 = STOOP.x0 + i * run;
-    parts.add(box(run + 0.02, top - GROUND_Y, STOOP.z0 - LAWN_FRONT_Z), "art-stone-light", { at: [x0 + run / 2, (top + GROUND_Y) / 2, (STOOP.z0 + LAWN_FRONT_Z) / 2] }, { shade: i % 2 === 0 ? 1 : 0.9 });
-  }
+  // The lot: one lawn block with stone sides, flush with the street terrace (the driveway ramps over it).
+  d.span("art-stone", LAWN_X0, GROUND_Y, LAWN_FRONT_Z, LAWN_X1, LAWN_Y - 0.05, FACADE_Z - 0.01, { shade: 0.8 });
+  d.span("art-lawn", LAWN_X0, LAWN_Y - 0.06, LAWN_FRONT_Z, LAWN_X1, LAWN_Y, FACADE_Z - 0.01);
   // The porch: deck, two steps, posts, roof, doormat, a bench.
   parts.add(box(PORCH.x1 - PORCH.x0, 0.2, PORCH_DEPTH, 0.03), "art-porch", { at: [(PORCH.x0 + PORCH.x1) / 2, PORCH.top - 0.1, (PORCH.z1 + FACADE_Z) / 2] });
   for (let i = 0; i < 2; i++) {
@@ -276,33 +244,39 @@ export function plot(parts: PartSet): void {
   d.flat(dBox(0.7, 0.016, 0.3), "art-rug-1", { at: [DOOR_X, PORCH.top + 0.02, FACADE_Z - 0.4] });
   d.obj(dBox(0.36, 0.06, 0.9, 0.02), "scene-wood", { at: [PORCH.x0 + 0.32, 0.42, FACADE_Z - 0.6] });
   d.obj(dBox(0.06, 0.38, 0.9, 0.02), "scene-wood", { at: [PORCH.x0 + 0.17, 0.66, FACADE_Z - 0.6] });
-  // Path stones from the porch steps to the top of the stoop.
-  for (const [x, z, r] of [[9.85, -7.05, 0.2], [10.25, -7.45, 0.17], [10.7, -7.75, 0.19], [11.15, -8.05, 0.16], [11.4, -8.4, 0.15]] as const) {
-    d.flat(dCylinder(r, r * 1.05, 0.05, 10), "art-stone-light", { at: [x, LAWN_Y + 0.02, z], scale: [1.25, 1, 1] });
+  // The front walk: pavers in a straight line from the porch steps to the gate and the sidewalk.
+  for (let z = PORCH.z1 - 0.62; z > LAWN_FRONT_Z + 0.05; z -= 0.5) {
+    d.flat(dBox(0.62, 0.03, 0.4, 0.0), "art-stone-light", { at: [WALK_X, LAWN_Y + 0.015, z] }, { shade: 0.92 + (Math.round(z * 10) % 3) * 0.04 });
   }
-  // Mailbox by the bottom of the stoop.
-  d.obj(dCapsule(0.045, 1.0), "scene-wood-dark", { at: [15.0, LAWN_Y + 0.5, -8.4] });
-  d.obj(dBox(0.26, 0.24, 0.46, 0.05), "art-shutter", { at: [15.0, LAWN_Y + 1.12, -8.4] });
-  d.flat(dCylinder(0.13, 0.13, 0.46, 10, ), "art-shutter", { at: [15.0, LAWN_Y + 1.24, -8.4], rot: [HALF_PI, 0, 0], scale: [1, 1, 0.6] });
-  d.flat(dBox(0.03, 0.22, 0.06), "ghost-purple", { at: [15.15, LAWN_Y + 1.28, -8.28] });
-  d.flat(dBox(0.03, 0.08, 0.14), "ghost-purple", { at: [15.15, LAWN_Y + 1.36, -8.22] });
-  // Picket fence along the street edge, open at the stoop.
+  // Mailbox on the sidewalk side of the lawn, beside the driveway.
+  d.obj(dCapsule(0.045, 1.0), "scene-wood-dark", { at: [16.1, LAWN_Y + 0.5, -8.4] });
+  d.obj(dBox(0.26, 0.24, 0.46, 0.05), "art-shutter", { at: [16.1, LAWN_Y + 1.12, -8.4] });
+  d.flat(dCylinder(0.13, 0.13, 0.46, 10), "art-shutter", { at: [16.1, LAWN_Y + 1.24, -8.4], rot: [HALF_PI, 0, 0], scale: [1, 1, 0.6] });
+  d.flat(dBox(0.03, 0.22, 0.06), "ghost-purple", { at: [16.25, LAWN_Y + 1.28, -8.28] });
+  d.flat(dBox(0.03, 0.08, 0.14), "ghost-purple", { at: [16.25, LAWN_Y + 1.36, -8.22] });
+  // The street itself: road, curb, sidewalk, the driveway, a lamp post, leaves, tombstones and a scarecrow.
+  streetParts(parts);
+  leaves(parts);
+  lampPost(parts, 6.2, -10.0);
+  lampPost(parts, 20.6, -10.0);
+  yardCharacters(parts, LAWN_Y);
+  // Picket fence along the street edge, open at the gate and the driveway.
   const fenceZ = LAWN_FRONT_Z + 0.25;
-  for (const [x0, x1] of [[LAWN_X0 + 0.15, STOOP.x0 - 0.15], [STOOP.x1 + 0.15, LAWN_X1 - 0.15]] as const) {
+  for (const [x0, x1] of [[LAWN_X0 + 0.15, GATE.x0 - 0.15], [GATE.x1 + 0.15, DRIVEWAY.x0 - 0.15], [DRIVEWAY.x1 + 0.15, LAWN_X1 - 0.15]] as const) {
     for (let x = x0; x <= x1 + 1e-6; x += 0.34) {
       d.obj(dBox(0.1, 0.52, 0.04), "scene-linen", { at: [x, LAWN_Y + 0.27, fenceZ] }, { shade: 0.9 });
       d.flat(dCylinder(0.05, 0.05, 0.04, 6), "scene-linen", { at: [x, LAWN_Y + 0.53, fenceZ], rot: [HALF_PI, 0, 0] }, { shade: 0.9 });
     }
     for (const y of [0.22, 0.5]) d.flat(dBox(x1 - x0, 0.05, 0.035), "scene-linen", { at: [(x0 + x1) / 2, LAWN_Y + y, fenceZ - 0.06] }, { shade: 0.82 });
   }
-  for (const x of [STOOP.x0 - 0.15, STOOP.x1 + 0.15]) {
+  for (const x of [GATE.x0 - 0.15, GATE.x1 + 0.15, DRIVEWAY.x0 - 0.15, DRIVEWAY.x1 + 0.15]) {
     parts.add(box(0.14, 0.85, 0.14, 0.03), "scene-linen", { at: [x, LAWN_Y + 0.42, fenceZ] });
     parts.add(sphereLow(0.1), "scene-linen", { at: [x, LAWN_Y + 0.9, fenceZ] });
   }
   // The garden gate, swung open onto the lawn from the left gate post.
   const gateA = 1.42;
   const dir = { x: Math.cos(gateA), z: Math.sin(gateA) };
-  const hinge = { x: STOOP.x0 - 0.26, z: fenceZ + 0.06 };
+  const hinge = { x: GATE.x1 + 0.1, z: fenceZ + 0.06 };
   for (const k of [0.12, 0.34, 0.56, 0.78]) {
     d.obj(dBox(0.1, 0.5, 0.04), "scene-linen", { at: [hinge.x + dir.x * k, LAWN_Y + 0.29, hinge.z + dir.z * k], rot: [0, -gateA, 0] }, { shade: 0.95 });
   }
@@ -333,8 +307,8 @@ export const BACKGROUND_TREES: readonly (readonly [number, number, number])[] = 
   [2.7, -18.9, 1.2],
   [13.7, -18.8, 1.45],
   [24.7, -19.0, 1.3],
-  [-14.0, -9.0, 1.6],
-  [36.5, -10.0, 1.6],
+  [-14.0, -9.5, 1.6],
+  [36.5, -9.4, 1.6],
   [-13.0, 2.0, 1.4],
   [35.0, 1.5, 1.5],
 ];
@@ -349,7 +323,7 @@ export function backgroundTrees(kit: Kit): Group {
   const m = new Matrix4();
   const tint = new Color();
   BACKGROUND_TREES.forEach(([x, z, s], i) => {
-    m.compose(new Vector3(x, GROUND_Y, z), new Quaternion().setFromEuler(new Euler(0, i * 1.3, 0)), new Vector3(s, s * (0.9 + (i % 3) * 0.08), s));
+    m.compose(new Vector3(x, z < STREET_SIDE_Z ? TERRACE_Y : GROUND_Y, z), new Quaternion().setFromEuler(new Euler(0, i * 1.3, 0)), new Vector3(s, s * (0.9 + (i % 3) * 0.08), s));
     body.setMatrixAt(i, m);
     body.setColorAt(i, tint.setScalar(0.82 + (i % 4) * 0.06));
   });
@@ -363,10 +337,10 @@ export function backgroundTrees(kit: Kit): Group {
 function grassAreas(): readonly { area: Rect; y: number; count: number; avoid: readonly Rect[] }[] {
   const yardZone = familyClearZone("yard");
   return [
-    { area: { x0: 16.7, z0: -4.4, x1: 21.6, z1: 0.9 }, y: 0, count: 40, avoid: [yardZone, { x0: 16.9, z0: -4.1, x1: 21.0, z1: -2.8 }, { x0: 20.6, z0: -3.3, x1: 21.6, z1: -2.6 }] },
-    { area: { x0: LAWN_X0 + 0.1, z0: LAWN_FRONT_Z + 0.35, x1: LAWN_X1 - 0.1, z1: FACADE_Z - 0.15 }, y: LAWN_Y, count: 60, avoid: LAWN_KEEP_CLEAR },
-    { area: { x0: -6, z0: 1.4, x1: 27, z1: 7.5 }, y: GROUND_Y, count: 32, avoid: [] },
-    { area: { x0: -10, z0: -13.6, x1: 34, z1: -12.4 }, y: GROUND_Y, count: 18, avoid: [] },
+    { area: { x0: 16.7, z0: -4.4, x1: 21.6, z1: 0.9 }, y: 0, count: 32, avoid: [yardZone, { x0: 16.9, z0: -4.1, x1: 21.0, z1: -2.8 }, { x0: 20.6, z0: -3.3, x1: 21.6, z1: -2.6 }] },
+    { area: { x0: LAWN_X0 + 0.1, z0: LAWN_FRONT_Z + 0.35, x1: LAWN_X1 - 0.1, z1: FACADE_Z - 0.15 }, y: LAWN_Y, count: 44, avoid: LAWN_KEEP_CLEAR },
+    { area: { x0: -6, z0: 1.4, x1: 27, z1: 7.5 }, y: GROUND_Y, count: 22, avoid: [] },
+    { area: { x0: -10, z0: -17.5, x1: 34, z1: -14.5 }, y: TERRACE_Y, count: 10, avoid: [] },
   ];
 }
 
