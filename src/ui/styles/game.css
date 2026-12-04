@@ -888,7 +888,7 @@ body {
 
 .keycap {
   min-width: 2rem;
-  padding: 0.1rem var(--space-2);
+  padding: 0 var(--space-2);
   text-align: center;
   font-family: var(--font-body);
   font-size: var(--font-size-base);
