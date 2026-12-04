@@ -257,7 +257,7 @@ Rules that apply to every task:
     - Run the Review_Pass with each of the eight rooms in focus at 1280 by 800, 1440 by 900 and 390 by 844
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 2.11, 2.12, 2.13, 2.14, 2.15, 2.16, 3.1, 3.2, 3.3, 3.4, 3.6, 3.7, 3.8, 3.10, 14.11, 32.1, 32.4, 32.5, 32.6, 42.16, 44.18, 47.12, 48.10, 56.10_
 
-  - [ ] 3.9 Fix the Night_Stage cards
+  - [x] 3.9 Fix the Night_Stage cards
     - Lane B, on `lane-b`, right after its group-end 2.14 (whose `git merge main` brings in `capitalizeLabel` of task 3.1). It does not need task 3.7. Until 3.22, Lane B owns `night.ts`, the pill-row part of `stage.ts`, the new `timeline-track.ts`, `ghost-guide.ts`, `decision-card.ts`, the styles `stage.css`, `decision.css`, `ghost.css` and `layout.css`, the `capitalizeLabel` calls in `result.ts`, and their unit tests (see `lanes.md`). Lane B's group-end 4.18 carries it to Lane A's merge in task 3.22
     - In `src/ui/screens/night.ts` and its styles, lay out a Scene_Panel and a separate solid Card_Panel: below at 900 px or less, beside it above 900 px. The Card_Panel gets the height its content needs and the Scene_Panel keeps at least 160 px at 390 by 844. There is no Inner_Scroll at any Target_Viewport. At 1280 by 800 and 1440 by 900 everything fits without document scroll. Next and skip stay in a fixed position, there is no horizontal scroll from 320 to 1920 px, body text is at least 16 px, and below 390 by 844 the document scrolls
     - Move today's pill row out of `src/ui/components/stage.ts`, unchanged, into a new `src/ui/components/timeline-track.ts` with one export that `night.ts` calls (for example `renderTimelineTrack(host, input)`). Lane B holds this file until the Group 2 merge; from task 5.28 on, Lane C owns it and replaces its inside in task 6.5 without editing `night.ts`
@@ -299,7 +299,7 @@ Rules that apply to every task:
     - Keep the Walk_Mode hooks working: while `walkHost()` has claimed the camera, the Camera_Rig does not place the camera. Do not edit Lane D's `src/ui/three/art/hero-camera.ts`; a needed change there is a request to Lane D
     - _Requirements: 58.5, 58.6, 3.2, 3.3, 3.5, 3.6, 45.1, 45.2, 45.3, 45.4, 45.5, 45.6, 45.7, 45.8, 45.9, 45.10, 45.11, 45.12, 53.2, 53.6_
 
-  - [ ] 3.14 Add the Graphics_Setting, the fallback and context-loss handling
+  - [x] 3.14 Add the Graphics_Setting, the fallback and context-loss handling
     - Lane B, on `lane-b`, after task 4.4 and before its group-end 4.18. Wait until Lane A's task 3.7 is on `main` (`git log main --oneline --grep "^showtime task 3.7:"`), then start with `git merge main`. Until 3.22, Lane B owns `graphics-setting.ts`, `settings-panel.ts`, `settings.css`, the `settings.graphics` check in `app-state.ts`, the graphics setting in `store.ts` and the `graphics.*` keys, and adds the renderer switch, chunk-failure and Context_Loss wiring to `house-view.ts` and `house3d.ts` additively (see `lanes.md`)
     - Create `src/ui/components/graphics-setting.ts` and add it to every settings panel: a radio group "Graphics" with "3D" and "Simple". Picking an option saves `settings.graphics`, switches within 1 s without a reload, keeps every game value and the focused control, and announces "Graphics: 3D" or "Graphics: Simple". Picking "3D" while the Active_Renderer is Simple sets the Quality_Level to `high` and opens a Warm_Up_Window
     - Put the "Try 3D again" button of task 3.38 next to the Graphics_Setting as well, with the text "Running Simple graphics because 3D was too slow." while the Quality_Controller is the reason for Simple. The saved choice stays selected
@@ -502,7 +502,7 @@ Rules that apply to every task:
     - _Requirements: 28.3, 28.7, 28.12, 29.17, 47.17, 58.2, 58.9, 58.13, 58.16, 58.17_
 
 - [ ] 4. Delivery Group 3 (Lane B): Title_Screen, Character_Creator and saved looks
-  - [ ] 4.1 Complete the look model
+  - [x] 4.1 Complete the look model
     - Lane B, after task 4.16 (which brings Lane A's task 3.4 into `lane-b`). From here on Lane B owns `src/model/look.ts` and `src/model/household.ts`
     - In `src/model/look.ts`, add `rollSurvivorLook` and `rollPetLook` (Seed, id, type and roll counter, valid, deterministic, infant gets no mobility aid) and `describeLook(label, look)`, which returns a capitalized sentence from i18n strings under `look.*`
     - Add `look` to `Survivor` and `Pet` in `src/model/household.ts`. New members get their Default_Look. Changing the type to infant sets the mobility aid to `none` and keeps the other fields. Other type changes keep the look
@@ -517,7 +517,7 @@ Rules that apply to every task:
     - The option list sizes are 8, 8, 7, 6, 5, 3 and 6, 6, 6. Different ids give more than one distinct look in at least 90 percent of 100 generated households of 4 or more members. Two households that differ only in looks give an equal engine result (task 5.24 adds the Shopping_List half)
     - _Requirements: 29.30, 29.31, 34.1, 34.2, 34.14_
 
-  - [ ] 4.4 Raise AppState to version 2 with migration
+  - [x] 4.4 Raise AppState to version 2 with migration
     - In `src/services/app-state.ts` (a Shared_File: Lane B owns the version, look and hunt parts; Lane A adds only the `settings.graphics` check in task 3.14): `STATE_VERSION = 2`. Accept version 1 or 2 and report `version` otherwise. A version 1 state migrates silently (Default_Look on every member, `hunt: {}`, every other field equal). A version 2 state requires valid looks and reports the field path, such as `household.survivors[1].look.hairStyle`. A missing `hunt` is empty. Export is version 2 with looks, `hunt` and `settings.graphics`. Import restores an equal state. Delete-all clears everything
     - Add a shared test builder that adds a Default_Look and a version 1 fixture under `tests/fixtures/`. Adapt the unit and e2e tests that read the state version or build literal members, and list them in `docs/progress-log/lane-b.md`
     - _Requirements: 26.22, 34.9, 34.10, 34.11, 34.12, 34.13, 34.15, 27.9_
@@ -538,7 +538,7 @@ Rules that apply to every task:
     - Run the Review_Pass on both renderers
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 7.10, 7.11, 7.12, 26.11, 26.23, 40.10, 47.9, 47.10_
 
-  - [ ] 4.8 Build the Character_Creator
+  - [x] 4.8 Build the Character_Creator
     - Extend `src/ui/screens/household.ts` and add `src/ui/components/creator-card.ts` and `look-controls.ts`. Keep every id, accessible name and button order (`#new-name`, `#new-type`, `#new-pet-type`, `#nav-household`, `flag-{id}-{flag}`, `new-flag-{flag}`, Add, Edit, Remove, confirm-remove) and the at-least-one-survivor rule text. The screen shows the House_View at night with an open front door
     - Each member gets a Creator_Card with a "Customize look of {label}" opener. Look options are radio groups with visible text and a check mark: skin tone, hair style, hair color, outfit, accessory and mobility aid (none for infants), plus coat, pattern and collar for pets. Changes save to Storage. "Roll the dice for {label}" uses the Look_Roll, keeps focus and announces `describeLook`
     - The Trait_Cards for the four flags show an icon and plain text, "On" or "Off" with a check icon, and keep the same ids, coupling rules and refusal message. Looks change no flag or engine input
@@ -583,7 +583,7 @@ Rules that apply to every task:
     - **No deploy** and no `npm run test:perf`
     - _Requirements: 28.12, 28.13, 28.14, 29.17, 58.7, 58.8, 58.12_
 
-  - [ ] 4.16 Lane B: merge `main` after Lane A's merge 3.41 (required)
+  - [x] 4.16 Lane B: merge `main` after Lane A's merge 3.41 (required)
     - Wait until `main` holds a commit whose message starts with `showtime task 3.41` (`git log main --oneline --grep "^showtime task 3.41"`). Until then, stop and report that Lane B is waiting
     - Needs task 2.14 done. Merge `main` into `lane-b`, resolving conflicts as task 2.14 states. Run `npm test` and `$env:E2E_PORT=5174; npm run test:e2e` with 0 failed and 0 skipped. Write a `docs/progress-log/lane-b.md` entry and commit as `showtime task 4.16: ...`
     - _Requirements: 28.12, 28.14, 58.5, 58.7_
@@ -593,7 +593,7 @@ Rules that apply to every task:
     - Merge `main` into `lane-b`, resolving conflicts as task 2.14 states. From this merge on, Lane B owns `src/ui/components/avatars.ts`, `share-card.ts` and `share-layout.ts`. Run `npm test` and `$env:E2E_PORT=5174; npm run test:e2e` with 0 failed and 0 skipped. Write a `docs/progress-log/lane-b.md` entry and commit as `showtime task 4.17: ...`
     - _Requirements: 28.12, 28.14, 58.5, 58.7_
 
-  - [ ] 4.18 Lane B group-end check for the look model and AppState version 2 (required)
+  - [x] 4.18 Lane B group-end check for the look model and AppState version 2 (required)
     - After tasks 3.9, 4.1, 4.4 and 3.14, before task 4.17. This group-end covers all four. Lane C's Supplies_Hunt needs the stored `hunt` field of task 4.4, and Lane A's task 3.22 waits for 3.9 and 3.14, so Lane A merges this commit in task 3.22
     - In `../zombie-ready-lane-b`: merge `main` into `lane-b`, resolving conflicts as task 2.14 states (Lane B resolves `night.ts` conflicts from Lane A's 3.11 stage mount in its own file). Run `npm run build`, `npm test` and `$env:E2E_PORT=5174; npm run test:e2e` (every project on the branch) with 0 failed and 0 skipped tests, except the rule 7 exception of `lanes.md`: a failure in a spec that task 3.17 adapts, caused only by a Requirement 26 change of 3.9, does not block and is listed for Lane A
     - Write a `docs/progress-log/lane-b.md` entry: the date, "Look model, AppState version 2, card fixes and Graphics_Setting complete", the test results, the adapted tests, the 3.17 failures for Lane A and every request to another Lane. Commit as `showtime task 4.18: Lane B group-end for the look model, 3.9 and 3.14`. Lane A merges exactly this commit

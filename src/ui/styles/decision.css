@@ -213,3 +213,38 @@
     display: none;
   }
 }
+
+/* Tighter rows so the revealed card fits the Card_Panel (showtime task 3.9). */
+.stage__card .card--decision .decision__options {
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+}
+
+.night-stage .stage__card .decision__option {
+  padding: var(--space-1) var(--space-3);
+}
+
+.stage__card .card--decision .decision__result {
+  margin-bottom: 0;
+}
+
+@media (max-width: 30rem) {
+  /* The room is already named in the top bar; dropping the repeat saves a line on the revealed card. */
+  .stage__card .card--decision .decision__room {
+    display: none;
+  }
+
+  .stage__card .card--decision .decision__option-text {
+    flex-basis: 8rem;
+  }
+}
+
+@media (max-width: 30rem) {
+  .stage__card .card--decision .decision__prompt {
+    margin-top: 0;
+  }
+
+  .stage__card .card--decision .decision__meta {
+    margin-bottom: 0;
+  }
+}

@@ -12,20 +12,49 @@
   display: none;
 }
 
+.app:has(.night-stage):has(.night-controls:not([hidden])) {
+  padding-bottom: 0;
+}
+
 .app:has(.night-stage) .screen {
   margin-top: 0;
 }
 
 .night-stage {
-  position: fixed;
-  inset: 0;
+  position: relative;
   z-index: 1;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
   padding-bottom: var(--night-bar-space);
   background: var(--night-950);
   color: var(--night-text);
+}
+
+/* Scene_Panel and Card_Panel: separate panels, the card never over the art (showtime Requirement 1.1).
+   Below the card at 900 px or less, beside it above. */
+.stage__body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  order: 1;
+}
+
+.stage__scenepanel {
+  position: relative;
+  display: flex;
+  flex: 1 1 var(--night-scene-min-height);
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  min-height: var(--night-scene-min-height);
+  overflow: hidden;
 }
 
 /* Scene: a 4 x 2 grid of rooms, moved so one room fills the viewport. */
@@ -285,16 +314,33 @@
   background: var(--ghost-green);
 }
 
-/* One centered card. */
+/* The Card_Panel: a solid panel with the height its content needs and no Inner_Scroll. */
 .stage__card {
   position: relative;
   z-index: 1;
   display: flex;
-  flex: 1 1 auto;
-  min-height: 0;
-  padding: var(--space-5) var(--space-4) var(--space-3);
-  overflow-y: auto;
-  order: 1;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  border-top: var(--border-width-thick) solid var(--night-700);
+  background: var(--night-900);
+}
+
+@media (min-width: 56.3125rem) {
+  .stage__body {
+    flex-direction: row;
+  }
+
+  .stage__scenepanel {
+    flex: 1 1 0;
+  }
+
+  .stage__card {
+    flex: 0 0 var(--night-card-panel-width);
+    width: var(--night-card-panel-width);
+    border-top: 0;
+    border-left: var(--border-width-thick) solid var(--night-700);
+  }
 }
 
 .stage__card .cards {
@@ -384,4 +430,86 @@
   .night-stage button {
     padding: var(--space-2) var(--space-4);
   }
+}
+
+/* Compact cards in the Card_Panel: every card shows all of its content with no Inner_Scroll (showtime task 3.9). */
+.stage__card .card {
+  padding: calc(var(--space-2) + var(--tear-depth)) var(--space-3) calc(var(--space-2) + var(--tear-depth)) var(--space-6);
+}
+
+.stage__card .card__numbers {
+  padding-bottom: var(--space-1);
+}
+
+.stage__card .card .real-life {
+  margin-top: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+}
+
+.stage__card .card p {
+  margin-top: var(--space-1);
+  margin-bottom: var(--space-1);
+}
+
+.stage__card .card .tape {
+  display: none;
+}
+
+/* The verdict stamp icon takes the stamp's color and a small size. */
+.verdict__icon {
+  display: inline-flex;
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+
+.verdict__icon .icon {
+  width: 100%;
+  height: 100%;
+}
+
+.verdict__icon .ink-line {
+  stroke: currentColor;
+}
+
+/* 390 px: a compact top bar so the card, the Scene_Panel (160 px) and the Next bar share the height. */
+@media (max-width: 30rem) {
+  .stage__top {
+    padding: var(--space-1) var(--space-3);
+  }
+
+  .stage__heading {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0 var(--space-2);
+  }
+
+  .stage__heading .stage__room {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .stage__heading .settings {
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: end;
+  }
+
+  .night-stage .stage__heading button {
+    padding: var(--space-1) var(--space-3);
+  }
+
+  .stage__top .candle {
+    margin-top: 0;
+  }
+
+  .stage__top .timeline {
+    margin-top: var(--space-1);
+  }
+}
+
+/* The Stamp_Thunk starts large; it never widens the page. */
+.stage__card {
+  overflow-x: clip;
 }

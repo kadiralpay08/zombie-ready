@@ -1,5 +1,6 @@
 import { describe, it } from "vitest";
 import fc from "fast-check";
+import { HUNT_ANSWERS } from "../../src/sim/hunt.ts";
 import { BADGE_IDS } from "../../src/sim/badges.ts";
 import { THREAT_IDS } from "../../src/model/threat.ts";
 import { STATE_VERSION } from "../../src/services/app-state.ts";
@@ -22,6 +23,7 @@ const stateArb: fc.Arbitrary<AppState> = fc.record({
   lastResult: fc.option(fc.record({ hoursSurvived: fc.integer({ min: 0, max: 72 }) }), { nil: null }),
   badges: fc.subarray([...BADGE_IDS]).map((a) => [...a].sort()),
   settings: fc.record({ soundOn: fc.boolean(), noTimer: fc.boolean() }),
+  hunt: fc.dictionary(fc.constantFrom("water", "flashlight", "radio", "firstAid"), fc.constantFrom(...HUNT_ANSWERS)),
 });
 
 // Requirement 9.9 and 13.11.

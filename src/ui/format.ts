@@ -30,7 +30,8 @@ export function storyName(household: Household, eventIndex: number): string {
   const survivors = household.survivors;
   if (survivors.length === 0) return t("night.family");
   const s = survivors[eventIndex % survivors.length]!;
-  return labelOf(household, s);
+  // A generated label is capitalized wherever it stands ("Adult 1"); a typed name stays as typed (showtime Requirement 5).
+  return s.name === null ? capitalizeFirst(labelOf(household, s)) : labelOf(household, s);
 }
 
 /** Flag notes for wallet cards and the plan page. Empty string when there are none. */
