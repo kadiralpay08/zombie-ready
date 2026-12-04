@@ -770,3 +770,16 @@ pm run build copies Griffy, Atkinson and both OFL files to dist/fonts/. Added tw
   - `tests/e2e/result-rewards.spec.ts`: a 90 s file timeout (as in `flows.spec.ts` and `go-bag.spec.ts`), so context teardown no longer runs out of the 30 s default. "Quick Thinker" keeps `test.slow()`. The two review-pass tests now wait until every finite animation has finished (the same `getAnimations` check as the axe `settle`) instead of a fixed 500 ms sleep.
 - **Gate results:** `npm run build` ok. `npm test` 764 passed (71 files), 0 skipped. `npm run test:e2e` passed twice in a row with 126 passed, 0 failed and 0 skipped (119 chromium, 7 chromium-3d, 5 workers in total): run 1 took 5.2 min (315 s wall clock), run 2 took 5.6 min (338 s).
 - **Choices made:** the frame-time numbers come from the browser's `requestAnimationFrame` intervals, because the Scene_Mirror has a frame count but no frame time. The proper Perf_Test is a later task. Not a UI change, so there was no Review_Pass. The screenshots are the draft check.
+## Showtime task 1.16: Checkpoint decision, 3D_Track kept (2026-12-03)
+- **Decision:** the owner reviewed the draft at https://6b120a6fc829b917263728fb--zombie-ready-72h.netlify.app/?proof=3d and the numbers from task 1.15, and decided to keep the 3D_Track. The Isometric_Track is not used.
+- **Owner's review notes, which become new Group 2 work:**
+  1. Garage: change the cutaway or the camera so the car, the generator and the tool wall are fully visible.
+  2. A dramatic lights out: a big drop in ambient and warm light, dark windows, and a visible soft semi-transparent flashlight cone, with the spotlight lighting a clear circle.
+  3. A 3D Particle_Budget of 600 instances above 480 px and 250 at 480 px or less. The Simple_Stage keeps 60 and 30.
+  4. Lightning: up to 2 flashes per event, each briefly lighting the whole scene, within the limit of 3 flashes per second and the luminance limits.
+  5. A clearly darker and greyer stormy sky under reduced motion.
+  6. Adaptive quality: step quality down when frames run slow.
+  7. Run `test:perf` also on the integrated AMD Radeon 780M low-power GPU, as the judge-like baseline.
+  8. A WebKit Playwright project for the 3D smoke tests.
+- **Process from here on:** optional (`*`) tasks are skipped. The remaining work runs in three parallel lanes, each in its own git worktree. The lanes are described in `.kiro/specs/showtime/lanes.md`, which is written next.
+- **Changes:** this entry only. No code, test or spec file changed in this task.
