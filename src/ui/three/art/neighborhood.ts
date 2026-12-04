@@ -3,11 +3,12 @@
 // mesh (the far-window material, so a power outage still darkens them), plus two rings of low-poly
 // hills that fade into the distance fog. Replaces the showtime far-house builder and keeps its
 // names: the group `far-houses`, the meshes `far-houses:body` and `far-houses:windows`.
-import { Group } from "three";
+import { Group, Mesh } from "three";
 import { FAR_HOUSE_COUNT, FAR_HOUSE_DEPTH, FAR_HOUSE_FIRST_X, FAR_HOUSE_HEIGHT, FAR_HOUSE_SPACING, FAR_HOUSE_WIDTH, FAR_HOUSE_Z, GROUND_CENTER_X, GROUND_CENTER_Z, GROUND_Y } from "../constants.ts";
 import { PartSet, box, cylinder } from "../primitives.ts";
 import type { Kit } from "../primitives.ts";
 import { seededRandom } from "./art-math.ts";
+import { TERRACE_LIFT } from "./street.ts";
 
 const FAR_HOUSE_SCALES = [1, 1.18, 0.9, 1.08, 0.95, 1.2, 0.88, 1.05, 1.12] as const;
 const SIDINGS = ["art-neighbor-1", "art-neighbor-2", "art-neighbor-3"] as const;
@@ -62,6 +63,14 @@ export function neighborhood(kit: Kit): Group {
     neighborHouse(row, FAR_HOUSE_FIRST_X + i * FAR_HOUSE_SPACING, FAR_HOUSE_Z, FAR_HOUSE_SCALES[i % FAR_HOUSE_SCALES.length] ?? 1, i);
   }
   const front = row.build(kit, "far-houses", { castShadow: false, receiveShadow: true });
+  // The street side stands on the raised terrace (art/street.ts), so the row across the street is lifted with it.
+  front.position.y = TERRACE_LIFT;
+  // They are far, fogged and mostly out of frame: the row across the street keeps no outline shell (one draw call and about 2,000 triangles fewer).
+  const rowOutline = front.getObjectByName("far-houses:outline");
+  if (rowOutline instanceof Mesh) {
+    front.remove(rowOutline);
+    rowOutline.geometry.dispose();
+  }
   const rowWindows = front.getObjectByName("far-houses:farWindow");
   if (rowWindows) rowWindows.name = "far-houses:windows";
   const others = new PartSet();
@@ -88,7 +97,7 @@ export function hills(kit: Kit): Group {
       const r = rMin + rand() * (rMax - rMin);
       const x = GROUND_CENTER_X + Math.cos(a) * (radius + rand() * 4);
       const z = GROUND_CENTER_Z + Math.sin(a) * (radius + rand() * 4);
-      parts.add({ kind: "sphere", r, segments: 10, rings: 6 }, token, { at: [x, GROUND_Y - r * 0.12, z], scale: [1.4, flat + rand() * 0.1, 1] }, { slot: "decor", shell: false, shade: 0.9 + rand() * 0.2 });
+      parts.add({ kind: "sphere", r, segments: 8, rings: 5 }, token, { at: [x, GROUND_Y - r * 0.12, z], scale: [1.4, flat + rand() * 0.1, 1] }, { slot: "decor", shell: false, shade: 0.9 + rand() * 0.2 });
     }
   };
   ring(43, 14, 8, 12, "art-hill-near", 0.3);
