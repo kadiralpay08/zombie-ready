@@ -502,22 +502,27 @@ export function buildHouse(kit: Kit): HouseBuild {
     const leftWall = new PartSet();
     const windows = new PartSet();
     roomStructure(room, b, structure, leftWall, windows);
+    // Art pass (Requirement 12.3): the Props are built first, so their outlines join the room's
+    // outline mesh (or the left partition's, for Props hung on it) instead of one mesh each.
+    const propGroups: Group[] = [];
+    for (const prop of ROOM_PROPS[room]) {
+      const parts = new PartSet();
+      PROP_BUILDERS[prop](parts, b, warmLights);
+      const onLeftWall = PROPS_ON_LEFT_WALL.includes(prop) && leftWall.size > 0;
+      const propGroup = parts.build(kit, prop, { castShadow: prop !== "moon" && prop !== "window", receiveShadow: true, outlineInto: onLeftWall ? leftWall : structure });
+      propGroup.userData = { prop, room };
+      propGroups.push(propGroup);
+      if (onLeftWall) leftWalls.set(room, [...(leftWalls.get(room) ?? []), propGroup]);
+    }
     group.add(structure.build(kit, `${room}:structure`, { castShadow: room !== "yard", receiveShadow: true }));
     if (leftWall.size > 0) {
       const wallGroup = leftWall.build(kit, `${room}:left-wall`, { castShadow: true, receiveShadow: true });
-      leftWalls.set(room, [wallGroup]);
+      leftWalls.set(room, [wallGroup, ...(leftWalls.get(room) ?? [])]);
       group.add(wallGroup);
     }
     // Each room keeps its own window panes, so they lift away with it (one shared window material).
     if (windows.size > 0) group.add(windows.build(kit, `${room}:windows`));
-    for (const prop of ROOM_PROPS[room]) {
-      const parts = new PartSet();
-      PROP_BUILDERS[prop](parts, b, warmLights);
-      const propGroup = parts.build(kit, prop, { castShadow: prop !== "moon" && prop !== "window", receiveShadow: true });
-      propGroup.userData = { prop, room };
-      group.add(propGroup);
-      if (PROPS_ON_LEFT_WALL.includes(prop)) leftWalls.get(room)?.push(propGroup);
-    }
+    group.add(...propGroups);
     rooms.set(room, group);
     root.add(group);
   }

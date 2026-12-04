@@ -39,3 +39,9 @@ Spec: `.kiro/specs/art-pass/`. Branch `lane-d`, worktree `C:\Users\Kadir Alpay\z
 
 - `art/hero-camera.ts`: `heroCameraAt(timeMs, aspect, reduced)` (orbit, one turn in 120 s, crane between 13 and 19 degrees; still frame at yaw 32, pitch 14 under reduced motion), `heroDistance(aspect)` (fits the plot box at every yaw: 39.5 at aspect 1.6, 47.4 at 1, 90.4 at 0.5), `fitDistance`, `cameraBasis`, `PLOT_BOX`, `HERO_TARGET`.
 - Tests: `tests/unit/ui/art-hero-camera.test.ts` (4), `tests/property/art-hero-camera.test.ts` (Properties 6 and 7): pass.
+
+## Task 1.6: Prop outlines merged, budget test
+
+- `scene-graph.ts` (wiring): each room builds its Props first with `outlineInto` the room structure (or the left partition for the coat hooks), so a Prop group keeps its body mesh and name but no outline mesh of its own.
+- Node upper bound after the change (rain off): 116 draw calls / 82,680 triangles with no Cutaway (was 135), 89 / 69,524 with the kitchen in focus (was 104). 19 draw calls saved for the art.
+- New `tests/unit/ui/art-scene.test.ts`: Props unchanged, worst-case budgets for no Cutaway and every room focus with rain on, light limits, materials. `three-scene.test.ts` still passes.
