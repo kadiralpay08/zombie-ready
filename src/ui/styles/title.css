@@ -35,8 +35,9 @@
   background: var(--night-900);
 }
 
+/* Under Simple the shared House_View's own Simple stage is the house; the SVG stand-in would cover it. */
 .title[data-renderer="simple"] .title__fallback {
-  display: block;
+  display: none;
 }
 
 .title__fallback .creator-scene__art {

@@ -263,3 +263,23 @@ ight.ts presentNext called it. 	sc passed and the night specs passed (night-3d 1
 - Cause 2 (never idle): the animator rewrites Wick's y as its first y plus the bob, which fought the follow damping, so Wick's gap to its goal never closed and the loop never paused. Follow now runs on a separate base position and the bob offset is added on top.
 - Test change: night-3d 'renders nothing while idle' waits IDLE_PAUSE_MS (the family's idle bob is an ambient loop allowed for 8 s) before comparing frame counts.
 - Ran night-3d, walk, creator-stage, night-choreo specs in chromium-3d: 36 passed (before the test wait change, all but the idle test); idle test then passed. No visual change.
+
+## Game feel round, step 0: the black flash after a search answer
+- Probe (temporary spec, removed): in the real 3D hunt at 1280x800 with a real GPU (ANGLE D3D11, RTX 4060; headless and headed Chrome), I answered Found, Don't have and Not sure and sampled the scene's pixels (mean brightness of a 400x300 crop) plus the mirror (frames, quality, renderer) every 100 ms for 8 samples after each answer. Brightness stayed 58 to 66 (the room, never black), frames kept rising, quality stayed high, renderer stayed 3d. Also run on SwiftShader through the committed spec.
+- Code read: the answer calls pushScene (setScene with a reaction and a Wick expression), then reverts after 900 ms. redraw/setState does not swap renderers (the swap needs a quality step or context loss), applySize draws at once when visible(), IntersectionObserver keeps the full-screen panel visible, no backdrop-filter or filter sits over the canvas. I found no path that clears the canvas without a redraw.
+- Not reproduced, so no source change. I could not test the Radeon 780M (choosing the adapter is a system setting). Likely only on a slow GPU: a quality step (pixel-ratio change clears the canvas; applyQuality redraws at once) or a first-use shader compile during the reaction.
+- Added tests/e2e/3d/hunt-answer.spec.ts: after three answers the frame count never falls and rises, data-renderer stays "3d" in every 40 ms sample; the longest flat run of the frame count is recorded as an annotation.
+
+## Game feel round, step 1: title orbit
+- The hero view already swayed 26 degrees either side over 70 s (still under reduced motion; the loop runs only in the hero view, so other screens idle). New: input (pointerdown, keydown, wheel, touchstart) freezes the orbit where it is and it carries on without a jump after HERO_RESUME_MS (4 s) without input; the ambient loop is released while frozen. house3d.ts, hero-camera.ts.
+- Tests: tests/e2e/3d/title-orbit.spec.ts (pixel difference: moving, frozen after a key, still under reduced motion) pass. tsc clean.
+
+## Game feel round, steps 2 and 3: run and pause
+- Shift: stepWalker takes a running flag (WALK_RUN_SCALE 1.6 in src/sim/navigation.ts); WalkSurface tracks Shift (cleared on blur) and Walk_Mode passes it. The walk cycle is driven by distance walked, so the animation speeds up to match.
+- Pause: when <html> has data-pause-open the surface ignores keys and taps, held keys read as none, and Walk_Mode drops its path and stops (the loop idles). Walking resumes on the next key.
+- Step 5 (floor footsteps) was already done: FLOOR_SURFACE maps room to wood, tile or carpet and Walk_Mode plays it per footfall.
+- Tests: unit (Shift 1.6x) and walk.spec (Shift faster, stands still under pause) pass; whole walk.spec 14 passed in chromium-3d. tsc clean.
+
+## Game feel round, step 4: gamepad
+- src/sim/gamepad.ts (pure mapping: left stick or d-pad walk, triggers run, A search, B close, right stick or shoulders nudge, dead zone 0.4, edges fire once; tests/unit/sim/gamepad.test.ts, 7 tests). src/ui/three/player/gamepad-input.ts polls (33 ms) only while Walk_Mode lives and a pad is connected; toast "Controller connected" once per session (en.json walk.pad.connected, also announced by the toast). B sends Escape to the focused element only while a dialog is open; with a dialog open the pad does not walk, search or nudge. Reduced motion: a direction press is one step (stepOnce).
+- Test: walk.spec 'a controller walks, searches...' fakes navigator.getGamepads; passes in chromium-3d.

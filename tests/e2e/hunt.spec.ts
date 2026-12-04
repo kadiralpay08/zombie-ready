@@ -87,6 +87,20 @@ test.describe("supplies hunt", () => {
     expect(await sameNodes()).toBe(true);
   });
 
+  test("finishing shows the Hunt complete card, then the meeting; answers give feedback", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await startHunt(page, "real");
+    await expect(page.locator("#hunt-buy-counter")).toHaveText("Shopping list: 0");
+    await openSpot(page, "pantry", "kitchen");
+    await answerItem(page, "daysOfFood", "missing");
+    await expect(page.locator("#hunt-buy-counter")).toHaveText("Shopping list: 1");
+    await page.click("#hunt-finish");
+    await expect(page.locator("#hunt-title")).toHaveText("Hunt complete");
+    await expect(page.locator("#hunt-complete-found")).toHaveAttribute("data-value", "0");
+    await expect(page.locator("#hunt-complete-stamp")).toContainText("Shopping trip");
+    await page.click("#hunt-complete-continue");
+    await expect(page.locator("#hunt-meeting-card")).toBeVisible();
+  });
   test("wick's house: take items, finish, play another round", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await startHunt(page, "wick");
