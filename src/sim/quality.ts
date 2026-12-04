@@ -3,7 +3,7 @@
 // sampler and the test-only Quality_Hold. Pure: no DOM, no three, deterministic.
 //
 // This module is the only place that decides the Quality_Level (lanes.md rule 10). The UI side,
-// src/ui/three/quality-controller.ts, feeds it rendered frames and applies its settings; the art
+// src/ui/quality-controller.ts, feeds it rendered frames and applies its settings; the art
 // pass's Post_Pipeline reads the level it picks and never measures frames itself.
 //
 // The Quality_Level is session-only (Requirement 56.12): nothing here or in the controller writes
