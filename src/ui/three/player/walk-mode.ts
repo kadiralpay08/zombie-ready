@@ -31,13 +31,15 @@ import {
 import type { FloorPoint, NavPoint, PlacedSpot, Portal, Walker, WalkInput } from "../../../sim/navigation.ts";
 import { YAW_NUDGE_DEG, zoneAt, zoneFraming, walkCutaway } from "../../../sim/walk-camera.ts";
 import type { CameraZone } from "../../../sim/walk-camera.ts";
+import { ROOM_BOXES } from "../../../sim/house-layout.ts";
+import { TALK_MS, clampToBounds, spinAt, wickOffset, wickYaw } from "../../../sim/wick-flight.ts";
 import { announce } from "../../live-region.ts";
 import type { SurvivorFigure } from "../avatar3d.ts";
 import { FigureAnimator } from "../characters/animator.ts";
 import type { GhostFigure } from "../characters/ghost.ts";
 import type { CharacterFigure } from "../characters/survivor.ts";
 import type { WickFigure } from "../wick3d.ts";
-import { FOLLOW_YAW_DEG, SETTLE_EPSILON, WICK_DAMPING, WICK_FOLLOW_BACK, WICK_FOLLOW_HEIGHT, WICK_FOLLOW_SIDE } from "./constants.ts";
+import { FOLLOW_YAW_DEG, SETTLE_EPSILON } from "./constants.ts";
 import { FollowCamera } from "./follow-camera.ts";
 import { WalkMarkers } from "./markers.ts";
 import type { WalkHost } from "./walk-host.ts";
@@ -83,6 +85,8 @@ const WICK_REACTION: Readonly<Record<ReactionId, ReactionId>> = { idle: "idle", 
 const MIRROR_KEYS = ["playerRoom", "playerLevel", "playerX", "playerZ", "nearSpot", "cameraZone", "cameraNudge"] as const;
 /** A tap within this many CSS pixels of a spot marker's ring or orb taps the spot. */
 const SPOT_TAP_PX = 36;
+/** How tightly Wick follows his flight goal, per second (maneuvers need more than the old plain follow). */
+const WICK_FLY_DAMPING = 7;
 
 export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMode {
   if (host.cameraClaimed) throw new Error("Walk_Mode: the host camera is already claimed");
@@ -122,6 +126,8 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
   let transitioning = false;
   let zone: CameraZone | null = null;
   let nudge: -1 | 0 | 1 = 0;
+  let talkUntil = -Infinity;
+  let spinStart = -Infinity;
   let disposed = false;
   let lastInput = performance.now();
   let ambientTime = 0;
@@ -159,12 +165,17 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
    * Where Wick floats: beside the Player on the right of the picture and a little further from the
    * camera, so Wick never hides the Player whichever way the Player faces.
    */
-  function wickGoal(): Vector3 {
+  function wickGoal(now: number): Vector3 {
     const rx = Math.cos(yaw);
     const rz = -Math.sin(yaw);
     const fx = -Math.sin(yaw);
     const fz = -Math.cos(yaw);
-    return new Vector3(walker.x + rx * WICK_FOLLOW_SIDE + fx * WICK_FOLLOW_BACK, floorY(walker.level) + WICK_FOLLOW_HEIGHT, walker.z + rz * WICK_FOLLOW_SIDE + fz * WICK_FOLLOW_BACK);
+    // Wick floats at his slot, or flies a maneuver, kept inside the room (round 3 Requirement 26).
+    const o = wickOffset(ambientTime, 0x77, reduced());
+    const b = ROOM_BOXES[room];
+    const at = clampToBounds(walker.x + rx * o.r + fx * o.f, walker.z + rz * o.r + fz * o.f, { x0: b.min.x + 0.3, x1: b.max.x - 0.3, z0: b.min.z + 0.3, z1: Math.min(b.max.z, 0) - 0.3 });
+    const spin = reduced() ? null : spinAt(now - spinStart);
+    return new Vector3(at.x, floorY(walker.level) + o.u + (spin?.rise ?? 0), at.z);
   }
 
   function writeMirror(): void {
@@ -215,14 +226,23 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
     wickAnim?.update(now, { reduced: r, ambientTime });
     family.position.set(walker.x, floorY(walker.level), walker.z);
     family.rotation.y = walker.heading;
-    const goal = wickGoal();
+    const goal = wickGoal(now);
+    const before = wickCarrier.position.clone();
     let wickGap = 0;
     if (snap || r) wickCarrier.position.copy(goal);
     else {
-      wickCarrier.position.set(damp(wickCarrier.position.x, goal.x, WICK_DAMPING, dt), damp(wickCarrier.position.y, goal.y, WICK_DAMPING, dt), damp(wickCarrier.position.z, goal.z, WICK_DAMPING, dt));
+      wickCarrier.position.set(damp(wickCarrier.position.x, goal.x, WICK_FLY_DAMPING, dt), damp(wickCarrier.position.y, goal.y, WICK_FLY_DAMPING, dt), damp(wickCarrier.position.z, goal.z, WICK_FLY_DAMPING, dt));
       wickGap = wickCarrier.position.distanceTo(goal);
     }
-    wickCarrier.rotation.y = yaw;
+    if (r) wickCarrier.rotation.y = yaw;
+    else {
+      const seconds = Math.max(dt, 1) / 1000;
+      const face = wickYaw((wickCarrier.position.x - before.x) / seconds, (wickCarrier.position.z - before.z) / seconds, walker.x - wickCarrier.position.x, walker.z - wickCarrier.position.z, now < talkUntil, yaw);
+      const spin = spinAt(now - spinStart);
+      const want = face + (spin?.yaw ?? 0);
+      const diff = Math.atan2(Math.sin(want - wickCarrier.rotation.y), Math.cos(want - wickCarrier.rotation.y));
+      wickCarrier.rotation.y += snap ? diff : diff * (1 - Math.exp((-10 * dt) / 1000));
+    }
     const aspect = host.camera.aspect;
     const here = zoneAt(room, walker.x, zone);
     if (zone !== null && here.id !== zone.id) nudge = 0;
@@ -239,7 +259,7 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
     markers.update(walker.level, near, now, r);
     const busy = walker.speed > 0 || walker.path.length > 0 || surface.held().dx !== 0 || surface.held().dz !== 0;
     const reacting = (playerAnim?.reacting(now) ?? false) || (wickAnim?.reacting(now) ?? false);
-    return !r && (busy || follow.moving || wickGap > SETTLE_EPSILON || reacting || transitioning || ambient);
+    return !r && (busy || follow.moving || wickGap > SETTLE_EPSILON || reacting || transitioning || ambient || spinAt(now - spinStart) !== null);
   }
 
   /** Lift the walls and slabs between the camera and the Player, the floor ahead and the room spots. */
@@ -255,6 +275,8 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
   /** A search happened (key, tap or a walk that ended at the spot): the same onSearch as the DOM button, a visible line and one announcement. */
   function searched(id: string): void {
     options.onSearch(id);
+    talkUntil = performance.now() + TALK_MS;
+    spinStart = performance.now();
     const text = t("walk.found", { spot: spotName(id).toLowerCase() });
     surface.setResult(text);
     announce(text);
@@ -417,6 +439,7 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
       const now = performance.now();
       playerAnim?.react(reaction, now);
       wickAnim?.react(WICK_REACTION[reaction], now);
+      talkUntil = now + TALK_MS;
       wake();
     },
     dispose,
