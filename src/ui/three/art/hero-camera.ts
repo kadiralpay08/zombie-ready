@@ -57,7 +57,12 @@ export function cameraBasis(toCamera: Vec3): { forward: Vec3; right: Vec3; up: V
 
 /** The smallest distance that keeps every corner of `box` in view from (yaw, pitch) around `target`. */
 export function fitDistance(box: RoomBox, target: Vec3, yawDeg: number, pitchDeg: number, aspect: number, margin = HERO_MARGIN): number {
-  const { forward, right, up } = cameraBasis(viewDirection(yawDeg, pitchDeg));
+  return fitDistanceAlong(box, target, viewDirection(yawDeg, pitchDeg), aspect, margin);
+}
+
+/** The same fit for a view direction (a unit vector from the target toward the camera). */
+export function fitDistanceAlong(box: RoomBox, target: Vec3, toCamera: Vec3, aspect: number, margin = HERO_MARGIN): number {
+  const { forward, right, up } = cameraBasis(toCamera);
   const tanV = Math.tan((CAMERA_FOV_DEG * RAD) / 2);
   const tanH = tanV * aspect;
   let d = 0;
@@ -117,3 +122,16 @@ export function heroCameraAt(timeMs: number, aspect: number, reduced: boolean): 
  * between two neighbor houses, looking up at the porch and the front door.
  */
 export const EXTERIOR_VIEW: CameraTarget = { position: { x: 13.6, y: 6.2, z: -18.2 }, target: { x: 9.2, y: 1.8, z: -6.0 } };
+
+/**
+ * The Exterior view for an aspect ratio: the same direction as EXTERIOR_VIEW, pulled back along that
+ * direction just far enough to keep the whole plot in view. Wide aspects keep the authored distance.
+ */
+export function exteriorCameraAt(aspect: number): CameraTarget {
+  const { target, position } = EXTERIOR_VIEW;
+  const offset = sub(position, target);
+  const base = Math.hypot(offset.x, offset.y, offset.z);
+  const toCamera = scale(offset, 1 / base);
+  const d = Math.max(base, fitDistanceAlong(PLOT_BOX, target, toCamera, cleanAspect(aspect)));
+  return { target, position: { x: target.x + toCamera.x * d, y: target.y + toCamera.y * d, z: target.z + toCamera.z * d } };
+}

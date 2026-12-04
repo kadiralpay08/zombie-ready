@@ -16,7 +16,7 @@ import type { QualityLevel, QualitySettings, ThreeQualityLevel } from "../../sim
 import type { QualityController } from "../quality-controller.ts";
 import { DECOR_IDLE_MS } from "./art/art-constants.ts";
 import { dressScene } from "./art/dress.ts";
-import { EXTERIOR_VIEW, heroCameraAt, heroDistance } from "./art/hero-camera.ts";
+import { exteriorCameraAt, heroCameraAt, heroDistance } from "./art/hero-camera.ts";
 import { createPostPipeline, rendererName } from "./art/post.ts";
 import { defaultQuality } from "./art/quality.ts";
 import type { CameraTarget } from "../../sim/camera.ts";
@@ -335,7 +335,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   /** Point the camera for the hero and exterior views; the room view belongs to the Camera_Rig. */
   function applyViewCamera(now: number): void {
     if (viewMode === "hero") placeCamera(heroCameraAt(now - heroStart, rig.camera.aspect, reduced));
-    else if (viewMode === "exterior") placeCamera(EXTERIOR_VIEW);
+    else if (viewMode === "exterior") placeCamera(exteriorCameraAt(rig.camera.aspect));
   }
 
   /** The hero view sits far out, so its fog starts behind the house (art-pass Requirement 11.4). */

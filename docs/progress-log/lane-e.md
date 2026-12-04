@@ -238,3 +238,10 @@ ight.ts presentNext called it. 	sc passed and the night specs passed (night-3d 1
 - Cause: segmentWalkable checked the straight line only at 0.05 spacing. The move bathroom to kitchen (seed 41317763) ran along a 0.003-wide sliver beside the kitchen doorway corner (z = -1.42), between two samples, so the sampled point at 700 ms was outside the walkable floor.
 - Fix (src/sim/navigation.ts): segmentWalkable now cuts the segment at every crossing of a walkable-rectangle edge (rooms, doorways, Portal_Pads, furniture) and tests each cut point and the middle of each piece. That is exact for a union of rectangles. The block test and the public signature are unchanged. The test is unchanged.
 - Tests: the seeded replay (seed 41317763, path 23:1:1:1:7:7) and six random batches of 150 runs pass; night-choreography and navigation unit and property tests pass (26 tests); tsc clean.
+
+## Game round 2, step 2: hero and exterior framing for any aspect
+- Measured: the hero fit already keeps every plot corner in frame for aspects 0.6 to 2.4 at every sway yaw (new test). The Exterior view was the one fixed camera: it now pulls back along its own direction when the aspect is narrow (exteriorCameraAt in src/ui/three/art/hero-camera.ts, used by house3d.ts). The fit is shared (fitDistanceAlong).
+- Tests: tests/unit/ui/art-hero-exterior-framing.test.ts (projects the plot corners for each aspect; the Exterior keeps its direction); existing hero unit and property tests pass.
+- Review_Pass (1 pass, no change needed): threat screen at 1280x800 shows the whole house in the free area beside the docked panel; 390x844 shows the whole house above the bottom sheet. Shots in .playwright-mcp/lane-e/ (r2-threat-1280.png, r2-threat-390.png).
+- Observed, not my file: at 390 px the Lane B top bar scrolls sideways (a horizontal scrollbar under the nav chips). The page itself does not scroll.
+- Not verified: the supplies hunt at 1280x800 uses the room view, not the hero, so its crop in the brief could not be reproduced on the hunt; the hunt's 3D view was not on screen in this browser (Simple stage drawn).
