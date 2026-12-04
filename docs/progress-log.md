@@ -789,3 +789,14 @@ pm run build copies Griffy, Atkinson and both OFL files to dist/fonts/. Added tw
 - **Verification:** `npm test` 778 passed; `npm run build` green; `npm run test:e2e` 126 passed on 5173. Smoke spec with `DEBUG=pw:webserver`: E2E_PORT unset polled `http://localhost:5173/` and passed; `E2E_PORT=5176` polled `http://localhost:5176/` and passed; `E2E_PORT=abc` stopped at config load with the error above, before any server started.
 - **Kiro feature that helped:** the spec's design (the E2E_PORT section and the error-handling table) gave the exact message, range and command, so the unit test was written straight from it.
 - **Bugs caught by tests:** none.
+## Showtime task 3.24: the lanes are set up (2026-12-03, Lane A)
+- **Commits on `main`:** `672587c` "showtime task 3.24: commit the lane plan and updated spec" (the updated `requirements.md`, `design.md`, `tasks.md`, `tasks.meta.json` and the new `lanes.md` of `.kiro/specs/showtime/`). `7c75783` "showtime task 3.24: add the Lane_Logs" (new `docs/progress-log/lane-b.md` and `docs/progress-log/lane-c.md`, each with a header naming the Lane, branch, folder and E2E_PORT, and noting that entries use the format of this file and that Lane A folds them on merge).
+- **Worktrees created from `7c75783`:**
+  - Lane B: `C:\Users\Kadir Alpay\zombie-ready-lane-b`, branch `lane-b`, E2E_PORT 5174.
+  - Lane C: `C:\Users\Kadir Alpay\zombie-ready-lane-c`, branch `lane-c`, E2E_PORT 5175.
+  - `zombie-ready-lane-d` (`lane-d`, `3a7a541`) and `zombie-ready-lane-e` (`lane-e`, `dc76d81`) were not touched.
+- **Install:** `npm install` in each new worktree (55 packages, 0 vulnerabilities in both), so each has its own `node_modules`. The Playwright browsers were already in the shared user cache (Playwright 1.65.2), so `npx playwright install` was not needed.
+- **Verification:** `npm test` 778 passed (72 files) on `main`, `lane-b` and `lane-c`. Then the smoke spec `npx playwright test tests/e2e/smoke.spec.ts --project=chromium` ran at the same time in all three folders, with `E2E_PORT` 5173, 5174 and 5175 and `DEBUG=pw:webserver`. Each run found its port free, started its own `npm run dev -- --port <port> --strictPort`, and passed (1 passed each, 7.3 to 8.8 s).
+- **Choices made:** before the smoke runs, a Vite dev server left over from 2026-12-02 was still listening on 5173 in this folder. It was stopped, so the `main` run started its own server instead of reusing the old one.
+- **Kiro feature that helped:** the spec's `lanes.md` gave the exact folders, branches, ports and commit messages, and Kiro's background processes ran the three smoke runs in parallel and kept each run's output separate.
+- **Bugs caught by tests:** none.

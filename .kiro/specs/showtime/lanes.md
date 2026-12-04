@@ -2,51 +2,65 @@
 
 This file is the authority on which Lane runs which task of `tasks.md` and owns which file (Requirement 58). The mechanics are in the design section "Lanes and worktrees". Group 1a (tasks 1.1 to 1.16) is complete.
 
-## The three Lanes
+## The five Lanes
 
-| Lane | Folder | Branch | E2E_PORT | Role |
-|---|---|---|---|---|
-| A | `C:\Users\Kadir Alpay\zombie-ready` | `main` | 5173 | E2E_PORT, lane setup, Checkpoint_Fixes, Group 2, Group 6. Makes every merge into `main` and every Netlify deploy. Runs `npm run test:perf` once, at the final gate. |
-| B | `C:\Users\Kadir Alpay\zombie-ready-lane-b` | `lane-b` | 5174 | Group 1b, Group 3, the Finale of Group 5. Never deploys. |
-| C | `C:\Users\Kadir Alpay\zombie-ready-lane-c` | `lane-c` | 5175 | Pure Group 4 modules and timeline positions, then (after the Group 2 merge) the Timeline_Track and the Supplies_Hunt screens of Group 4. Never deploys. |
+| Lane | Folder | Branch | E2E_PORT | Spec | Role |
+|---|---|---|---|---|---|
+| A | `C:\Users\Kadir Alpay\zombie-ready` | `main` | 5173 | showtime | E2E_PORT, lane setup, Checkpoint_Fixes, Group 2, Group 6. Makes every merge into `main` (of all four other Lanes), every Netlify deploy and every `git push origin main`. Runs `npm run test:perf` once, at the final gate. |
+| B | `C:\Users\Kadir Alpay\zombie-ready-lane-b` | `lane-b` | 5174 | showtime | Group 1b, Group 3, the Finale of Group 5. Never deploys. |
+| C | `C:\Users\Kadir Alpay\zombie-ready-lane-c` | `lane-c` | 5175 | showtime | Pure Group 4 modules and timeline positions, then (after the Group 2 merge) the Timeline_Track and the Supplies_Hunt screens of Group 4. Never deploys. |
+| D | `C:\Users\Kadir Alpay\zombie-ready-lane-d` | `lane-d` | 5176 | `.kiro/specs/art-pass/` | Art pass of House_3D: denser props, floors, wallpaper, exterior, sky, Halloween dressing, post-processing (bloom, grade and vignette, FXAA), Hero_View and the dev-only Art_Gallery. Never deploys. |
+| E | `C:\Users\Kadir Alpay\zombie-ready-lane-e` | `lane-e` | 5177 | `.kiro/specs/third-person/` | Character models and animation (Survivors, mobility aids, pets, Wick, the Character_Rig and the Pose_Function), the Nav_Grid and the third-person Walk_Mode with its dev-only playground. Never deploys. |
 
-Lane A creates both worktrees in task 3.24, after task 3.23 and after this file and the spec changes are committed on `main`. The older worktrees `zombie-ready-lane-d` and `zombie-ready-lane-e` (branches `lane-d`, `lane-e`) are not part of this spec. No Lane touches them.
+Lane A created the `lane-b` and `lane-c` worktrees in task 3.24. The `lane-d` and `lane-e` worktrees existed before; they now run the art-pass and third-person specs. All five Lanes run through Kiro CLI. Lanes B and C are already running; nobody opens a window or starts an agent for B, C, D or E from this spec.
+
+Lanes D and E keep their task lists, statuses and gates in their own spec folders. Their task ids are not in showtime's `tasks.md` or its dependency graph, and showtime's waits do not wait for them.
 
 ## Rules (Requirement 58)
 
-1. **Own files only.** A Lane edits only the files listed for it below. If it needs a change in another Lane's file, it writes the request in its progress entry (and in `docs/blockers.md` if it blocks), and leaves the change to the owner.
-2. **Shared_Files take additions only**: new keys, new screen ids, new tokens, new rows. Never rewrite or remove another Lane's content. The Shared_Files are:
+1. **Own files only.** A Lane edits only the files listed for it below. If it needs a change in another Lane's file, it writes the request in its progress entry and in the "Requests between Lanes" section below (and in `docs/blockers.md` if it blocks), and leaves the change to the owner.
+2. **Shared_Files take additions only**: new keys, new screen ids, new tokens, new rows, new guarded branches, new exports. Never rewrite or remove another Lane's content. The Shared_Files are:
    - `src/i18n/en.json`. Each Lane adds keys only under its own prefixes (below). Lane B may also change the values of the `decision.*` keys (task 2.4) and the Beam_Finder `badge.*` description (task 2.12).
-   - `src/ui/app.ts` and `src/ui/context.ts` (router, screen ids, nav). Lane C also owns `lockReason` in `app.ts` (task 5.13).
-   - `src/ui/styles/tokens.css`. Each Lane adds tokens in its own commented block: `/* Lane A: ... */`, `/* Lane B: ... */`, `/* Lane C: ... */`.
+   - `src/ui/app.ts` and `src/ui/context.ts` (router, screen ids, nav). Lane C also owns `lockReason` in `app.ts` (task 5.13). Lane D adds the dev-only `?gallery=art` branch and Lane E the dev-only playground branch, each guarded by `import.meta.env.DEV`.
+   - `src/ui/styles/tokens.css`. Each Lane adds tokens in its own commented block: `/* Lane A: ... */`, `/* Lane B: ... */`, `/* Lane C: ... */`, `/* Lane D: ... */`, `/* Lane E: ... */`. The blocks Lane D and Lane E added before this rule (the art tokens and Art_Gallery control sizes; "Third-person characters (lane E)") count as their blocks.
    - `src/ui/styles/index.css` (imports of new style files) and `src/ui/styles/print.css`.
    - The credits of `README.md`.
    - `src/services/app-state.ts`: Lane A adds only the `settings.graphics` check (task 3.14); Lane B owns the version, look, migration and `hunt` parts (task 4.4).
    - `src/ui/store.ts`: Lane A for the graphics setting, Lane C for the Hunt_Answers (task 5.12).
    - `tests/e2e/helpers.ts`, `tests/unit/contrast.test.ts` (one row per new pair) and `docs/blockers.md` (append only).
+   - The House_3D wiring files, owned by Lane A, which Lanes D and E change only by small additive wiring, as their specs state: `src/ui/three/house3d.ts` (Lanes D and E), `src/ui/three/scene-graph.ts` (Lanes D and E), `src/ui/three/materials.ts`, `src/ui/three/primitives.ts` and `src/ui/three/renderer.ts` (Lane D). Defaults and existing exports stay unchanged.
+   - `playwright.config.ts` is Lane A's. Lanes D and E each added an inline `E2E_PORT` line before task 3.23 reached their branches; on every merge Lane A keeps its `readE2EPort` version.
 3. **i18n key prefixes.**
    - Lane A: `quality.*`, `graphics.*`, `stage.*`, `card.*`, `ghost.*`, `night.*`, `weather.*`, `proof.*`, `settings.*`.
    - Lane B: `decision.*`, `badge.*`, `flashlight.*`, `title.*`, `creator.*`, `look.*`, `finale.*`, `household.*`, `survivor.*`, `pet.*`, `flag.*`, `share.*`, `result.*`.
    - Lane C: `hunt.*`, `meeting.*`, `shopping.*`, `spot.*`, `wicksHouse.*`, `timeline.*`, `supplies.*`, `nav.hunt`, `gate.*`.
+   - Lane D: `gallery.*` (used in its diff), `art.*`.
+   - Lane E: `walk.*` (named in its spec), `player.*`, `character.*`.
 4. **Named exceptions** (small edits in another Lane's file, allowed only as stated):
    - Lane C, task 5.10: add the one `stageItemProps` call in `buildSceneState` in `src/sim/scene.ts`.
    - Lane C, task 5.13: change the one Next target `ctx.go("threat")` to `ctx.go("hunt")` in `src/ui/screens/household.ts`.
    - Lane C, task 5.15: add one mount line for `hunt-invite.ts` in `src/ui/screens/result.ts`.
    - Lane C, task 5.19: add one mount call each in `src/ui/three/house3d.ts` and `src/ui/components/simple-stage.ts`, and the Stage_Items_Status line in `src/ui/screens/night.ts`.
    - Lane B, task 4.9: add the turntable inputs to `src/sim/render-scheduler.ts`, keeping every existing transition.
-5. **Progress.** Lane A writes `docs/progress-log.md`. Lane B writes `docs/progress-log/lane-b.md`, Lane C `docs/progress-log/lane-c.md`, in the entry format of `docs/progress-log.md`. Lane A folds new Lane_Log entries into `docs/progress-log.md` in date order, naming the Lane, at every merge, and never edits a Lane_Log.
-6. **Commit after every task**, message `showtime task <id>: <summary>`.
-7. **Lanes B and C** end each group with a group-end task: merge `main` into the branch, run `npm run build`, `npm test` and `npm run test:e2e` with the Lane's E2E_PORT (0 failed, 0 skipped), write the Lane_Log entry, commit. Lane A merges only these group-end commits.
-8. **Lane A** merges `lane-b` and `lane-c` into `main` after each of its groups (tasks 3.41, 3.22, 7.19, 7.18), keeps both sides' additions in Shared_Files, runs the full gate (`npm run build`, `npm test`, `npm run test:e2e` with `chromium`, `chromium-3d` and `webkit-3d`), and only then deploys with `netlify deploy --prod --build`.
-9. **Lanes B and C never deploy**, draft or production, and never run `npm run test:perf`.
-10. **`npm run test:perf`** runs only in task 7.18, on Lane A, with no other Lane's test suite or dev server running.
-11. **Optional tasks** (marked `*`) are skipped in every Lane.
-12. **Own install.** Each worktree has its own `node_modules`, `dist`, `test-results` and `.playwright-mcp`. Every e2e command sets the port in the same line, for example `$env:E2E_PORT=5174; npm run test:e2e`.
-13. **Waits.** A wait means: check for the commit `showtime task <id>:` with `git log main --oneline --grep "^showtime task <id>:"` (or on the lane branch). All worktrees share one repository, so every branch is visible. If it is not there, stop and report that the Lane is waiting.
+   - Lanes D and E: the additive wiring in the House_3D files of rule 2.
+5. **Progress.** Lane A writes `docs/progress-log.md`. Lane B writes `docs/progress-log/lane-b.md`, Lane C `docs/progress-log/lane-c.md`, Lane D `docs/progress-log/lane-d.md` and Lane E `docs/progress-log/lane-e.md`, in the entry format of `docs/progress-log.md` (Lanes D and E as their specs state). Lane A folds new Lane_Log entries of all four Lanes into `docs/progress-log.md` in date order, naming the Lane, at every merge, and never edits a Lane_Log.
+6. **Commit after every task.** Lanes A, B and C use the message `showtime task <id>: <summary>`. Lanes D and E use their specs' prefixes `lane-d:` and `lane-e:`.
+7. **Lanes B and C** end each group with a group-end task: merge `main` into the branch, run `npm run build`, `npm test` and `npm run test:e2e` with the Lane's E2E_PORT (0 failed, 0 skipped), write the Lane_Log entry, commit. Lane A merges only these group-end commits of Lanes B and C.
+8. **Lanes D and E** follow the group gates of their own specs (merge `main`, build, tests, Lane_Log entry, commit with "gate" in the message). They have no group-end commits in showtime's sense and nobody waits for them. At each of its merges Lane A merges the current tip of `lane-d` and `lane-e`. If the full gate then fails because of a Lane D or Lane E change, Lane A merges that lane only up to its newest commit that passed its own gate (`git log lane-d --format="%H %s" -i --grep "gate"`), or leaves it out if it has none, and records which commit it merged and why.
+9. **Lane A merges** in tasks 3.41, 3.22, 7.19 and 7.18, on a trial branch `merge-<task id>` made from `main`: `lane-b` and `lane-c` (group-end commits), `lane-d` and `lane-e` (rule 8). It keeps both sides' additions in Shared_Files, resolves conflicts, reconciles the quality system (rule 10), runs the full gate (`npm run build`, `npm test`, `$env:E2E_PORT=5173; npm run test:e2e` with every Playwright project in `playwright.config.ts`, today `chromium`, `chromium-3d` and `webkit-3d`, 0 failed and 0 skipped), fast-forwards `main` to the trial branch, deploys with `netlify deploy --prod --build`, checks HTTP 200 on the Live_Site URL, commits the progress entry, and runs `git push origin main`.
+10. **One quality system.** Lane A's `src/sim/quality.ts` with `src/ui/three/quality-controller.ts` is the only code that measures frames and picks the Quality_Level. Lane D's post-processing level is a function of that Quality_Level (for example bloom on at `high` only, no post-processing at `low` or under Simple); Lane D's controller reads the level from `src/sim/quality.ts` and does not measure frames itself. When Lane A merges `lane-d` while Lane D's own sampling is still wired in, Lane A removes that wiring from `house3d.ts` (its own file), feeds Lane D's Post_Pipeline from the Lane A level, and files the matching change inside `src/ui/three/art/**` as a request to Lane D.
+11. **Spec changes by Lanes D and E.** The art-pass spec replaces showtime Requirement 42.9 (no post-processing) and adjusts 47.1 (post-processing draws on top of the scene budget) and 44.13 (warm colors). The third-person spec changes 45.1, 45.3, 45.5 to 45.8 and 45.10 inside Walk_Mode only, and 53.4 (the character and walk constants modules). If a showtime test fails after a merge only because of one of these declared changes, Lane A records it in `docs/blockers.md` and asks the owner before changing the test or leaving the lane out.
+12. **Lanes B, C, D and E never deploy**, draft or production, never push `main`, never commit to `main`, and never run `npm run test:perf`.
+13. **`npm run test:perf`** runs only in task 7.18, on Lane A, alone on the machine: no test suite or dev server of Lane B, C, D or E may be running (no listener on ports 5174 to 5177). Otherwise Lane A stops and reports that it is waiting.
+14. **Optional tasks** (marked `*`) are skipped in Lanes A, B and C. Lanes D and E follow their own specs.
+15. **Own install.** Each worktree has its own `node_modules`, `dist`, `test-results` and `.playwright-mcp`. Every e2e command sets the port in the same line, for example `$env:E2E_PORT=5174; npm run test:e2e` (5176 for Lane D, 5177 for Lane E).
+16. **Waits.** A wait means: check for the commit `showtime task <id>:` with `git log main --oneline --grep "^showtime task <id>:"` (or on the lane branch). All worktrees share one repository, so every branch is visible. If it is not there, stop and report that the Lane is waiting. No showtime task waits for Lane D or Lane E.
 
 ## Status tracking
 
-Each Lane updates task statuses only in its own worktree's `.kiro/specs/showtime/tasks.md` and `tasks.meta.json`. When branches merge (Lane A merging a lane, or a lane merging `main`), conflicts in these two files are resolved by the union of completed statuses: a task completed in any Lane stays completed. In `tasks.meta.json`, keep every entry from both sides; for the same key keep both histories and the passed or completed status.
+Lanes A, B and C update task statuses only in their own worktree's `.kiro/specs/showtime/tasks.md` and `tasks.meta.json`. When branches merge (Lane A merging a lane, or a lane merging `main`), conflicts in these two files are resolved by the union of completed statuses: a task completed in any Lane stays completed. In `tasks.meta.json`, keep every entry from both sides; for the same key keep both histories and the passed or completed status.
+
+Lanes D and E track status only in their own spec folders (`.kiro/specs/art-pass/`, `.kiro/specs/third-person/`). On a merge, Lane A keeps their version of those folders.
 
 ## Lane A
 
@@ -55,19 +69,20 @@ Each Lane updates task statuses only in its own worktree's `.kiro/specs/showtime
 
 **Waits:**
 - 3.22 waits for Lane B's 4.18 and Lane C's 5.26.
-- 7.18 waits for Lane B's 6.9 and Lane C's 5.25.
+- 7.18 waits for Lane B's 6.9 and Lane C's 5.25, and for the machine to be free of other Lanes' suites and dev servers before `npm run test:perf` (rule 13).
 - 3.41 and 7.19 do not wait; they merge whatever group-end commits exist.
+- No task waits for Lane D or Lane E; each merge takes what is on `lane-d` and `lane-e` (rule 8).
 
 **Owns:**
 - Root and tooling: `e2e-port.ts`, `playwright.config.ts`, `playwright.perf.config.ts`, `package.json`, `package-lock.json`, `vite.config.ts`, `tsconfig.json`, `netlify.toml`, `index.html`, `scripts/**`, `.kiro/steering/tech.md`, `.kiro/specs/showtime/lanes.md`, `docs/progress-log.md`, `docs/assets.md`, the non-credit parts of `README.md`.
 - `src/sim/`: `verdict.ts`, `label.ts`, `scene.ts`, `scene-mirror.ts`, `lighting.ts`, `lightning.ts`, `quality.ts`, `weather.ts`, `camera.ts`, `render-scheduler.ts`, `renderer-choice.ts`, `house-layout.ts`, `room-props.ts`.
 - `src/model/look.ts` until the merge of task 3.41 (task 3.4 only); Lane B owns it after that.
-- `src/ui/three/**` except `creator-preview.ts` (Lane B) and `items3d.ts` (Lane C).
+- `src/ui/three/**` except `creator-preview.ts` (Lane B), `items3d.ts` (Lane C), `art/**` (Lane D), and `avatar3d.ts`, `wick3d.ts`, `characters/**` and `player/**` (Lane E). `house3d.ts`, `scene-graph.ts`, `materials.ts`, `primitives.ts` and `renderer.ts` stay Lane A's but take the additive wiring of Lanes D and E (rule 2).
 - `src/ui/components/`: `house-view.ts`, `simple-stage.ts`, `stage.ts`, `room-list.ts`, `graphics-setting.ts`, `weather-layer.ts`, `settings-panel.ts`, `ghost-guide.ts`, `candle.ts`, `clock.ts`, `decision-card.ts`, `go-bag.ts`, `sound.ts`, `sound-plan.ts`, `sources.ts`, `storage-controls.ts`; `avatars.ts` until the Group 2 merge (task 3.22); `timeline-track.ts` from its creation in task 3.9 until the Group 2 merge.
 - `src/ui/screens/night.ts`, `src/ui/svg/art.ts`, `src/ui/svg/rooms.ts`, `src/ui/format.ts`, `src/ui/dom.ts`, `src/ui/focus.ts`, `src/ui/live-region.ts`, `src/ui/proof-entry.ts` (removed in 3.11).
 - Styles: `stage.css`, `house3d.css`, `proof.css`, `layout.css`, `haunted.css`, `candle.css`, `ghost.css`, `decision.css`, `gobag.css`, `settings.css`, `base.css`, `fonts.css`.
-- Tests: `tests/e2e/3d/**`, `tests/perf/**`, `tests/unit/e2e-port.test.ts`, `tests/unit/storm-sky.test.ts`, `tests/unit/perf-gpu.test.ts`, `tests/unit/layers.test.ts`, `tests/unit/check-three-chunk.test.ts`, the unit and property tests of the Lane A modules above, and the existing specs that task 3.17 adapts (`flows`, `accessibility`, `night-stage`, `decision-card`, `decision-helpers`, `live-rerun`, `ghost-guide`, `avatars`, `proof-fallback`).
-- After task 7.18 starts (every Lane finished and merged), Lane A may edit any file.
+- Tests: `tests/e2e/3d/**` except Lane D's `art-gallery.spec.ts` and Lane E's `walk.spec.ts`, `tests/perf/**`, `tests/unit/e2e-port.test.ts`, `tests/unit/storm-sky.test.ts`, `tests/unit/perf-gpu.test.ts`, `tests/unit/layers.test.ts`, `tests/unit/check-three-chunk.test.ts`, the unit and property tests of the Lane A modules above, and the existing specs that task 3.17 adapts (`flows`, `accessibility`, `night-stage`, `decision-card`, `decision-helpers`, `live-rerun`, `ghost-guide`, `avatars`, `proof-fallback`).
+- After task 7.18 starts (every Delivery_Group of Lanes B and C merged), Lane A may edit any file of Lanes B and C. The files of Lanes D and E stay theirs; changes there remain requests.
 
 ## Lane B
 
@@ -101,13 +116,57 @@ Each Lane updates task statuses only in its own worktree's `.kiro/specs/showtime
 - From task 5.28: `src/ui/components/timeline-track.ts`, `src/ui/components/hunt.ts`, `src/ui/components/hunt-invite.ts`, `src/ui/screens/hunt.ts`, `src/ui/screens/supplies.ts`, `src/ui/screens/threat.ts`, `src/ui/svg/item-props.ts`, `src/ui/three/items3d.ts`, and the styles `hunt.css` and `timeline.css` (new).
 - Tests: the unit and property tests of the Lane C modules above, and the e2e specs it adapts in task 5.13 (listed in its Lane_Log).
 
-## How to start Lane B / Lane C
+## Lane D (art pass)
 
-Lane A runs in the original Kiro window on `C:\Users\Kadir Alpay\zombie-ready`. After Lane A has finished task 3.24, open a new Kiro window for each other Lane: **File > Open Folder** on the worktree folder, then give the agent the prompt below.
+**Spec and tasks:** `.kiro/specs/art-pass/` (`requirements.md`, `design.md`, `tasks.md`). Its tasks, statuses and group gates live there, not in showtime's `tasks.md`. Commits start with `lane-d:`. Lane_Log: `docs/progress-log/lane-d.md`. Review_Pass screenshots: `.playwright-mcp/lane-d/` in its own worktree.
+
+**Owns:**
+- `.kiro/specs/art-pass/**`, `docs/progress-log/lane-d.md`.
+- `src/ui/three/art/**`: today `ao.ts`, `art-constants.ts`, `art-math.ts`, `art-tokens.ts`, `footprints.ts`, `gallery.ts`, `hero-camera.ts`, `quality.ts`, `soft.ts`, and the planned `post.ts` (Post_Pipeline) and denser props.
+- `src/ui/gallery-entry.ts`, `src/ui/styles/gallery.css`.
+- Tests: `tests/unit/ui/art-*.test.ts` (today `art-hero-camera`, `art-kit`, `art-math`, `art-quality`, `art-scene`, `art-tokens`), `tests/property/art-*.test.ts` (today `art-ao`, `art-hero-camera`, `art-quality`), `tests/e2e/3d/art-gallery.spec.ts`.
+
+**Additions only** (rule 2): `house3d.ts`, `scene-graph.ts`, `materials.ts`, `primitives.ts`, `renderer.ts`; `en.json` under `gallery.*` and `art.*`; its `tokens.css` block; the DEV branch in `app.ts`. Per its spec it does not edit `lights.ts`, `weather3d.ts`, `camera-rig.ts`, `house-scene.ts`, `avatar3d.ts` or `wick3d.ts`.
+
+**Quality:** rule 10. Lane D's post-processing follows the Quality_Level of `src/sim/quality.ts`.
+
+**Never:** deploys, pushes or commits to `main`, runs `npm run test:perf`, or touches another Lane's folder.
+
+## Lane E (third person)
+
+**Spec and tasks:** `.kiro/specs/third-person/` (`requirements.md`, `design.md`, `tasks.md`). Its tasks, statuses and group gates live there, not in showtime's `tasks.md`. Commits start with `lane-e:`. Lane_Log: `docs/progress-log/lane-e.md`. Review_Pass screenshots: `.playwright-mcp/lane-e/` in its own worktree.
+
+**Owns:**
+- `.kiro/specs/third-person/**`, `docs/progress-log/lane-e.md`.
+- `src/ui/three/avatar3d.ts`, `src/ui/three/wick3d.ts`, `src/ui/three/characters/**`, `src/ui/three/player/**`, `src/sim/navigation.ts`, `src/sim/animation.ts`.
+- `src/ui/playground-entry.ts`, `src/ui/styles/walk.css`.
+- Tests: `tests/unit/sim/animation.test.ts`, `tests/unit/sim/navigation.test.ts`, `tests/property/animation.test.ts`, `tests/property/navigation.test.ts`, `tests/unit/ui/three-characters.test.ts`, `tests/e2e/3d/walk.spec.ts`.
+- `buildSurvivor`, `SurvivorFigure`, `buildWick` and `WickFigure` keep their signatures (its spec). Lane A (task 3.12) and Lane B (Creator_Preview) use them only through these exports.
+
+**Additions only** (rule 2): `house3d.ts` (`walkHost()` and its guarded branches), `scene-graph.ts` (the bathroom doorway); `en.json` under `walk.*`, `player.*` and `character.*`; its `tokens.css` block; the `walk.css` import in `index.css`; the DEV branch in `app.ts`.
+
+**Never:** deploys, pushes or commits to `main`, runs `npm run test:perf`, or touches another Lane's folder.
+
+## Requests between Lanes
+
+Each request names the date, the requesting Lane, the owning Lane, the file and the change. The owner marks it done in its Lane_Log; Lane A moves done requests here to "done" at its next merge.
+
+| Date | From | To | File | Request | Status |
+|---|---|---|---|---|---|
+| 2026-12-03 | A | D | `src/ui/three/art/quality.ts`, art-pass task 5.1 | Do not measure frames at runtime. Read the Quality_Level from `src/sim/quality.ts` (showtime task 3.34) and map it to the Post_Pipeline level, for example bloom on at `high` only and no post-processing at `low` or under Simple (rule 10). `observeFrame` and `initialQuality` may stay as pure helpers but are not wired into the render loop. | open |
+| 2026-12-03 | A | D | `src/i18n/en.json` | `proof.reducedLightning` sits under Lane A's `proof.*` prefix. Put new keys under `gallery.*` or `art.*`. Lane A keeps this key on merge and moves it when the proof is removed (task 3.11). | open |
+| 2026-12-03 | A | D, E | `playwright.config.ts` | `main` reads the port through `readE2EPort` (task 3.23). At your next `git merge main`, take `main`'s version and drop the inline `E2E_PORT` line. | open |
+| 2026-12-03 | A | D, E | `src/ui/styles/tokens.css` | Mark new token blocks `/* Lane D: ... */` or `/* Lane E: ... */`. | open |
+
+Lane A adds here every change it needs inside a Lane D or Lane E file (tasks 3.11, 3.12, 3.13, 3.38, 7.10, 7.12, 7.13 and the merge tasks), instead of editing the file.
+
+## Lane prompts
+
+All Lanes run through Kiro CLI. Lanes B and C are already running with the prompts below; they are kept here as the record of their rules. Lanes D and E run from their own specs. Nobody starts a new window or agent for a Lane from this file.
 
 ### Lane B prompt
 
-Open folder: `C:\Users\Kadir Alpay\zombie-ready-lane-b`
+Folder: `C:\Users\Kadir Alpay\zombie-ready-lane-b`
 
 ```text
 You are the orchestrator for Lane B of the showtime spec, and only Lane B. This window is the git worktree C:\Users\Kadir Alpay\zombie-ready-lane-b on the branch lane-b.
@@ -126,7 +185,7 @@ You are the orchestrator for Lane B of the showtime spec, and only Lane B. This 
 
 ### Lane C prompt
 
-Open folder: `C:\Users\Kadir Alpay\zombie-ready-lane-c`
+Folder: `C:\Users\Kadir Alpay\zombie-ready-lane-c`
 
 ```text
 You are the orchestrator for Lane C of the showtime spec, and only Lane C. This window is the git worktree C:\Users\Kadir Alpay\zombie-ready-lane-c on the branch lane-c.
