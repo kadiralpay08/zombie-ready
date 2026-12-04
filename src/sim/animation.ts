@@ -63,6 +63,12 @@ export interface PoseInput {
   /** True for a Survivor in a wheelchair: no leg swing, the arms push the hand rims. */
   readonly seated: boolean;
   readonly reduced: boolean;
+  /**
+   * A still pose that replaces the reaction's held pose (a Night_Action such as "carry water"). The
+   * reaction still gives the anticipation and follow-through, so the timing rules of Requirement 6
+   * hold for every action, and under reduced motion this pose is shown at once.
+   */
+  readonly held?: Pose;
 }
 
 export const REACTION_MS = 600;
@@ -343,11 +349,12 @@ function idleMotion(pose: Pose, input: PoseInput): Pose {
  * transient motion, the walk cycle and the idle loop.
  */
 export function poseAt(input: PoseInput): Pose {
-  if (input.reduced) return heldPose(input.reaction, input.seated);
+  const target = input.held ?? heldPose(input.reaction, input.seated);
+  if (input.reduced) return target;
   const ms = Number.isNaN(input.reactionMs) ? Infinity : Math.max(0, input.reactionMs);
   const hold = smooth((ms - ANTICIPATION_MS) / HOLD_BLEND_MS);
   const from = heldPose(input.previous ?? "idle", input.seated);
-  let pose = hold >= 1 ? heldPose(input.reaction, input.seated) : mixPose(from, heldPose(input.reaction, input.seated), hold);
+  let pose = hold >= 1 ? target : mixPose(from, target, hold);
   pose = reactionMotion(pose, input.reaction, ms);
   pose = walkMotion(pose, input);
   return idleMotion(pose, input);

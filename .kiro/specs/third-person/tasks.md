@@ -132,16 +132,16 @@ Rules that apply to every task:
   - [x] 5.8 Group gate: merge main, run build, unit and e2e tests, commit
 
 - [ ] 6. The family acts out the night
-  - [ ] 6.1 Write the Night_Choreography tables
+  - [x] 6.1 Write the Night_Choreography tables
     - `src/sim/night-choreography.ts`: actions, Formations, moods, `EVENT_CHOREO`, `DECISION_CHOREO`, `choreographyFor`
     - _Requirements: 20.1, 20.2, 20.3_
-  - [ ] 6.2 Write the action poses
+  - [x] 6.2 Write the action poses
     - `actionPose` and the optional `held` input of `poseAt`, still under reduced motion
     - _Requirements: 20.3, 21.2, 21.6_
-  - [ ] 6.3 Write the Formation slots and the move plan
+  - [x] 6.3 Write the Formation slots and the move plan
     - `formationSlots`, `planMove`, `sampleMove`, `MAX_MOVE_MS`
     - _Requirements: 20.4, 20.5_
-  - [ ] 6.4 Write the choreography tests
+  - [x] 6.4 Write the choreography tests
     - `tests/unit/sim/night-choreography.test.ts` and `tests/property/night-choreography.test.ts` as the round 2 testing strategy lists
     - _Requirements: 20.6_
   - [ ] 6.5 Build the hand props
