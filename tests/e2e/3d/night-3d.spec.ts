@@ -1,5 +1,6 @@
 import type { Locator } from "@playwright/test";
 import { ROOM_PROPS } from "../../../src/sim/room-props.ts";
+import { IDLE_PAUSE_MS } from "../../../src/sim/animation.ts";
 import { LIGHTNING_MIN_GAP_MS } from "../../../src/sim/lightning.ts";
 import { PARTICLE_BUDGET, particleBudget } from "../../../src/sim/weather.ts";
 // The counter is the whole frame: the scene and shadow passes keep 150 (checked in Node), and the Post_Pipeline passes
@@ -44,7 +45,8 @@ test.describe("Night_Stage on House_3D", () => {
     const path = await rendererPath(page, testInfo);
     if (path === "simple") return expectSimpleFallback(page, []);
     await expect.poll(async () => Number(await mirror.getAttribute("data-frames")), { timeout: 30_000 }).toBeGreaterThan(0);
-    await page.waitForTimeout(1_500);
+    // The family's idle bob is an ambient loop that pauses after IDLE_PAUSE_MS with no input (art direction); wait it out.
+    await page.waitForTimeout(IDLE_PAUSE_MS + 2_000);
     const before = await mirror.getAttribute("data-frames");
     await page.waitForTimeout(1_000);
     await expect(mirror).toHaveAttribute("data-frames", before ?? "");
