@@ -23,16 +23,18 @@ test("1. the survival clock stays visible while scrolling and flashes the change
     await page.click("#item-water");
     await page.keyboard.type("3");
     if (size.width < 1024) {
-      // On narrow screens the clock is a bar at the bottom; a focused control is never hidden behind it.
+      // The clock sticks to the top of the panel on every width, so a focused control must not sit under it.
       await page.focus("#item-whistle");
       const bar = await page.locator("[data-testid=survival-clock]").boundingBox();
       const field = await page.locator("#item-whistle").boundingBox();
-      expect(field!.y + field!.height).toBeLessThanOrEqual(bar!.y + 1);
+      const underClock = field!.y < bar!.y + bar!.height && field!.y + field!.height > bar!.y;
+      expect(underClock).toBe(false);
     } else {
-      // On wide screens it is a panel beside the list.
+      // On wide screens the clock is a sticky strip at the top of the panel, above the list.
       const clock = await page.locator("[data-testid=survival-clock]").boundingBox();
-      const list = await page.locator(".supplies-main").boundingBox();
-      expect(clock!.x).toBeGreaterThan(list!.x + list!.width - 1);
+      const panel = await page.locator("#main").boundingBox();
+      expect(clock!.y).toBeLessThanOrEqual(panel!.y + 32);
+      expect(clock!.x).toBeGreaterThanOrEqual(panel!.x);
     }
     await expect(page.locator("[data-testid=clock-delta]")).toHaveText("Change: +6 hours");
     await expect(page.locator("[data-testid=clock-delta]")).toHaveClass(/clock__delta--show/);
