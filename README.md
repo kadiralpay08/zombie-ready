@@ -33,6 +33,12 @@ npm run test:e2e   # Playwright end-to-end tests (run `npx playwright install ch
 npm run build      # type-check and build the static site into dist/
 ```
 
+The end-to-end suite starts its own Vite server on the port in the `E2E_PORT` environment variable, default `5173`. Vite runs with `--strictPort`, so a busy port fails the run instead of moving to another port, and a value that is not a whole number from 1024 to 65535 stops the run with an error. When several git worktrees run the suite at once, each uses its own port: Lane A (`main`) 5173, Lane B (`lane-b`) 5174, Lane C (`lane-c`) 5175. In PowerShell:
+
+```powershell
+$env:E2E_PORT=5174; npm run test:e2e
+```
+
 The build is a static site that deploys to Netlify (`netlify.toml`).
 
 Pure logic lives in `src/model`, `src/sim`, `src/data` and `src/services` and never touches the DOM. All DOM code lives in `src/ui`, and every user-facing string is in `src/i18n/en.json`. See `.kiro/steering/structure.md`.
