@@ -34,3 +34,8 @@ Spec: `.kiro/specs/art-pass/`. Branch `lane-d`, worktree `C:\Users\Kadir Alpay\z
 
 - `art/quality.ts`: `QualityLevel` (`high`, `medium`, `low`), `isSoftwareGpu`, `initialQuality` (low on SwiftShader/llvmpipe/Basic Render, medium at 480 px or less, else high), `observeFrame` (45-interval window, steps down when more than 11 exceed 20 ms, ignores intervals over 250 ms, never rises), `QUALITY_SETTINGS`.
 - Tests: `tests/unit/ui/art-quality.test.ts` (5), `tests/property/art-quality.test.ts` (Properties 4 and 5): pass.
+
+## Task 1.5: Hero_Camera
+
+- `art/hero-camera.ts`: `heroCameraAt(timeMs, aspect, reduced)` (orbit, one turn in 120 s, crane between 13 and 19 degrees; still frame at yaw 32, pitch 14 under reduced motion), `heroDistance(aspect)` (fits the plot box at every yaw: 39.5 at aspect 1.6, 47.4 at 1, 90.4 at 0.5), `fitDistance`, `cameraBasis`, `PLOT_BOX`, `HERO_TARGET`.
+- Tests: `tests/unit/ui/art-hero-camera.test.ts` (4), `tests/property/art-hero-camera.test.ts` (Properties 6 and 7): pass.

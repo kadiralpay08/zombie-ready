@@ -1,0 +1,107 @@
+// The Hero_Camera for the Title_Screen (art-pass Requirement 11). Pure: no DOM, no three.
+// A slow orbit around the house plot (one full turn in HERO_TURN_MS) with a gentle crane between
+// HERO_PITCH_MIN_DEG and HERO_PITCH_MAX_DEG, at one distance per aspect ratio that keeps the whole
+// plot in view at every yaw of the orbit. Under the Reduced_Motion_Preference it returns one fixed
+// still frame: the front three-quarter view, with the moon in the sky behind the house.
+//
+// Lane B: call heroCameraAt(performance.now() - start, width / height, reduced) each frame and set
+// your PerspectiveCamera (CAMERA_FOV_DEG) to `position`, looking at `target`. Or use
+// House3D.setView("hero"), which does this for you.
+import { CAMERA_FOV_DEG, viewDirection } from "../../../sim/camera.ts";
+import type { CameraTarget } from "../../../sim/camera.ts";
+import { boxCenter, boxCorners } from "../../../sim/house-layout.ts";
+import type { RoomBox, Vec3 } from "../../../sim/house-layout.ts";
+
+/** One full orbit takes two minutes. */
+export const HERO_TURN_MS = 120_000;
+/** One crane cycle (pitch up and down). */
+export const HERO_CRANE_MS = 41_000;
+export const HERO_PITCH_MIN_DEG = 13;
+export const HERO_PITCH_MAX_DEG = 19;
+/** The reduced-motion still: front three-quarter from the yard side, a little lower for the sky. */
+export const HERO_STILL_YAW_DEG = 32;
+export const HERO_STILL_PITCH_DEG = 14;
+/** The orbit starts at the still frame, so the first frame of the drift matches it. */
+export const HERO_START_YAW_DEG = HERO_STILL_YAW_DEG;
+/** Extra room around the plot: it fills at most 1 / HERO_MARGIN of the view. */
+export const HERO_MARGIN = 1.06;
+const YAW_SAMPLES = 72;
+
+/**
+ * The house plot: the house with its roof and chimney, the basement and soil base, the yard, the
+ * porch and the rear lawn down to the street (world units, axes of src/sim/house-layout.ts).
+ */
+export const PLOT_BOX: RoomBox = { min: { x: -0.8, y: -2.8, z: -8.8 }, max: { x: 22.4, y: 7.4, z: 1.3 } };
+/** The point the hero camera looks at: the plot center, lowered a little toward the main floor. */
+export const HERO_TARGET: Vec3 = { ...boxCenter(PLOT_BOX), y: 1.6 };
+
+const RAD = Math.PI / 180;
+const sub = (a: Vec3, b: Vec3): Vec3 => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
+const dot = (a: Vec3, b: Vec3): number => a.x * b.x + a.y * b.y + a.z * b.z;
+const cross = (a: Vec3, b: Vec3): Vec3 => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
+const scale = (a: Vec3, k: number): Vec3 => ({ x: a.x * k, y: a.y * k, z: a.z * k });
+const norm = (a: Vec3): Vec3 => scale(a, 1 / Math.hypot(a.x, a.y, a.z));
+
+/** The camera basis for a view direction (from the target toward the camera). */
+export function cameraBasis(toCamera: Vec3): { forward: Vec3; right: Vec3; up: Vec3 } {
+  const forward = scale(norm(toCamera), -1);
+  const right = norm(cross(forward, { x: 0, y: 1, z: 0 }));
+  const up = cross(right, forward);
+  return { forward, right, up };
+}
+
+/** The smallest distance that keeps every corner of `box` in view from (yaw, pitch) around `target`. */
+export function fitDistance(box: RoomBox, target: Vec3, yawDeg: number, pitchDeg: number, aspect: number, margin = HERO_MARGIN): number {
+  const { forward, right, up } = cameraBasis(viewDirection(yawDeg, pitchDeg));
+  const tanV = Math.tan((CAMERA_FOV_DEG * RAD) / 2);
+  const tanH = tanV * aspect;
+  let d = 0;
+  for (const corner of boxCorners(box)) {
+    const rel = sub(corner, target);
+    const depth = dot(rel, forward);
+    d = Math.max(d, (Math.abs(dot(rel, right)) * margin) / tanH - depth, (Math.abs(dot(rel, up)) * margin) / tanV - depth);
+  }
+  return d;
+}
+
+const cleanAspect = (aspect: number): number => (Number.isFinite(aspect) && aspect > 0 ? aspect : 1);
+const distanceCache = new Map<number, number>();
+
+/** One orbit distance per aspect ratio: the largest fit over every yaw and both crane ends. */
+export function heroDistance(aspect: number): number {
+  const a = cleanAspect(aspect);
+  const key = Math.round(a * 1000);
+  const hit = distanceCache.get(key);
+  if (hit !== undefined) return hit;
+  let d = fitDistance(PLOT_BOX, HERO_TARGET, HERO_STILL_YAW_DEG, HERO_STILL_PITCH_DEG, a);
+  for (let i = 0; i < YAW_SAMPLES; i++) {
+    const yaw = (360 * i) / YAW_SAMPLES;
+    for (const pitch of [HERO_PITCH_MIN_DEG, HERO_PITCH_MAX_DEG]) d = Math.max(d, fitDistance(PLOT_BOX, HERO_TARGET, yaw, pitch, a));
+  }
+  // The yaw samples are 5 degrees apart; a small extra keeps the in-between angles inside too.
+  const out = d * 1.03;
+  if (distanceCache.size > 256) distanceCache.clear();
+  distanceCache.set(key, out);
+  return out;
+}
+
+/** Yaw and pitch of the hero camera at a time (degrees). */
+export function heroAngles(timeMs: number, reduced: boolean): { yaw: number; pitch: number } {
+  if (reduced) return { yaw: HERO_STILL_YAW_DEG, pitch: HERO_STILL_PITCH_DEG };
+  const t = Number.isFinite(timeMs) ? Math.max(0, timeMs) : 0;
+  const yaw = (HERO_START_YAW_DEG + (360 * t) / HERO_TURN_MS) % 360;
+  // Starts at the still pitch and cranes gently between the two limits.
+  const mid = (HERO_PITCH_MIN_DEG + HERO_PITCH_MAX_DEG) / 2;
+  const amp = (HERO_PITCH_MAX_DEG - HERO_PITCH_MIN_DEG) / 2;
+  const start = Math.asin((HERO_STILL_PITCH_DEG - mid) / amp);
+  const pitch = mid + amp * Math.sin(start + (2 * Math.PI * t) / HERO_CRANE_MS);
+  return { yaw, pitch };
+}
+
+/** The hero camera position and target at a time in milliseconds (Requirements 11.1 to 11.3). */
+export function heroCameraAt(timeMs: number, aspect: number, reduced: boolean): CameraTarget {
+  const { yaw, pitch } = heroAngles(timeMs, reduced);
+  const d = heroDistance(aspect);
+  const dir = viewDirection(yaw, pitch);
+  return { target: HERO_TARGET, position: { x: HERO_TARGET.x + dir.x * d, y: HERO_TARGET.y + dir.y * d, z: HERO_TARGET.z + dir.z * d } };
+}
