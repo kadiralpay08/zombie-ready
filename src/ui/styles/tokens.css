@@ -225,4 +225,9 @@
   --coat-gray: #8a8d99;
   --coat-orange: #d9843f;
   --coat-white: #f2f2f5;
+
+  /* Lane B: showtime controls. Smallest tap target for new buttons (Requirement 25.10: 44 by 44 CSS px). */
+  --tap-target-min: 2.75rem;
+  /* The still Flashlight_Moment arena is smaller, so the Still_Kit_Choice fits the card at 1280 by 800. */
+  --flashlight-still-arena-max: 20rem;
 }

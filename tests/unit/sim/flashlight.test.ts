@@ -66,6 +66,8 @@ describe("Flashlight_Moment pure helpers", () => {
 
   it("only a found kit counts for the Beam_Finder record", () => {
     expect(foundKit("found")).toBe(true);
+    // Showtime Requirement 21.3: the Still_Kit_Choice also finds the kit.
+    expect(foundKit("picked")).toBe(true);
     for (const end of ["timeout", "skipped", "continued"] as const) expect(foundKit(end)).toBe(false);
     expect(emptyMiniGames().flashlightFound).toBeNull();
   });

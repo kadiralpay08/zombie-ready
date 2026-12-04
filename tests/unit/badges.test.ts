@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { evaluateBadges, type BadgeId, type MiniGameRecord } from "../../src/sim/badges";
+import { foundKit, type MomentEnd } from "../../src/sim/flashlight";
 import type { DecisionAnswers, RunSummary } from "../../src/sim/decisions";
 import type { StarRating } from "../../src/sim/rating";
 
@@ -72,6 +73,14 @@ describe("evaluateBadges", () => {
 
   it("does not earn Full_Go_Bag or Beam_Finder when the mini-games did not play", () => {
     expect(evaluateBadges(dawn, 2, allCorrect, slots, none, noneEarned)).toEqual(["firstDawn", "quickThinker"]);
+  });
+
+  // Showtime Requirement 21.7: the beam and the Still_Kit_Choice both earn Beam_Finder.
+  it("earns Beam_Finder for either way of finding the kit, and not for a skip, a timeout or Next", () => {
+    const after = (end: MomentEnd) => evaluateBadges(dead, 0 as StarRating, {}, slots, { ...none, flashlightFound: foundKit(end) }, noneEarned);
+    expect(after("found")).toEqual(["beamFinder"]);
+    expect(after("picked")).toEqual(["beamFinder"]);
+    for (const end of ["timeout", "skipped", "continued"] as const) expect(after(end)).toEqual([]);
   });
 
   it("does not return badges that are already earned", () => {

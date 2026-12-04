@@ -193,7 +193,7 @@ Rules that apply to every task:
     - **Property 10: Seeded option order is a deterministic permutation that preserves the correct text**
     - **Validates: Requirements 18.4, 18.5, 18.8, 29.3**
 
-  - [ ] 2.12 Add the Still_Kit_Choice and the Beam_Finder path
+  - [x] 2.12 Add the Still_Kit_Choice and the Beam_Finder path
     - Create `src/ui/components/still-kit-choice.ts` and wire it into `src/ui/components/flashlight.ts` (Lane B owns both). Under reduced motion with enough flashlights, the still Flashlight_Moment shows the lit kit named in text and a button "Pick up the kit: {spot}". Activating it ends the moment, announces the result and records a found-kit result. Skip or Next ends the moment without one. There is no timer, beam movement or animation, and no Inventory, Plan, meter or hours change
     - Make `src/sim/badges.ts` award Beam_Finder for either way of finding the kit. Change the badge description in `en.json` only where it names the beam alone
     - Run the Review_Pass of the still Flashlight_Moment at 1280 by 800, 1440 by 900 and 390 by 844
