@@ -22,7 +22,15 @@ export default defineConfig({
     // CPU threads (8 on the 16-thread dev machine), plus the SwiftShader worker and the Vite server,
     // oversubscribed the CPU so long night walks and axe scans ran past their timeouts. Measured
     // (showtime task 1.15): 8 workers took 8.1 min for the full suite, 4 workers took 5.9 min.
-    { name: "chromium", testIgnore: THREE_D_DIR, workers: 4, use: { ...devices["Desktop Chrome"] } },
+    //
+    // WebGL is off here (task 3.11, carried by task 3.17), so every spec in this project runs on the Simple renderer
+    // and never pays for a software GL context: the Night_Stage loads House_3D whenever WebGL2 exists.
+    {
+      name: "chromium",
+      testIgnore: THREE_D_DIR,
+      workers: 4,
+      use: { ...devices["Desktop Chrome"], launchOptions: { args: ["--disable-webgl", "--disable-3d-apis"] } },
+    },
     // WebGL through software rendering (SwiftShader). These tests read only the Scene_Mirror and
     // the DOM and make no pixel comparison. SwiftShader is CPU-bound, so the project runs on one
     // worker with longer timeouts, which keeps it stable and leaves the CPU to the default project

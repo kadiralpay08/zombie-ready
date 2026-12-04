@@ -58,6 +58,8 @@ export interface HouseRenderer {
   extras?(): RenderExtras | null;
   /** One Lightning_Flash event; only House_3D has lightning. */
   triggerLightning?(): void;
+  /** The Scene_Panel is on screen or not; House_3D draws no frame while it is not. */
+  setVisible?(on: boolean): void;
   unmount(): void;
   dispose(): void;
 }
@@ -198,6 +200,8 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
   const tryButton = h("button", { type: "button", class: "quality__try", id: "quality-try-3d", "data-testid": "quality-try-3d", text: t("quality.tryAgain"), onclick: () => tryAgain() });
   const status = h("div", { class: "scene-panel__status quality__simple", id: "quality-simple", role: "status", hidden: true }, message, tryButton);
 
+  let onScreen = true;
+  const onScreenNow = (): boolean => onScreen;
   let current: HouseRenderer = createSimple();
   current.mount(scenePanel);
   scenePanel.append(status);
@@ -270,6 +274,7 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
   function swap(next: HouseRenderer): void {
     const previous = current;
     next.mount(scenePanel);
+    next.setVisible?.(onScreenNow());
     current = next;
     previous.unmount();
     scenePanel.append(status);
@@ -360,7 +365,9 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
       options.focusHeading();
       return;
     }
-    const heading = document.querySelector<HTMLElement>("main h1, #main h1, h1");
+    // Every screen is a section labelled by its heading; fall back to the first heading in the page.
+    const labelled = document.querySelector("#main [aria-labelledby]")?.getAttribute("aria-labelledby") ?? "";
+    const heading = (labelled === "" ? null : document.getElementById(labelled)) ?? document.querySelector<HTMLElement>("#main h1, #main h2, h1");
     if (heading === null) return;
     heading.tabIndex = -1;
     heading.focus();
@@ -379,6 +386,17 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
 
   const resizeObserver = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => redraw());
   resizeObserver?.observe(scenePanel);
+  // A panel that left the page, or sits in a hidden screen, draws no frame and keeps no loop (Requirements 46.9, 11.15).
+  const visibility =
+    typeof IntersectionObserver === "undefined"
+      ? null
+      : new IntersectionObserver((entries) => {
+          const last = entries[entries.length - 1];
+          if (last === undefined) return;
+          onScreen = last.isIntersecting;
+          current.setVisible?.(onScreen);
+        });
+  visibility?.observe(scenePanel);
 
   return {
     scenePanel,
@@ -418,6 +436,7 @@ export function createHouseView(options: HouseViewOptions = {}): HouseView {
       disposed = true;
       offQuality();
       resizeObserver?.disconnect();
+      visibility?.disconnect();
       current.dispose();
       status.remove();
       scenePanel.remove();
@@ -452,4 +471,12 @@ function emptyScene(): SceneState {
     preview: null,
     contextLost: false,
   };
+}
+
+let shared: HouseView | null = null;
+
+/** The one HouseView of the page session, made on first use (the canvas and the Quality_Controller outlive screens). */
+export function sharedHouseView(): HouseView {
+  shared ??= createHouseView();
+  return shared;
 }

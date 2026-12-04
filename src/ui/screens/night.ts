@@ -32,6 +32,7 @@ import { countdownsOff, createSettingsPanel } from "../components/settings-panel
 import { effectFor } from "../components/sound-plan.ts";
 import type { SoundMoment } from "../components/sound-plan.ts";
 import { sound } from "../components/sound.ts";
+import { withHouseView } from "../components/night-scene.ts";
 import { createStage } from "../components/stage.ts";
 import type { AnyTimelineEntry } from "../components/stage.ts";
 import { sourceLinks } from "../components/sources.ts";
@@ -118,16 +119,20 @@ export function nightScreen(ctx: ScreenContext, decorate?: CardDecorator): Scree
   const guide = createGhostGuide();
   const candle = createCandle();
   const settings = createSettingsPanel({ store: ctx.store, update: (patch) => ctx.updateSettings(patch), idPrefix: "stage-settings", variant: "stage" });
-  const stage = createStage({
-    title,
-    controls,
-    onAdvance: () => advance(),
-    hint: t("night.started"),
-    avatars: avatars.element,
-    guide: guide.element,
-    candle: candle.element,
-    settings: settings.element,
-  });
+  // The scene behind the cards is the HouseView's Scene_Panel (House_3D, or Simple while it loads or when it is off).
+  const stage = withHouseView(
+    createStage({
+      title,
+      controls,
+      onAdvance: () => advance(),
+      hint: t("night.started"),
+      avatars: avatars.element,
+      guide: guide.element,
+      candle: candle.element,
+      settings: settings.element,
+    }),
+    { ctx },
+  );
   stage.element.append(ending);
 
   /** The room on screen, to play the creak only when the Night_Stage moves to a new one (Requirement 14.4). */
