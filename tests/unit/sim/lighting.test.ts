@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AMBIENT_ON, BEAM_OPACITY, LIGHTS_OUT_AMBIENT_FACTOR, MOONLIGHT_ON, WARM_ON, lightingState } from "../../../src/sim/lighting.ts";
+import { LIGHTNING_AMBIENT_GAIN_LIMIT, lightningLook } from "../../../src/sim/lightning.ts";
 import type { LightingInput } from "../../../src/sim/lighting.ts";
 
 const base: LightingInput = { hour: 3, lightsOutPresented: false, flashlights: 1, threat: "hurricane", fallHour: null, reduced: false, lightning: 0, warmLightCount: 4 };
@@ -58,5 +59,27 @@ describe("lightingState: the lights-out numbers (showtime task 3.27)", () => {
   it("forces the lightning level to 0 under reduced motion", () => {
     expect(lightingState({ ...base, lightning: 1 }).lightningLevel).toBe(1);
     expect(lightingState({ ...base, lightning: 1, reduced: true }).lightningLevel).toBe(0);
+  });
+
+  it("folds the whole-scene lightning in: sky mix, ambient gain at most 3, flash light, identity at 0 (Requirements 13.7, 13.15, 44.11)", () => {
+    for (const lightsOutPresented of [false, true]) {
+      const calm = lightingState({ ...base, lightsOutPresented });
+      expect(calm.skyMix).toBe(0);
+      expect(calm.flashLight).toBe(0);
+      expect(calm.ambientLit).toBe(calm.ambient.intensity);
+      for (const level of [0.25, 0.5, 1]) {
+        const s = lightingState({ ...base, lightsOutPresented, lightning: level });
+        const look = lightningLook(calm.ambient.intensity, level, false);
+        expect(s.skyMix).toBe(look.skyMix);
+        expect(s.ambientLit).toBe(look.ambient);
+        expect(s.flashLight).toBe(look.flashLight);
+        expect(s.ambientLit).toBeGreaterThan(s.ambient.intensity);
+        expect(s.ambientLit).toBeLessThanOrEqual(s.ambient.intensity * LIGHTNING_AMBIENT_GAIN_LIMIT);
+        // Lightning changes only the sky, the ambient gain and the flash light.
+        expect({ ...s, skyMix: 0, ambientLit: calm.ambientLit, flashLight: 0, lightningLevel: 0 }).toEqual(calm);
+      }
+      const reduced = lightingState({ ...base, lightsOutPresented, lightning: 1, reduced: true });
+      expect(reduced).toEqual(calm);
+    }
   });
 });

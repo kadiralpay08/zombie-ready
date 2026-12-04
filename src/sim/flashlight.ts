@@ -87,10 +87,16 @@ export function momentStep(remainingMs: number, deltaMs: number, hidden: boolean
   return Math.max(0, remainingMs - Math.min(Math.max(0, deltaMs), MAX_TICK_MS));
 }
 
-/** What a finished moment leaves behind (Requirements 9.4, 9.5, 9.7). */
-export type MomentEnd = "found" | "timeout" | "skipped" | "continued";
+/**
+ * What a finished moment leaves behind (Requirements 9.4, 9.5, 9.7). "picked" is the still version's
+ * Still_Kit_Choice (showtime Requirement 21.3); "continued" is the still version's Next.
+ */
+export type MomentEnd = "found" | "picked" | "timeout" | "skipped" | "continued";
 
-/** The found-kit result for the Beam_Finder Badge: true only for "found" (Requirement 9.5). */
+/**
+ * The found-kit result for the Beam_Finder Badge: true when the kit was found, by the Kit_Beam
+ * ("found") or by the Still_Kit_Choice ("picked") (game-feel 9.5, showtime 21.3, 21.7).
+ */
 export function foundKit(end: MomentEnd): boolean {
-  return end === "found";
+  return end === "found" || end === "picked";
 }

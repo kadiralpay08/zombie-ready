@@ -20,6 +20,7 @@ export const SCENE_TOKENS = [
   "scene-hemi-sky",
   "scene-hemi-ground",
   "scene-lightning",
+  "scene-sky-flash",
   "scene-moon",
   "scene-moon-shade",
   "scene-ground",

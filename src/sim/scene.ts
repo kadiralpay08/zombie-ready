@@ -13,11 +13,11 @@ import type { RoomMap, StageRoomId } from "../data/loaders/room-map.loader.ts";
 import { cutawayFor } from "./house-layout.ts";
 import type { LiftableWallId } from "./house-layout.ts";
 import { lightingState } from "./lighting.ts";
+import type { QualityLevel, ThreeQualityLevel } from "./quality.ts";
 import { propsOf } from "./room-props.ts";
 
-/** Same values as `QualityLevel` of `src/sim/quality.ts` (Lane B, task 3.34); unified at task 3.41. */
-export type QualityLevel = "high" | "medium" | "low" | "simple";
-export type ThreeQualityLevel = Exclude<QualityLevel, "simple">;
+// The Quality_Level is declared once, in src/sim/quality.ts (Lane B's task 3.34); this re-export keeps the old imports.
+export type { QualityLevel, ThreeQualityLevel };
 
 export const AVATAR_REACTIONS = ["idle", "cheer", "wince", "shrug", "zombified", "celebrate"] as const;
 export type AvatarReaction = (typeof AVATAR_REACTIONS)[number];

@@ -3,10 +3,11 @@
 // the lights-out numbers of the Checkpoint_Fix: after "Lights out" the hemisphere light drops to
 // 30 percent, every warm house light goes to 0, the windows go dark, the moonlight stays, and the
 // flashlight with its Flashlight_Beam comes on when the Inventory holds a flashlight
-// (Requirements 44.3 to 44.5, 44.14 to 44.16). Dawn_Mix (task 3.5), the full state (task 7.6) and
-// the whole-scene lightning gain (Lane C's task 3.31, folded in at task 3.41) build on it.
+// (Requirements 44.3 to 44.5, 44.14 to 44.16). Dawn_Mix (task 3.5), the whole-scene lightning
+// (Lane C's task 3.31, folded in at task 3.41) and the full state (task 7.6) build on it.
 // Light intensities are plain numbers (Requirement 53.4); every color is a Design_Token name.
 import type { ThreatId } from "../model/threat.ts";
+import { effectiveLightning, lightningLook } from "./lightning.ts";
 
 /** Hemisphere (ambient) light intensity while the house lights are on. */
 export const AMBIENT_ON = 1.6;
@@ -32,7 +33,7 @@ export interface LightingInput {
   /** The Fall_Hour when the family was zombified, else null. */
   readonly fallHour: number | null;
   readonly reduced: boolean;
-  /** Lightning level in [0, 1]; 0 until the lightning gain is folded in (task 3.41). */
+  /** Lightning level in [0, 1] from the pure lightning scheduler; out of range or not a number counts as 0. */
   readonly lightning: number;
   /** Number of warm house lights (lamps and candles) the renderer built. */
   readonly warmLightCount: number;
@@ -54,7 +55,14 @@ export interface LightingState {
   readonly farWindows: "lit" | "dark";
   /** Dawn_Mix of the shown hour, held at the Fall_Hour (Requirements 13.9, 13.11). */
   readonly dawnMix: number;
+  /** The lightning level shown, in [0, 1]; 0 under reduced motion (Requirements 13.7, 13.15). */
   readonly lightningLevel: number;
+  /** How far the sky mixes toward `--scene-sky-flash` at that level (equals the level). */
+  readonly skyMix: number;
+  /** The hemisphere intensity with the lightning gain applied (at most 3 times `ambient.intensity`). */
+  readonly ambientLit: number;
+  /** Intensity of the flash directional light, 0 without lightning. */
+  readonly flashLight: number;
 }
 
 /** Dawn_Mix is 0 at hours up to this one (Requirement 13.9). */
@@ -84,17 +92,22 @@ export function lightingState(input: LightingInput): LightingState {
   const out = input.lightsOutPresented;
   const flashlight = out && count(input.flashlights) >= 1;
   const warm = out ? 0 : WARM_ON;
+  const ambient = out ? AMBIENT_ON * LIGHTS_OUT_AMBIENT_FACTOR : AMBIENT_ON;
+  const look = lightningLook(ambient, input.lightning, input.reduced);
   return {
     dawnMix: dawnMix(sceneHour(input.hour, input.fallHour)),
     // Under a power outage the far houses are dark from hour 0 (Requirement 13.5).
     farWindows: input.threat === "powerOutage" ? "dark" : "lit",
     moonlight: { color: "scene-moonlight", intensity: MOONLIGHT_ON },
-    ambient: { color: "scene-hemi-sky", intensity: out ? AMBIENT_ON * LIGHTS_OUT_AMBIENT_FACTOR : AMBIENT_ON },
+    ambient: { color: "scene-hemi-sky", intensity: ambient },
     warmLights: Array.from({ length: count(input.warmLightCount) }, () => warm),
     warmLightsOn: !out,
     flashlightOn: flashlight,
     flashlightBeam: flashlight,
     windows: out ? "dark" : "lit",
-    lightningLevel: input.reduced ? 0 : Math.min(1, Math.max(0, Number.isFinite(input.lightning) ? input.lightning : 0)),
+    lightningLevel: effectiveLightning(input.lightning, input.reduced),
+    skyMix: look.skyMix,
+    ambientLit: look.ambient,
+    flashLight: look.flashLight,
   };
 }

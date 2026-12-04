@@ -638,5 +638,86 @@
       ]
     }
   ],
-  "shortened": []
+  "shortened": [
+    {
+      "id": "hurricane-evacuate",
+      "oldText": "Leave right away",
+      "newText": "Evacuate, do so immediately"
+    },
+    {
+      "id": "hurricane-trapped-flood",
+      "oldText": "The highest level of the building, but not a closed attic",
+      "newText": "Go to the highest level of the building"
+    },
+    {
+      "id": "tornado-safe-location",
+      "oldText": "The safe location you picked out ahead of time",
+      "newText": "Go to a safe location you have identified"
+    },
+    {
+      "id": "tornado-best-room",
+      "oldText": "A small, interior, windowless room or a basement on the lowest level of a sturdy building",
+      "newText": "A small, interior, windowless room or basement"
+    },
+    {
+      "id": "tornado-protect-body",
+      "oldText": "Use your arms to protect your head and neck, away from windows, doors and outside walls",
+      "newText": "Use your arms to protect your head and neck"
+    },
+    {
+      "id": "flood-trapped-building",
+      "oldText": "The highest level, and not a closed attic",
+      "newText": "Get to the highest level"
+    },
+    {
+      "id": "wildfire-smoky-no-order",
+      "oldText": "Stay inside in a safe location, or go to a community building where smoke levels are lower",
+      "newText": "Stay inside in a safe location"
+    },
+    {
+      "id": "earthquake-trapped",
+      "oldText": "Send a text or bang on a pipe or wall, and use a whistle instead of shouting",
+      "newText": "Send a text or bang on a pipe or wall"
+    },
+    {
+      "id": "winter-storm-warning",
+      "oldText": "Find shelter right away and stay off roads if at all possible",
+      "newText": "Find shelter right away"
+    },
+    {
+      "id": "winter-storm-car",
+      "oldText": "Stay inside the car",
+      "newText": "Stay inside"
+    },
+    {
+      "id": "winter-storm-heating",
+      "oldText": "Use generators and grills only outdoors and away from windows",
+      "newText": "Outdoors and away from windows"
+    },
+    {
+      "id": "heat-closed-car",
+      "oldText": "No, never leave people or pets in a closed car on a warm day",
+      "newText": "Never leave people or pets in a closed car"
+    },
+    {
+      "id": "heat-no-ac",
+      "oldText": "Find a cooling center and do not rely on a fan as your primary cooling device",
+      "newText": "Find a cooling center"
+    },
+    {
+      "id": "power-fridge-medicine",
+      "oldText": "Discard it unless the label says otherwise, and ask a doctor or pharmacist about a new supply",
+      "newText": "Consult a doctor or pharmacist for a new supply"
+    },
+    {
+      "id": "general-generator",
+      "oldText": "Outdoors, at least 20 feet away from windows, doors and attached garages",
+      "newText": "Outdoors and at least 20 feet away from windows"
+    },
+    {
+      "id": "general-flood-barricade",
+      "oldText": "Never drive around the barricade",
+      "newText": "Never drive around barricades"
+    }
+  ]
 }

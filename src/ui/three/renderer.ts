@@ -8,8 +8,11 @@ import { dprCap } from "../../sim/camera.ts";
 export interface RendererHandle {
   readonly renderer: WebGLRenderer;
   readonly canvas: HTMLCanvasElement;
-  /** Size the canvas to its panel and apply the DPR_Cap. Returns the CSS size. */
-  fit(): { width: number; height: number };
+  /**
+   * Size the canvas to its panel and apply the DPR_Cap. Returns the CSS size. `maxRatio` lowers the
+   * pixel ratio further for the adaptive Quality_Levels (Requirement 56.4); without it only the cap applies.
+   */
+  fit(maxRatio?: number): { width: number; height: number };
   dispose(): void;
 }
 
@@ -26,6 +29,12 @@ export function createRenderer(parent: HTMLElement, hooks: RendererHooks = {}): 
   canvas.setAttribute("aria-hidden", "true");
   canvas.setAttribute("role", "presentation");
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
+  // Art pass: the Post_Pipeline draws several passes per frame, so House_3D resets the info counters itself
+  // and they report the whole frame (art-pass Requirement 8.7).
+  renderer.info.autoReset = false;
+  // Art pass: the Post_Pipeline draws several passes per frame, so House_3D resets the info counters itself
+  // and they report the whole frame (art-pass Requirement 8.7).
+  renderer.info.autoReset = false;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   parent.append(canvas);
@@ -39,10 +48,11 @@ export function createRenderer(parent: HTMLElement, hooks: RendererHooks = {}): 
   canvas.addEventListener("webglcontextlost", lost);
   canvas.addEventListener("webglcontextrestored", restored);
 
-  const fit = (): { width: number; height: number } => {
+  const fit = (maxRatio?: number): { width: number; height: number } => {
     const width = Math.max(1, Math.round(parent.clientWidth));
     const height = Math.max(1, Math.round(parent.clientHeight));
-    const ratio = dprCap(window.devicePixelRatio, window.innerWidth);
+    const cap = dprCap(window.devicePixelRatio, window.innerWidth);
+    const ratio = maxRatio !== undefined && maxRatio > 0 ? Math.min(cap, maxRatio) : cap;
     if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
     renderer.setSize(width, height, false);
     return { width, height };
