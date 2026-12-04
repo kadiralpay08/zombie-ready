@@ -1,47 +1,36 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { QUALITY_LEVELS, QUALITY_WINDOW, SLOW_FRAME_MS, observeFrame, startQuality } from "../../src/ui/three/art/quality.ts";
-import type { QualityState } from "../../src/ui/three/art/quality.ts";
+import { QUALITY_LEVELS, postSettings } from "../../src/ui/three/art/quality.ts";
 
 const RUNS = { numRuns: 300 };
-const level = fc.constantFrom(...QUALITY_LEVELS);
-const anyInterval = fc.oneof(fc.double({ min: -10, max: 1000, noNaN: true }), fc.constant(Number.NaN), fc.constant(Number.POSITIVE_INFINITY));
-const rank = (s: QualityState): number => QUALITY_LEVELS.indexOf(s.level);
+const width = fc.integer({ min: 200, max: 4000 });
+const cost = (s: ReturnType<typeof postSettings>): number => (s.post ? 1 + s.bloomScale * s.bloomScale + (s.fxaa ? 0.1 : 0) : 0);
 
-describe("Adaptive_Quality", () => {
-  // Feature: art-pass, Property 4: the quality level never rises
-  // For all starting levels and interval sequences, every step keeps the level a valid
-  // Quality_Level that is the same or cheaper than before, and the window holds at most
-  // QUALITY_WINDOW intervals.
-  // **Validates: Requirements 9.2, 9.3**
-  it("Property 4: never rises and stays a valid level", () => {
+describe("art-pass quality settings", () => {
+  // Feature: art-pass, Property 4: a lower Quality_Level never costs more post-processing
+  // For all widths and pairs of Quality_Levels, the lower level's Post_Pipeline is off or has a
+  // bloom resolution and strength no higher than the higher level's.
+  // **Validates: Requirements 8.1 to 8.3, 9.2**
+  it("Property 4: lower levels never cost more", () => {
     fc.assert(
-      fc.property(level, fc.array(anyInterval, { maxLength: 400 }), (start, intervals) => {
-        let s = startQuality(start);
-        for (const ms of intervals) {
-          const next = observeFrame(s, ms);
-          expect(QUALITY_LEVELS).toContain(next.level);
-          expect(rank(next)).toBeGreaterThanOrEqual(rank(s));
-          expect(next.window.length).toBeLessThanOrEqual(QUALITY_WINDOW);
-          s = next;
-        }
+      fc.property(width, fc.integer({ min: 0, max: 3 }), fc.integer({ min: 0, max: 3 }), (w, a, b) => {
+        const [hi, lo] = a <= b ? [a, b] : [b, a];
+        const high = postSettings(QUALITY_LEVELS[hi] ?? "high", w);
+        const low = postSettings(QUALITY_LEVELS[lo] ?? "low", w);
+        expect(cost(low)).toBeLessThanOrEqual(cost(high));
+        expect(low.bloomStrength).toBeLessThanOrEqual(high.bloomStrength);
       }),
       RUNS,
     );
   });
 
-  // Feature: art-pass, Property 5: fast frames keep the level, slow frames reach low
-  // For all starting levels, any number of intervals at or below SLOW_FRAME_MS keeps the level,
-  // and 2 * QUALITY_WINDOW slow intervals (21 to 250 ms) bring it down to low.
-  // **Validates: Requirements 9.2, 9.3**
-  it("Property 5: fast frames never step down; slow frames reach low", () => {
+  // Feature: art-pass, Property 5: post-processing is off at low and simple
+  // For all widths, the low and simple levels run no Post_Pipeline pass.
+  // **Validates: Requirements 8.3**
+  it("Property 5: off at low and simple", () => {
     fc.assert(
-      fc.property(level, fc.array(fc.double({ min: 1, max: SLOW_FRAME_MS, noNaN: true }), { maxLength: 300 }), fc.array(fc.double({ min: 21, max: 250, noNaN: true }), { minLength: 2 * QUALITY_WINDOW, maxLength: 3 * QUALITY_WINDOW }), (start, fast, slow) => {
-        let s = startQuality(start);
-        for (const ms of fast) s = observeFrame(s, ms);
-        expect(s.level).toBe(start);
-        for (const ms of slow) s = observeFrame(s, ms);
-        expect(s.level).toBe("low");
+      fc.property(width, fc.constantFrom("low" as const, "simple" as const), (w, level) => {
+        expect(postSettings(level, w)).toEqual({ post: false, bloomScale: 0, bloomStrength: 0, fxaa: false });
       }),
       RUNS,
     );

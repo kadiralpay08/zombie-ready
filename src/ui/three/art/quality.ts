@@ -1,21 +1,12 @@
-// Adaptive_Quality for House_3D (art-pass Requirement 9). Pure: no DOM, no three.
-// The starting Quality_Level comes from the GPU renderer string and the viewport width; then a
-// window of frame intervals, measured only while House_3D renders continuously, steps the level
-// down by one when too many frames are slow. The level never rises within a page session.
+// Post_Pipeline settings per Quality_Level (art-pass Requirements 8 and 9). Pure: no DOM, no three.
+// Lane A's Quality_Controller (showtime Requirement 56, src/sim/quality.ts) is the only code that
+// measures frames and picks the Quality_Level (lanes.md rule 10). This module only says what the
+// art pass runs at each level, and which level to assume when no controller has given one yet.
 import { NARROW_MAX_WIDTH } from "../../../sim/camera.ts";
 
-export type QualityLevel = "high" | "medium" | "low";
-/** From the best to the cheapest. */
-export const QUALITY_LEVELS: readonly QualityLevel[] = ["high", "medium", "low"];
-
-/** Frames slower than this count as slow (the showtime 95th-percentile limit, Requirement 15.6). */
-export const SLOW_FRAME_MS = 20;
-/** Intervals longer than this are a hitch or a hidden tab, not a measure of the GPU. */
-export const IGNORE_FRAME_MS = 250;
-/** Number of intervals judged together. */
-export const QUALITY_WINDOW = 45;
-/** More slow intervals than this in a full window steps the level down. */
-export const QUALITY_SLOW_LIMIT = Math.floor(QUALITY_WINDOW / 4);
+/** The showtime Quality_Levels, from the highest to the lowest (showtime Requirement 56.1). */
+export type QualityLevel = "high" | "medium" | "low" | "simple";
+export const QUALITY_LEVELS: readonly QualityLevel[] = ["high", "medium", "low", "simple"];
 
 const SOFTWARE = /swiftshader|llvmpipe|softpipe|microsoft basic render|software/i;
 
@@ -24,54 +15,41 @@ export function isSoftwareGpu(renderer: string): boolean {
   return SOFTWARE.test(renderer);
 }
 
-/** The starting Quality_Level (Requirement 9.1). */
-export function initialQuality(renderer: string, viewportWidth: number): QualityLevel {
-  if (isSoftwareGpu(renderer)) return "low";
-  return viewportWidth <= NARROW_MAX_WIDTH ? "medium" : "high";
+/**
+ * The level House_3D assumes until a Quality_Controller sets one (Requirement 9.1): `low` on a
+ * software rasterizer, where a bloom pass would only burn CPU, else `high` (showtime 56.5). This
+ * reads no frame time.
+ */
+export function defaultQuality(renderer: string): QualityLevel {
+  return isSoftwareGpu(renderer) ? "low" : "high";
 }
 
-export interface QualityState {
-  readonly level: QualityLevel;
-  /** The latest intervals, oldest first, at most QUALITY_WINDOW long. */
-  readonly window: readonly number[];
-}
-
-export function startQuality(level: QualityLevel): QualityState {
-  return { level, window: [] };
-}
-
-/** One level cheaper, or the same at `low`. */
-export function lowerLevel(level: QualityLevel): QualityLevel {
-  const i = QUALITY_LEVELS.indexOf(level);
-  return QUALITY_LEVELS[Math.min(QUALITY_LEVELS.length - 1, i + 1)] ?? "low";
-}
-
-/** Feed one frame interval (Requirement 9.2, 9.3). */
-export function observeFrame(state: QualityState, intervalMs: number): QualityState {
-  if (!Number.isFinite(intervalMs) || intervalMs <= 0 || intervalMs > IGNORE_FRAME_MS) return state;
-  if (state.level === "low") return state.window.length === 0 ? state : { level: "low", window: [] };
-  const window = [...state.window, intervalMs].slice(-QUALITY_WINDOW);
-  if (window.length < QUALITY_WINDOW) return { level: state.level, window };
-  const slow = window.filter((ms) => ms > SLOW_FRAME_MS).length;
-  if (slow > QUALITY_SLOW_LIMIT) return { level: lowerLevel(state.level), window: [] };
-  return { level: state.level, window };
-}
-
-export interface QualitySettings {
+export interface PostSettings {
   /** Render through the Post_Pipeline. */
   readonly post: boolean;
-  /** Bloom resolution as a fraction of the drawing buffer. */
+  /** Bloom resolution as a fraction of the drawing buffer (0 when off). */
   readonly bloomScale: number;
   readonly bloomStrength: number;
+  /** FXAA on the final image. */
+  readonly fxaa: boolean;
 }
 
-/** What each Quality_Level runs (Requirement 8.1 to 8.3). */
-export const QUALITY_SETTINGS: Readonly<Record<QualityLevel, QualitySettings>> = {
-  high: { post: true, bloomScale: 0.5, bloomStrength: 0.8 },
-  medium: { post: true, bloomScale: 0.25, bloomStrength: 0.65 },
-  low: { post: false, bloomScale: 0, bloomStrength: 0 },
-};
+const OFF: PostSettings = { post: false, bloomScale: 0, bloomStrength: 0, fxaa: false };
+
+/** What the Post_Pipeline runs at a Quality_Level and viewport width (Requirement 8.1 to 8.3). */
+export function postSettings(level: QualityLevel, viewportWidth: number): PostSettings {
+  const narrow = viewportWidth <= NARROW_MAX_WIDTH;
+  switch (level) {
+    case "high":
+      return { post: true, bloomScale: narrow ? 0.35 : 0.5, bloomStrength: 0.75, fxaa: true };
+    case "medium":
+      return { post: true, bloomScale: 0.25, bloomStrength: 0.6, fxaa: true };
+    case "low":
+    case "simple":
+      return OFF;
+  }
+}
 
 export function isQualityLevel(value: unknown): value is QualityLevel {
-  return value === "high" || value === "medium" || value === "low";
+  return value === "high" || value === "medium" || value === "low" || value === "simple";
 }

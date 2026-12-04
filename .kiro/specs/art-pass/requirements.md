@@ -2,7 +2,7 @@
 
 ## Introduction
 
-Art-pass is a feature spec for Zombie-Ready that extends the showtime spec (`.kiro/specs/showtime/`). It is lane D of the parallel build. The showtime 3D_Track built House_3D with the eight furnished Stage_Rooms, but the rooms are sparse, the lighting is flat and the house floats in an empty night. Art-pass turns House_3D into a polished, cozy-spooky indie-game diorama: lived-in rooms with clutter, wall and floor detail and baked ambient occlusion, friendly Halloween dressing, a real exterior with a porch, a yard and a neighborhood, a moonlit sky, richer lighting, a post-processing pipeline controlled by an adaptive quality level, a hero camera path for the Title_Screen, and a dev-only art gallery for review.
+Art-pass is a feature spec for Zombie-Ready that extends the showtime spec (`.kiro/specs/showtime/`). It is lane D of the parallel build. The showtime 3D_Track built House_3D with the eight furnished Stage_Rooms, but the rooms are sparse, the lighting is flat and the house floats in an empty night. Art-pass turns House_3D into a polished, cozy-spooky indie-game diorama: lived-in rooms with clutter, wall and floor detail and baked ambient occlusion, friendly Halloween dressing, a real exterior with a porch, a yard and a neighborhood, a moonlit sky, richer lighting, a post-processing pipeline that follows the showtime Quality_Level, a hero camera path for the Title_Screen, and a dev-only art gallery for review.
 
 All showtime rules stay in force except the ones this spec names as changed:
 
@@ -28,8 +28,7 @@ Showtime terms are reused unchanged: House_3D, Stage_Room, Prop, Scene_Mirror, T
 - **Sky_Set**: The starfield, the big moon with its halo and the drifting clouds.
 - **Ground_Fog**: Low, soft, translucent fog discs around the base of the diorama and along the street.
 - **Post_Pipeline**: The post-processing chain: render, bloom, output, grade and vignette, FXAA.
-- **Quality_Level**: One of `high`, `medium` or `low`, which sets how much of the Post_Pipeline runs.
-- **Adaptive_Quality**: The pure controller that picks the starting Quality_Level and steps it down when frames are slow.
+- **Quality_Level**: The showtime Quality_Level (Requirement 56): `high`, `medium`, `low` or `simple`, chosen by Lane A's Quality_Controller. It sets how much of the Post_Pipeline runs.
 - **Hero_Camera**: The pure camera path for the Title_Screen: a slow drift around the house exterior, or one still frame under the Reduced_Motion_Preference.
 - **Hero_View**: The House_3D view mode that follows the Hero_Camera with no Cutaway.
 - **Ambient_Decor**: The optional decor motion: candle flicker, cloud drift, fog drift and bat flight.
@@ -132,23 +131,23 @@ Showtime terms are reused unchanged: House_3D, Stage_Room, Prop, Scene_Mirror, T
 
 1. WHILE the Quality_Level is `high` or `medium`, THE House_3D SHALL render through the Post_Pipeline: a render pass, a threshold bloom pass (`UnrealBloomPass` from `three/examples/jsm`) that blooms only bright emissive pixels, an output pass, one grade-and-vignette pass and an FXAA pass.
 2. WHILE the Quality_Level is `high`, THE bloom SHALL run at half the drawing-buffer resolution; WHILE it is `medium`, THE bloom SHALL run at a quarter of the drawing-buffer resolution with a lower strength.
-3. WHILE the Quality_Level is `low`, THE House_3D SHALL render with no post-processing pass, with the canvas antialiasing of showtime Requirement 42.
+3. WHILE the Quality_Level is `low` or `simple`, THE House_3D SHALL render with no post-processing pass, with the canvas antialiasing of showtime Requirement 42.
 4. THE vignette SHALL stay subtle (edges darkened by at most 35 percent) and THE grade SHALL only lift shadows toward night blue and add a slight contrast, with no hue shift of the Design_Token colors in mid-tones beyond a small tint.
 5. THE Post_Pipeline SHALL use only modules of the `three` package, and SHALL add no runtime dependency.
 6. THE Post_Pipeline SHALL resize with the 3D_Canvas within the same frame, and SHALL be disposed with House_3D.
 7. THE draw calls and triangles that the Scene_Mirror reports SHALL include the post-processing passes.
 
-### Requirement 9: Adaptive quality
+### Requirement 9: Quality levels
 
-**User Story:** As a player on an ordinary laptop, I want the 3D house to scale down by itself when it gets slow, so that the game stays smooth.
+**User Story:** As a player on an ordinary laptop, I want the art to scale down with the 3D quality level, so that the game stays smooth.
 
 #### Acceptance Criteria
 
-1. THE App SHALL compute the starting Quality_Level by a pure function of the GPU renderer string and the viewport width: `low` for a Software_GPU, `medium` at 480 CSS pixels or less, else `high`.
-2. THE Adaptive_Quality SHALL be a pure state machine that takes frame intervals measured while House_3D renders continuously, ignores intervals longer than 250 milliseconds, and steps the Quality_Level down by one when more than a quarter of the last 45 intervals exceed 20 milliseconds.
-3. THE Adaptive_Quality SHALL never raise the Quality_Level within a page session, and SHALL never go below `low`.
-4. WHEN the Quality_Level changes, THE House_3D SHALL apply it within one frame and render one frame.
-5. THE House_3D SHALL expose the current Quality_Level in its counters and allow a caller to force a level (for the Art_Gallery and tests).
+1. THE Post_Pipeline SHALL be a pure function of the Quality_Level of showtime Requirement 56 (`high`, `medium`, `low`, `simple`) and the viewport width: full at `high`, cheaper at `medium`, off at `low` and `simple`.
+2. THE Art_Pass SHALL not measure frame times and SHALL not choose the Quality_Level: Lane A's Quality_Controller (`src/sim/quality.ts`, showtime Requirement 56) is the only code that does (`.kiro/specs/showtime/lanes.md` rule 10).
+3. WHILE no Quality_Controller has set a level, THE House_3D SHALL assume `high`, or `low` WHERE the WebGL renderer string names a Software_GPU, without reading any frame time.
+4. WHEN a caller sets the Quality_Level, THE House_3D SHALL apply it within one frame and render one frame.
+5. THE House_3D SHALL expose the current Quality_Level in its counters, and THE Art_Gallery SHALL let the reviewer force each level.
 
 ### Requirement 10: Ambient decor motion and reduced motion
 
@@ -184,7 +183,7 @@ Showtime terms are reused unchanged: House_3D, Stage_Room, Prop, Scene_Mirror, T
 2. THE whole frame including the Post_Pipeline passes SHALL stay within 250 draw calls.
 3. THE Art_Pass SHALL merge each room's Decor_Set into one mesh, merge each Prop group's outline into its room's outline mesh, and use instanced meshes for repeated items.
 4. THE House_3D SHALL keep at most 8 point lights, 1 spotlight, 1 directional light and 1 hemisphere light (showtime Requirement 47.4).
-5. THE implementer SHALL measure the frame interval with the Perf_Test (or, until the showtime Perf_Test exists, the Art_Pass frame-time check of the Art_Gallery) on the integrated AMD Radeon 780M and the RTX 4060, at every Quality_Level, and SHALL record the 95th-percentile frame interval, the draw calls, the triangles and the GPU renderer string in `docs/progress-log/lane-d.md`.
+5. THE implementer SHALL measure the frame interval with a temporary headed frame-time check of the Art_Gallery (not `npm run test:perf`, which only Lane A runs, lanes.md rule 12) on the integrated AMD Radeon 780M and the RTX 4060, at the `high`, `medium` and `low` Quality_Levels, and SHALL record the 95th-percentile frame interval, the draw calls, the triangles and the GPU renderer string in `docs/progress-log/lane-d.md`.
 6. IF the 780M exceeds the 20 millisecond 95th-percentile frame interval at the starting Quality_Level, THEN THE implementer SHALL simplify the scene or lower that level's settings until it holds, or record a blocker.
 
 ### Requirement 13: Art gallery
@@ -207,6 +206,6 @@ Showtime terms are reused unchanged: House_3D, Stage_Room, Prop, Scene_Mirror, T
 
 1. THE Art_Pass SHALL keep every exported API of `src/ui/three/` and every Scene_Mirror attribute unchanged, adding only new exports, new optional options and new methods.
 2. THE Art_Pass SHALL edit `scene-graph.ts`, `house3d.ts`, `materials.ts`, `primitives.ts` and `renderer.ts` only with small wiring changes, put the new code under `src/ui/three/art/`, and leave `lights.ts`, `weather3d.ts`, `camera-rig.ts`, `house-scene.ts`, `avatar3d.ts` and `wick3d.ts` unchanged.
-3. THE pure helpers of the Art_Pass (Baked_AO, Adaptive_Quality, Hero_Camera, layout math) SHALL import neither the DOM nor `three`, and SHALL have unit tests and fast-check property tests.
+3. THE pure helpers of the Art_Pass (Baked_AO, the quality settings, Hero_Camera, layout math) SHALL import neither the DOM nor `three`, and SHALL have unit tests and fast-check property tests.
 4. THE Art_Pass SHALL keep `npm run build`, `npm test` and `npm run test:e2e` green, and SHALL add an end-to-end test of the Art_Gallery in the `chromium-3d` project that reads only the Scene_Mirror and the DOM.
 5. THE Art_Pass SHALL record every task, test run, Review_Pass and choice in `docs/progress-log/lane-d.md`, with screenshots at 1280 by 800 and 390 by 844 in `.playwright-mcp/lane-d/`.

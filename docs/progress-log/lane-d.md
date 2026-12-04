@@ -54,3 +54,11 @@ Spec: `.kiro/specs/art-pass/`. Branch `lane-d`, worktree `C:\Users\Kadir Alpay\z
 - Gallery controls: eight room close-ups, Exterior, Title shot, Lights out/on; mirror `data-renderer`, `data-room`, `data-view`, `data-lights`, `data-motion`, counters, room and Prop children. Quality and ambient buttons come with tasks 4.4 and 5.1. URL options `room=` and `view=` for screenshots.
 - Token added: `--gallery-control-min-height` (44 px controls). Strings: `gallery.*` in `en.json`.
 - Review: first gallery screenshots taken (`g0-*`); they show the baseline art, which the next groups replace.
+
+## Task 1.8: Group 1 gate (2026-12-03)
+
+- `npm run build`: pass (Three_Chunk `proof-*.js` 149.95 kB gzip; the main entry has no three.js; no gallery chunk or gallery code in `dist`).
+- `npm test`: 81 files, 821 tests, pass. `npm run test:e2e` with E2E_PORT 5176 and 2 workers: 126 passed, 0 failed, 0 skipped (7.5 min), before the merge; after the merge the `chromium-3d` project passed again (7 tests) with main's `readE2EPort` config.
+- `git merge main`: one conflict in `playwright.config.ts`; kept main's `readE2EPort` version as `lanes.md` rule 2 says.
+- Choice after the merge: `lanes.md` rule 10 makes Lane A's Quality_Controller the only frame-measuring code. `art/quality.ts` lost its frame-sampling controller and now holds only the showtime level type, `defaultQuality(rendererString)` and `postSettings(level, width)`. Requirement 9, the design and task 1.4 were rewritten to match; Properties 4 and 5 now check that lower levels never cost more and that `low`/`simple` run no post-processing.
+- Rule 12: lanes B to E never run `npm run test:perf`, so Requirement 12.5 now uses a temporary headed frame-time check of the Art_Gallery.

@@ -15,32 +15,32 @@ Rules for every task:
 ## Tasks
 
 - [ ] 1. Group 1: foundations
-  - [ ] 1.1 Add the art Design_Tokens and their list
+  - [x] 1.1 Add the art Design_Tokens and their list
     - Add the new scene colors to `src/ui/styles/tokens.css` (additions only) and list them in `src/ui/three/art/art-tokens.ts`
     - Unit test: every art token exists in `tokens.css` and parses as a color
     - _Requirements: 4.7, 7.5_
-  - [ ] 1.2 Extend the primitive kit and materials
+  - [x] 1.2 Extend the primitive kit and materials
     - `primitives.ts`: `shade` part option, `PartSet.setShade`, `decor` slot, vertex-colored `bulb` slot, `outlineInto` build option; defaults unchanged
     - `materials.ts`: kinds `bulb`, `ember`, `pool`, `soft`, `halo`, `cloud`; `setWarmLightsOn` dims bulbs and embers and hides pools
     - `soft.ts`: soft disc geometry with per-vertex alpha
     - Unit tests for the new options and the lights-out switches
     - _Requirements: 3.3, 6.5, 7.2, 7.3, 12.3, 14.1_
-  - [ ] 1.3 Write the pure Baked_AO, footprint and art-math helpers
+  - [x] 1.3 Write the pure Baked_AO, footprint and art-math helpers
     - `ao.ts`, `footprints.ts`, `art-math.ts` (seeded scatter, sag curve, flicker, cloud drift, bat path), `art-constants.ts`
     - Unit tests and property tests (Baked_AO in [0.55, 1], flicker within 0.8 to 1 and smooth)
     - _Requirements: 3.1, 3.2, 3.3, 10.5, 14.3_
-  - [ ] 1.4 Write the pure Adaptive_Quality controller
-    - `quality.ts`: levels, `isSoftwareGpu`, `initialQuality`, `observeFrame`, `QUALITY_SETTINGS`
-    - Unit tests and property tests (never raises, stays in range, fast frames never step down, slow frames reach low)
+  - [x] 1.4 Write the pure quality settings
+    - `quality.ts`: the showtime levels, `isSoftwareGpu`, `defaultQuality`, `postSettings` (no frame measuring, lanes.md rule 10)
+    - Unit tests and property tests (lower levels never cost more; off at low and simple)
     - _Requirements: 9.1, 9.2, 9.3, 14.3_
-  - [ ] 1.5 Write the pure Hero_Camera
+  - [x] 1.5 Write the pure Hero_Camera
     - `hero-camera.ts`: `heroCameraAt`, `heroDistance`, `PLOT_BOX`, constants
     - Unit tests and property tests (plot inside the view for aspects 0.4 to 3, still under reduced motion, above the neighbor rooftops, outside the plot)
     - _Requirements: 11.1, 11.2, 11.3, 14.3_
-  - [ ] 1.6 Merge Prop outlines and add the budget test
+  - [x] 1.6 Merge Prop outlines and add the budget test
     - Build Props with `outlineInto` their room structure; add `tests/unit/ui/art-scene.test.ts` with the worst-case budget (no Cutaway and every room focus), light limits and material checks
     - _Requirements: 1.3, 12.1, 12.3, 12.4_
-  - [ ] 1.7 Build the dev-only Art_Gallery
+  - [x] 1.7 Build the dev-only Art_Gallery
     - `src/ui/gallery-entry.ts`, `src/ui/three/art/gallery.ts`, the guarded branch in `app.ts`, the strings in `en.json`, the gallery styles
     - Room close-ups, Exterior, Title shot (placeholder until task 5.2), Lights, Ambient, Quality buttons; Scene_Mirror attributes
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5_
@@ -90,8 +90,8 @@ Rules for every task:
     - _Requirements: 14.4, 14.5_
 
 - [ ] 5. Group 5: post-processing, quality, hero view and performance
-  - [ ] 5.1 Post_Pipeline and Adaptive_Quality in House_3D
-    - `post.ts`; `house3d.ts` draws through it, counts every pass, samples continuous frames, applies level changes; `renderer.ts` info reset
+  - [ ] 5.1 Post_Pipeline and the Quality_Level in House_3D
+    - `post.ts`; `house3d.ts` draws through it, counts every pass, applies `setQuality` level changes (no frame sampling); `renderer.ts` info reset
     - _Requirements: 8.1 to 8.7, 9.4, 9.5, 12.2_
   - [ ] 5.2 Hero_View in House_3D and the gallery Title shot
     - _Requirements: 11.4, 11.5_

@@ -4,9 +4,9 @@
 
 The Art_Pass dresses the existing House_3D without changing what it means. Every new object is decoration: it has no game state, no `data-prop` and no Scene_Mirror entry. The work splits into three layers:
 
-1. **Pure helpers** under `src/ui/three/art/` with no `three` and no DOM import (like the existing `kit-math.ts`): the Baked_AO factor, Prop footprints, seeded scatter, string-light sag, flicker, cloud and bat paths, the Adaptive_Quality state machine and the Hero_Camera. They are unit- and property-tested in Node.
+1. **Pure helpers** under `src/ui/three/art/` with no `three` and no DOM import (like the existing `kit-math.ts`): the Baked_AO factor, Prop footprints, seeded scatter, string-light sag, flicker, cloud and bat paths, the quality settings and the Hero_Camera. They are unit- and property-tested in Node.
 2. **Builders** under `src/ui/three/art/` that add parts to the showtime `PartSet` kit: room decor, Halloween_Dressing, Exterior, Neighborhood, Sky_Set, Ground_Fog and soft shapes. They run inside `buildHouse()` so the Cutaway, the lights-out switches and the disposal of the showtime house cover them for free.
-3. **Runtime** wiring in `house3d.ts`: the Post_Pipeline, Adaptive_Quality sampling, the Hero_View, Ambient_Decor and the Blob_Shadow. Plus the dev-only Art_Gallery.
+3. **Runtime** wiring in `house3d.ts`: the Post_Pipeline at the caller's Quality_Level, the Hero_View, Ambient_Decor and the Blob_Shadow. Plus the dev-only Art_Gallery.
 
 Files that lane A owns (`lights.ts`, `weather3d.ts`, `camera-rig.ts`, `house-scene.ts`) and lane E owns (`avatar3d.ts`, `wick3d.ts`) are not edited. Lights are adjusted from `house3d.ts` through the `HouseLights` handles that `house-scene.ts` already exposes.
 
@@ -18,7 +18,7 @@ src/ui/three/art/
   ao.ts             pure: aoFactor(point, room, footprints) -> 0.55..1
   footprints.ts     pure: floor rectangle of every Prop, family clear zones
   art-math.ts       pure: seeded scatter, sag curve, flicker, cloud drift, bat path
-  quality.ts        pure: QualityLevel, initialQuality(), observeFrame(), QUALITY_SETTINGS
+  quality.ts        pure: QualityLevel (the showtime levels), defaultQuality(), postSettings()
   hero-camera.ts    pure: heroCameraAt(timeMs, aspect, reduced), HERO_* constants, plot box
   art-constants.ts  pure: art sizes, counts, budgets (exempt from the token rule like constants.ts)
   soft.ts           three: soft disc geometry with per-vertex alpha (fog, halo, pools, blob shadows)
@@ -93,23 +93,19 @@ Passes: `RenderPass` → `UnrealBloomPass` (threshold 0.72, radius 0.55, strengt
 
 Counting: `renderer.info.autoReset` is false; `house3d.ts` calls `info.reset()` before each frame, so `data-draw-calls` and `data-triangles` hold the whole frame.
 
-## Adaptive_Quality
+## Quality levels (lanes.md rule 10)
 
 ```ts
 // src/ui/three/art/quality.ts (pure)
-export type QualityLevel = "high" | "medium" | "low";
-export const QUALITY_LEVELS: readonly QualityLevel[] = ["high", "medium", "low"];
+export type QualityLevel = "high" | "medium" | "low" | "simple"; // the showtime Requirement 56 levels
 export function isSoftwareGpu(renderer: string): boolean;
-export function initialQuality(renderer: string, viewportWidth: number): QualityLevel;
-export interface QualityState { readonly level: QualityLevel; readonly window: readonly number[] }
-export function startQuality(level: QualityLevel): QualityState;
-export function observeFrame(state: QualityState, intervalMs: number): QualityState;
-export const QUALITY_SETTINGS: Readonly<Record<QualityLevel, { post: boolean; bloomScale: number; bloomStrength: number }>>;
+export function defaultQuality(renderer: string): QualityLevel;    // "low" on a Software_GPU, else "high"
+export function postSettings(level: QualityLevel, viewportWidth: number): PostSettings; // { post, bloomScale, bloomStrength, fxaa }
 ```
 
-Rules: intervals over 250 ms are ignored; a window of the last 45 intervals; when the window is full and more than 11 intervals exceed 20 ms, step down one level and clear the window; never step up. `house3d.ts` records an interval only between two frames of a continuous run (both rendered from the running loop), so on-demand frames never count. A forced level (`setQuality`) stops adaptation.
+Lane A's Quality_Controller (`src/sim/quality.ts` with `src/ui/three/quality-controller.ts`, showtime Requirement 56) is the only code that measures frames and picks the level. The art pass reads the level: `House3D.setQuality(level)` (and the `quality` option) applies `postSettings(level, width)` within one frame. Until a controller calls it, House_3D assumes `defaultQuality(rendererString)`, which reads only the GPU renderer string, so the `chromium-3d` SwiftShader tests run with no post-processing, as before. The type is the same string union as Lane A's, so Lane A can pass its level straight through.
 
-Software_GPU starts at `low`, so the `chromium-3d` SwiftShader tests run with no post-processing, as before.
+Earlier drafts of this design had a frame-sampling controller of its own; it was removed when lanes.md rule 10 arrived with the first `git merge main`.
 
 ## Hero_Camera (for lane B)
 
@@ -136,8 +132,8 @@ House_3D use: `house.setView("hero")` lifts no room (Cutaway of nothing), pushes
 
 ## Testing
 
-- Unit: `ao.test.ts` (range, monotonic toward corners, footprint darkening), `art-math.test.ts`, `quality.test.ts`, `hero-camera.test.ts`, `art-tokens.test.ts` (every art token exists in `tokens.css` with a valid color), `art-scene.test.ts` (Node scene build: Props unchanged, Decor_Set per room hides with the Cutaway, budgets with no Cutaway and for every room focus, light limits, lights out darkens every warm decor material, no texture, materials Lambert or Basic).
-- Property (fast-check, 100+ runs): Baked_AO stays in [0.55, 1]; Adaptive_Quality never raises the level and stays within the levels; fast frames never step down; the Hero_Camera keeps every plot corner inside the view for aspects 0.4 to 3 and any time, and its reduced output does not depend on time.
+- Unit: `ao.test.ts` (range, monotonic toward corners, footprint darkening), `art-math.test.ts`, `art-quality.test.ts`, `hero-camera.test.ts`, `art-tokens.test.ts` (every art token exists in `tokens.css` with a valid color), `art-scene.test.ts` (Node scene build: Props unchanged, Decor_Set per room hides with the Cutaway, budgets with no Cutaway and for every room focus, light limits, lights out darkens every warm decor material, no texture, materials Lambert or Basic).
+- Property (fast-check, 100+ runs): Baked_AO stays in [0.55, 1]; lower Quality_Levels never cost more post-processing, and low and simple run none; the Hero_Camera keeps every plot corner inside the view for aspects 0.4 to 3 and any time, and its reduced output does not depend on time.
 - E2E (`tests/e2e/3d/art-gallery.spec.ts`, chromium-3d): the gallery lists the rooms and Props, one aria-hidden canvas, each button changes `data-room`/`data-view`, quality buttons change `data-quality`, lights toggle, draw calls within 250 at every level. Default project: the fallback text without WebGL.
 - Review_Pass: gallery screenshots of every room, the exterior and the title shot at 1280 by 800 and 390 by 844, at `high` and `low`, plus the proof page.
 
@@ -148,4 +144,4 @@ House_3D use: `house.setView("hero")` lifts no room (Cutaway of nothing), pushes
 3. **Decor in the room structure PartSet.** It inherits the Cutaway and the disposal, needs no new group, and its outlines share one mesh.
 4. **Pure helpers beside the builders.** Like `kit-math.ts`, the pure art helpers live in `src/ui/three/art/` but import no `three` and no DOM, so lane D owns every new file and the helpers stay testable.
 5. **Pumpkin orange.** The owner's brief asks for jack-o'-lanterns and orange string lights; these are decorative scene colors with their own tokens and never carry status (Requirement 4.7).
-6. **Perf measurement.** The showtime Perf_Test (`npm run test:perf`) is not on main yet. Until it is, the Art_Pass measures with a temporary headed frame-time check of the Art_Gallery on each GPU and records the numbers; after a merge brings `test:perf`, it is run as well.
+6. **Perf measurement.** Only Lane A runs `npm run test:perf` (lanes.md rules 12 and 13). The Art_Pass measures with a temporary headed frame-time check of the Art_Gallery on each GPU, records the numbers in its Lane_Log, and deletes the script.

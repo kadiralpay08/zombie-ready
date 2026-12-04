@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { QUALITY_SETTINGS, QUALITY_SLOW_LIMIT, QUALITY_WINDOW, initialQuality, isQualityLevel, isSoftwareGpu, lowerLevel, observeFrame, startQuality } from "../../../src/ui/three/art/quality.ts";
+import { QUALITY_LEVELS, defaultQuality, isQualityLevel, isSoftwareGpu, postSettings } from "../../../src/ui/three/art/quality.ts";
 
-// Art-pass task 1.4: the Adaptive_Quality controller.
-describe("Adaptive_Quality", () => {
+// Art-pass task 1.4: the Post_Pipeline settings per Quality_Level (the level itself comes from
+// Lane A's Quality_Controller, lanes.md rule 10).
+describe("art-pass quality settings", () => {
   it("recognizes software renderers", () => {
     expect(isSoftwareGpu("ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)")).toBe(true);
     expect(isSoftwareGpu("llvmpipe (LLVM 15.0.7, 256 bits)")).toBe(true);
@@ -10,38 +11,27 @@ describe("Adaptive_Quality", () => {
     expect(isSoftwareGpu("ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU Direct3D11 vs_5_0 ps_5_0, D3D11)")).toBe(false);
   });
 
-  it("starts at low on a software GPU, medium on narrow screens, else high", () => {
-    expect(initialQuality("SwiftShader", 1280)).toBe("low");
-    expect(initialQuality("AMD Radeon 780M", 390)).toBe("medium");
-    expect(initialQuality("AMD Radeon 780M", 480)).toBe("medium");
-    expect(initialQuality("AMD Radeon 780M", 481)).toBe("high");
+  it("assumes high on a real GPU and low on a software rasterizer until a controller decides", () => {
+    expect(defaultQuality("AMD Radeon 780M")).toBe("high");
+    expect(defaultQuality("SwiftShader")).toBe("low");
   });
 
-  it("steps down by one when more than a quarter of a full window is slow", () => {
-    let s = startQuality("high");
-    for (let i = 0; i < QUALITY_WINDOW - QUALITY_SLOW_LIMIT - 1; i++) s = observeFrame(s, 16.7);
-    for (let i = 0; i < QUALITY_SLOW_LIMIT; i++) s = observeFrame(s, 33);
-    expect(s.level).toBe("high");
-    s = observeFrame(s, 33);
-    expect(s.level).toBe("medium");
-    expect(s.window).toEqual([]);
+  it("runs the full pipeline at high, a cheaper one at medium and none at low or simple", () => {
+    for (const width of [1280, 390]) {
+      const high = postSettings("high", width);
+      const medium = postSettings("medium", width);
+      expect(high.post && high.fxaa && medium.post && medium.fxaa).toBe(true);
+      expect(medium.bloomScale).toBeLessThan(high.bloomScale);
+      expect(medium.bloomStrength).toBeLessThan(high.bloomStrength);
+      expect(postSettings("low", width).post).toBe(false);
+      expect(postSettings("simple", width).post).toBe(false);
+    }
+    expect(postSettings("high", 390).bloomScale).toBeLessThan(postSettings("high", 1280).bloomScale);
   });
 
-  it("ignores hitches and nonsense intervals", () => {
-    let s = startQuality("high");
-    for (let i = 0; i < 200; i++) s = observeFrame(s, 400);
-    for (const ms of [Number.NaN, -5, 0, Number.POSITIVE_INFINITY]) s = observeFrame(s, ms);
-    expect(s).toEqual(startQuality("high"));
-  });
-
-  it("orders the levels and their settings", () => {
-    expect(lowerLevel("high")).toBe("medium");
-    expect(lowerLevel("medium")).toBe("low");
-    expect(lowerLevel("low")).toBe("low");
-    expect(QUALITY_SETTINGS.high.post && QUALITY_SETTINGS.medium.post).toBe(true);
-    expect(QUALITY_SETTINGS.low.post).toBe(false);
-    expect(QUALITY_SETTINGS.medium.bloomScale).toBeLessThan(QUALITY_SETTINGS.high.bloomScale);
-    expect(isQualityLevel("medium")).toBe(true);
+  it("knows the four showtime levels", () => {
+    expect(QUALITY_LEVELS).toEqual(["high", "medium", "low", "simple"]);
+    expect(isQualityLevel("simple")).toBe(true);
     expect(isQualityLevel("ultra")).toBe(false);
   });
 });
