@@ -649,18 +649,18 @@ Rules that apply to every task:
     - **Property 23: Stage item props cover exactly the applicable physical items**
     - **Validates: Requirements 41.1, 41.2, 41.3, 41.11, 29.32**
 
-  - [ ] 5.12 Persist Hunt_Answers and connect them to the Quick_List
+  - [x] 5.12 Persist Hunt_Answers and connect them to the Quick_List
     - Lane C, after task 6.5. In `src/ui/store.ts` (a Shared_File, additions only), save Hunt_Answers in the AppState `hunt` field of Lane B's task 4.4 through the existing debounced save path. A changed answer replaces the earlier one and its Inventory effect. A change on the Quick_List removes that item's Hunt_Answer. Storage failures use the existing `saveFailed` status
     - Task 4.4 reaches `lane-c` with the merge of task 5.28, because Lane A merges Lane B's task 4.18 in task 3.22. If `src/services/app-state.ts` in `lane-c` still has no `hunt` field, stop and report that Lane C waits for Lane B's task 4.18 to be merged
     - _Requirements: 37.7, 37.8_
 
-  - [ ] 5.13 Add the hunt screen to the flow and the nav
+  - [x] 5.13 Add the hunt screen to the flow and the nav
     - Add `"hunt"` to `SCREEN_IDS` in `src/ui/context.ts` and `#nav-hunt` with the label `nav.hunt` "Supplies hunt" (additions). The nav order is household, hunt, threat, supplies, night, result, manual. Locks: `hunt` and `supplies` while there is no Survivor; `night` and `result` while there is no Survivor or no Threat; never `household`, `threat` or `manual`. Lane C owns `lockReason` in `src/ui/app.ts` (the named exception in `lanes.md`)
     - Flow: Creator Next goes to the hunt (change only the one `ctx.go("threat")` target in `src/ui/screens/household.ts`, the named exception), Shopping_List Next to the Threat_Screen, and Threat Next to the Quick_List review step. The hunt mode and step live in session memory, so a reload starts at the mode choice with the saved answers. Opening a step moves focus to its heading and announces it
     - Add the helpers `openQuickList`, `openCreatorCard`, `startHunt`, `openSpot`, `answerItem` and `finishHunt` to `tests/e2e/helpers.ts` (additions), keeping the `addSurvivor`, `addPet` and `chooseThreat` signatures. Adapt the tests that read the household Next button or expect the Quick_List to be locked without a Threat. Keep the Supplies-screen tests unchanged, since they use `#nav-supplies`. List the adapted tests in `docs/progress-log/lane-c.md`
     - _Requirements: 26.23, 26.24, 26.25, 28.10, 28.11, 40.1, 40.2, 40.3, 40.4, 40.5, 40.6, 40.7, 40.8, 40.9_
 
-  - [ ] 5.14 Build the Supplies_Hunt screen and Real_House_Mode
+  - [x] 5.14 Build the Supplies_Hunt screen and Real_House_Mode
     - Create `src/ui/components/hunt.ts` and `src/ui/screens/hunt.ts` with the House_View and the mode choice "Search my real house" and "Search Wick's house", each with short text. Picking a room button or canvas room pans the camera and lists its spots through the spot list of task 3.13, whose names give the room, spot, applicable count and answered count. Only applicable items and spots are shown
     - The spot card has Escape and Close, returns focus to the spot button, shows the "go and check" text and lists items with their catalog labels and source links. Each item has a radio group Found, Don't have, Not sure. Found on a counted item asks for the count with the Quick_List label and unit (gallons or liters through `unitToGallons`), validated by `checkCount` with a minimum of 1 and the existing error text. Show "You have N of M the scenario needs" when below need
     - Progress text "N of 8 rooms searched" and "M of K items found" as status text. Found chips fly into the Go_Bag_Bar in 600 ms or less. Don't have and Not sure stamp "On the shopping list" in 400 ms or less. Both are instant under reduced motion. Finish records unanswered items as Not sure and says so, then goes to the Family_Meeting
@@ -668,7 +668,7 @@ Rules that apply to every task:
     - Run the Review_Pass at 1280 by 800, 1440 by 900 and 390 by 844 on both renderers: mode choice, a counted and a yes/no item, and each answer
     - _Requirements: 36.1, 36.2, 36.3, 36.4, 36.5, 36.6, 36.8, 36.9, 36.10, 36.11, 36.12, 36.13, 36.14, 36.15, 36.16, 36.17, 37.1, 37.2, 37.3, 37.4, 37.5, 37.6, 37.9, 37.10, 37.11, 37.15, 45.10, 53.2, 25.9, 25.10_
 
-  - [ ] 5.15 Build Wicks_House_Mode
+  - [x] 5.15 Build Wicks_House_Mode
     - Opening a spot reveals its hidden items with "Take it" buttons, or "Nothing here". Taking an item adds a chip and writes the session-only Practice_Inventory, never Storage or export. The real Inventory, Plan and Hunt_Answers are untouched
     - Hunt_Clock: exactly 240 s, paused while hidden, announcing only its start and end, ending the game at 0. It is not shown while "no timer" is on or reduced motion is set, and then the game ends when every item is taken or on Finish. No other length is offered
     - Hunt_Result: "N of M items found", missing items grouped by room with source links, labeled as practice, not printed and not counted in real progress. "Play another round" uses round + 1. "Try it with your real house" switches mode, discards the Practice_Inventory and focuses the first room button. Add Wick lines with no advice
@@ -676,18 +676,18 @@ Rules that apply to every task:
     - Run the Review_Pass at 1280 by 800, 1440 by 900 and 390 by 844: playing with and without the clock, and the Hunt_Result
     - _Requirements: 38.4, 38.5, 38.6, 38.7, 38.8, 38.9, 38.10, 38.11, 38.12, 38.13, 38.14, 38.15, 38.16, 38.17_
 
-  - [ ] 5.16 Build the Family_Meeting
+  - [x] 5.16 Build the Family_Meeting
     - Show the kitchen in focus with the table Prop, avatars around it and Wick. Present one Meeting_Card per Applicable Meeting_Item with "Question N of M", Back, Next and skip without change. Wick asks in a Speech_Bubble, and the card shows the catalog label and source link. Reuse the Quick_List checkbox `item-{id}` writing the same field, the inputs `note-meetingPlace` and `note-outOfAreaContact` with their hints and max lengths, and the existing medical note on the three confirmations. Announce each card. Fit 390 by 844 with 44 px controls. After the last card, show the Shopping_List
     - Run the Review_Pass at 1280 by 800, 1440 by 900 and 390 by 844
     - _Requirements: 39.1, 39.2, 39.3, 39.4, 39.5, 39.6, 39.7, 39.8, 39.9_
 
-  - [ ] 5.17 Build the Shopping_List
+  - [x] 5.17 Build the Shopping_List
     - Render `shoppingList` grouped by room with h3 headings, each item with its label, "Not sure" where it applies, the Need_Quantity in the unit setting and a source link. Show "Nothing on your shopping list" when empty. Add a "Print the list" button, a Next button to the Threat_Screen, a link back to the hunt, no medical advice and the visible Unofficial_Notice
     - Print CSS (additions to `src/ui/styles/print.css`): black on white with a box before each item and no scene art, avatars, Wick, Go_Bag_Bar or buttons
     - Run the Review_Pass on screen and with print emulation
     - _Requirements: 37.12, 37.13, 37.14, 37.16, 37.17, 37.18, 37.19_
 
-  - [ ] 5.18 Update the Quick_List
+  - [x] 5.18 Update the Quick_List
     - Keep the `supplies` screen with every control, id, validation, link, unit control, the Survival_Clock and `#start-night`. Add the line "Prefer to search room by room?" with a button to the hunt and a link back to it. It opens without a Threat, showing text in place of the Survival_Clock and keeping `#start-night` disabled. Change the `#nav-supplies` label to "Quick list" only where the adapted tests read it
     - Run the Review_Pass with and without a Threat
     - _Requirements: 39.10, 39.11, 39.12, 39.13, 40.9_
