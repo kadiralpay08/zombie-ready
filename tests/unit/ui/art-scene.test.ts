@@ -66,6 +66,22 @@ describe("art-pass House_3D", () => {
     view.dispose();
   });
 
+  it("draws the Exterior, Neighborhood and Sky_Set with the showtime names kept (Requirements 5, 6)", () => {
+    const view = makeArtScene();
+    const windows = view.scene.getObjectByName("far-houses:windows");
+    expect(windows).toBeInstanceOf(Mesh);
+    expect((windows as Mesh).material).toBe(view.kit.materials.get("farWindow"));
+    const stars = view.scene.getObjectByName("sky:stars");
+    expect(stars).toBeInstanceOf(InstancedMesh);
+    expect((stars as InstancedMesh).count).toBeGreaterThanOrEqual(150);
+    for (const name of ["art:plot", "art:trees:body", "art:grass", "art:hills", "art:fog:back", "art:fog:front", "sky:moon:body", "sky:moon:halo", "sky:clouds:body"]) {
+      expect(view.scene.getObjectByName(name), name).toBeDefined();
+    }
+    expect(view.scene.getObjectByName("art:grass")).toBeInstanceOf(InstancedMesh);
+    expect(view.scene.getObjectByName("art:trees:body")).toBeInstanceOf(InstancedMesh);
+    view.dispose();
+  });
+
   it("keeps every Prop as a named group with at least one mesh (Requirement 1.3)", () => {
     const view = makeArtScene();
     expect(view.describe().rooms.map((r) => r.props)).toEqual(STAGE_ROOM_IDS.map((r) => [...ROOM_PROPS[r]]));

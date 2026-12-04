@@ -16,15 +16,15 @@ export const EMBER_GLOW = 1.25;
 /** Warm Light_Pools on the ground (additive). */
 export const POOL_STRENGTH = 0.55;
 /** Peak alpha of the soft fog discs and of the Blob_Shadows. */
-export const FOG_ALPHA = 0.32;
+export const FOG_ALPHA = 0.24;
 export const BLOB_ALPHA = 0.5;
 /** Moon halo (additive, no fog). */
 export const HALO_STRENGTH = 0.5;
 export const CLOUD_OPACITY = 0.78;
 
 // ---- Low-poly detail of the decor parts ----
-export const DECOR_SPHERE_SEGMENTS = 7;
-export const DECOR_SPHERE_RINGS = 5;
+export const DECOR_SPHERE_SEGMENTS = 6;
+export const DECOR_SPHERE_RINGS = 4;
 export const DECOR_CYLINDER_SEGMENTS = 8;
 export const DECOR_CAPSULE_SEGMENTS = 6;
-export const SOFT_DISC_SEGMENTS = 20;
+export const SOFT_DISC_SEGMENTS = 14;

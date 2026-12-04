@@ -49,7 +49,11 @@ import {
   WALL_THICKNESS,
 } from "./constants.ts";
 import type { Rect } from "./art/ao.ts";
+import { Decor } from "./art/decor-kit.ts";
+import { backgroundTrees, facadeRoom, grassTufts, plot, roofShingles } from "./art/exterior.ts";
+import { hills, neighborhood } from "./art/neighborhood.ts";
 import { decorateRoom, roomShade } from "./art/rooms.ts";
+import { clouds, groundFog, moonAndHalo, starfield } from "./art/sky.ts";
 import { domeDirections } from "./kit-math.ts";
 import { roomToken } from "./palette.ts";
 import type { TokenName } from "./palette.ts";
@@ -374,10 +378,15 @@ const PROP_BUILDERS: Readonly<Record<PropId, PropBuilder>> = {
     candle(p, lights, 7.2, y + 0.72, -4.78);
   },
   fence(p, b) {
+    // Art pass: flat pickets with round tops (cheaper than capsules, same rounded look).
     const zBack = BACK_Z + 0.25;
     const xSide = b.max.x - 0.25;
-    for (let i = 0; i <= 10; i++) p.add(capsule(0.07, 0.8), "scene-linen", { at: [b.min.x + 0.3 + i * 0.5, 0.47, zBack] });
-    for (let i = 1; i <= 10; i++) p.add(capsule(0.07, 0.8), "scene-linen", { at: [xSide, 0.47, zBack + i * 0.55] });
+    const picket = (x: number, z: number, along: "x" | "z"): void => {
+      p.add(box(along === "x" ? 0.13 : 0.05, 0.8, along === "x" ? 0.05 : 0.13), "scene-linen", { at: [x, 0.42, z] });
+      p.add(cylinder(0.065, 0.065, 0.05, 8), "scene-linen", { at: [x, 0.82, z], rot: along === "x" ? [HALF_PI, 0, 0] : [0, 0, HALF_PI] }, { shell: false });
+    };
+    for (let i = 0; i <= 10; i++) picket(b.min.x + 0.3 + i * 0.5, zBack, "x");
+    for (let i = 1; i <= 10; i++) picket(xSide, zBack + i * 0.55, "z");
     const backLen = xSide - (b.min.x + 0.3);
     const sideLen = 10 * 0.55;
     for (const y of [0.35, 0.7]) {
@@ -388,14 +397,20 @@ const PROP_BUILDERS: Readonly<Record<PropId, PropBuilder>> = {
   trees(p) {
     for (const [x, z, s] of [[17.4, -3.5, 1], [18.9, -4.2, 0.85], [20.2, -3.0, 0.95]] as const) {
       p.add(cylinder(0.12 * s, 0.16 * s, 0.9 * s), "scene-wood-dark", { at: [x, 0.45 * s, z] });
-      p.add(sphere(0.6 * s), "scene-leaf", { at: [x, 1.35 * s, z] });
-      p.add(sphere(0.42 * s), "scene-leaf", { at: [x + 0.32 * s, 1.75 * s, z + 0.1] });
-      p.add(sphere(0.38 * s), "scene-leaf", { at: [x - 0.3 * s, 1.7 * s, z - 0.1] });
+      // Art pass (Requirement 5.4): layered rounded canopies, dark below and lighter on top.
+      p.add(sphere(0.66 * s), "art-leaf-dark", { at: [x, 1.2 * s, z], scale: [1, 0.72, 1] });
+      p.add(sphere(0.5 * s), "scene-leaf", { at: [x + 0.08 * s, 1.68 * s, z + 0.04], scale: [1, 0.78, 1] });
+      p.add(sphere(0.32 * s), "art-leaf-light", { at: [x - 0.04 * s, 2.05 * s, z], scale: [1, 0.85, 1] });
     }
   },
   moon(p) {
     const c = [21.0, 1.95, -4.35] as const;
     p.add(sphere(0.42, 1), "scene-moon", { at: c }, { slot: "unlit" });
+    // Art pass: the yard moon is a glowing moon globe on a garden post, so it stands in the yard
+    // when the camera sees it from outside (the big moon is in the sky).
+    p.add(capsule(0.045, 1.25), "scene-metal-dark", { at: [c[0], 0.78, c[2]] });
+    p.add(cylinder(0.16, 0.22, 0.08), "scene-metal-dark", { at: [c[0], 0.04, c[2]] });
+    p.add(cylinder(0.12, 0.16, 0.1), "scene-metal-dark", { at: [c[0], c[1] - 0.44, c[2]] });
     for (const [dx, dy, dz, r] of [[0.18, 0.12, 0.32, 0.08], [0.3, -0.1, 0.24, 0.06], [0.05, -0.2, 0.34, 0.05]] as const) {
       p.add(sphere(r), "scene-moon-shade", { at: [c[0] + dx, c[1] + dy, c[2] + dz], scale: [1, 1, 0.45] }, { slot: "unlit" });
     }
@@ -410,6 +425,7 @@ function roof(parts: PartSet): void {
     const z0 = BACK_Z - W - 0.1;
     parts.add(box(x1 - x0, ROOF_THICKNESS, slope, 0.06), "scene-roof", { at: [(x0 + x1) / 2, y + ROOF_RISE / 2 + 0.06, z0 + ROOF_RUN / 2], rot: [angle, 0, 0] });
     parts.add(capsule(0.12, x1 - x0 - 0.24), "scene-roof", { at: [(x0 + x1) / 2, y + ROOF_RISE + 0.08, z0 + ROOF_RUN], rot: [0, 0, HALF_PI] });
+    roofShingles(parts, x0, x1, y);
   };
   const upper = ROOM_BOXES.bedroom;
   const garage = ROOM_BOXES.garage;
@@ -483,16 +499,9 @@ function skyDome(kit: Kit): { group: Group; sky: Mesh } {
   sky.position.set(GROUND_CENTER_X, 0, GROUND_CENTER_Z);
   sky.frustumCulled = false;
   sky.renderOrder = -1;
-  const stars = new InstancedMesh(new SphereGeometry(STAR_RADIUS, 6, 4), kit.materials.get("star", "night-text"), STAR_COUNT);
-  stars.name = "sky:stars";
-  const m = new Matrix4();
-  domeDirections(STAR_COUNT, STAR_SEED).forEach((d, i) => {
-    const r = SKY_RADIUS * 0.94;
-    m.makeTranslation(GROUND_CENTER_X + d.x * r, Math.abs(d.y) * r * 0.6 + 4, GROUND_CENTER_Z + d.z * r);
-    stars.setMatrixAt(i, m);
-  });
-  stars.computeBoundingSphere();
-  group.add(sky, stars);
+  // Art pass: a denser starfield of varied size and tint, the moon with its halo, and clouds.
+  const stars = starfield(kit);
+  group.add(sky, stars, moonAndHalo(kit), clouds(kit));
   return { group, sky };
 }
 
@@ -517,6 +526,7 @@ export function buildHouse(kit: Kit): HouseBuild {
     const shade = roomShade(room, b);
     structure.setShade(shade);
     clutter.set(room, decorateRoom(room, b, structure));
+    facadeRoom(room, b, new Decor(structure, b.min.y), windows);
     // Art pass (Requirement 12.3): the Props are built first, so their outlines join the room's
     // outline mesh (or the left partition's, for Props hung on it) instead of one mesh each.
     const propGroups: Group[] = [];
@@ -552,7 +562,16 @@ export function buildHouse(kit: Kit): HouseBuild {
   const ground = new PartSet();
   groundAndStreet(ground);
   root.add(ground.build(kit, "ground", { receiveShadow: true }));
-  root.add(farHouses(kit));
+  root.add(neighborhood(kit));
+  // Art pass: the plot (porch, lawn, stoop, fence), background trees, grass, hills and ground fog.
+  const exterior = new Group();
+  exterior.name = "art:exterior";
+  const plotParts = new PartSet();
+  plot(plotParts);
+  exterior.add(plotParts.build(kit, "art:plot", { castShadow: true, receiveShadow: true }), backgroundTrees(kit), grassTufts(kit), hills(kit));
+  const fog = groundFog(kit);
+  exterior.add(fog.back, fog.front);
+  root.add(exterior);
   const { group: skyGroup, sky } = skyDome(kit);
   root.add(skyGroup);
   return { root, rooms, warmLights, leftWalls, roof: roofGroup, sky, art: { clutter } };

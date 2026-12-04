@@ -3,11 +3,29 @@
 // dressScene() once after createHouseScene(); everything here touches only objects the showtime
 // scene already exposes, so lights.ts and house-scene.ts stay unchanged.
 import type { Mesh } from "three";
-import { AVATAR_OFFSET_X, WICK_OFFSET_X } from "../constants.ts";
+import { AVATAR_OFFSET_X, MOONLIGHT_OFFSET, WICK_OFFSET_X } from "../constants.ts";
+import type { HouseLights } from "../lights.ts";
 import type { HouseScene } from "../house-scene.ts";
 import type { Kit } from "../primitives.ts";
 import { BLOB_ALPHA } from "./art-constants.ts";
 import { softMesh } from "./soft.ts";
+import { moonAzimuth } from "./sky.ts";
+
+/** Elevation of the moonlight: high enough to reach into the open-top upper rooms. */
+export const MOONLIGHT_ELEVATION_DEG = 52;
+
+/**
+ * Aim the moonlight from the azimuth of the sky moon (Requirement 7.1): it rims the roofs, the
+ * trees and the yard from behind, at the showtime distance, with the same target and shadow box.
+ */
+export function aimMoonlight(lights: HouseLights): void {
+  const az = moonAzimuth();
+  const dist = Math.hypot(MOONLIGHT_OFFSET.x, MOONLIGHT_OFFSET.y, MOONLIGHT_OFFSET.z);
+  const el = (MOONLIGHT_ELEVATION_DEG * Math.PI) / 180;
+  const t = lights.moon.target.position;
+  lights.moon.position.set(t.x + az.x * Math.cos(el) * dist, t.y + Math.sin(el) * dist, t.z + az.z * Math.cos(el) * dist);
+  lights.moon.updateMatrixWorld();
+}
 
 /** Height of the Blob_Shadow above the floor: just over the floor patterns. */
 const BLOB_Y = 0.035;
@@ -28,6 +46,7 @@ export interface ArtDressing {
 export function dressScene(view: HouseScene): ArtDressing {
   const blob = createFamilyShadow(view.kit);
   view.family.add(blob);
+  aimMoonlight(view.lights);
   return {
     dispose() {
       blob.geometry.dispose();
