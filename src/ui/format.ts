@@ -6,6 +6,7 @@ import { displayWater, displayWaterNeeded } from "../model/units.ts";
 import type { UnitSystem } from "../model/units.ts";
 import type { ItemCatalogEntry } from "../data/loaders/items.loader.ts";
 import type { MissingPart } from "../sim/fixes.ts";
+import { capitalizeLabel as capitalizeFirst } from "../sim/label.ts";
 import { t } from "../i18n/index.ts";
 
 export const survivorTypeLabel = (type: SurvivorType): string => t(`survivor.type.${type}`);
@@ -66,10 +67,11 @@ export function missingText(part: MissingPart, unit: UnitSystem, items: readonly
   }
 }
 
-/** Upper-case the first letter, for a generated label at the start of a sentence ("Adult 1"). */
-export function capitalizeFirst(text: string): string {
-  return text.length === 0 ? text : text[0]!.toUpperCase() + text.slice(1);
-}
+/**
+ * Upper-case the first letter, for a generated label at the start of a sentence ("Adult 1").
+ * The one pure function behind it is `capitalizeLabel` in src/sim/label.ts, so every screen shows the same text.
+ */
+export { capitalizeFirst };
 
 /**
  * Put a survivor's name or label into a story template. Where "{name}" starts a sentence,
