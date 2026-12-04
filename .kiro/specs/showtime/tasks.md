@@ -313,7 +313,7 @@ Rules that apply to every task:
     - Validator cases for missing, `3d`, `simple` and an invalid value. The renderer switch keeps the state. The chunk-failure and context-loss paths announce once
     - _Requirements: 48.5, 48.8, 49.2_
 
-  - [ ] 3.16 Finish 3D accessibility, stacking and print
+  - [x] 3.16 Finish 3D accessibility, stacking and print
     - Lane E, on `lane-e`, after task 3.13. Until 3.22, Lane E owns the canvas attributes and stacking (`house3d.ts`, `house-view.ts` additively, `house3d.css`), the print rules (`print.css`, additions only) and a new `src/ui/components/stage-status.ts` for the status area, mounted from `house-view.ts`, with i18n keys under `stage.status.*` (see `lanes.md`). Before committing, run `npm run build`, `npm test` and `$env:E2E_PORT=5177; npm run test:e2e` (0 failed and 0 skipped, with the rule 7 exception of `lanes.md` for the specs of task 3.17). Commit as `showtime task 3.16: ...`; Lane A's task 3.22 waits for this commit
     - The 3D_Canvas has `aria-hidden="true"` and `role="presentation"`, no `tabindex` and no fallback content. It sits below the Card_Panel and every control and gets no pointer events there. No text is drawn into the canvas. The Scene_Mirror and canvas are hidden in print. The lights, windows (also while a lifted wall hides them) and focused room are stated in visible stage status text for both renderers, in a status area that other screens can add a line to
     - _Requirements: 2.14, 13.4, 22.5, 22.12, 32.9, 42.15, 44.19, 50.10, 53.1, 53.3, 53.5, 53.7_
