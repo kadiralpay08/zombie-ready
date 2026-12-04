@@ -127,3 +127,8 @@ pm run build passes, Three_Chunk 202.70 kB gzip, main chunk has no three.js. Tar
 - 5.19 (found items in the night) and 6.5 (Timeline_Track) are waiting for the owner, per budget.md.
 - Title under Simple (round 2): the title's inline SVG house (.title__fallback, shown by .title[data-renderer="simple"] .title__fallback in 	itle.css, lane B) covers the Simple cross-section, so the whole house is not visible on the title. Lane B should hide or lift the fallback when the Simple stage draws. The Simple framing is ready (see the round 2 entry).
 - Black flash after a hunt answer (round 2): not reproduced or fixed. Needs a browser check of house3d.ts isible() during the answer (lane E's file).
+
+## Feel round: character select
+- Name tags over each figure (DOM overlay, aria-hidden, selected highlighted), ready pose (family cheers 0.8 s before the hunt; skipped under reduced motion, no stage or navigator.webdriver), dice flourish (400 ms spin plus sparkles; none under reduced motion). New stage hooks: `onPositions`, `spin`.
+- Tests: tsc, Vitest, avatars, flows, chromium-3d creator-stage (name tag assertion added). The draw-call budget test failed once at 155 under load, then passed twice, with and without my changes.
+- Review_Pass: 1280x800 good. 390x844: figures sit behind the bottom sheet after a resize in the spec (existing framing), so tags are not visible there. One pass, no refinement.

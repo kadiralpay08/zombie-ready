@@ -41,6 +41,8 @@ import type { WalkHost } from "../three/player/walk-host.ts";
 /** The exit of a Creator_Card lasts this long (600 ms or less; instant under reduced motion). */
 const EXIT_MS = 250;
 
+/** The family cheers this long before the hunt opens. */
+const READY_POSE_MS = 800;
 const reducedMotion = (): boolean => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function typeOptions(selected: string): HTMLOptionElement[] {
@@ -347,6 +349,8 @@ export function householdScreen(ctx: ScreenContext): Screen {
         const look = rollSurvivorLook(ctx.seed ?? 0, s.id, s.type, roll);
         wickLine = "creator.wick.roll";
         setLook(look);
+        stage?.spin(s.id);
+        sparkle(s.id);
         announce(describeLook(heading, look, t));
       },
     });
@@ -423,6 +427,8 @@ export function householdScreen(ctx: ScreenContext): Screen {
         const look = rollPetLook(ctx.seed ?? 0, pet.id, pet.type, roll);
         wickLine = "creator.wick.roll";
         setLook(look);
+        stage?.spin(pet.id);
+        sparkle(pet.id);
         announce(describeLook(heading, look, t));
       },
     });
@@ -489,7 +495,7 @@ export function householdScreen(ctx: ScreenContext): Screen {
   }
 
   /** Push the household into the shared 3D house: one figure per member, standing on the lawn. */
-  function pushScene(): void {
+  function pushScene(reaction?: "cheer"): void {
     const s = store.getState();
     const level = view.quality.level;
     const base = buildSceneState({
@@ -509,7 +515,7 @@ export function householdScreen(ctx: ScreenContext): Screen {
       cameraMoving: false,
       contextLost: false,
     });
-    view.setScene({ ...base, weather: [] });
+    view.setScene({ ...base, weather: [], avatars: reaction === undefined ? base.avatars : base.avatars.map((a) => ({ ...a, reaction })) });
     stage?.setMembers(
       base.avatars.map((a) => ({ id: a.memberId, kind: isPetType(a.type) ? ("pet" as const) : ("survivor" as const) })),
       selectedId,
@@ -538,6 +544,52 @@ export function householdScreen(ctx: ScreenContext): Screen {
     return { side: w >= 900 ? Math.min(0.5, Math.max(0, (w - panel.left) / w)) : 0, bottom: Math.min(0.7, Math.max(0, (hgt - bottomEdge) / hgt)), top };
   }
 
+  /** Name tags float over each figure's head (decorative: the member row is the accessible list). */
+  const tagLayer = h("div", { class: "creator__tags", "aria-hidden": "true" });
+  let heads: readonly { id: string; x: number; y: number }[] = [];
+  function tagLabel(id: string): string {
+    const household = store.getState().household;
+    const survivor = household.survivors.find((m) => m.id === id);
+    if (survivor !== undefined) return labelOf(household, survivor, true);
+    const pet = household.pets.find((m) => m.id === id);
+    if (pet === undefined) return "";
+    const label = petLabel(household, pet);
+    return label.charAt(0).toUpperCase() + label.slice(1);
+  }
+  function placeTags(next?: readonly { id: string; x: number; y: number }[]): void {
+    if (next !== undefined) heads = next;
+    const box = tagLayer.getBoundingClientRect();
+    tagLayer.replaceChildren(
+      ...heads.map((p) =>
+        h("span", {
+          class: `creator__tag${p.id === selectedId ? " creator__tag--selected" : ""}`,
+          text: tagLabel(p.id),
+          style: `left:${p.x - box.left}px;top:${p.y - box.top}px`,
+        }),
+      ),
+    );
+  }
+
+  /** A small ring of sparkles over a member's head, once (the dice flourish); none under reduced motion. */
+  function sparkle(id: string): void {
+    const p = heads.find((m) => m.id === id);
+    if (p === undefined || reducedMotion()) return;
+    const box = tagLayer.getBoundingClientRect();
+    const burst = h("span", { class: "creator__sparkle", style: `left:${p.x - box.left}px;top:${p.y - box.top}px` }, ...[0, 1, 2, 3, 4].map((i) => h("i", { style: `--i:${i}` })));
+    tagLayer.append(burst);
+    setTimeout(() => burst.remove(), 600);
+  }
+
+  /** Next: the family turns to the camera and cheers for about 0.8 s, then the hunt opens. */
+  let leaving = false;
+  function goNext(): void {
+    if (leaving) return;
+    if (stage === null || reducedMotion() || navigator.webdriver) return ctx.go("hunt");
+    leaving = true;
+    pushScene("cheer");
+    setTimeout(() => ctx.go("hunt"), READY_POSE_MS);
+  }
+
   function disposeStage(): void {
     stage?.dispose();
     stage = null;
@@ -564,7 +616,7 @@ export function householdScreen(ctx: ScreenContext): Screen {
       stageLoading = false;
       const current = view.walkHost();
       if (leftScreen || stage !== null || current === null || current !== host || host.cameraClaimed) return;
-      stage = createCreatorStage(current, { onSelect: (id) => select(id), insets: measureInset });
+      stage = createCreatorStage(current, { onSelect: (id) => select(id), insets: measureInset, onPositions: placeTags });
       stageHost = stage === null ? null : current;
       if (stage !== null) {
         root.dataset.creatorStage = "on";
@@ -618,6 +670,7 @@ export function householdScreen(ctx: ScreenContext): Screen {
     scene.update(household, wickLine);
     wickBubble.textContent = t(wickLine);
     renderMemberRow();
+    placeTags();
     pushScene();
   }
 
@@ -640,13 +693,14 @@ export function householdScreen(ctx: ScreenContext): Screen {
       survivorForm,
       petForm,
       status,
-      h("button", { type: "button", class: "primary creator__next", text: t("nav.next", { screen: t("nav.hunt") }), onclick: () => ctx.go("hunt") }),
+      h("button", { type: "button", class: "primary creator__next", text: t("nav.next", { screen: t("nav.hunt") }), onclick: goNext }),
     ),
   );
   const root = h(
     "section",
     { class: "screen creator creator--game", "aria-labelledby": "household-title" },
     sceneBox,
+    tagLayer,
     wickHud,
     panelBox,
 

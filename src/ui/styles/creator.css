@@ -869,3 +869,73 @@
     display: none;
   }
 }
+/* --- Name tags over the figures and the dice sparkle (feel round). Decorative; the member row is the list. --- */
+.creator__tags {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.creator__tag {
+  position: absolute;
+  max-width: 9rem;
+  padding: var(--space-1) var(--space-2);
+  overflow: hidden;
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+  color: var(--night-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: color-mix(in srgb, var(--night-900) 92%, transparent);
+  border: 2px solid var(--ghost-purple-deep);
+  border-radius: var(--radius-pill);
+  transform: translate(-50%, -100%);
+}
+
+.creator__tag--selected {
+  color: var(--night-950);
+  background: var(--ghost-green);
+  border-color: var(--ghost-green-deep);
+  box-shadow: var(--glow-ghost);
+}
+
+.creator__sparkle {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.creator__sparkle i {
+  position: absolute;
+  left: -0.25rem;
+  top: -0.25rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--flashlight-yellow);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--glow-candle);
+  opacity: 0;
+  animation: creator-sparkle var(--motion-reaction) ease-out;
+}
+
+@keyframes creator-sparkle {
+  0% {
+    opacity: 1;
+    transform: rotate(calc(var(--i) * 72deg)) translateY(0) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: rotate(calc(var(--i) * 72deg)) translateY(-2.5rem) scale(0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .creator__sparkle {
+    display: none;
+  }
+}

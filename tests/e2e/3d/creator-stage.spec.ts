@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+﻿import { expect, test } from "@playwright/test";
 import { addPet, addSurvivor, skipTitle } from "../helpers.ts";
 
 // The Creator_Stage (game mode, lane C): the character-select screen inside the 3D house. Runs in the
