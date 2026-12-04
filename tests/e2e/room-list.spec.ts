@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { addSurvivor, chooseThreat } from "./helpers.ts";
+import { addSurvivor, chooseThreat, skipTitle } from "./helpers.ts";
 
 // The DOM room list of the HouseView (showtime task 3.13, Requirement 53.2): real buttons with names,
 // reachable by keyboard, that bring the room into focus for both renderers.
 test("the room list buttons focus a room and announce it", async ({ page }) => {
+  await skipTitle(page);
   await page.goto("/");
   await page.evaluate(() => localStorage.clear());
   await page.reload();

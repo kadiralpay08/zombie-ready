@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { addSurvivor, chooseThreat } from "./helpers.ts";
+import { addSurvivor, chooseThreat, skipTitle } from "./helpers.ts";
 
 // The stage status text (showtime task 3.16, Requirement 53.7): room, lights, windows and weather are
 // visible text for either renderer, and the canvas never carries them.
 test("the stage status states the room, lights, windows and weather", async ({ page }) => {
+  await skipTitle(page);
   await page.goto("/");
   await page.evaluate(() => localStorage.clear());
   await page.reload();
