@@ -447,6 +447,7 @@
   "timeline.nodeZombified": "Hour {hour}, {title}: {outcome}. Zombified.",
   "timeline.zombified": "Zombified",
   "timeline.now": "Now",
+  "timeline.scroll": "Hours of the night. Use the arrow keys to scroll along the timeline.",
   "candle.label": "Courage {meter} of 100",
   "candle.low": "Low",
   "candle.out": "Out",

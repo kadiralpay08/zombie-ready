@@ -601,6 +601,13 @@
   scrollbar-width: none;
 }
 
+/* The scrolling hour list is a keyboard stop, so its hidden hours can be reached with the arrow keys. */
+.night-stage .timeline__nodes:focus-visible {
+  outline: var(--border-width-thick) solid var(--night-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-pill);
+}
+
 .night-stage .timeline__node {
   flex: none;
 }

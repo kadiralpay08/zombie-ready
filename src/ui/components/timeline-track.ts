@@ -84,7 +84,7 @@ export interface TimelineTrack {
 export function createTimelineTrack(): TimelineTrack & { readonly hourText: HTMLElement; readonly list: HTMLElement; readonly track: HTMLElement } {
   const hourText = h("p", { class: "timeline__hour", "data-testid": "timeline-hour" });
   const track = h("div", { class: "timeline__track", "aria-hidden": "true" }, h("span", { class: "timeline__fill" }));
-  const list = h("ol", { class: "timeline__nodes", "data-testid": "timeline" });
+  const list = h("ol", { class: "timeline__nodes", "data-testid": "timeline", tabindex: "0", "aria-label": t("timeline.scroll") });
   const element = h("nav", { class: "timeline", "aria-label": t("timeline.label") }, hourText, list, track);
   return { element, hourText, list, track };
 }

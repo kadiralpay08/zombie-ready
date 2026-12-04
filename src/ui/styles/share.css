@@ -17,6 +17,18 @@
   margin: 0;
 }
 
+/* The card is paper: ink text, whatever the End_Screen's night panel sets for its own text (.end-panel h3, .end-panel .hint). */
+.share,
+.end-panel .share,
+.share h3,
+.end-panel .share h3,
+.share p,
+.end-panel .share p,
+.share .hint,
+.end-panel .share .hint {
+  color: var(--color-ink);
+}
+
 .share__picture {
   display: flex;
   flex-direction: column;
