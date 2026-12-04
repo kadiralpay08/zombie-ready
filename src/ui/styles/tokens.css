@@ -362,3 +362,10 @@
   --audio-value-width: 4rem;
   --audio-board-button-min: 11rem;
 }
+/* Night HUD (lane F, game mode): the night's popup width and the compact candle of the top bar. */
+:root {
+  --night-popup-width: 44rem;
+  --hud-candle-wax-height: 2rem;
+  --hud-candle-flame-height: 0.9rem;
+  --hud-warning-edge: 0.375rem;
+}

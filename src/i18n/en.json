@@ -235,6 +235,7 @@
   "night.damage": "Damage: {damage}",
   "night.meter": "Survival meter: {meter} of 100",
   "night.realLife": "In real life:",
+  "night.hazard": "Hazard warning",
   "night.announce": "Hour {hour}, {title}: {outcome}. Survival meter {meter} of 100.",
   "night.zombified": "Your family was zombified at hour {hour}.",
   "night.seeResult": "See the autopsy",
