@@ -138,3 +138,9 @@ Spec: `.kiro/specs/third-person/`. Branch `lane-e`, worktree `zombie-ready-lane-
 ### Task 7.1 Collision from the Prop footprints
 OBSTACLES now takes each floor-standing Prop's footprint from PROP_BOXES and the clearance equals the Player radius (0.28). The generator block had been at x 11.3 while the prop is drawn at x 15.35, and other props could be entered by up to 0.08. New tests: tests/unit/sim/navigation-collision.test.ts (6 pass); existing navigation unit and property tests pass. No visual change.
 
+
+### Tasks 7.2 to 7.4 Camera_Zones, sightline lifts, search keys
+- src/sim/walk-camera.ts: one or two zones per room (rooms wider than 4.2 split at the middle, 0.35 hysteresis), zoneFraming fits the zone box and its spots at the walk angle, walkCutaway adds walls crossed by camera-to-player, floor-ahead and spot sightlines to the room cutaway. 7 unit and property tests.
+- HouseScene.setLiftedWalls (additive, house-scene.ts) hides exactly the given Liftable_Walls. FollowCamera.toFraming eases within 600 ms (hard stop at ZONE_EASE_MS) and cuts at once under reduced motion (the Showtime room framing is kept there). Q and E nudge the yaw by 45 degrees, one step either way; a zone change resets it. Mirror: data-camera-zone, data-camera-nudge.
+- Search: keys are F, Space, Enter (E is the camera key now). The Walk_Surface takes focus when created and on every pointerdown, which is the likely cause of "E does not work": nothing had focus until the player tabbed to it. The visible prompt is "Press Space to search the {spot}.", and a visible and announced result "You searched the {spot}." follows the same onSearch call as the DOM button. Strings updated in en.json (walk.*), including the playground intro.
+- Tests: walk.spec.ts (chromium-3d) updated and extended: Space and F search, focus on load and on click, stove collision, zone change with Q/E; 9 pass. Review_Pass comes with task 7.9.

@@ -32,7 +32,7 @@ Terms of the main spec, the game-feel spec and the Showtime_Spec are reused unch
 - **Portal_Pad**: The walkable cells of one end of a Portal. Stepping onto it moves the Player to the other end.
 - **Walker**: The pure state of the Player: Level, position, heading, walk speed, distance walked and the remaining path.
 - **Walk_Surface**: The focusable DOM element over the Scene_Panel that takes the movement keys and the pointer input of Walk_Mode, with a visible hint.
-- **Walk_Hint**: The visible text "Use the arrow keys to walk, E to search" of the Walk_Surface.
+- **Walk_Hint**: The visible text "Use the arrow keys to walk, Space to search (round 3; it first read "E to search")" of the Walk_Surface.
 - **Near_Spot**: The Search_Spot closest to the Player within the near radius, or none.
 - **Floor_Fade**: The quick fade to night blue and back that hides the jump between Levels.
 - **Follow_Camera**: The Walk_Mode camera that follows the Player from behind and above with damping.

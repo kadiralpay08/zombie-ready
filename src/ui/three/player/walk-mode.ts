@@ -29,6 +29,8 @@ import {
   stepWalker,
 } from "../../../sim/navigation.ts";
 import type { FloorPoint, NavPoint, PlacedSpot, Portal, Walker, WalkInput } from "../../../sim/navigation.ts";
+import { YAW_NUDGE_DEG, zoneAt, zoneFraming, walkCutaway } from "../../../sim/walk-camera.ts";
+import type { CameraZone } from "../../../sim/walk-camera.ts";
 import { announce } from "../../live-region.ts";
 import type { SurvivorFigure } from "../avatar3d.ts";
 import { FigureAnimator } from "../characters/animator.ts";
@@ -78,7 +80,7 @@ export interface WalkMode {
 
 const hasRig = (f: SurvivorFigure | WickFigure): f is CharacterFigure | GhostFigure => "rig" in f;
 const WICK_REACTION: Readonly<Record<ReactionId, ReactionId>> = { idle: "idle", cheer: "cheer", celebrate: "cheer", wince: "wince", shrug: "wince", zombified: "idle" };
-const MIRROR_KEYS = ["playerRoom", "playerLevel", "playerX", "playerZ", "nearSpot"] as const;
+const MIRROR_KEYS = ["playerRoom", "playerLevel", "playerX", "playerZ", "nearSpot", "cameraZone", "cameraNudge"] as const;
 /** A tap within this many CSS pixels of a spot marker's ring or orb taps the spot. */
 const SPOT_TAP_PX = 36;
 
@@ -118,6 +120,8 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
   let onPad = portalAt(walker) !== null;
   let pendingSearch: string | null = null;
   let transitioning = false;
+  let zone: CameraZone | null = null;
+  let nudge: -1 | 0 | 1 = 0;
   let disposed = false;
   let lastInput = performance.now();
   let ambientTime = 0;
@@ -138,6 +142,12 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
       }
     },
     onSearch: () => search(),
+    onNudge: (dir) => {
+      nudge = Math.max(-1, Math.min(1, nudge + dir)) as -1 | 0 | 1;
+      lastInput = performance.now();
+      writeMirror();
+      wake();
+    },
     onTap: (x, y) => tap(x, y),
   });
 
@@ -165,6 +175,8 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
     mirror.dataset["playerX"] = walker.x.toFixed(2);
     mirror.dataset["playerZ"] = walker.z.toFixed(2);
     mirror.dataset["nearSpot"] = near ?? "";
+    mirror.dataset["cameraZone"] = zone?.id ?? "";
+    mirror.dataset["cameraNudge"] = String(nudge);
   }
 
   /** Everything that follows a change of the Player's position: Portals, room, Near_Spot, mirror. */
@@ -181,13 +193,15 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
     const n = nearSpot(spots, walker);
     if (n !== near) {
       near = n;
-      surface.setNear(n === null ? null : t("walk.near", { spot: spotName(n) }));
-      if (n !== null) announce(t("walk.announce.near", { spot: spotName(n) }));
+      surface.setResult(null);
+      const prompt = n === null ? null : spotName(n).toLowerCase();
+      surface.setNear(prompt === null ? null : t("walk.near", { spot: prompt }));
+      if (prompt !== null) announce(t("walk.announce.near", { spot: prompt }));
     }
     if (pendingSearch !== null && walker.path.length === 0) {
       const wanted = pendingSearch;
       pendingSearch = null;
-      if (near === wanted) options.onSearch(wanted);
+      if (near === wanted) searched(wanted);
     }
     writeMirror();
   }
@@ -209,15 +223,41 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
       wickGap = wickCarrier.position.distanceTo(goal);
     }
     wickCarrier.rotation.y = yaw;
+    const aspect = host.camera.aspect;
+    const here = zoneAt(room, walker.x, zone);
+    if (zone !== null && here.id !== zone.id) nudge = 0;
+    const changed = zone === null || here.id !== zone.id;
+    zone = here;
+    if (changed) writeMirror();
     if (r) follow.cutToRoom(room, snap);
-    else if (snap) follow.snap(pos3());
-    else follow.follow(pos3(), dt);
-    view.setCutaway([room], host.camera.aspect);
+    else {
+      const zoneSpots = spots.filter((s) => s.room === room);
+      follow.toFraming(zoneFraming(zone, aspect, zoneSpots, nudge * YAW_NUDGE_DEG), dt, now, snap || (changed && transitioning));
+    }
+    sightline(aspect);
     if (view.lights.flashlight.intensity > 0) view.aimFlashlight(room);
     markers.update(walker.level, near, now, r);
     const busy = walker.speed > 0 || walker.path.length > 0 || surface.held().dx !== 0 || surface.held().dz !== 0;
     const reacting = (playerAnim?.reacting(now) ?? false) || (wickAnim?.reacting(now) ?? false);
     return !r && (busy || follow.moving || wickGap > SETTLE_EPSILON || reacting || transitioning || ambient);
+  }
+
+  /** Lift the walls and slabs between the camera and the Player, the floor ahead and the room spots. */
+  function sightline(aspect: number): void {
+    const y0 = floorY(walker.level);
+    const ahead = { x: walker.x + Math.sin(walker.heading) * 1.2, y: y0 + 0.2, z: Math.min(-0.2, walker.z + Math.cos(walker.heading) * 1.2) };
+    const points = [{ x: walker.x, y: y0 + 0.1, z: walker.z }, { x: walker.x, y: y0 + 1.5, z: walker.z }, ahead];
+    for (const s of spots) if (s.room === room) points.push({ x: s.x, y: y0 + 0.5, z: s.z });
+    const eye = host.camera.position;
+    view.setLiftedWalls(walkCutaway(room, { x: eye.x, y: eye.y, z: eye.z }, points, aspect));
+  }
+
+  /** A search happened (key, tap or a walk that ended at the spot): the same onSearch as the DOM button, a visible line and one announcement. */
+  function searched(id: string): void {
+    options.onSearch(id);
+    const text = t("walk.found", { spot: spotName(id).toLowerCase() });
+    surface.setResult(text);
+    announce(text);
   }
 
   function tick(now: number, dt: number): void {
@@ -264,7 +304,7 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
   function search(): void {
     lastInput = performance.now();
     if (near !== null) {
-      options.onSearch(near);
+      searched(near);
       wake();
     }
   }
@@ -293,7 +333,7 @@ export function createWalkMode(host: WalkHost, options: WalkModeOptions): WalkMo
       }
     }
     if (tapped !== null && tapped === near) {
-      options.onSearch(tapped);
+      searched(tapped);
       wake();
       return;
     }

@@ -50,8 +50,8 @@ test.describe("Walk_Mode", () => {
     await expect(surface).toHaveAttribute("role", "application");
     await expect(surface).toHaveAttribute("tabindex", "0");
     await expect(surface).toHaveAccessibleName(/walk mode/i);
-    await expect(surface).toHaveAccessibleDescription("Use the arrow keys to walk, E to search");
-    await expect(page.getByText("Use the arrow keys to walk, E to search")).toBeVisible();
+    await expect(surface).toHaveAccessibleDescription("Use the arrow keys to walk, Space to search");
+    await expect(page.getByText("Use the arrow keys to walk, Space to search")).toBeVisible();
     await surface.focus();
     const outline = await surface.evaluate((el) => {
       const s = getComputedStyle(el);
@@ -77,7 +77,7 @@ test.describe("Walk_Mode", () => {
     expect(roomLines).toEqual(["Now in: Front door."]);
   });
 
-  test("walks up to the hall shelf and searches it with E", async ({ page }) => {
+  test("walks up to the hall shelf and searches it with Space", async ({ page }) => {
     const mirror = await openWalk(page, "&room=frontDoor");
     await expect(mirror).toHaveAttribute("data-player-room", "frontDoor");
     await expect(mirror).toHaveAttribute("data-near-spot", "");
@@ -86,9 +86,51 @@ test.describe("Walk_Mode", () => {
     await holdUntil(page, "ArrowRight", async () => Number(await mirror.getAttribute("data-player-x")) > 10.1);
     await holdUntil(page, "ArrowUp", async () => (await mirror.getAttribute("data-near-spot")) === "hallShelf");
     await expect(mirror).toHaveAttribute("data-near-spot", "hallShelf");
-    await expect(page.getByText("Hall shelf is right here. Press E to search.").first()).toBeVisible();
-    await page.keyboard.press("e");
+    await expect(page.getByText("Press Space to search the hall shelf.").first()).toBeVisible();
+    await page.keyboard.press("Space");
     await expect(page.locator("#playground-searched")).toHaveText("You searched: Hall shelf.");
+    await expect(page.getByText("You searched the hall shelf.").first()).toBeVisible();
+  });
+
+  test("starts with the keyboard focus on the Walk_Surface, so a spot is searched with F without a click", async ({ page }) => {
+    const mirror = await openWalk(page, "&room=frontDoor");
+    await expect(page.locator("#walk-surface")).toBeFocused();
+    await holdUntil(page, "ArrowRight", async () => Number(await mirror.getAttribute("data-player-x")) > 10.1);
+    await holdUntil(page, "ArrowUp", async () => (await mirror.getAttribute("data-near-spot")) === "hallShelf");
+    await page.keyboard.press("f");
+    await expect(page.locator("#playground-searched")).toHaveText("You searched: Hall shelf.");
+  });
+
+  test("a click on the picture gives the keyboard focus back to the Walk_Surface", async ({ page }) => {
+    await openWalk(page);
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await expect(page.locator("#walk-surface")).not.toBeFocused();
+    await page.locator("#walk-surface").click({ position: { x: 20, y: 20 } });
+    await expect(page.locator("#walk-surface")).toBeFocused();
+  });
+
+  test("stops at the kitchen stove instead of clipping through it", async ({ page }) => {
+    const mirror = await openWalk(page);
+    // Stand in front of the stove (x 5.25) and walk straight back into it.
+    await page.locator("#walk-surface").focus();
+    await holdUntil(page, "ArrowLeft", async () => Number(await mirror.getAttribute("data-player-x")) < 5.3);
+    await holdUntil(page, "ArrowUp", async () => false, 2_500);
+    const z = Number(await mirror.getAttribute("data-player-z"));
+    // The stove front is at z -4.21; the Player radius keeps the center out at about -3.93 or more.
+    expect(z).toBeGreaterThan(-4.0);
+  });
+
+  test("eases to another Camera_Zone when the Player crosses the middle of a wide room, and Q and E turn the view", async ({ page }) => {
+    const mirror = await openWalk(page, "&room=livingRoom");
+    await expect(mirror).toHaveAttribute("data-camera-zone", /^livingRoom:(left|right)$/);
+    await page.locator("#walk-surface").focus();
+    await holdUntil(page, "ArrowLeft", async () => (await mirror.getAttribute("data-camera-zone")) === "livingRoom:left");
+    await expect(mirror).toHaveAttribute("data-camera-zone", "livingRoom:left");
+    await page.keyboard.press("e");
+    await expect(mirror).toHaveAttribute("data-camera-nudge", "1");
+    await holdUntil(page, "ArrowRight", async () => (await mirror.getAttribute("data-camera-zone")) === "livingRoom:right");
+    await expect(mirror).toHaveAttribute("data-camera-zone", "livingRoom:right");
+    await expect(mirror).toHaveAttribute("data-camera-nudge", "0");
   });
 
   test("the DOM buttons still work: a room button moves the Player, a spot button searches", async ({ page }) => {

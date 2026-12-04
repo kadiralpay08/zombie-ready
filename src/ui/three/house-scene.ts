@@ -53,6 +53,8 @@ export interface HouseScene {
    * exactly the Lifted_Walls, so the three-quarter camera sees every Prop (Requirement 42.12).
    */
   setCutaway(focus: readonly StageRoomId[], aspect?: number): void;
+  /** Hide exactly these Liftable_Walls (Walk_Mode sightline lifts, third-person round 3). The next setCutaway applies its own set again. */
+  setLiftedWalls(ids: readonly LiftableWallId[]): void;
   /** Rooms whose floor group (floor, back wall and Props) is lifted away now. */
   readonly liftedRooms: readonly StageRoomId[];
   /** The Lifted_Walls now: sorted Liftable_Wall ids (Requirement 42.16). */
@@ -110,6 +112,13 @@ export function createHouseScene(options: HouseSceneOptions): HouseScene {
     // Hide exactly the Lifted_Walls; their windows and Props are children and go with them.
     for (const [id, group] of house.walls) group.visible = !lifted.includes(id);
   };
+  const setLiftedWalls = (ids: readonly LiftableWallId[]): void => {
+    const key = `ids:${ids.join(" ")}`;
+    if (key === cutKey) return;
+    cutKey = key;
+    lifted = ids;
+    for (const [id, group] of house.walls) group.visible = !lifted.includes(id);
+  };
   setCutaway([options.room]);
   const background = new Color();
   const applySky = (): void => {
@@ -153,6 +162,7 @@ export function createHouseScene(options: HouseSceneOptions): HouseScene {
       materials.setWarmLightsOn(state.warmLightsOn);
     },
     setCutaway,
+    setLiftedWalls,
     get liftedRooms() {
       return STAGE_ROOM_IDS.filter((room) => lifted.includes(floorWallId(room)));
     },

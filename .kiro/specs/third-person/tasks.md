@@ -168,13 +168,13 @@ Rules that apply to every task:
   - [x] 7.1 Collision from the Prop footprints
     - `OBSTACLES` from `PROP_BOXES`, clearance equal to the Player radius, `navigation-collision.test.ts`
     - _Requirements: 23.1 to 23.3_
-  - [ ] 7.2 Camera_Zones and sightline lifts (pure)
+  - [x] 7.2 Camera_Zones and sightline lifts (pure)
     - `src/sim/walk-camera.ts`: `zonesOf`, `zoneAt`, `zoneFraming`, `walkCutaway`, with unit and property tests
     - _Requirements: 24.1, 24.3, 24.5_
-  - [ ] 7.3 The House_Scene lift hook and the zone camera
+  - [x] 7.3 The House_Scene lift hook and the zone camera
     - Additive `setLiftedWalls`; `FollowCamera` zones, the 600 ms ease, the instant cut under reduced motion, the Q and E yaw nudge
     - _Requirements: 24.2, 24.4, 24.5, 24.6_
-  - [ ] 7.4 Search keys, prompt, focus and result line
+  - [x] 7.4 Search keys, prompt, focus and result line
     - F, Space and Enter; the visible prompt and the result line; focus on create and on pointerdown; update every string and the existing tests
     - _Requirements: 25.1 to 25.4_
   - [ ] 7.5 Wick's flight (pure)
