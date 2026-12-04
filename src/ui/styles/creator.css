@@ -789,8 +789,13 @@
 
   /* A bottom sheet above the member row. */
   .creator--game .creator__panel {
-    bottom: calc(var(--creator-bar-height) + var(--space-2) * 2);
+    bottom: calc(var(--creator-bar-height) + var(--hud-bottom) + var(--space-2) * 2);
     max-height: 38dvh;
+  }
+
+  /* The member row sits above the footer line and the bottom-right corner the host page may use for a badge. */
+  .creator__bar {
+    bottom: calc(var(--hud-bottom) + var(--space-2));
   }
 
   .creator-wick {
