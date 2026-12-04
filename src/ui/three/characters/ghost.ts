@@ -2,7 +2,7 @@
 // translucent round ghost-green body with an emissive glow and a faint additive aura, a wobbly hem,
 // big kind eyes, rosy cheeks and a small mouth, a stubby free arm and a stubby arm that holds a little
 // lantern with warm amber glass and a small warm light. Original design. At most 12 meshes (10).
-import { AdditiveBlending, BackSide, Mesh, MeshBasicMaterial, MeshLambertMaterial, PointLight } from "three";
+import { AdditiveBlending, BackSide, Mesh, MeshBasicMaterial, MeshLambertMaterial, PointLight, SphereGeometry } from "three";
 import type { Group, Material } from "three";
 import type { Pose } from "../../../sim/animation.ts";
 import { LANTERN_LIGHT_DISTANCE, LANTERN_LIGHT_INTENSITY, WARM_LIGHT_DECAY } from "../constants.ts";
@@ -83,16 +83,20 @@ export function buildGhost(kit: Kit, name = "wick"): GhostFigure {
   const y = GHOST_BODY_Y - 0.15;
 
   figure.add(translucent(new PartSet().add(sphere(GHOST_BODY_R), BODY_TOKEN, { at: [0, y, 0], scale: [1, 1.12, 0.95] }), kit, mats.body, `${name}:core`));
-  const aura = translucent(new PartSet().add(sphere(GHOST_BODY_R * GHOST_AURA_SCALE), GLOW_TOKEN, { at: [0, y + 0.02, 0], scale: [1, 1.15, 1] }), kit, mats.aura, `${name}:aura`);
+  // A smooth sphere for the aura, so the soft halo has no hard facets.
+  const aura = new Mesh(new SphereGeometry(GHOST_BODY_R * GHOST_AURA_SCALE, 24, 16), mats.aura);
+  aura.name = `${name}:aura`;
+  aura.position.set(0, y + 0.02, 0);
+  aura.scale.set(1, 1.12, 1);
   aura.renderOrder = 2;
   figure.add(aura);
 
   // Wobbly hem: a ring of soft bumps at slightly different heights.
-  const hem = pivot(`${name}:hem`, 0, 0.06, 0);
+  const hem = pivot(`${name}:hem`, 0, 0.1, 0);
   const hemParts = new PartSet();
   for (let i = 0; i < 7; i++) {
     const a = (i / 7) * Math.PI * 2;
-    hemParts.add(sphere(0.1), BODY_TOKEN, { at: [Math.sin(a) * 0.22, (i % 2) * 0.035 - 0.02, Math.cos(a) * 0.2] });
+    hemParts.add(sphere(0.085), BODY_TOKEN, { at: [Math.sin(a) * 0.19, (i % 2) * 0.03 - 0.02, Math.cos(a) * 0.17] });
   }
   hem.add(translucent(hemParts, kit, mats.body, `${name}:hem-mesh`));
   figure.add(hem);
@@ -110,8 +114,8 @@ export function buildGhost(kit: Kit, name = "wick"): GhostFigure {
     eyeParts.add(sphere(0.01), "color-white", { at: [s * 0.11 + 0.02, -0.03, 0.03] }, { shell: false });
   }
   eyes.add(eyeParts.build(kit, `${name}:eyes-mesh`, { castShadow: false, receiveShadow: false }));
-  const mouth = pivot(`${name}:mouth`, 0, -0.065, 0.3);
-  mouth.add(new PartSet().add(sphere(0.04, 0.5), "scene-mouth", { rot: [Math.PI, 0, 0], scale: [1, 1, 0.45] }, { shell: false }).build(kit, `${name}:mouth-mesh`, { castShadow: false, receiveShadow: false }));
+  const mouth = pivot(`${name}:mouth`, 0, -0.055, 0.305);
+  mouth.add(new PartSet().add(sphere(0.052, 0.5), "scene-mouth", { rot: [Math.PI, 0, 0], scale: [1, 1, 0.45] }, { shell: false }).build(kit, `${name}:mouth-mesh`, { castShadow: false, receiveShadow: false }));
   face.add(eyes, mouth);
   figure.add(face);
 

@@ -130,10 +130,10 @@ function hair(p: PartSet, style: HairStyle, token: TokenName, cy: number, r: num
       return;
     case "coily":
       // A big round crown of coils, wider than the head.
-      p.add(sphere(0.4 * k, 0.62), token, { at: [0, cy + 0.03 * k, -0.05 * k], scale: [1.1, 1, 1.05], rot: [-0.3, 0, 0] });
+      p.add(sphere(0.4 * k, 0.55), token, { at: [0, cy + 0.06 * k, -0.1 * k], scale: [1.1, 1, 1.05], rot: [-0.55, 0, 0] });
       for (let i = 0; i < 7; i++) {
         const a = (i / 7) * Math.PI * 2 + 0.4;
-        p.add(sphere(0.12 * k), token, { at: [Math.sin(a) * 0.32 * k, cy + 0.27 * k, Math.cos(a) * 0.29 * k - 0.08 * k] });
+        p.add(sphere(0.12 * k), token, { at: [Math.sin(a) * 0.32 * k, cy + 0.27 * k, Math.cos(a) * 0.27 * k - 0.12 * k] });
       }
       p.add(sphere(0.14 * k), token, { at: [0, cy + 0.38 * k, -0.06 * k] });
       return;
@@ -179,7 +179,10 @@ function accessory(p: PartSet, kind: Accessory, cy: number, r: number, outfit: T
 function torso(p: PartSet, l: Layout, outfit: TokenName): void {
   const { bodyR, bodyLen } = l.plan;
   p.add(capsule(bodyR, bodyLen), outfit, { at: [0, l.bodyY, 0], scale: [1, 1, 0.88] });
-  p.add(cylinder(bodyR * 0.98, bodyR * 1.0, 0.16), "scene-pants", { at: [0, l.hipY + 0.06, 0], scale: [1, 1, 0.88] });
+  // Trousers follow the round bottom of the torso, with a belt where the shirt tucks in.
+  const low = l.bodyY - bodyLen / 2;
+  p.add(sphere(bodyR * 1.015, 0.5), "scene-pants", { at: [0, low, 0], rot: [Math.PI, 0, 0], scale: [1, 1, 0.9] });
+  p.add(cylinder(bodyR * 1.02, bodyR * 1.02, 0.045), "scene-wood-dark", { at: [0, low + 0.005, 0], scale: [1, 1, 0.9] }, { shell: false });
   p.add(cylinder(0.15, 0.2, 0.07), "scene-cuff", { at: [0, l.torsoTop - 0.05, 0.01] });
   for (const dy of [0.05, -0.08]) p.add(sphere(0.026), "scene-cuff", { at: [0, l.bodyY + dy, bodyR * 0.86 + 0.01] }, { shell: false });
 }

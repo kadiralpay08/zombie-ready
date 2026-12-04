@@ -45,8 +45,8 @@ export const EYE_R = 0.058;
 export const BROW_Y = 0.15;
 export const BROW_LIFT = 0.045;
 export const BROW_TILT = 0.4;
-export const MOUTH_Y = -0.1;
-export const MOUTH_R = 0.06;
+export const MOUTH_Y = -0.105;
+export const MOUTH_R = 0.075;
 /** The silly zombified eyes: one bigger, one smaller. */
 export const SILLY_EYE_BIG = 1.28;
 export const SILLY_EYE_SMALL = 0.82;

@@ -49,7 +49,7 @@ function mouthTransform(pose: Pose): { readonly sx: number; readonly sy: number;
   const open = Math.max(0, Math.min(1, pose.mouthOpen));
   switch (pose.mouth) {
     case "smile":
-      return { sx: 1, sy: 0.38 + 0.5 * open, rz: 0, dx: 0 };
+      return { sx: 1, sy: 0.55 + 0.45 * open, rz: 0, dx: 0 };
     case "cheer":
       return { sx: 1.05 + 0.15 * open, sy: 0.7 + 0.6 * open, rz: 0, dx: 0 };
     case "worried":

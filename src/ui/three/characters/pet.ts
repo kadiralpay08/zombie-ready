@@ -100,8 +100,8 @@ function headParts(type: PetType, r: number, coat: TokenName, mark: TokenName, p
   switch (type) {
     case "dog":
       p.add(sphere(r), coat, { at: [0, 0, 0] });
-      p.add(sphere(r * 0.55), muzzle, { at: [0, -r * 0.3, r * 0.75], scale: [1, 0.8, 1.15] });
-      p.add(sphere(r * 0.2), "scene-pet-nose", { at: [0, -r * 0.18, r * 1.32] }, { shell: false });
+      p.add(sphere(r * 0.55), muzzle, { at: [0, -r * 0.3, r * 0.82], scale: [0.95, 0.78, 1.45] });
+      p.add(sphere(r * 0.2), "scene-pet-nose", { at: [0, -r * 0.16, r * 1.58] }, { shell: false });
       for (const s of [1, -1]) p.add(sphere(r * 0.42), pattern === "patches" && s > 0 ? mark : coat, { at: [s * r * 0.92, -r * 0.15, -r * 0.05], scale: [0.4, 1.1, 0.75], rot: [0, 0, s * 0.25] });
       break;
     case "cat":

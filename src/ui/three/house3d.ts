@@ -14,6 +14,7 @@ import type { SceneDescription } from "./scene-graph.ts";
 import { familyPosition } from "./kit-math.ts";
 import { createRenderer } from "./renderer.ts";
 import { cssTokenSource } from "./tokens.ts";
+import type { WalkHost } from "./player/walk-host.ts";
 
 export interface House3DCounters {
   /** Frames rendered since creation (the Frame_Counter). */
@@ -61,6 +62,8 @@ export interface House3D {
   triggerLightning(): void;
   counters(): House3DCounters;
   sceneDescription(): SceneDescription;
+  /** Lend the scene, camera and frame loop to Walk_Mode (third-person spec). Additive. */
+  walkHost(): WalkHost;
   dispose(): void;
 }
 
@@ -82,6 +85,17 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   let last = { drawCalls: 0, triangles: 0, particles: 0 };
   let sched: SchedulerState = INITIAL_SCHEDULER;
   let raf: number | null = null;
+  // Walk_Mode hooks (third-person spec): a tick inside this loop, a camera claim, a room-focus handler.
+  let claimed = false;
+  let walkTick: ((now: number, dtMs: number) => void) | null = null;
+  let walkLast = 0;
+  let walkRunning = false;
+  let focusHandler: ((room: StageRoomId) => void) | null = null;
+  const disposeCallbacks: (() => void)[] = [];
+  let host: WalkHost | null = null;
+  const runDisposeCallbacks = (): void => {
+    for (const cb of disposeCallbacks.splice(0)) cb();
+  };
 
   const startRoom = options.room ?? "kitchen";
   const view = createHouseScene({ tokens: cssTokenSource(), look: options.look, room: startRoom, viewportWidth: window.innerWidth, seed: options.seed ?? DEFAULT_SEED });
@@ -89,6 +103,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     onContextLost: () => {
       lost = true;
       cancel();
+      runDisposeCallbacks();
       options.onContextLost?.();
     },
     onContextRestored: () => options.onContextRestored?.(),
@@ -126,6 +141,7 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
 
   /** Family and flashlight follow the camera during a pan. */
   function placeFamily(): void {
+    if (claimed) return;
     // Both ends of a pan stay uncovered while it runs; the cutaway settles on the new room after.
     view.setCutaway(rig.moving ? [rig.fromRoom, rig.room] : [rig.room]);
     view.setFamilyPosition(familyPosition(rig.fromRoom, rig.room, rig.progress));
@@ -139,6 +155,10 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       placeFamily();
     }
     if (flashing) view.setLightning(view.lightning.tick(now, reduced));
+    if (walkTick) {
+      walkTick(now, walkLast > 0 ? Math.min(100, now - walkLast) : 16);
+      walkLast = now;
+    }
     if (raining && view.rain.count > 0) view.rain.update(now, view.family.position);
     const r = step(sched, "frame", ctx());
     sched = r.state;
@@ -159,7 +179,10 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
   function applySize(): void {
     if (disposed || lost) return;
     const { width, height } = handle.fit();
-    rig.setAspect(width / height);
+    if (claimed) {
+      rig.camera.aspect = width / height;
+      rig.camera.updateProjectionMatrix();
+    } else rig.setAspect(width / height);
     if (!rig.moving) placeFamily();
     view.lights.setShadowSize(window.innerWidth);
     if (raining) view.rain.setCount(reduced ? 0 : PARTICLE_BUDGET(window.innerWidth), window.innerWidth);
@@ -211,6 +234,10 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       return raining;
     },
     setRoom(room, animate = true) {
+      if (claimed) {
+        focusHandler?.(room);
+        return;
+      }
       if (room === rig.room && !rig.moving) return;
       const glide = animate && !reduced;
       rig.focus(room, glide, performance.now());
@@ -256,9 +283,50 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
     },
     counters,
     sceneDescription: () => view.describe(),
+    walkHost() {
+      host ??= {
+        view,
+        camera: rig.camera,
+        panel: canvasParent,
+        canvas: handle.canvas,
+        reducedMotion: () => reduced,
+        invalidate: () => feed("invalidate"),
+        setTick(tick) {
+          walkTick = tick;
+          walkLast = 0;
+        },
+        running(on) {
+          if (on === walkRunning) return;
+          walkRunning = on;
+          walkLast = 0;
+          feed(on ? "animationStart" : "animationEnd");
+        },
+        claimCamera(on) {
+          if (on === claimed) return;
+          claimed = on;
+          if (!on) {
+            const size = handle.fit();
+            rig.setAspect(size.width / size.height);
+            placeFamily();
+            feed("invalidate");
+          }
+        },
+        get cameraClaimed() {
+          return claimed;
+        },
+        setFocusHandler(handler) {
+          focusHandler = handler;
+        },
+        onDispose(callback) {
+          disposeCallbacks.push(callback);
+        },
+      };
+      return host;
+    },
     dispose() {
       if (disposed) return;
       disposed = true;
+      runDisposeCallbacks();
       cancel();
       resizeObserver.disconnect();
       window.removeEventListener("resize", onWindowResize);

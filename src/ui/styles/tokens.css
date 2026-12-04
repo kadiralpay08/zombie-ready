@@ -87,6 +87,14 @@
   --proof-scene-height-narrow: 52vh;
   --proof-scene-min-height: 18rem;
   --proof-aside-width: 24rem;
+  /* Dev-only walk and character playgrounds (third-person spec). */
+  --playground-aside-width: 24rem;
+  --playground-scene-height-wide: calc(100vh - 2rem);
+  --playground-scene-height-narrow: 56vh;
+  --playground-scene-min-height: 18rem;
+  --walk-hint-max-width: 24rem;
+  --z-walk-fade: 2;
+  --z-walk-surface: 3;
   --motion-flicker: 400ms;
   --motion-candle: 500ms;
 
@@ -110,6 +118,8 @@
   --motion-reaction: 600ms;
   --motion-slide: 600ms;
   --motion-bob: 2400ms;
+  /* Walk_Mode floor fade: out and back in, 400 ms or less in total (third-person Requirement 10.2). */
+  --motion-walk-fade: 160ms;
 
   /* Shadows and glows */
   --shadow-soft: 0 0.25rem 0.75rem rgb(11 16 38 / 45%);

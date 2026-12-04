@@ -282,4 +282,7 @@ export function mountApp(root: HTMLElement, storage: StorageLike = browserStorag
 const root = document.getElementById("app");
 // /?proof=3d shows the 3D_Proof instead of the app (showtime task 1.13); three.js loads only there.
 if (root && isProofQuery(window.location.search)) void mountProofEntry(root);
+// Dev-only playgrounds at /?playground=walk and /?playground=characters (third-person spec). Vite
+// replaces import.meta.env.DEV with false in production, so this branch and its chunks drop out.
+else if (root && import.meta.env.DEV && new URLSearchParams(window.location.search).has("playground")) void import("./playground-entry.ts").then((m) => m.mountPlaygroundEntry(root));
 else if (root) mountApp(root);
