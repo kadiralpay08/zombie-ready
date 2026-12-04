@@ -31,7 +31,7 @@ import type { AvatarReaction, SceneAvatar, SceneHousehold, WickExpression } from
 import { HUNT_CLOCK_SECONDS, allTaken, applyTake, emptyPractice, hiddenIn, wicksHouseLayout, wicksResult, wicksRoomsSearched } from "../../sim/wicks-house.ts";
 import type { WicksLayout } from "../../sim/wicks-house.ts";
 import { sound } from "../components/sound.ts";
-import { closeOnEscape, createBag, createMeter, createWick, onList, reducedMotion, wickLine } from "../components/hunt.ts";
+import { closeOnEscape, createBag, createMeter, createPrompt, createToaster, createWick, onList, reducedMotion, trapFocus, wickLine } from "../components/hunt.ts";
 import { sharedHouseView } from "../components/house-view.ts";
 import type { WalkHost } from "../three/player/walk-host.ts";
 import type { WalkMode } from "../three/player/walk-mode.ts";
@@ -191,6 +191,41 @@ export function huntScreen(ctx: ScreenContext): Screen {
     clockTimer = null;
   }
 
+  // ----- the prompt, the toast and the popup's focus --------------------------------------------------------------
+  const toaster = createToaster(root);
+  const prompt = createPrompt();
+  let nearWatch: MutationObserver | null = null;
+  /** The element that had focus when the popup opened; Close gives focus back to it. */
+  let popupOrigin: HTMLElement | null = null;
+
+  /** "Space: search Pantry shelf" while the player stands near a spot and no card is open. */
+  function updatePrompt(): void {
+    const near = view.mirror.dataset["nearSpot"] ?? "";
+    prompt.set(near !== "" && hs.spot === null && (hs.step === "real" || hs.step === "wick") ? t("hunt.prompt.search", { spot: spotName(near) }) : null);
+  }
+  function startNearWatch(): void {
+    root.append(prompt.element);
+    nearWatch = new MutationObserver(updatePrompt);
+    nearWatch.observe(view.mirror, { attributes: true, attributeFilter: ["data-near-spot"] });
+    updatePrompt();
+  }
+  function stopNearWatch(): void {
+    nearWatch?.disconnect();
+    nearWatch = null;
+    prompt.set(null);
+  }
+  /** Remember where focus was before a popup opens (not inside the popup itself, not the page body). */
+  function rememberFocus(box: HTMLElement, fallback: HTMLElement | null): void {
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && active !== document.body && !box.contains(active)) popupOrigin = active;
+    else if (popupOrigin === null || !popupOrigin.isConnected) popupOrigin = fallback;
+  }
+  function returnFocus(fallback: HTMLElement | null): void {
+    const target = popupOrigin !== null && popupOrigin.isConnected ? popupOrigin : fallback;
+    popupOrigin = null;
+    target?.focus();
+  }
+
   function shell(title: string, hud: readonly Node[], panel: readonly Node[], withScene = true): HTMLElement {
     stopClock();
     wick = createWick();
@@ -198,14 +233,19 @@ export function huntScreen(ctx: ScreenContext): Screen {
     const quick = h("button", { type: "button", id: "hunt-quick-list", class: "hunt__quick", text: t("hunt.quickList"), onclick: () => ctx.go("supplies") });
     const head = h("div", { class: "hunt__head" }, heading, quick);
     root.className = `screen hunt hunt--${hs.step}`;
+    stopNearWatch();
+    popupOrigin = null;
+    const playing = hs.step === "real" || hs.step === "wick";
     if (withScene) {
       pushScene();
+      // The 3D world fills the screen (.game-scene). The top HUD is small; the step's panel sits over the world.
       root.replaceChildren(
-        head,
-        ...hud,
-        h("div", { class: "hunt__stage" }, h("div", { class: "hunt__scene" }, view.scenePanel, wick.element), h("div", { class: "hunt__panel" }, ...panel)),
+        h("div", { class: "game-scene hunt__scene" }, view.scenePanel, wick.element),
+        h("div", { class: "hunt__top hud-bar" }, head, ...hud),
+        h("div", { class: playing ? "hunt__play" : "hunt__panel hud-panel" }, ...panel),
         view.mirror,
       );
+      if (playing) startNearWatch();
     } else root.replaceChildren(head, ...hud, ...panel);
     return heading;
   }
@@ -478,7 +518,8 @@ export function huntScreen(ctx: ScreenContext): Screen {
     function closeCard(spot: string | null): void {
       cardBox.replaceChildren();
       hs.spot = null;
-      if (spot !== null) document.getElementById(`hunt-spot-${spot}`)?.focus();
+      updatePrompt();
+      returnFocus(spot === null ? null : document.getElementById(`hunt-spot-${spot}`));
     }
 
     function openRealSpot(spot: string, button: HTMLButtonElement): void {
@@ -488,9 +529,12 @@ export function huntScreen(ctx: ScreenContext): Screen {
       if (room !== hs.room) document.getElementById(`hunt-room-${room}`)?.click();
       sound.play(SPOT_SOUND[spot] ?? "drawer");
       pushScene();
+      const spotButton = document.getElementById(`hunt-spot-${spot}`);
+      rememberFocus(cardBox, spotButton);
       const card = realCard(spot, () => closeCard(spot));
       cardBox.replaceChildren(card.element);
       card.heading.focus();
+      updatePrompt();
       const applicable = index.applicableItemsOf(spot, store.getState().household).length;
       announce(t("hunt.spot.opened", { spot: spotName(spot), applicable }));
     }
@@ -528,12 +572,13 @@ export function huntScreen(ctx: ScreenContext): Screen {
     const rows = index.applicableItemsOf(spot, household).map((id) => itemRow(id));
     const element = h(
       "section",
-      { class: "hunt-card", id: "hunt-card", "aria-labelledby": "hunt-card-title", "data-spot": spot },
+      { class: "hunt-card hud-popup", id: "hunt-card", role: "dialog", "aria-labelledby": "hunt-card-title", "data-spot": spot },
       h("div", { class: "hunt-card__head" }, heading, closeButton),
       h("p", { class: "hunt-card__check", text: t(`spot.${spot}.check`) }),
       ...rows,
     );
     closeOnEscape(element, close);
+    trapFocus(element);
     return { element, heading };
   }
 
@@ -613,11 +658,13 @@ export function huntScreen(ctx: ScreenContext): Screen {
         say("hunt.found", 4, "cheer");
         react("cheer", "cheer");
         announce(t("hunt.announce.found", { item: label, m: p.itemsFound, k: p.applicable }));
+        toaster.show(t("hunt.toast.found", { item: label }));
       } else {
         sound.play("stamp");
         say("hunt.missing", 3, "wince");
         react("wince", "wince");
         announce(t(answer === "missing" ? "hunt.announce.missing" : "hunt.announce.unsure", { item: label }));
+        toaster.show(t(answer === "missing" ? "hunt.toast.missing" : "hunt.toast.unsure", { item: label }));
       }
     }
 
@@ -708,10 +755,13 @@ export function huntScreen(ctx: ScreenContext): Screen {
       pushScene();
       const found = hiddenIn(layout, spot);
       const heading = h("h3", { id: "hunt-card-title", tabindex: "-1", text: spotName(spot) });
+      const spotButton = document.getElementById(`hunt-spot-${spot}`);
+      rememberFocus(cardBox, spotButton);
       const close = (): void => {
         cardBox.replaceChildren();
         hs.spot = null;
-        document.getElementById(`hunt-spot-${spot}`)?.focus();
+        updatePrompt();
+        returnFocus(document.getElementById(`hunt-spot-${spot}`));
       };
       const list = h("ul", { class: "hunt-take-list" });
       for (const item of found) {
@@ -740,6 +790,7 @@ export function huntScreen(ctx: ScreenContext): Screen {
           say("hunt.wickTake", 3, "cheer");
           react("cheer", "cheer");
           announce(t("wicksHouse.taken", { item: name }));
+          toaster.show(t("hunt.toast.taken", { item: name }));
           refresh();
           if (allTaken(layout, new Set(hs.taken.keys()))) open("result");
         });
@@ -748,13 +799,15 @@ export function huntScreen(ctx: ScreenContext): Screen {
       cardBox.replaceChildren(
         h(
           "section",
-          { class: "hunt-card", id: "hunt-card", "aria-labelledby": "hunt-card-title", "data-spot": spot },
+          { class: "hunt-card hud-popup", id: "hunt-card", role: "dialog", "aria-labelledby": "hunt-card-title", "data-spot": spot },
           h("div", { class: "hunt-card__head" }, heading, h("button", { type: "button", id: "hunt-card-close", class: "hunt-card__close", text: t("hunt.spot.close"), onclick: close })),
           found.length === 0 ? h("p", { class: "hunt-card__empty", text: t("wicksHouse.nothing") }) : list,
         ),
       );
       const card = cardBox.firstElementChild as HTMLElement;
       closeOnEscape(card, close);
+      trapFocus(card);
+      updatePrompt();
       if (found.length === 0) say("hunt.wickEmpty", 3, "wince");
       heading.focus();
       announce(found.length === 0 ? `${spotName(spot)}. ${t("wicksHouse.nothing")}` : t("hunt.spot.opened", { spot: spotName(spot), applicable: found.length }));
