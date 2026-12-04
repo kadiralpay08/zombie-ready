@@ -4,7 +4,10 @@
 .hunt {
   /* Game mode: the screen is only a holder. The world is the fixed .game-scene and every part is a HUD piece.
      No container-type, transform or filter here: they would break position: fixed on the HUD. */
-  --hud-bar-space: 4.5rem;
+  /* The app's own bar (.hud-bar, measured into --hunt-masthead-h) and the hunt's top row (measured into --hunt-top-h)
+     stack at the top. Every HUD panel of the hunt starts below both, so the app bar stays clickable. */
+  --hunt-stack-top: calc(var(--hunt-masthead-h, 4.5rem) + var(--hunt-top-h, 0px));
+  --hud-bar-space: var(--hunt-stack-top);
   display: block;
   margin: 0;
   color: var(--night-text);
@@ -606,10 +609,24 @@
   z-index: 0;
 }
 
+/* The hunt's top row sits directly under the app bar (never over it): the app bar is z-index 20 at top 0. */
 .hunt__top {
+  position: fixed;
+  top: var(--hunt-masthead-h, 4.5rem);
+  left: 0;
+  right: 0;
+  z-index: 15;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-2) var(--space-4);
-  padding-block: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  background: color-mix(in srgb, var(--night-950) 88%, transparent);
+  border-bottom: 2px solid var(--ghost-purple-deep);
+  box-shadow: var(--shadow-soft);
+  color: var(--night-text);
+  font-family: var(--font-body);
 }
 
 .hunt__top .hunt__head {
@@ -667,8 +684,9 @@
   padding-block: 0;
 }
 
-/* The rooms and spots panel: small, on the left, collapsible. */
-.hunt-rooms-panel {
+/* The rooms and spots panel: small, on the left, collapsible. Above the Finish row, so its title stays clickable on a phone. */
+.hud-panel.hunt-rooms-panel {
+  z-index: 13;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
 }
@@ -695,13 +713,13 @@
   grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
 }
 
-/* The masthead height is measured into --hunt-masthead-h (hunt.ts), so the panel starts below the real bar. */
+/* --hud-bar-space (set on .hunt above) is the app bar plus the hunt's top row, so the panel starts below both. */
 @media (min-width: 900px) {
   .hud-panel.hunt-rooms-panel {
-    top: calc(var(--hunt-masthead-h, var(--hud-bar-space)) + var(--space-3));
+    top: calc(var(--hud-bar-space) + var(--space-3));
     bottom: auto;
     width: 22rem;
-    max-height: calc(100dvh - var(--hunt-masthead-h, var(--hud-bar-space)) - var(--space-6));
+    max-height: calc(100dvh - var(--hud-bar-space) - var(--space-6));
   }
 }
 
@@ -776,12 +794,12 @@
   }
 }
 
-/* Wick: a small speech bubble over a corner of the world. */
+/* Wick: a small speech bubble over a corner of the world. Its bottom clears the Unofficial_Notice footer. */
 .hunt__scene .hunt-wick {
   position: absolute;
   z-index: 2;
   left: var(--space-3);
-  bottom: var(--space-3);
+  bottom: calc(var(--space-3) + var(--hud-footer-space));
   max-width: min(26rem, calc(100vw - 1.5rem));
   pointer-events: none;
 }
@@ -789,13 +807,20 @@
 @media (max-width: 899px) {
   .hunt__scene .hunt-wick {
     bottom: auto;
-    top: calc(var(--hunt-masthead-h, var(--hud-bar-space)) + var(--space-3));
+    top: calc(var(--hud-bar-space) + var(--space-3));
     max-width: min(20rem, 70vw);
   }
 
   /* On a phone, Wick's bubble steps aside while a search popup or the rooms sheet is open, so it never sits under them. */
   .hunt:has(.hunt-card) .hunt__scene .hunt-wick,
   .hunt:has(#hunt-rooms-panel[open]) .hunt__scene .hunt-wick {
+    display: none;
+  }
+}
+
+/* On a phone the rooms sheet covers the Finish corner while it is open, so the Finish row steps aside until it closes. */
+@media (max-width: 899px) {
+  .hunt:has(#hunt-rooms-panel[open]) .hunt__finish-row {
     display: none;
   }
 }

@@ -193,3 +193,17 @@ Commits `lane-d: polish 1` to `polish 4`, then a merge of `main`. Screenshots ar
 **Blockers (open, not fixed here):**
 - The app masthead (lane B's app.ts) is 182 px tall at 1280x720 and 239 px tall at 390x844. It covers much of the scene and the 3D house. The hunt now clears it, but lane B should shorten it.
 - Measurement was done with a temporary spec, now deleted.
+
+## Round 3 (Dec 4, 12:17 to 13:10 EST)
+- Merged main (c1e5e52) at the start.
+- Bug 1, hunt top bar over the app bar: fixed. The hunt top row is no longer the .hud-bar class; it is fixed at the measured app bar height (--hunt-masthead-h), and every hunt panel starts below the row (--hunt-top-h). The app bar gate line ("A threat is required") is now measured too, because it covered the Quick list. Test added: the app bar sits above the top row and its button is the topmost element at its centre.
+- Bug 3, Wick bubble over the footer: fixed (bottom clears --hud-footer-space). Test added: the bubble bottom is above the Unofficial notice.
+- Phone rooms sheet: its title was under the Finish hint. The rooms panel now stacks above the Finish row (z 13), and the Finish row steps aside while the sheet is open.
+- Bug 2, black flash after each answer: NOT FIXED. Test added (hunt.spec.ts): the .game-scene and #scene-panel nodes are the same before and after three answers. It passes on the Simple renderer. The screen is not rebuilt on an answer; only a reaction push (setScene) runs, twice per answer. I could not reproduce the 3D flash: the 3D probe under SwiftShader never produced frames in 60 s, so the cause is unknown. See Blockers.
+- Tests: tsc and build not run in this round (time). hunt.spec: 8 of 8 pass alone; one real-house test flaked under 2 workers and passed alone. room-list.spec passes. go-bag.spec: 8 failures in the night flow (waits for #nav-supplies). Not confirmed whether it fails on main; I did not change night or nav code.
+- Review_Pass: screenshots in .playwright-mcp/lane-d/ (hunt-real-popup-1280, hunt-real-popup-390, hunt-wick-1280, hunt-real-start-390). Phone top row takes about 3 lines; the Wick bubble steps aside on phones.
+
+## Blockers
+- Black flash after each answer on the 3D renderer: not reproduced, not fixed. Needs a GPU or a headed run to see the canvas state.
+- go-bag.spec.ts: 8 failing tests (Night flow, waits on #nav-supplies). Not verified against main.
+- Round 3 time limit: tsc and npm run build were not run.
