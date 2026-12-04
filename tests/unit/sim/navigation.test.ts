@@ -24,6 +24,7 @@ import {
   stepWalker,
   walkablePoint,
 } from "../../../src/sim/navigation.ts";
+import type { Walker } from "../../../src/sim/navigation.ts";
 import { DOORWAY_DEPTH, WALL_THICKNESS } from "../../../src/ui/three/constants.ts";
 
 describe("Nav_Grid (third-person Requirement 7)", () => {
@@ -144,7 +145,7 @@ describe("Walker (Requirements 7.6, 8)", () => {
   it("follows a path and drops it when a key is pressed (Requirement 8.3)", () => {
     const to = { level: "main" as const, x: 9.6, z: -1 };
     const path = findPath(NAV_GRID, { level: "main", x: start.x, z: start.z }, to) ?? [];
-    let w = { ...start, path: path.slice(1) };
+    let w: Walker = { ...start, path: path.slice(1) };
     for (let i = 0; i < 200 && w.path.length > 0; i++) w = stepWalker(w, { dx: 0, dz: 0 }, 16);
     expect(w.x).toBeCloseTo(9.6, 5);
     expect(roomAt("main", w.x, w.z)).toBe("frontDoor");
