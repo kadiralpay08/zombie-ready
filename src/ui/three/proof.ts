@@ -18,8 +18,8 @@ import { announce, createLiveRegion } from "../live-region.ts";
 import type { ProofShell } from "../proof-entry.ts";
 import { createHouse3D } from "./house3d.ts";
 import type { House3D, House3DCounters } from "./house3d.ts";
-import { createQualityController } from "./quality-controller.ts";
-import type { QualityController } from "./quality-controller.ts";
+import { createQualityController } from "../quality-controller.ts";
+import type { QualityController } from "../quality-controller.ts";
 
 /** The fixed sample Survivor_Look of the proof (Requirement 51.2). */
 export const PROOF_LOOK: SurvivorLook = {

@@ -7,7 +7,7 @@ import type { SurvivorLook } from "../../../src/model/look.ts";
 import { cutawayFor } from "../../../src/sim/house-layout.ts";
 import { dawnMix } from "../../../src/sim/lighting.ts";
 import { ROOM_PROPS } from "../../../src/sim/room-props.ts";
-import { DEFAULT_ROOM, buildSceneState } from "../../../src/sim/scene.ts";
+import { DEFAULT_ROOM, buildSceneState, forRenderer } from "../../../src/sim/scene.ts";
 import type { SceneInput } from "../../../src/sim/scene.ts";
 import { parseScene, serializeScene } from "../../../src/sim/scene-mirror.ts";
 
@@ -156,5 +156,33 @@ describe("Scene_Mirror", () => {
   it("rejects an invalid mirror loudly", () => {
     const m = serializeScene(buildSceneState(base));
     expect(() => parseScene({ ...m, attrs: { ...m.attrs, "data-quality": "ultra" } })).toThrow(/data-quality/);
+  });
+});
+
+describe("forRenderer (the switch keeps every value, Requirement 48.2)", () => {
+  const card = { kind: "event", eventId: "the-generator-in-the-garage", passed: true, meterAfter: 80 } as const;
+  const lit = { ...base, card, presentedEventIds: ["lights-out"] };
+
+  it("matches buildSceneState for the other renderer, field by field", () => {
+    const threeD = buildSceneState({ ...lit, renderer: "3d" });
+    const simple = buildSceneState({ ...lit, renderer: "simple" });
+    expect(forRenderer(threeD, "simple", "high", base.aspect)).toEqual(simple);
+    expect(forRenderer(simple, "3d", "high", base.aspect)).toEqual(threeD);
+  });
+
+  it("applies the Simple rules: no lifted wall, no beam, Quality_Level simple", () => {
+    const s = forRenderer(buildSceneState({ ...lit, renderer: "3d" }), "simple", "medium", 1.6);
+    expect(s.liftedWalls).toEqual([]);
+    expect(s.flashlightBeam).toBe("off");
+    expect(s.quality).toBe("simple");
+    expect(s.flashlight).toBe("on");
+  });
+
+  it("gives the 3D renderer the Cutaway of the focus and the level it runs at (simple counts as high)", () => {
+    const simple = buildSceneState({ ...lit, renderer: "simple" });
+    expect(forRenderer(simple, "3d", "low", 1.6).quality).toBe("low");
+    expect(forRenderer(simple, "3d", "simple", 1.6).quality).toBe("high");
+    expect(forRenderer(simple, "3d", "high", 1.6).liftedWalls).toEqual([...cutawayFor("garage", 1.6)]);
+    expect(forRenderer(simple, "3d", "high", 1.6).flashlightBeam).toBe("on");
   });
 });

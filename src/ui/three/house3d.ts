@@ -10,7 +10,7 @@ import type { SchedulerInput, SchedulerState } from "../../sim/render-scheduler.
 import { lightingState } from "../../sim/lighting.ts";
 import { qualitySettings } from "../../sim/quality.ts";
 import type { QualityLevel, QualitySettings, ThreeQualityLevel } from "../../sim/quality.ts";
-import type { QualityController } from "./quality-controller.ts";
+import type { QualityController } from "../quality-controller.ts";
 import { DECOR_IDLE_MS } from "./art/art-constants.ts";
 import { dressScene } from "./art/dress.ts";
 import { EXTERIOR_VIEW, heroCameraAt, heroDistance } from "./art/hero-camera.ts";
@@ -113,6 +113,8 @@ export interface House3D {
   readonly quality: QualityLevel;
   setQuality(level: QualityLevel): void;
   counters(): House3DCounters;
+  /** Move the one 3D_Canvas to another Scene_Panel: no new WebGL context, the same frame loop (Requirement 42.7). */
+  moveTo(parent: HTMLElement): void;
   sceneDescription(): SceneDescription;
   /** Lend the scene, camera and frame loop to Walk_Mode (third-person spec). Additive. */
   walkHost(): WalkHost;
@@ -558,6 +560,14 @@ export function createHouse3D(canvasParent: HTMLElement, options: House3DOptions
       }
     },
     counters,
+    moveTo(next) {
+      if (disposed || next === canvasParent) return;
+      resizeObserver.disconnect();
+      canvasParent = next;
+      handle.moveTo(next);
+      resizeObserver.observe(next);
+      applySize();
+    },
     sceneDescription: () => view.describe(),
     walkHost() {
       host ??= {

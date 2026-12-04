@@ -226,7 +226,7 @@ Each request names the date, the requesting Lane, the owning Lane, the file and 
 
 | 2026-12-04 | A | D | `tests/unit/ui/art-scene.test.ts` | "keeps the light limits and adds no light" now expects 2 DirectionalLights: the moonlight and the Lightning_Flash light of Lane C's lightning (showtime task 3.31). Lane A changed that one number at merge 3.41. Keep it on your next `git merge main`. | open |
 | 2026-12-04 | A | D, E | `src/ui/three/art/**`, `src/ui/three/characters/**` | With Lane D's dressed house and Lane E's figures the house sits at 143 to 156 draw calls and about 150,000 triangles, so merge 3.41 turned off the moonlight shadow of the figures (the Blob_Shadow stays), of the roof pieces and of the trees, car and sofa Props (`house-scene.ts`, `scene-graph.ts`). Please keep new art and character parts inside the budget: a shadow caster is drawn twice. A Survivor with a wheelchair draws 16 meshes and about 14,600 triangles, Wick 10 meshes and 3,500. | open |
-| 2026-12-04 | A | F | `src/ui/audio/index.ts` | `House3DOptions.onLightning` (src/ui/three/house3d.ts) is called once per Lightning_Flash. Lane A wires it to `onLightning()` where the HouseView mounts House_3D (task 3.7). Nothing to do. | done at 3.7 |
+| 2026-12-04 | A | F | `src/ui/audio/index.ts` | `House3DOptions.onLightning` (src/ui/three/house3d.ts) is called once per Lightning_Flash. Lane A wires it to `onLightning()` where the HouseView mounts House_3D (task 3.7). Nothing to do. | done at 3.7 (`house-view.ts` passes `onLightning`) |
 
 Lane A adds here every change it needs inside a Lane D or Lane E file (tasks 3.11, 3.38, 7.10, 7.12, 7.13 and the merge tasks), instead of editing the file.
 
