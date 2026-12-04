@@ -182,6 +182,16 @@
         "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
         "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
         "timestamp": 1796328733997
+      },
+      {
+        "executionId": "3fd1a824-9dbd-4e1b-ba8e-138cdc757ef5",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796344921452
+      },
+      {
+        "executionId": "3fd1a824-9dbd-4e1b-ba8e-138cdc757ef5",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796344954661
       }
     ],
     "2.1 Apply the Checkpoint decision": [
@@ -644,6 +654,44 @@
         "executionId": "532c8e50-9341-48dd-b6ee-29bf36eabed0",
         "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
         "timestamp": 1796333270234
+      }
+    ],
+    "1. Delivery Group 1a: pinning tests, 3D_Proof, Draft_Deploy and the Checkpoint": [
+      {
+        "executionId": "3fd1a824-9dbd-4e1b-ba8e-138cdc757ef5",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796344954797
+      }
+    ],
+    "3.23 Make the e2e port configurable (required)": [
+      {
+        "executionId": "3fd1a824-9dbd-4e1b-ba8e-138cdc757ef5",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796346836623
+      },
+      {
+        "executionId": "3fd1a824-9dbd-4e1b-ba8e-138cdc757ef5",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796347312152
+      }
+    ],
+    "3.24 Set up the lanes (required)": [
+      {
+        "executionId": "3fd1a824-9dbd-4e1b-ba8e-138cdc757ef5",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796347311654
+      },
+      {
+        "executionId": "3fd1a824-9dbd-4e1b-ba8e-138cdc757ef5",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796347622596
+      }
+    ],
+    "3.25 Checkpoint_Fix 1: lift every wall that hides a Prop, so the garage shows the car, generator and tool wall (required)": [
+      {
+        "executionId": "3fd1a824-9dbd-4e1b-ba8e-138cdc757ef5",
+        "chatSessionId": "sess_d38f6318-3a9e-45f8-93ff-8a3104e1a88c",
+        "timestamp": 1796347643791
       }
     ]
   }
