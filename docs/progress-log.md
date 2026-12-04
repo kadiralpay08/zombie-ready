@@ -1694,3 +1694,4 @@ pm test 1290 passed. E2E through the lock script, chromium and chromium-3d: 171 
 ight-3d.spec.ts "lists the eight rooms"); run alone with --workers=1 it passed. Every project still runs in full at 7.18.
 - **Review_Pass (1 pass):** Night_Stage at 1280 by 800 and 390 by 844. Status text is visible and clear of Wick, the bubble and the family at both widths; no horizontal scroll. Preparedness check: no safety text changed.
 - **Open:** 3.40, Group 6 and 7.18 wait for the owner. Third-person 6.9 and Lane C's walk mode are in the build for the 8 am playtest.
+- **Deploy:** https://zombie-ready-72h.netlify.app answers HTTP 200 (`npx --yes netlify-cli deploy --prod --build`). Unique deploy URL: https://6b12ab96f77eebed93f1483a--zombie-ready-72h.netlify.app. Pushed to `origin/main` at `fd39ad0`.
